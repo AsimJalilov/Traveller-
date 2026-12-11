@@ -30,6 +30,25 @@ Useful scripts:
 
 See [`.env.example`](.env.example). Only `DATABASE_URL` and `REDIS_URL` are needed right now; every provider key is optional — empty means the mock provider is used.
 
+## Authentication
+
+Passwordless sign-in via Supabase Auth: email magic link, Google and phone OTP.
+The sign-in page reads `/auth/v1/settings` and **only shows methods enabled in your Supabase project**.
+
+| Mode       | When                                                             | Notes                                                         |
+| ---------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
+| `supabase` | `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` set | Real auth. Session cookies refreshed in `src/proxy.ts`.       |
+| `dev`      | No Supabase keys, or `AUTH_PROVIDER=dev`                         | Local-only email login, no email sent. Refused in production. |
+
+Supabase dashboard checklist:
+
+- **Authentication → URL Configuration**: Site URL `http://localhost:3000`, add redirect URL `http://localhost:3000/auth/callback` (plus your production domain later).
+- **Google**: enable provider + Google OAuth client ID/secret.
+- **Phone**: enable provider + SMS provider (Twilio etc.).
+- **Account deletion**: app data is always deleted; the Supabase auth record is deleted too when `SUPABASE_SERVICE_ROLE_KEY` is set (server only).
+
+Profile (`/[locale]/profile`): passport country (country code only, never a number), home airport (IATA), name, UI language, delete account.
+
 ## Architecture
 
 ```mermaid

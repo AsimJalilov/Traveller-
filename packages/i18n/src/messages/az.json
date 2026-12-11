@@ -9,7 +9,9 @@
     "alerts": "Qiymət xəbərdarlığı",
     "visaHelper": "Viza köməkçisi",
     "signIn": "Daxil ol",
-    "language": "Dil"
+    "language": "Dil",
+    "profile": "Profilim",
+    "signOut": "Çıxış"
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -73,5 +75,51 @@
     "error": "Məlumatı yükləmək alınmadı. Bir az sonra yenidən cəhd edin.",
     "sampleNotice": "Nümunə məlumatdır — admin tərəfindən yoxlanılmayıb.",
     "filterAll": "Hamısı"
+  },
+  "auth": {
+    "title": "Xoş gəldin!",
+    "subtitle": "Daxil ol və ya qeydiyyatdan keç — parol lazım deyil.",
+    "tabEmail": "E-poçt",
+    "tabPhone": "Telefon",
+    "emailLabel": "E-poçt ünvanı",
+    "emailPlaceholder": "sen@example.com",
+    "sendLink": "Giriş linki göndər",
+    "linkSentTitle": "Poçtunu yoxla",
+    "linkSent": "{email} ünvanına giriş linki göndərdik. Linkə klikləyən kimi daxil olacaqsan.",
+    "useAnother": "Başqa ünvan istifadə et",
+    "phoneLabel": "Telefon nömrəsi",
+    "phonePlaceholder": "+994 50 123 45 67",
+    "sendCode": "Kod göndər",
+    "codeLabel": "SMS kodu",
+    "verify": "Təsdiqlə",
+    "google": "Google ilə davam et",
+    "or": "və ya",
+    "devNotice": "Lokal test rejimi: e-poçt göndərilmir, dərhal daxil olursan.",
+    "devSignIn": "Daxil ol (test)",
+    "genericError": "Nəsə alınmadı. Yenidən cəhd edin.",
+    "callbackError": "Giriş linki etibarsızdır və ya vaxtı keçib. Yenidən cəhd edin.",
+    "invalidEmail": "Düzgün e-poçt ünvanı daxil edin.",
+    "privacy": "Davam etməklə yalnız lazım olan minimum məlumatı saxlamağımıza razılaşırsan."
+  },
+  "profile": {
+    "title": "Profilim",
+    "subtitle": "Bu məlumatlar axtarış nəticələrini sənə uyğunlaşdırır.",
+    "signedInAs": "Daxil olmusan:",
+    "passportLabel": "Pasportum",
+    "passportHint": "Yalnız ölkə saxlanılır — pasport nömrəsi heç vaxt soruşulmur.",
+    "noData": "Bu pasport üçün viza məlumatı tezliklə əlavə olunacaq.",
+    "homeAirportLabel": "Ev aeroportu",
+    "homeAirportHint": "3 hərfli IATA kodu, məs. GYD",
+    "homeAirportError": "3 hərfli kod daxil edin (məs. GYD).",
+    "nameLabel": "Adın (istəyə bağlı)",
+    "localeLabel": "İnterfeys dili",
+    "save": "Yadda saxla",
+    "saved": "Yadda saxlanıldı ✓",
+    "error": "Xanaları yoxlayın.",
+    "dangerTitle": "Hesabı sil",
+    "dangerText": "Hesabın və bütün məlumatların (axtarışlar, xəbərdarlıqlar, xatırlatmalar) birdəfəlik silinəcək.",
+    "deleteConfirmLabel": "Təsdiq üçün {word} yazın",
+    "deleteButton": "Hesabımı birdəfəlik sil",
+    "deleteError": "Təsdiq sözü düzgün deyil."
   }
 }

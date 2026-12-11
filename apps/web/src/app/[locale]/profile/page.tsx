@@ -1,0 +1,66 @@
+import { notFound } from 'next/navigation';
+import { SUPPORTED_PASSPORTS, flagEmoji } from '@travelapp/core';
+import { getPrisma } from '@travelapp/db';
+import { getMessages, isLocale } from '@travelapp/i18n';
+import { DeleteAccountForm, ProfileForm } from '@/components/profile-form';
+import { SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
+import { requireUser } from '@/lib/auth/session';
+
+export const dynamic = 'force-dynamic';
+
+export default async function ProfilePage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/profile'>) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const user = await requireUser(locale);
+  const t = getMessages(locale);
+  const sp = await searchParams;
+
+  const withData = await getPrisma().visaRule.groupBy({ by: ['passportCountryCode'] });
+  const hasData = new Set(withData.map((r) => r.passportCountryCode));
+  const names = new Intl.DisplayNames([locale], { type: 'region' });
+  const passports = SUPPORTED_PASSPORTS.map((code) => ({
+    code,
+    name: names.of(code) ?? code,
+    flag: flagEmoji(code),
+    hasData: hasData.has(code),
+  }));
+
+  return (
+    <>
+      <SiteHeader locale={locale} t={t} user={user} />
+      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        <h1 className="text-3xl font-bold tracking-tight">{t.profile.title}</h1>
+        <p className="mt-1.5 text-ink-500">{t.profile.subtitle}</p>
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm text-ink-700 ring-1 ring-ink-100">
+          {t.profile.signedInAs}{' '}
+          <strong className="font-semibold">{user.email ?? user.phone}</strong>
+        </p>
+
+        <section className="mt-8 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8">
+          <ProfileForm
+            t={t.profile}
+            locale={locale}
+            passports={passports}
+            justSaved={sp.saved === '1'}
+            initial={{
+              passportCountryCode: user.passports[0]?.countryCode ?? 'AZ',
+              homeAirport: user.homeAirport ?? '',
+              displayName: user.displayName ?? '',
+            }}
+          />
+        </section>
+
+        <section className="mt-6 rounded-[1.75rem] bg-white p-6 ring-1 ring-rose-200 sm:p-8">
+          <h2 className="text-lg font-semibold text-rose-700">{t.profile.dangerTitle}</h2>
+          <p className="mt-1 text-sm text-ink-500">{t.profile.dangerText}</p>
+          <DeleteAccountForm t={t.profile} locale={locale} />
+        </section>
+      </main>
+      <SiteFooter t={t} />
+    </>
+  );
+}

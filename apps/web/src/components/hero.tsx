@@ -1,15 +1,19 @@
 import { MapPin, Plane, Wallet } from 'lucide-react';
+import { flagEmoji } from '@travelapp/core';
 import type { Messages } from '@travelapp/i18n';
 
 export function Hero({
   t,
   stats,
-  passportName,
+  passport,
+  origin,
 }: {
   t: Messages;
   stats: { visaFree: number; easy: number };
-  passportName: string;
+  passport: { code: string; name: string };
+  origin: string;
 }) {
+  const flag = flagEmoji(passport.code);
   return (
     <section className="relative overflow-hidden">
       {/* soft gradient backdrop */}
@@ -19,9 +23,11 @@ export function Hero({
 
       <div className="mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 sm:pt-20">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-medium text-ink-700 shadow-soft ring-1 ring-ink-100">
-            <span aria-hidden>🇦🇿</span> {t.hero.badge}
-          </span>
+          {passport.code === 'AZ' && (
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-medium text-ink-700 shadow-soft ring-1 ring-ink-100">
+              <span aria-hidden>🇦🇿</span> {t.hero.badge}
+            </span>
+          )}
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">
             {t.hero.title}
           </h1>
@@ -38,16 +44,18 @@ export function Hero({
           <Field icon={<MapPin className="size-5" />} label={t.hero.passportLabel}>
             <select
               name="passport"
-              defaultValue="AZ"
+              defaultValue={passport.code}
               className="w-full appearance-none bg-transparent text-base font-semibold outline-none"
             >
-              <option value="AZ">🇦🇿 {passportName}</option>
+              <option value={passport.code}>
+                {flag} {passport.name}
+              </option>
             </select>
           </Field>
           <Field icon={<Plane className="size-5" />} label={t.hero.fromLabel}>
             <input
               name="origin"
-              defaultValue="GYD"
+              defaultValue={origin}
               maxLength={3}
               className="w-full bg-transparent text-base font-semibold uppercase outline-none"
             />

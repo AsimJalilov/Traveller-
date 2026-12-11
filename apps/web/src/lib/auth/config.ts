@@ -1,0 +1,34 @@
+export type AuthMode = 'supabase' | 'dev';
+
+export function getSupabaseEnv(): { url: string; key: string } | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  return url && key ? { url, key } : null;
+}
+
+/**
+ * AUTH_PROVIDER=dev enables a local-only email login (no emails sent) so the app runs without keys.
+ * Default: supabase when its keys exist, otherwise dev. Dev auth is never allowed in production.
+ */
+export function getAuthMode(): AuthMode {
+  const explicit = process.env.AUTH_PROVIDER;
+  const mode: AuthMode =
+    explicit === 'dev' || explicit === 'supabase'
+      ? explicit
+      : getSupabaseEnv()
+        ? 'supabase'
+        : 'dev';
+  if (
+    mode === 'dev' &&
+    process.env.NODE_ENV === 'production' &&
+    process.env.ALLOW_DEV_AUTH !== '1'
+  ) {
+    throw new Error('Dev auth is disabled in production. Configure Supabase env vars.');
+  }
+  if (mode === 'supabase' && !getSupabaseEnv()) {
+    throw new Error(
+      'AUTH_PROVIDER=supabase but NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY are missing',
+    );
+  }
+  return mode;
+}

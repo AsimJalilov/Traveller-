@@ -1,0 +1,81 @@
+import 'server-only';
+import { cache } from 'react';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getPrisma, Prisma } from '@travelapp/db';
+import { getAuthMode } from './config';
+import { DEV_SESSION_COOKIE, verifyDevSessionToken } from './dev-session';
+import { createSupabaseServerClient } from './supabase-server';
+
+export interface Identity {
+  authId: string;
+  email: string | null;
+  phone: string | null;
+}
+
+/** Who is signed in according to the auth provider (verified server-side). */
+export const getIdentity = cache(async (): Promise<Identity | null> => {
+  if (getAuthMode() === 'dev') {
+    const session = verifyDevSessionToken((await cookies()).get(DEV_SESSION_COOKIE)?.value);
+    return session ? { authId: `dev:${session.email}`, email: session.email, phone: null } : null;
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) return null;
+  return { authId: data.user.id, email: data.user.email ?? null, phone: data.user.phone || null };
+});
+
+const userInclude = { passports: { where: { isPrimary: true }, take: 1 } } as const;
+
+export type AppUser = Prisma.UserGetPayload<{ include: typeof userInclude }>;
+
+/** The signed-in user's app record, created on first visit. */
+export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
+  const identity = await getIdentity();
+  if (!identity) return null;
+  const prisma = getPrisma();
+
+  const existing = await prisma.user.findUnique({
+    where: { authId: identity.authId },
+    include: userInclude,
+  });
+  if (existing) return existing.deletedAt ? null : existing;
+
+  try {
+    return await prisma.user.create({
+      data: {
+        authId: identity.authId,
+        email: identity.email,
+        phone: identity.phone,
+        passports: { create: { countryCode: 'AZ', isPrimary: true } },
+      },
+      include: userInclude,
+    });
+  } catch (error) {
+    // Same verified email/phone already belongs to a record from another auth id → link it.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      const match = await prisma.user.findFirst({
+        where: {
+          OR: [
+            identity.email ? { email: identity.email } : {},
+            identity.phone ? { phone: identity.phone } : {},
+          ].filter((w) => Object.keys(w).length),
+        },
+      });
+      if (match) {
+        return prisma.user.update({
+          where: { id: match.id },
+          data: { authId: identity.authId },
+          include: userInclude,
+        });
+      }
+    }
+    throw error;
+  }
+});
+
+export async function requireUser(locale: string): Promise<AppUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/profile`)}`);
+  return user;
+}

@@ -9,7 +9,9 @@
     "alerts": "Price alerts",
     "visaHelper": "Visa helper",
     "signIn": "Sign in",
-    "language": "Language"
+    "language": "Language",
+    "profile": "My profile",
+    "signOut": "Sign out"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -73,5 +75,51 @@
     "error": "Could not load data. Please try again in a moment.",
     "sampleNotice": "Sample data — not yet verified by an admin.",
     "filterAll": "All"
+  },
+  "auth": {
+    "title": "Welcome!",
+    "subtitle": "Sign in or create an account — no password needed.",
+    "tabEmail": "Email",
+    "tabPhone": "Phone",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "sendLink": "Send sign-in link",
+    "linkSentTitle": "Check your inbox",
+    "linkSent": "We sent a sign-in link to {email}. Click it and you are in.",
+    "useAnother": "Use a different address",
+    "phoneLabel": "Phone number",
+    "phonePlaceholder": "+994 50 123 45 67",
+    "sendCode": "Send code",
+    "codeLabel": "SMS code",
+    "verify": "Verify",
+    "google": "Continue with Google",
+    "or": "or",
+    "devNotice": "Local test mode: no email is sent, you are signed in immediately.",
+    "devSignIn": "Sign in (test)",
+    "genericError": "Something went wrong. Please try again.",
+    "callbackError": "The sign-in link is invalid or expired. Please try again.",
+    "invalidEmail": "Enter a valid email address.",
+    "privacy": "By continuing you agree that we store only the minimum data needed."
+  },
+  "profile": {
+    "title": "My profile",
+    "subtitle": "This tailors search results to you.",
+    "signedInAs": "Signed in as",
+    "passportLabel": "My passport",
+    "passportHint": "We only store the country — never your passport number.",
+    "noData": "Visa data for this passport is coming soon.",
+    "homeAirportLabel": "Home airport",
+    "homeAirportHint": "3-letter IATA code, e.g. GYD",
+    "homeAirportError": "Enter a 3-letter code (e.g. GYD).",
+    "nameLabel": "Your name (optional)",
+    "localeLabel": "Interface language",
+    "save": "Save",
+    "saved": "Saved ✓",
+    "error": "Please check the fields.",
+    "dangerTitle": "Delete account",
+    "dangerText": "Your account and all your data (searches, alerts, reminders) will be permanently deleted.",
+    "deleteConfirmLabel": "Type {word} to confirm",
+    "deleteButton": "Permanently delete my account",
+    "deleteError": "The confirmation word is not correct."
   }
 }

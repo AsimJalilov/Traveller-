@@ -9,7 +9,9 @@
     "alerts": "Fiyat alarmı",
     "visaHelper": "Vize asistanı",
     "signIn": "Giriş yap",
-    "language": "Dil"
+    "language": "Dil",
+    "profile": "Profilim",
+    "signOut": "Çıkış yap"
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -73,5 +75,51 @@
     "error": "Veriler yüklenemedi. Biraz sonra tekrar deneyin.",
     "sampleNotice": "Örnek veri — henüz yönetici tarafından doğrulanmadı.",
     "filterAll": "Tümü"
+  },
+  "auth": {
+    "title": "Hoş geldin!",
+    "subtitle": "Giriş yap veya kayıt ol — şifre gerekmez.",
+    "tabEmail": "E-posta",
+    "tabPhone": "Telefon",
+    "emailLabel": "E-posta adresi",
+    "emailPlaceholder": "sen@example.com",
+    "sendLink": "Giriş linki gönder",
+    "linkSentTitle": "Gelen kutunu kontrol et",
+    "linkSent": "{email} adresine giriş linki gönderdik. Linke tıkladığında giriş yapmış olacaksın.",
+    "useAnother": "Başka bir adres kullan",
+    "phoneLabel": "Telefon numarası",
+    "phonePlaceholder": "+994 50 123 45 67",
+    "sendCode": "Kod gönder",
+    "codeLabel": "SMS kodu",
+    "verify": "Doğrula",
+    "google": "Google ile devam et",
+    "or": "veya",
+    "devNotice": "Yerel test modu: e-posta gönderilmez, hemen giriş yaparsın.",
+    "devSignIn": "Giriş yap (test)",
+    "genericError": "Bir şeyler ters gitti. Tekrar deneyin.",
+    "callbackError": "Giriş linki geçersiz veya süresi dolmuş. Tekrar deneyin.",
+    "invalidEmail": "Geçerli bir e-posta adresi girin.",
+    "privacy": "Devam ederek yalnızca gereken minimum verinin saklanmasını kabul edersin."
+  },
+  "profile": {
+    "title": "Profilim",
+    "subtitle": "Bu bilgiler arama sonuçlarını sana göre ayarlar.",
+    "signedInAs": "Giriş yapılan hesap:",
+    "passportLabel": "Pasaportum",
+    "passportHint": "Yalnızca ülke saklanır — pasaport numarası asla istenmez.",
+    "noData": "Bu pasaport için vize verileri yakında eklenecek.",
+    "homeAirportLabel": "Ana havalimanı",
+    "homeAirportHint": "3 harfli IATA kodu, örn. GYD",
+    "homeAirportError": "3 harfli kod girin (örn. GYD).",
+    "nameLabel": "Adın (isteğe bağlı)",
+    "localeLabel": "Arayüz dili",
+    "save": "Kaydet",
+    "saved": "Kaydedildi ✓",
+    "error": "Alanları kontrol edin.",
+    "dangerTitle": "Hesabı sil",
+    "dangerText": "Hesabın ve tüm verilerin (aramalar, alarmlar, hatırlatıcılar) kalıcı olarak silinecek.",
+    "deleteConfirmLabel": "Onaylamak için {word} yazın",
+    "deleteButton": "Hesabımı kalıcı olarak sil",
+    "deleteError": "Onay kelimesi doğru değil."
   }
 }

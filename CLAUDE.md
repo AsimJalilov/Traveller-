@@ -84,6 +84,6 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 ## Progress log
 
 - [x] Phase 1.1 — monorepo, docker-compose, Prisma schema, seed, CI, landing page shell
-- [ ] Phase 1.2 — auth + profile
+- [x] Phase 1.2 — auth (Supabase + local dev mode) + profile (passport, home airport, language, account deletion)
 - [ ] Phase 1.3 — i18n (packages/i18n exists with az/en/ru/tr; locale routing done; full coverage pending)
 - [ ] Phase 1.4 — admin panel

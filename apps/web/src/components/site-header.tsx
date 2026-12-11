@@ -1,8 +1,19 @@
 import Link from 'next/link';
+import { LogOut, UserRound } from 'lucide-react';
 import type { Locale, Messages } from '@travelapp/i18n';
+import type { AppUser } from '@/lib/auth/session';
 import { LocaleSwitcher } from './locale-switcher';
 
-export function SiteHeader({ locale, t }: { locale: Locale; t: Messages }) {
+export function SiteHeader({
+  locale,
+  t,
+  user,
+}: {
+  locale: Locale;
+  t: Messages;
+  user: AppUser | null;
+}) {
+  const initial = (user?.displayName ?? user?.email ?? '?').charAt(0).toUpperCase();
   return (
     <header className="sticky top-0 z-30 border-b border-ink-100/80 bg-white/75 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -13,36 +24,65 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Messages }) {
         </Link>
 
         <nav className="hidden items-center gap-1 text-sm font-medium text-ink-500 md:flex">
-          <a
-            href="#destinations"
+          <Link
+            href={`/${locale}#destinations`}
             className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
           >
             {t.nav.map}
-          </a>
-          <a
-            href="#features"
+          </Link>
+          <Link
+            href={`/${locale}#features`}
             className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
           >
             {t.nav.search}
-          </a>
-          <a
-            href="#features"
+          </Link>
+          <Link
+            href={`/${locale}#features`}
             className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
           >
             {t.nav.visaHelper}
-          </a>
+          </Link>
         </nav>
 
         <div className="flex items-center gap-1">
           <LocaleSwitcher current={locale} label={t.nav.language} />
-          <button
-            type="button"
-            disabled
-            title={t.hero.ctaSoon}
-            className="rounded-full bg-ink-900 px-4 py-2 text-sm font-semibold text-white transition enabled:hover:bg-ink-700 disabled:opacity-60"
-          >
-            {t.nav.signIn}
-          </button>
+          {user ? (
+            <details className="relative">
+              <summary
+                aria-label={t.nav.profile}
+                className="grid size-9 cursor-pointer list-none place-items-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-bold text-white ring-2 ring-white [&::-webkit-details-marker]:hidden"
+              >
+                {initial}
+              </summary>
+              <div className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-2xl bg-white p-1.5 shadow-lift ring-1 ring-ink-100">
+                <p className="truncate px-3 py-2 text-xs text-ink-500">
+                  {user.email ?? user.phone}
+                </p>
+                <Link
+                  href={`/${locale}/profile`}
+                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50"
+                >
+                  <UserRound className="size-4" aria-hidden /> {t.nav.profile}
+                </Link>
+                <form action="/auth/sign-out" method="post">
+                  <input type="hidden" name="locale" value={locale} />
+                  <button
+                    type="submit"
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50"
+                  >
+                    <LogOut className="size-4" aria-hidden /> {t.nav.signOut}
+                  </button>
+                </form>
+              </div>
+            </details>
+          ) : (
+            <Link
+              href={`/${locale}/sign-in`}
+              className="rounded-full bg-ink-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink-700"
+            >
+              {t.nav.signIn}
+            </Link>
+          )}
         </div>
       </div>
     </header>
