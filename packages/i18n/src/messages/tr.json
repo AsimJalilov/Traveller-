@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "title": "TravelApp — vizesiz seyahat, en ucuz rotalar",
+    "description": "Vizesiz nereye gidebilirsin, oraya en ucuz nasıl ulaşırsın ve vize başvurusunu nasıl kolaylaştırırsın."
+  },
+  "nav": {
+    "map": "Vizesiz harita",
+    "search": "Bütçe araması",
+    "alerts": "Fiyat alarmı",
+    "visaHelper": "Vize asistanı",
+    "signIn": "Giriş yap",
+    "language": "Dil"
+  },
+  "hero": {
+    "badge": "Azerbaycan pasaportu için",
+    "title": "Vizesiz nereye gidebilirsin?",
+    "subtitle": "Vizesiz ülkeleri bul, en ucuz uçak + otel kombinasyonunu gör, vize belgelerini tek yerde topla.",
+    "passportLabel": "Pasaportum",
+    "budgetLabel": "Bütçe",
+    "budgetPlaceholder": "örn. 500",
+    "fromLabel": "Nereden",
+    "cta": "Seyahat bul",
+    "ctaSoon": "Yakında"
+  },
+  "stats": {
+    "visaFree": "vizesiz ülke",
+    "evisa": "e-vize",
+    "verified": "resmi kaynaklı"
+  },
+  "features": {
+    "title": "Seyahat planlamak için her şey tek yerde",
+    "map": {
+      "title": "Vizesiz harita",
+      "text": "Ülkeleri pasaportuna göre renklerle gör: vizesiz, kapıda vize, e-vize."
+    },
+    "budget": {
+      "title": "Bütçe araması",
+      "text": "Bütçeni yaz — uçak + otel dahil en ucuz rotaları sıralayalım."
+    },
+    "alerts": {
+      "title": "Fiyat alarmı",
+      "text": "Fiyat düşünce Telegram veya bildirimle haber al."
+    },
+    "visa": {
+      "title": "Vize asistanı",
+      "text": "Belge listeleri, resmi randevu linkleri ve hatırlatıcılar."
+    }
+  },
+  "trust": {
+    "title": "Güvenilir bilgi",
+    "text": "Her vize kuralı resmi kaynak linki ve son doğrulama tarihiyle saklanır. 30 günden eski veriler uyarıyla gösterilir."
+  },
+  "visaType": {
+    "visa_free": "Vizesiz",
+    "visa_on_arrival": "Kapıda vize",
+    "evisa": "E-vize",
+    "eta": "ETA",
+    "visa_required": "Vize gerekli"
+  },
+  "freshness": {
+    "fresh": "{days} gün önce doğrulandı",
+    "needsReview": "Güncellenmeli — resmi siteyi kontrol edin"
+  },
+  "footer": {
+    "disclaimer": "Bilgiler yalnızca yol göstermek içindir. Seyahatten önce resmi kaynağı kontrol edin.",
+    "rights": "© {year} TravelApp"
+  },
+  "destinations": {
+    "title": "Pasaportunla gidebileceğin yerler",
+    "subtitle": "Vizesiz veya kapıda vizeyle gidilebilen rotalar",
+    "maxStay": "{days} güne kadar",
+    "empty": "Henüz veri yok.",
+    "error": "Veriler yüklenemedi. Biraz sonra tekrar deneyin.",
+    "sampleNotice": "Örnek veri — henüz yönetici tarafından doğrulanmadı.",
+    "filterAll": "Tümü"
+  }
+}

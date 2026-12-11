@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "title": "TravelApp — visa-free travel, cheapest routes",
+    "description": "Where can you go without a visa, how to get there cheapest, and how to make a visa application easier."
+  },
+  "nav": {
+    "map": "Visa-free map",
+    "search": "Budget search",
+    "alerts": "Price alerts",
+    "visaHelper": "Visa helper",
+    "signIn": "Sign in",
+    "language": "Language"
+  },
+  "hero": {
+    "badge": "For Azerbaijani passport holders",
+    "title": "Where can you go without a visa?",
+    "subtitle": "Find visa-free countries, see the cheapest flight + hotel combo, and keep your visa documents in one place.",
+    "passportLabel": "My passport",
+    "budgetLabel": "Budget",
+    "budgetPlaceholder": "e.g. 500",
+    "fromLabel": "From",
+    "cta": "Find a trip",
+    "ctaSoon": "Coming soon"
+  },
+  "stats": {
+    "visaFree": "visa-free countries",
+    "evisa": "eVisa",
+    "verified": "with official sources"
+  },
+  "features": {
+    "title": "Everything you need to plan a trip",
+    "map": {
+      "title": "Visa-free map",
+      "text": "See countries colored for your passport: visa-free, visa on arrival, eVisa."
+    },
+    "budget": {
+      "title": "Budget search",
+      "text": "Enter your budget — we rank the cheapest destinations including flight + hotel."
+    },
+    "alerts": {
+      "title": "Price alerts",
+      "text": "Get notified on Telegram or push when prices drop."
+    },
+    "visa": {
+      "title": "Visa helper",
+      "text": "Document checklists, official appointment links and reminders."
+    }
+  },
+  "trust": {
+    "title": "Information you can trust",
+    "text": "Every visa rule is stored with an official source link and last-verified date. Data older than 30 days is shown with a warning."
+  },
+  "visaType": {
+    "visa_free": "Visa-free",
+    "visa_on_arrival": "Visa on arrival",
+    "evisa": "eVisa",
+    "eta": "ETA",
+    "visa_required": "Visa required"
+  },
+  "freshness": {
+    "fresh": "Verified {days} days ago",
+    "needsReview": "Needs review — check the official site"
+  },
+  "footer": {
+    "disclaimer": "Information is for guidance only. Always check the official source before you travel.",
+    "rights": "© {year} TravelApp"
+  },
+  "destinations": {
+    "title": "Where your passport can take you",
+    "subtitle": "Destinations you can visit visa-free or with a visa on arrival",
+    "maxStay": "Up to {days} days",
+    "empty": "No data yet.",
+    "error": "Could not load data. Please try again in a moment.",
+    "sampleNotice": "Sample data — not yet verified by an admin.",
+    "filterAll": "All"
+  }
+}

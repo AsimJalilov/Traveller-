@@ -1,0 +1,89 @@
+# TravelApp — Project Brief for Claude Code
+
+## Product
+
+A travel platform for budget travelers holding "weak" passports (start: Azerbaijan; later Uzbekistan, Kazakhstan, Kyrgyzstan, Georgia, Türkiye).
+Core promise: "Where can I go without a visa, how do I get there cheapest, and how do I make a visa application easier?"
+
+## Ground rules (read before every task)
+
+- Work in small, reviewable steps. After each step: run tests, show me what changed, wait for my OK before the next phase.
+- Never scrape or automate VFS Global, TLScontact, BLS or any consulate website. No auto-booking of visa appointments. Appointment features = official links, official waiting lists, checklists and user-set reminders only.
+- No peer-to-peer parcel/document carrying feature. Do not build it unless I explicitly ask later.
+- All external providers go behind adapter interfaces (FlightProvider, HotelProvider, VisaDataProvider, FlightStatusProvider, EsimProvider). Ship a mock implementation of each so the app runs without API keys.
+- Secrets only via environment variables. Provide .env.example. Never commit keys.
+- Passport numbers, ticket data and personal data: encrypt at field level, collect the minimum, support account + data deletion.
+- UI languages: Azerbaijani (default), English, Russian, Turkish via i18n files. All user-facing strings in i18n, none hard-coded.
+- Every visa record stores: source URL, last verified date, verified_by. Records older than 30 days are flagged as "needs review" in the admin panel and shown to users with a warning.
+- TypeScript strict mode. Write unit tests for business logic and integration tests for adapters (with mocks).
+- Design: modern, clean and user-friendly (mobile-first, accessible, clear visual hierarchy).
+
+## Tech stack
+
+- Monorepo (pnpm + Turborepo): apps/web (Next.js App Router, TypeScript, Tailwind, PWA), apps/worker (Node, BullMQ), packages/db (Prisma + PostgreSQL), packages/core (domain logic, adapters), packages/i18n.
+- Auth: Supabase Auth (email magic link + Google + phone OTP).
+- Queue/cache: Redis + BullMQ.
+- Notifications: Telegram Bot API, web push (FCM), email (Resend).
+- Analytics/errors: PostHog, Sentry.
+- Local dev: docker-compose for Postgres + Redis. One command to start everything.
+
+## Data model (initial)
+
+User, Passport (country code only for MVP; no passport number), Country, VisaRule (passportCountry, destination, type: visa_free | visa_on_arrival | evisa | eta | visa_required, maxStayDays, notes, sourceUrl, lastVerifiedAt), CountryGuide (currency, avgDailyBudget, safety, language, plugType, tips), SavedSearch, PriceAlert, PriceSnapshot, VisaChecklist, ChecklistItem, Reminder, Trip, AffiliateClick.
+
+## Phase 1 — Foundation (do first)
+
+1. Scaffold monorepo, docker-compose, Prisma schema, seed script, CI (lint, typecheck, test).
+2. Auth + user profile with "my passport" selector and home airport.
+3. i18n setup with az/en/ru/tr.
+4. Admin panel (role-protected) for VisaRule and CountryGuide CRUD with source URL + verification date.
+
+## Phase 2 — Visa-free map & country guides
+
+1. World map (react-simple-maps or MapLibre) colored by VisaRule type for the user's passport.
+2. Filters: visa-free only / visa-free + eVisa / all.
+3. Country page (SSR, SEO-friendly URLs like /az/country/georgia): visa rule, max stay, eVisa link, daily budget, tips, "last verified" badge.
+4. VisaDataProvider adapter: MockVisaDataProvider (seed data) + SherpaVisaDataProvider stub (implement when I provide the key).
+
+## Phase 3 — Budget search
+
+1. Search form: origin, date range (flexible), total budget, travelers, "visa-free only" toggle.
+2. Backend: for each eligible destination, get cheapest flight (FlightProvider) + cheapest hotel for N nights (HotelProvider); compute total; rank by total cost; show breakdown.
+3. Adapters: MockFlightProvider, TravelpayoutsFlightProvider (Data API), MockHotelProvider, TravelpayoutsHotelProvider. Redirect to partner with affiliate marker; log AffiliateClick.
+4. Cache results in Redis (TTL configurable). Respect provider rate limits.
+
+## Phase 4 — Price alerts
+
+1. User saves a route + max price. Worker checks on a schedule (configurable, default every 6h), stores PriceSnapshot, triggers notification when price ≤ target or drops ≥ X%.
+2. Telegram bot: /start links Telegram to account; alerts sent there. Web push + email fallback.
+3. Price history chart on the alert page.
+
+## Phase 5 — Visa application helper
+
+1. Per destination + passport: document checklist (editable by admin), user can tick items and upload nothing (MVP: no document storage).
+2. Official appointment links (VFS/TLS/BLS/embassy) and instructions for official waiting lists where they exist.
+3. User-created reminders (e.g. "check appointments every Monday 09:00") delivered via Telegram/push.
+4. AI helper (Claude API, server-side): answers questions about the checklist using only the stored VisaRule/Checklist data; must show the source link and a disclaimer; must say "I don't know, check the official site" when data is missing.
+
+## Later phases (do NOT build until I ask)
+
+- Flight delay compensation module (flight status tracking, EU261/UK261/Türkiye SHY eligibility engine, claim workflow, e-signature power of attorney, 20% fee, partner law firm handoff).
+- eSIM / insurance / tours affiliate offers in trip page.
+- Travel buddy matching (KYC, ratings, reporting, safe chat).
+- Premium subscription (Stripe + local AZN provider).
+- Direct flight booking via Duffel.
+- React Native mobile app.
+
+## Definition of done for each phase
+
+- App runs locally with one command using mock providers.
+- Lint, typecheck and tests pass in CI.
+- README updated: how to run, env vars, architecture diagram (Mermaid).
+- Short summary to me: what was built, what is mocked, what needs a real API key or a decision from me.
+
+## Progress log
+
+- [x] Phase 1.1 — monorepo, docker-compose, Prisma schema, seed, CI, landing page shell
+- [ ] Phase 1.2 — auth + profile
+- [ ] Phase 1.3 — i18n (packages/i18n exists with az/en/ru/tr; locale routing done; full coverage pending)
+- [ ] Phase 1.4 — admin panel

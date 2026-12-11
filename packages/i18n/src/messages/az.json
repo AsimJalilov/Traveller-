@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "title": "TravelApp — vizasız səyahət, ucuz yollar",
+    "description": "Pasportunla haraya vizasız gedə bilərsən, ora necə ucuz çatarsan və viza müraciətini necə asanlaşdırarsan."
+  },
+  "nav": {
+    "map": "Vizasız xəritə",
+    "search": "Büdcə axtarışı",
+    "alerts": "Qiymət xəbərdarlığı",
+    "visaHelper": "Viza köməkçisi",
+    "signIn": "Daxil ol",
+    "language": "Dil"
+  },
+  "hero": {
+    "badge": "Azərbaycan pasportu üçün",
+    "title": "Hara vizasız gedə bilərsən?",
+    "subtitle": "Vizasız ölkələri tap, ən ucuz bilet və otel kombinasiyasını gör, viza sənədlərini bir yerdə topla.",
+    "passportLabel": "Pasportum",
+    "budgetLabel": "Büdcə",
+    "budgetPlaceholder": "məs. 500",
+    "fromLabel": "Haradan",
+    "cta": "Səyahət tap",
+    "ctaSoon": "Tezliklə"
+  },
+  "stats": {
+    "visaFree": "vizasız ölkə",
+    "evisa": "elektron viza",
+    "verified": "rəsmi mənbə ilə"
+  },
+  "features": {
+    "title": "Səyahəti planlamaq üçün hər şey bir yerdə",
+    "map": {
+      "title": "Vizasız xəritə",
+      "text": "Pasportuna görə ölkələri rənglərlə gör: vizasız, gəlişdə viza, e-viza."
+    },
+    "budget": {
+      "title": "Büdcəyə görə axtarış",
+      "text": "Büdcəni yaz — bilet + otel daxil ən ucuz istiqamətləri sıralayaq."
+    },
+    "alerts": {
+      "title": "Qiymət xəbərdarlığı",
+      "text": "Qiymət düşəndə Telegram və ya bildirişlə xəbər alırsan."
+    },
+    "visa": {
+      "title": "Viza köməkçisi",
+      "text": "Sənəd siyahısı, rəsmi növbə linkləri və xatırlatmalar."
+    }
+  },
+  "trust": {
+    "title": "Etibarlı məlumat",
+    "text": "Hər viza qaydası rəsmi mənbə linki və son yoxlama tarixi ilə saxlanılır. 30 gündən köhnə məlumat xəbərdarlıqla göstərilir."
+  },
+  "visaType": {
+    "visa_free": "Vizasız",
+    "visa_on_arrival": "Gəlişdə viza",
+    "evisa": "E-viza",
+    "eta": "ETA",
+    "visa_required": "Viza tələb olunur"
+  },
+  "freshness": {
+    "fresh": "{days} gün əvvəl yoxlanılıb",
+    "needsReview": "Məlumat yenilənməlidir — rəsmi saytı yoxlayın"
+  },
+  "footer": {
+    "disclaimer": "Məlumat yalnız istiqamət üçündür. Səyahətdən əvvəl rəsmi mənbəni yoxlayın.",
+    "rights": "© {year} TravelApp"
+  },
+  "destinations": {
+    "title": "Pasportunla gedə biləcəyin yerlər",
+    "subtitle": "Vizasız və gəlişdə viza ilə gedilən istiqamətlər",
+    "maxStay": "{days} günə qədər",
+    "empty": "Hələ məlumat yoxdur.",
+    "error": "Məlumatı yükləmək alınmadı. Bir az sonra yenidən cəhd edin.",
+    "sampleNotice": "Nümunə məlumatdır — admin tərəfindən yoxlanılmayıb.",
+    "filterAll": "Hamısı"
+  }
+}

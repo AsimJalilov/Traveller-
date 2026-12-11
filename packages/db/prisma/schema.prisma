@@ -1,0 +1,257 @@
+// TravelApp — initial data model (Phase 1)
+// Personal data policy: collect the minimum. Passport = country code only (no passport number in MVP).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  EDITOR
+  ADMIN
+}
+
+enum VisaType {
+  visa_free
+  visa_on_arrival
+  evisa
+  eta
+  visa_required
+}
+
+enum Locale {
+  az
+  en
+  ru
+  tr
+}
+
+enum NotificationChannel {
+  telegram
+  push
+  email
+}
+
+model User {
+  id             String    @id @default(cuid())
+  authId         String?   @unique // Supabase auth user id
+  email          String?   @unique
+  phone          String?   @unique
+  displayName    String?
+  role           Role      @default(USER)
+  locale         Locale    @default(az)
+  homeAirport    String?   @db.VarChar(3) // IATA
+  telegramChatId String?   @unique
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime? // soft-delete marker before hard purge
+
+  passports      Passport[]
+  savedSearches  SavedSearch[]
+  priceAlerts    PriceAlert[]
+  reminders      Reminder[]
+  trips          Trip[]
+  affiliateClicks AffiliateClick[]
+  verifiedVisaRules VisaRule[] @relation("VisaRuleVerifier")
+}
+
+model Passport {
+  id          String   @id @default(cuid())
+  userId      String
+  countryCode String   @db.VarChar(2) // ISO 3166-1 alpha-2
+  isPrimary   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  country Country @relation(fields: [countryCode], references: [code])
+
+  @@unique([userId, countryCode])
+}
+
+model Country {
+  code      String  @id @db.VarChar(2) // ISO 3166-1 alpha-2
+  iso3      String  @unique @db.VarChar(3)
+  slug      String  @unique // SEO: /az/country/georgia
+  nameEn    String
+  nameAz    String
+  nameRu    String
+  nameTr    String
+  region    String
+  currency  String? @db.VarChar(3)
+  flagEmoji String?
+
+  passports          Passport[]
+  rulesAsPassport    VisaRule[]      @relation("PassportCountry")
+  rulesAsDestination VisaRule[]      @relation("DestinationCountry")
+  guide              CountryGuide?
+  checklists         VisaChecklist[]
+}
+
+model VisaRule {
+  id                  String   @id @default(cuid())
+  passportCountryCode String   @db.VarChar(2)
+  destinationCode     String   @db.VarChar(2)
+  type                VisaType
+  maxStayDays         Int?
+  notes               String?
+  evisaUrl            String?
+  sourceUrl           String
+  lastVerifiedAt      DateTime
+  verifiedBy          String // free-text name/handle of the verifier (always required)
+  verifiedByUserId    String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  passportCountry Country @relation("PassportCountry", fields: [passportCountryCode], references: [code])
+  destination     Country @relation("DestinationCountry", fields: [destinationCode], references: [code])
+  verifiedByUser  User?   @relation("VisaRuleVerifier", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([passportCountryCode, destinationCode])
+  @@index([passportCountryCode, type])
+  @@index([lastVerifiedAt])
+}
+
+model CountryGuide {
+  id             String   @id @default(cuid())
+  countryCode    String   @unique @db.VarChar(2)
+  currency       String   @db.VarChar(3)
+  avgDailyBudget Int // USD per person per day, budget style
+  safety         Int // 1 (low) – 5 (high)
+  language       String
+  plugType       String // e.g. "C, F"
+  tips           Json // { az: string[], en: string[], ru: string[], tr: string[] }
+  sourceUrl      String
+  lastVerifiedAt DateTime
+  verifiedBy     String
+  updatedAt      DateTime @updatedAt
+
+  country Country @relation(fields: [countryCode], references: [code], onDelete: Cascade)
+}
+
+model SavedSearch {
+  id          String   @id @default(cuid())
+  userId      String
+  origin      String   @db.VarChar(3)
+  dateFrom    DateTime
+  dateTo      DateTime
+  flexDays    Int      @default(0)
+  budgetCents Int
+  currency    String   @default("USD") @db.VarChar(3)
+  travelers   Int      @default(1)
+  visaFreeOnly Boolean @default(true)
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PriceAlert {
+  id                String   @id @default(cuid())
+  userId            String
+  origin            String   @db.VarChar(3)
+  destination       String   @db.VarChar(3)
+  departFrom        DateTime?
+  departTo          DateTime?
+  maxPriceCents     Int
+  currency          String   @default("USD") @db.VarChar(3)
+  dropPercent       Int?     // notify when price drops ≥ X%
+  channels          NotificationChannel[]
+  active            Boolean  @default(true)
+  lastCheckedAt     DateTime?
+  lastNotifiedAt    DateTime?
+  createdAt         DateTime @default(now())
+
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  snapshots PriceSnapshot[]
+
+  @@index([active, lastCheckedAt])
+}
+
+model PriceSnapshot {
+  id         String   @id @default(cuid())
+  alertId    String
+  priceCents Int
+  currency   String   @db.VarChar(3)
+  provider   String
+  capturedAt DateTime @default(now())
+
+  alert PriceAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+
+  @@index([alertId, capturedAt])
+}
+
+model VisaChecklist {
+  id                  String   @id @default(cuid())
+  passportCountryCode String   @db.VarChar(2)
+  destinationCode     String   @db.VarChar(2)
+  title               String
+  sourceUrl           String
+  appointmentUrl      String?  // official VFS/TLS/BLS/embassy link only — never automated
+  waitlistInfo        String?
+  lastVerifiedAt      DateTime
+  verifiedBy          String
+  updatedAt           DateTime @updatedAt
+
+  destination Country         @relation(fields: [destinationCode], references: [code])
+  items       ChecklistItem[]
+
+  @@unique([passportCountryCode, destinationCode])
+}
+
+model ChecklistItem {
+  id          String  @id @default(cuid())
+  checklistId String
+  order       Int
+  label       Json    // localized: { az, en, ru, tr }
+  description Json?
+  required    Boolean @default(true)
+
+  checklist VisaChecklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+
+  @@index([checklistId, order])
+}
+
+model Reminder {
+  id        String                @id @default(cuid())
+  userId    String
+  title     String
+  cron      String                // e.g. "0 9 * * 1" — set by the user
+  timezone  String                @default("Asia/Baku")
+  channels  NotificationChannel[]
+  active    Boolean               @default(true)
+  nextRunAt DateTime?
+  createdAt DateTime              @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Trip {
+  id              String    @id @default(cuid())
+  userId          String
+  destinationCode String    @db.VarChar(2)
+  startDate       DateTime?
+  endDate         DateTime?
+  notes           String?
+  createdAt       DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AffiliateClick {
+  id        String   @id @default(cuid())
+  userId    String?
+  provider  String
+  kind      String   // flight | hotel | esim | ...
+  targetUrl String
+  context   Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([provider, createdAt])
+}

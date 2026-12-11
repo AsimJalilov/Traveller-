@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+
+  --color-ink-50: #f5f7fb;
+  --color-ink-100: #e9eef7;
+  --color-ink-200: #d3dcec;
+  --color-ink-400: #8a99b5;
+  --color-ink-500: #5f6f8e;
+  --color-ink-700: #2a3a5a;
+  --color-ink-900: #0b1b33;
+
+  --color-brand-50: #eef8ff;
+  --color-brand-100: #d9efff;
+  --color-brand-500: #1f8fff;
+  --color-brand-600: #0a6fe6;
+  --color-brand-700: #0758ba;
+
+  --color-sun-400: #ffb547;
+  --color-sun-500: #ff9a1f;
+
+  /* Visa types — consistent across map, badges and legends */
+  --color-visa-free: #10b981;
+  --color-visa-arrival: #14b8a6;
+  --color-visa-eta: #38bdf8;
+  --color-visa-evisa: #f59e0b;
+  --color-visa-required: #f43f5e;
+
+  --radius-card: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(11 27 51 / 0.04), 0 8px 24px -8px rgb(11 27 51 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(11 27 51 / 0.05), 0 20px 40px -12px rgb(11 27 51 / 0.2);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-ink-50 text-ink-900 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

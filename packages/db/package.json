@@ -1,0 +1,30 @@
+{
+  "name": "@travelapp/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "tsx --env-file-if-exists=../../.env prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "postinstall": "prisma generate",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@travelapp/core": "workspace:*"
+  },
+  "devDependencies": {
+    "dotenv": "^17.2.0",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.15"
+  }
+}
