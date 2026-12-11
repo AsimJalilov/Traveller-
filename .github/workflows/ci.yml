@@ -32,7 +32,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
-      - name: Schema + seed smoke test
+      - name: Schema + seed (needed by integration tests)
         run: pnpm db:setup
+      - run: pnpm test
       - run: pnpm build

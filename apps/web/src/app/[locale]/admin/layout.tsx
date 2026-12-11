@@ -1,0 +1,65 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, BookOpen, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { getMessages, isLocale } from '@travelapp/i18n';
+import { requireStaff } from '@/lib/auth/session';
+
+export async function generateMetadata({
+  params,
+}: LayoutProps<'/[locale]/admin'>): Promise<Metadata> {
+  const { locale } = await params;
+  return { title: getMessages(locale).admin.nav.title, robots: { index: false, follow: false } };
+}
+
+export default async function AdminLayout({ children, params }: LayoutProps<'/[locale]/admin'>) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const user = await requireStaff();
+  const t = getMessages(locale).admin.nav;
+  const links = [
+    { href: `/${locale}/admin`, label: t.dashboard, icon: LayoutDashboard },
+    { href: `/${locale}/admin/visa-rules`, label: t.visaRules, icon: ShieldCheck },
+    { href: `/${locale}/admin/guides`, label: t.guides, icon: BookOpen },
+  ];
+
+  return (
+    <div className="min-h-dvh bg-ink-50 lg:grid lg:grid-cols-[15rem_1fr]">
+      <aside className="border-b border-ink-100 bg-white lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-b-0">
+        <div className="flex items-center justify-between gap-3 px-4 py-4 lg:block lg:px-5 lg:py-6">
+          <Link
+            href={`/${locale}/admin`}
+            className="flex items-center gap-2 font-bold tracking-tight"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icon.svg" alt="" width={28} height={28} className="size-7" />
+            <span>{t.title}</span>
+          </Link>
+          <p className="truncate text-xs text-ink-500 lg:mt-1">{user.email ?? user.phone}</p>
+        </div>
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3">
+          {links.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-50"
+            >
+              <Icon className="size-4 text-ink-400" aria-hidden />
+              {label}
+            </Link>
+          ))}
+          <Link
+            href={`/${locale}`}
+            className="flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink-500 hover:bg-ink-50 lg:mt-4"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            {t.backToSite}
+          </Link>
+        </nav>
+      </aside>
+      <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
+        {children}
+      </main>
+    </div>
+  );
+}

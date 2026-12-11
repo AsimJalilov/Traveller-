@@ -126,5 +126,117 @@
     "deleteConfirmLabel": "Təsdiq üçün {word} yazın",
     "deleteButton": "Hesabımı birdəfəlik sil",
     "deleteError": "Təsdiq sözü düzgün deyil."
+  },
+  "admin": {
+    "nav": {
+      "title": "Admin panel",
+      "dashboard": "Ümumi baxış",
+      "visaRules": "Viza qaydaları",
+      "guides": "Ölkə bələdçiləri",
+      "backToSite": "Sayta qayıt",
+      "open": "Admin panel"
+    },
+    "dashboard": {
+      "title": "Ümumi baxış",
+      "rules": "Viza qaydası",
+      "staleRules": "Yoxlanılmalı qayda",
+      "guides": "Ölkə bələdçisi",
+      "staleGuides": "Yoxlanılmalı bələdçi",
+      "users": "İstifadəçi",
+      "needsAttention": "Diqqət tələb edir",
+      "needsAttentionText": "30 gündən çox yoxlanılmayan qeydlər istifadəçilərə xəbərdarlıqla göstərilir. Rəsmi mənbəni yoxlayıb təsdiqləyin.",
+      "allGood": "Hər şey qaydasındadır — bütün qeydlər son 30 gündə yoxlanılıb.",
+      "reviewNow": "İndi yoxla"
+    },
+    "table": {
+      "destination": "İstiqamət",
+      "passport": "Pasport",
+      "type": "Növ",
+      "maxStay": "Maks. qalma",
+      "verified": "Yoxlanılıb",
+      "by": "Kim",
+      "actions": "Əməliyyatlar",
+      "edit": "Redaktə",
+      "markVerified": "Təsdiqlə",
+      "markVerifiedHint": "Rəsmi mənbəni yoxladım, dəyişiklik yoxdur",
+      "delete": "Sil",
+      "confirmDelete": "Silinsin? Bu əməliyyat geri qaytarılmır.",
+      "empty": "Heç nə tapılmadı.",
+      "page": "Səhifə {page} / {pages}",
+      "prev": "Əvvəlki",
+      "next": "Növbəti",
+      "total": {
+        "one": "{count} qeyd",
+        "other": "{count} qeyd"
+      },
+      "country": "Ölkə",
+      "budget": "Gündəlik büdcə",
+      "source": "Mənbə"
+    },
+    "filters": {
+      "search": "Ölkə adı və ya kodu",
+      "allPassports": "Bütün pasportlar",
+      "allTypes": "Bütün növlər",
+      "staleOnly": "Yalnız yoxlanılmalı olanlar",
+      "apply": "Tətbiq et",
+      "reset": "Sıfırla"
+    },
+    "status": {
+      "fresh": "Aktual",
+      "stale": "Yoxlanılmalıdır"
+    },
+    "form": {
+      "newRule": "Yeni viza qaydası",
+      "editRule": "Viza qaydasını redaktə et",
+      "newGuide": "Yeni ölkə bələdçisi",
+      "editGuide": "Bələdçini redaktə et",
+      "passport": "Pasport ölkəsi",
+      "destination": "İstiqamət ölkəsi",
+      "type": "Viza növü",
+      "maxStayDays": "Maksimum qalma (gün)",
+      "maxStayHint": "Bilinmirsə boş saxlayın",
+      "notes": "Qeydlər",
+      "evisaUrl": "E-viza linki (rəsmi)",
+      "sourceUrl": "Rəsmi mənbə linki",
+      "sourceHint": "Yalnız rəsmi https mənbə: XİN, səfirlik, dövlət portalı",
+      "lastVerifiedAt": "Son yoxlama tarixi",
+      "verifiedBy": "Yoxlayan",
+      "save": "Yadda saxla",
+      "cancel": "Ləğv et",
+      "select": "Seçin…",
+      "country": "Ölkə",
+      "currency": "Valyuta (ISO kodu)",
+      "avgDailyBudget": "Orta gündəlik büdcə (USD)",
+      "safety": "Təhlükəsizlik (1–5)",
+      "language": "Dil",
+      "plugType": "Rozetka tipi",
+      "plugHint": "məs. C, F",
+      "tips": "Məsləhətlər — {language}",
+      "tipsHint": "Hər sətir bir məsləhət"
+    },
+    "toast": {
+      "saved": "Yadda saxlanıldı",
+      "created": "Yaradıldı",
+      "deleted": "Silindi",
+      "verified": "Bu gün yoxlanılmış kimi qeyd edildi"
+    },
+    "errors": {
+      "sourceUrl": "Düzgün rəsmi https linki daxil edin.",
+      "url": "Düzgün https linki daxil edin.",
+      "date": "Tarixi seçin.",
+      "futureDate": "Tarix gələcəkdə ola bilməz.",
+      "verifiedBy": "Yoxlayanın adını yazın.",
+      "maxStayDays": "Müsbət tam ədəd olmalıdır.",
+      "sameCountry": "Pasport və istiqamət eyni ola bilməz.",
+      "country": "Ölkəni seçin.",
+      "currency": "3 hərfli valyuta kodu (məs. GEL).",
+      "avgDailyBudget": "1 ilə 10000 arasında tam ədəd.",
+      "safety": "1 ilə 5 arasında.",
+      "plugType": "Hərflər A–O, vergüllə ayrılmış.",
+      "language": "Dili yazın.",
+      "invalid": "Yanlış dəyər.",
+      "duplicate": "Bu pasport və istiqamət üçün qayda artıq mövcuddur.",
+      "form": "Xanaları yoxlayın."
+    }
   }
 }

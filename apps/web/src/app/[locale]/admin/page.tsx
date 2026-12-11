@@ -1,0 +1,84 @@
+import Link from 'next/link';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { adminRepo, getPrisma } from '@travelapp/db';
+import { formatNumber, getMessages, type Locale } from '@travelapp/i18n';
+import { PageTitle } from '@/components/admin/ui';
+
+export const dynamic = 'force-dynamic';
+
+export default async function AdminDashboard({ params }: PageProps<'/[locale]/admin'>) {
+  const locale = (await params).locale as Locale;
+  const t = getMessages(locale).admin;
+  const s = await adminRepo.adminStats(getPrisma());
+  const cards = [
+    { label: t.dashboard.rules, value: s.rules, href: `/${locale}/admin/visa-rules` },
+    {
+      label: t.dashboard.staleRules,
+      value: s.staleRules,
+      href: `/${locale}/admin/visa-rules?stale=1`,
+      warn: s.staleRules > 0,
+    },
+    { label: t.dashboard.guides, value: s.guides, href: `/${locale}/admin/guides` },
+    {
+      label: t.dashboard.staleGuides,
+      value: s.staleGuides,
+      href: `/${locale}/admin/guides`,
+      warn: s.staleGuides > 0,
+    },
+    { label: t.dashboard.users, value: s.users },
+  ];
+  const anyStale = s.staleRules + s.staleGuides > 0;
+
+  return (
+    <>
+      <PageTitle title={t.dashboard.title} />
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        {cards.map((c) => {
+          const body = (
+            <>
+              <span
+                className={`text-3xl font-extrabold tracking-tight ${c.warn ? 'text-amber-600' : ''}`}
+              >
+                {formatNumber(locale, c.value)}
+              </span>
+              <span className="mt-1 block text-sm text-ink-500">{c.label}</span>
+            </>
+          );
+          const cls = `block rounded-2xl bg-white p-5 shadow-soft ring-1 ${c.warn ? 'ring-amber-200' : 'ring-ink-100'}`;
+          return (
+            <li key={c.label}>
+              {c.href ? (
+                <Link href={c.href} className={`${cls} transition hover:shadow-lift`}>
+                  {body}
+                </Link>
+              ) : (
+                <div className={cls}>{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {anyStale ? (
+        <section className="mt-6 flex flex-col gap-4 rounded-2xl bg-amber-50 p-6 ring-1 ring-amber-200 sm:flex-row sm:items-center">
+          <AlertTriangle className="size-8 shrink-0 text-amber-600" aria-hidden />
+          <div className="flex-1">
+            <h2 className="font-semibold text-amber-900">{t.dashboard.needsAttention}</h2>
+            <p className="mt-1 text-sm text-amber-800">{t.dashboard.needsAttentionText}</p>
+          </div>
+          <Link
+            href={`/${locale}/admin/visa-rules?stale=1`}
+            className="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700"
+          >
+            {t.dashboard.reviewNow}
+          </Link>
+        </section>
+      ) : (
+        <p className="mt-6 flex items-center gap-3 rounded-2xl bg-emerald-50 p-6 text-sm text-emerald-800 ring-1 ring-emerald-200">
+          <CheckCircle2 className="size-6 text-emerald-600" aria-hidden />
+          {t.dashboard.allGood}
+        </p>
+      )}
+    </>
+  );
+}

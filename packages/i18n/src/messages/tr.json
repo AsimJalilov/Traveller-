@@ -126,5 +126,117 @@
     "deleteConfirmLabel": "Onaylamak için {word} yazın",
     "deleteButton": "Hesabımı kalıcı olarak sil",
     "deleteError": "Onay kelimesi doğru değil."
+  },
+  "admin": {
+    "nav": {
+      "title": "Yönetim paneli",
+      "dashboard": "Genel bakış",
+      "visaRules": "Vize kuralları",
+      "guides": "Ülke rehberleri",
+      "backToSite": "Siteye dön",
+      "open": "Yönetim paneli"
+    },
+    "dashboard": {
+      "title": "Genel bakış",
+      "rules": "Vize kuralı",
+      "staleRules": "İncelenecek kural",
+      "guides": "Ülke rehberi",
+      "staleGuides": "İncelenecek rehber",
+      "users": "Kullanıcı",
+      "needsAttention": "İlgi gerektiriyor",
+      "needsAttentionText": "30 günden uzun süredir doğrulanmayan kayıtlar kullanıcılara uyarıyla gösterilir. Resmi kaynağı kontrol edip onaylayın.",
+      "allGood": "Her şey yolunda — tüm kayıtlar son 30 günde doğrulandı.",
+      "reviewNow": "Şimdi incele"
+    },
+    "table": {
+      "destination": "Rota",
+      "passport": "Pasaport",
+      "type": "Tür",
+      "maxStay": "Maks. kalış",
+      "verified": "Doğrulandı",
+      "by": "Kim",
+      "actions": "İşlemler",
+      "edit": "Düzenle",
+      "markVerified": "Onayla",
+      "markVerifiedHint": "Resmi kaynağı kontrol ettim, değişiklik yok",
+      "delete": "Sil",
+      "confirmDelete": "Silinsin mi? Bu işlem geri alınamaz.",
+      "empty": "Hiçbir şey bulunamadı.",
+      "page": "Sayfa {page} / {pages}",
+      "prev": "Önceki",
+      "next": "Sonraki",
+      "total": {
+        "one": "{count} kayıt",
+        "other": "{count} kayıt"
+      },
+      "country": "Ülke",
+      "budget": "Günlük bütçe",
+      "source": "Kaynak"
+    },
+    "filters": {
+      "search": "Ülke adı veya kodu",
+      "allPassports": "Tüm pasaportlar",
+      "allTypes": "Tüm türler",
+      "staleOnly": "Yalnızca incelenecekler",
+      "apply": "Uygula",
+      "reset": "Sıfırla"
+    },
+    "status": {
+      "fresh": "Güncel",
+      "stale": "İncelenmeli"
+    },
+    "form": {
+      "newRule": "Yeni vize kuralı",
+      "editRule": "Vize kuralını düzenle",
+      "newGuide": "Yeni ülke rehberi",
+      "editGuide": "Rehberi düzenle",
+      "passport": "Pasaport ülkesi",
+      "destination": "Gidilecek ülke",
+      "type": "Vize türü",
+      "maxStayDays": "Maksimum kalış (gün)",
+      "maxStayHint": "Bilinmiyorsa boş bırakın",
+      "notes": "Notlar",
+      "evisaUrl": "E-vize linki (resmi)",
+      "sourceUrl": "Resmi kaynak linki",
+      "sourceHint": "Yalnızca resmi https kaynaklar: Dışişleri, büyükelçilik, devlet portalı",
+      "lastVerifiedAt": "Son doğrulama tarihi",
+      "verifiedBy": "Doğrulayan",
+      "save": "Kaydet",
+      "cancel": "İptal",
+      "select": "Seçin…",
+      "country": "Ülke",
+      "currency": "Para birimi (ISO kodu)",
+      "avgDailyBudget": "Ortalama günlük bütçe (USD)",
+      "safety": "Güvenlik (1–5)",
+      "language": "Dil",
+      "plugType": "Priz tipi",
+      "plugHint": "örn. C, F",
+      "tips": "İpuçları — {language}",
+      "tipsHint": "Her satıra bir ipucu"
+    },
+    "toast": {
+      "saved": "Kaydedildi",
+      "created": "Oluşturuldu",
+      "deleted": "Silindi",
+      "verified": "Bugün doğrulanmış olarak işaretlendi"
+    },
+    "errors": {
+      "sourceUrl": "Geçerli bir resmi https linki girin.",
+      "url": "Geçerli bir https linki girin.",
+      "date": "Bir tarih seçin.",
+      "futureDate": "Tarih gelecekte olamaz.",
+      "verifiedBy": "Doğrulayan kişiyi yazın.",
+      "maxStayDays": "Pozitif tam sayı olmalı.",
+      "sameCountry": "Pasaport ve rota aynı olamaz.",
+      "country": "Bir ülke seçin.",
+      "currency": "3 harfli para birimi kodu (örn. GEL).",
+      "avgDailyBudget": "1 ile 10000 arasında tam sayı.",
+      "safety": "1 ile 5 arasında.",
+      "plugType": "A–O harfleri, virgülle ayrılmış.",
+      "language": "Dili yazın.",
+      "invalid": "Geçersiz değer.",
+      "duplicate": "Bu pasaport ve rota için kural zaten var.",
+      "form": "Alanları kontrol edin."
+    }
   }
 }

@@ -1,2 +1,7 @@
+import path from 'node:path';
+import { config } from 'dotenv';
 import { defineConfig } from 'vitest/config';
-export default defineConfig({ test: { include: ['test/**/*.test.ts'] } });
+
+config({ path: path.resolve(import.meta.dirname, '../../.env'), quiet: true });
+
+export default defineConfig({ test: { include: ['test/**/*.test.ts'], fileParallelism: false } });

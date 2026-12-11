@@ -2,7 +2,9 @@ import 'server-only';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { isAdminEmail } from '@travelapp/core';
 import { getPrisma, Prisma } from '@travelapp/db';
+import { notFound } from 'next/navigation';
 import { getAuthMode } from './config';
 import { DEV_SESSION_COOKIE, verifyDevSessionToken } from './dev-session';
 import { createSupabaseServerClient } from './supabase-server';
@@ -29,8 +31,31 @@ const userInclude = { passports: { where: { isPrimary: true }, take: 1 } } as co
 
 export type AppUser = Prisma.UserGetPayload<{ include: typeof userInclude }>;
 
-/** The signed-in user's app record, created on first visit. */
+/** The signed-in user's app record, created on first visit. Emails in ADMIN_EMAILS are promoted to ADMIN. */
 export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
+  const user = await loadOrCreateUser();
+  if (user && user.role === 'USER' && isAdminEmail(user.email)) {
+    return getPrisma().user.update({
+      where: { id: user.id },
+      data: { role: 'ADMIN' },
+      include: userInclude,
+    });
+  }
+  return user;
+});
+
+export function isStaff(user: Pick<AppUser, 'role'> | null): boolean {
+  return user?.role === 'ADMIN' || user?.role === 'EDITOR';
+}
+
+/** Admin pages: anyone who is not staff gets a 404 (the panel's existence is not advertised). */
+export async function requireStaff(): Promise<AppUser> {
+  const user = await getCurrentUser();
+  if (!user || !isStaff(user)) notFound();
+  return user;
+}
+
+async function loadOrCreateUser(): Promise<AppUser | null> {
   const identity = await getIdentity();
   if (!identity) return null;
   const prisma = getPrisma();
@@ -72,7 +97,7 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
     }
     throw error;
   }
-});
+}
 
 export async function requireUser(locale: string): Promise<AppUser> {
   const user = await getCurrentUser();

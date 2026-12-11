@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { submitKeepingValues } from '@/lib/use-submit-keep-values';
 import { Check, Loader2, Plane, ShieldCheck } from 'lucide-react';
 import { DELETE_CONFIRMATION_WORD } from '@travelapp/core';
 import { LOCALES, LOCALE_LABELS, format, type Locale, type Messages } from '@travelapp/i18n';
@@ -29,7 +30,7 @@ export function ProfileForm({
   const invalid = (f: string) => state.status === 'error' && state.fields.includes(f as never);
 
   return (
-    <form action={action} className="space-y-6">
+    <form action={action} onSubmit={submitKeepingValues(action)} className="space-y-6">
       <input type="hidden" name="currentLocale" value={locale} />
 
       <fieldset>

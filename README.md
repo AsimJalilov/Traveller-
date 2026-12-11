@@ -62,6 +62,15 @@ Supabase dashboard checklist:
 
 Profile (`/[locale]/profile`): passport country (country code only, never a number), home airport (IATA), name, UI language, delete account.
 
+## Admin panel
+
+`/[locale]/admin` — visa rules and country guides (create, edit, delete, "confirm verified today").
+
+- **Access:** set `ADMIN_EMAILS=you@example.com,other@example.com`. Those users become `ADMIN` on their next sign-in. Everyone else gets a 404. Every server action re-checks the role.
+- Removing an email from `ADMIN_EMAILS` does **not** demote an existing admin — change `User.role` in the DB (`pnpm --filter @travelapp/db db:studio`).
+- Every record requires an official `https` source URL, a verification date (not in the future) and "verified by".
+- Records older than 30 days are highlighted and listed first; the dashboard shows how many need review.
+
 ## Architecture
 
 ```mermaid

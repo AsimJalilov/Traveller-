@@ -1,0 +1,131 @@
+import { z } from 'zod';
+import { VISA_TYPES } from '../visa/types';
+import { isValidSourceUrl } from '../visa/source';
+
+/** Comma/space separated list from env → normalized set of emails. */
+export function parseAdminEmails(value: string | undefined): Set<string> {
+  return new Set(
+    (value ?? '')
+      .split(/[\s,;]+/)
+      .map((e) => e.trim().toLowerCase())
+      .filter((e) => e.includes('@')),
+  );
+}
+
+export function isAdminEmail(
+  email: string | null | undefined,
+  env = process.env.ADMIN_EMAILS,
+): boolean {
+  return !!email && parseAdminEmails(env).has(email.toLowerCase());
+}
+
+const countryCode = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z]{2}$/, 'country');
+
+const sourceUrl = z.string().trim().refine(isValidSourceUrl, 'sourceUrl');
+
+const optionalUrl = z
+  .string()
+  .trim()
+  .transform((v) => (v === '' ? null : v))
+  .nullable()
+  .refine((v) => v === null || isValidSourceUrl(v), 'url');
+
+/** HTML date input (YYYY-MM-DD) → Date at UTC midnight. Not in the future (1 day tolerance for timezones). */
+const verifiedDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'date')
+  .transform((v) => new Date(`${v}T00:00:00Z`))
+  .refine((d) => !Number.isNaN(d.getTime()), 'date')
+  .refine((d) => d.getTime() <= Date.now() + 86_400_000, 'futureDate');
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((v) => (v === '' ? null : v))
+    .nullable();
+
+export const visaRuleInputSchema = z
+  .object({
+    passportCountryCode: countryCode,
+    destinationCode: countryCode,
+    type: z.enum(VISA_TYPES),
+    maxStayDays: z
+      .string()
+      .trim()
+      .transform((v) => (v === '' ? null : Number(v)))
+      .refine((v) => v === null || (Number.isInteger(v) && v > 0 && v <= 3650), 'maxStayDays'),
+    notes: optionalText(2000),
+    evisaUrl: optionalUrl,
+    sourceUrl,
+    lastVerifiedAt: verifiedDate,
+    verifiedBy: z.string().trim().min(2, 'verifiedBy').max(120),
+  })
+  .refine((v) => v.passportCountryCode !== v.destinationCode, {
+    message: 'sameCountry',
+    path: ['destinationCode'],
+  });
+
+export type VisaRuleInput = z.output<typeof visaRuleInputSchema>;
+
+const tipsText = z
+  .string()
+  .max(4000)
+  .transform((v) =>
+    v
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean),
+  );
+
+export const countryGuideInputSchema = z.object({
+  countryCode,
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, 'currency'),
+  avgDailyBudget: z.coerce
+    .number()
+    .int('avgDailyBudget')
+    .min(1, 'avgDailyBudget')
+    .max(10_000, 'avgDailyBudget'),
+  safety: z.coerce.number().int().min(1, 'safety').max(5, 'safety'),
+  language: z.string().trim().min(2, 'language').max(80),
+  plugType: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-O](\s*,\s*[A-O])*$/, 'plugType'),
+  tipsAz: tipsText,
+  tipsEn: tipsText,
+  tipsRu: tipsText,
+  tipsTr: tipsText,
+  sourceUrl,
+  lastVerifiedAt: verifiedDate,
+  verifiedBy: z.string().trim().min(2, 'verifiedBy').max(120),
+});
+
+export type CountryGuideInput = z.output<typeof countryGuideInputSchema>;
+
+export type FieldErrors = Record<string, string>;
+
+/** Parse FormData-like input; on failure return { field: errorCode } for the form to translate. */
+export function parseForm<S extends z.ZodType>(
+  schema: S,
+  raw: Record<string, unknown>,
+): { ok: true; data: z.output<S> } | { ok: false; errors: FieldErrors } {
+  const result = schema.safeParse(raw);
+  if (result.success) return { ok: true, data: result.data };
+  const errors: FieldErrors = {};
+  for (const issue of result.error.issues) {
+    const field = String(issue.path[0] ?? '_form');
+    errors[field] ??= issue.message && !issue.message.includes(' ') ? issue.message : 'invalid';
+  }
+  return { ok: false, errors };
+}

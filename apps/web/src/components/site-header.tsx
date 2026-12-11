@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { LogOut, UserRound } from 'lucide-react';
+import { LayoutDashboard, LogOut, UserRound } from 'lucide-react';
 import type { Locale, Messages } from '@travelapp/i18n';
-import type { AppUser } from '@/lib/auth/session';
+import { isStaff, type AppUser } from '@/lib/auth/session';
 import { LocaleSwitcher } from './locale-switcher';
 
 export function SiteHeader({
@@ -64,6 +64,14 @@ export function SiteHeader({
                 >
                   <UserRound className="size-4" aria-hidden /> {t.nav.profile}
                 </Link>
+                {isStaff(user) && (
+                  <Link
+                    href={`/${locale}/admin`}
+                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50"
+                  >
+                    <LayoutDashboard className="size-4" aria-hidden /> {t.admin.nav.open}
+                  </Link>
+                )}
                 <form action="/auth/sign-out" method="post">
                   <input type="hidden" name="locale" value={locale} />
                   <button

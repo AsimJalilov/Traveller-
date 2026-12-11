@@ -126,5 +126,117 @@
     "deleteConfirmLabel": "Type {word} to confirm",
     "deleteButton": "Permanently delete my account",
     "deleteError": "The confirmation word is not correct."
+  },
+  "admin": {
+    "nav": {
+      "title": "Admin panel",
+      "dashboard": "Overview",
+      "visaRules": "Visa rules",
+      "guides": "Country guides",
+      "backToSite": "Back to site",
+      "open": "Admin panel"
+    },
+    "dashboard": {
+      "title": "Overview",
+      "rules": "Visa rules",
+      "staleRules": "Rules to review",
+      "guides": "Country guides",
+      "staleGuides": "Guides to review",
+      "users": "Users",
+      "needsAttention": "Needs attention",
+      "needsAttentionText": "Records not verified for more than 30 days are shown to users with a warning. Check the official source and confirm.",
+      "allGood": "All good — every record was verified in the last 30 days.",
+      "reviewNow": "Review now"
+    },
+    "table": {
+      "destination": "Destination",
+      "passport": "Passport",
+      "type": "Type",
+      "maxStay": "Max stay",
+      "verified": "Verified",
+      "by": "By",
+      "actions": "Actions",
+      "edit": "Edit",
+      "markVerified": "Confirm",
+      "markVerifiedHint": "I checked the official source, nothing changed",
+      "delete": "Delete",
+      "confirmDelete": "Delete? This cannot be undone.",
+      "empty": "Nothing found.",
+      "page": "Page {page} of {pages}",
+      "prev": "Previous",
+      "next": "Next",
+      "total": {
+        "one": "{count} record",
+        "other": "{count} records"
+      },
+      "country": "Country",
+      "budget": "Daily budget",
+      "source": "Source"
+    },
+    "filters": {
+      "search": "Country name or code",
+      "allPassports": "All passports",
+      "allTypes": "All types",
+      "staleOnly": "Needs review only",
+      "apply": "Apply",
+      "reset": "Reset"
+    },
+    "status": {
+      "fresh": "Up to date",
+      "stale": "Needs review"
+    },
+    "form": {
+      "newRule": "New visa rule",
+      "editRule": "Edit visa rule",
+      "newGuide": "New country guide",
+      "editGuide": "Edit country guide",
+      "passport": "Passport country",
+      "destination": "Destination country",
+      "type": "Visa type",
+      "maxStayDays": "Max stay (days)",
+      "maxStayHint": "Leave empty if unknown",
+      "notes": "Notes",
+      "evisaUrl": "eVisa link (official)",
+      "sourceUrl": "Official source link",
+      "sourceHint": "Official https sources only: MFA, embassy, government portal",
+      "lastVerifiedAt": "Last verified on",
+      "verifiedBy": "Verified by",
+      "save": "Save",
+      "cancel": "Cancel",
+      "select": "Select…",
+      "country": "Country",
+      "currency": "Currency (ISO code)",
+      "avgDailyBudget": "Average daily budget (USD)",
+      "safety": "Safety (1–5)",
+      "language": "Language",
+      "plugType": "Plug type",
+      "plugHint": "e.g. C, F",
+      "tips": "Tips — {language}",
+      "tipsHint": "One tip per line"
+    },
+    "toast": {
+      "saved": "Saved",
+      "created": "Created",
+      "deleted": "Deleted",
+      "verified": "Marked as verified today"
+    },
+    "errors": {
+      "sourceUrl": "Enter a valid official https link.",
+      "url": "Enter a valid https link.",
+      "date": "Pick a date.",
+      "futureDate": "The date cannot be in the future.",
+      "verifiedBy": "Enter who verified it.",
+      "maxStayDays": "Must be a positive whole number.",
+      "sameCountry": "Passport and destination cannot be the same.",
+      "country": "Select a country.",
+      "currency": "3-letter currency code (e.g. GEL).",
+      "avgDailyBudget": "Whole number between 1 and 10000.",
+      "safety": "Between 1 and 5.",
+      "plugType": "Letters A–O, comma separated.",
+      "language": "Enter the language.",
+      "invalid": "Invalid value.",
+      "duplicate": "A rule for this passport and destination already exists.",
+      "form": "Please check the fields."
+    }
   }
 }
