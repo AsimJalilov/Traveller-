@@ -1,16 +1,17 @@
 import type { MetadataRoute } from 'next';
 import { LOCALES } from '@travelapp/i18n';
+import { listIndexableCountrySlugs } from '@/lib/country';
 import { siteUrl } from '@/lib/seo';
 
-/** Public, indexable pages only. Country pages are added in Phase 2. */
-const PUBLIC_PATHS = [''];
+export const dynamic = 'force-dynamic';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  return PUBLIC_PATHS.flatMap((path) =>
+  const paths = ['', ...(await listIndexableCountrySlugs()).map((slug) => `/country/${slug}`)];
+  return paths.flatMap((path) =>
     LOCALES.map((locale) => ({
       url: `${base}/${locale}${path}`,
-      changeFrequency: 'daily' as const,
+      changeFrequency: path ? ('weekly' as const) : ('daily' as const),
       alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `${base}/${l}${path}`])) },
     })),
   );

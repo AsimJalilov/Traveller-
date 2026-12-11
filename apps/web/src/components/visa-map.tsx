@@ -2,7 +2,17 @@
 
 import { useState } from 'react';
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps';
-import { AlertTriangle, CalendarDays, ExternalLink, Minus, Plus, RotateCcw, X } from 'lucide-react';
+import Link from 'next/link';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CalendarDays,
+  ExternalLink,
+  Minus,
+  Plus,
+  RotateCcw,
+  X,
+} from 'lucide-react';
 import { worldCountries } from '@/lib/geo/world';
 import { VISA_FILL } from '@/lib/visa-colors';
 import type { VisaType } from '@travelapp/core';
@@ -21,6 +31,7 @@ export interface MapCountry {
   stale: boolean;
   sourceUrl: string;
   sourceLabel: string;
+  href: string;
 }
 
 const NO_DATA = '#dfe5ee';
@@ -33,12 +44,14 @@ export function VisaMap({
   homeName,
   t,
   visaTypes,
+  detailsLabel,
 }: {
   countries: Record<string, MapCountry>;
   homeId: string | null;
   homeName: string;
   t: Messages['map'];
   visaTypes: Messages['visaType'];
+  detailsLabel: string;
 }) {
   const [selected, setSelected] = useState<MapCountry | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -181,6 +194,12 @@ export function VisaMap({
               {selected.stale && <AlertTriangle className="size-3.5" aria-hidden />}
               {selected.freshnessLabel}
             </span>
+            <Link
+              href={selected.href}
+              className="mr-3 ml-auto inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-white hover:bg-brand-700"
+            >
+              {detailsLabel} <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
             <a
               href={selected.sourceUrl}
               target="_blank"

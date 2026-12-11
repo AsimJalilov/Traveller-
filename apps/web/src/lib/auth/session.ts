@@ -104,3 +104,9 @@ export async function requireUser(locale: string): Promise<AppUser> {
   if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/profile`)}`);
   return user;
 }
+
+/** Passport used to personalize public pages: the user's, or Azerbaijan for visitors. */
+export async function getViewerPassport(): Promise<string> {
+  const user = await getCurrentUser().catch(() => null);
+  return user?.passports[0]?.countryCode ?? 'AZ';
+}

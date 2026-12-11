@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { AlertTriangle, CalendarDays, ExternalLink } from 'lucide-react';
 import { format, formatDaysAgo, plural, type Locale, type Messages } from '@travelapp/i18n';
 import type { Destination } from '@/lib/visa';
@@ -42,7 +43,7 @@ export function DestinationGrid({
           {items.map((d) => (
             <li
               key={d.code}
-              className="group flex flex-col gap-4 rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 transition hover:-translate-y-0.5 hover:shadow-lift"
+              className="group relative flex flex-col gap-4 rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 transition hover:-translate-y-0.5 hover:shadow-lift"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -53,7 +54,15 @@ export function DestinationGrid({
                     {d.flag}
                   </span>
                   <div>
-                    <h3 className="font-semibold leading-tight">{d.name}</h3>
+                    <h3 className="leading-tight font-semibold">
+                      {/* Stretched link: the whole card opens the country page */}
+                      <Link
+                        href={`/${locale}/country/${d.slug}`}
+                        className="after:absolute after:inset-0 after:rounded-[var(--radius-card)] group-hover:text-brand-700"
+                      >
+                        {d.name}
+                      </Link>
+                    </h3>
                     {d.maxStayDays && (
                       <p className="mt-1 flex items-center gap-1 text-sm text-ink-500">
                         <CalendarDays className="size-3.5" aria-hidden />
@@ -82,7 +91,7 @@ export function DestinationGrid({
                   href={d.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-ink-400 hover:text-brand-600"
+                  className="relative z-10 flex items-center gap-1 text-ink-400 hover:text-brand-600"
                   aria-label={format(t.destinations.sourceLabel, { name: d.name })}
                   title={format(t.destinations.sourceLabel, { name: d.name })}
                 >

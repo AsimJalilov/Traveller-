@@ -36,6 +36,10 @@ Home page (`/[locale]#map`): world map colored by visa type for the user's passp
 
 Map: `react-simple-maps` + Natural Earth `world-atlas` (ISO numeric ids, mapped with `i18n-iso-countries`).
 
+## Country pages
+
+`/[locale]/country/[slug]` (e.g. `/az/country/georgia`): visa rule for the viewer's passport (signed-in user's, otherwise AZ), max stay, notes, official eVisa + source links, "last verified" badge (stale → warning banner), and the country guide (daily budget, currency, language, plug, safety, tips in the user's language with en → az fallback). Server-rendered with localized title/description, hreflang and canonical; all countries with data are in `sitemap.xml`. `verifiedBy` is intentionally **not** shown publicly (it usually contains an admin's email).
+
 ## Providers (adapters)
 
 | Interface                            | Implementations                                                                                         | Select with                           |

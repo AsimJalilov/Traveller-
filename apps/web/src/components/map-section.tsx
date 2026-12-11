@@ -44,6 +44,7 @@ export function MapSection({
       stale: d.freshness.status === 'needs_review',
       sourceUrl: d.sourceUrl,
       sourceLabel: format(t.destinations.sourceLabel, { name: d.name }),
+      href: `/${locale}/country/${d.slug}`,
     };
   }
   const passportName = regionName(locale, passport);
@@ -85,6 +86,7 @@ export function MapSection({
           homeName={passportName}
           t={t.map}
           visaTypes={t.visaType}
+          detailsLabel={t.country.details}
         />
       </div>
 

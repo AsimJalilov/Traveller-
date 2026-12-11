@@ -22,7 +22,9 @@ async function main() {
       sourceUrl: SEED_SOURCE_URL,
       lastVerifiedAt: SEED_VERIFIED_AT,
       verifiedBy: SEED_VERIFIED_BY,
-      notes: 'Sample seed record — verify against the official source before publishing.',
+      // Sample data is flagged via its old verification date; notes stay empty (they are shown to users).
+      notes: null,
+      evisaUrl: null,
     };
     await prisma.visaRule.upsert({
       where: {

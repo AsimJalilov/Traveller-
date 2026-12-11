@@ -241,7 +241,7 @@
   },
   "map": {
     "title": "Visa-free map",
-    "subtitle": "The world with a {passport} passport — colors show the entry rule.",
+    "subtitle": "The world for {passport} passport holders — colors show the entry rule.",
     "filterLabel": "Show",
     "filters": {
       "visa_free": "Visa-free only",
@@ -258,5 +258,34 @@
     "close": "Close",
     "listTitle": "List",
     "smallCountries": "Small island countries are not visible on the map — see the list."
+  },
+  "country": {
+    "metaTitle": "{country}: visa & travel guide",
+    "metaDescription": "{country} for {passport} passport holders: {visa}. Length of stay, official links, daily budget and tips.",
+    "breadcrumb": "Countries",
+    "visaTitle": "Entry rules for {passport} passport holders",
+    "noRule": "There is no verified information about this country for {passport} passport holders yet. Please check official sources.",
+    "maxStay": "Maximum stay",
+    "unknown": "Unknown",
+    "notes": "Note",
+    "evisaButton": "Official eVisa website",
+    "sourceButton": "Official source",
+    "lastVerified": "Last verified: {date}",
+    "staleWarning": "This information has not been verified for more than 30 days. Always check the official website before you travel.",
+    "guideTitle": "Travel guide",
+    "dailyBudget": "Daily budget",
+    "perDay": "{amount} / day",
+    "budgetHint": "Budget travel, per person",
+    "currency": "Currency",
+    "safety": "Safety",
+    "safetyValue": "{value} / 5",
+    "language": "Language",
+    "plug": "Plug type",
+    "tips": "Useful tips",
+    "noGuide": "A guide for this country is in the works.",
+    "backToMap": "Back to map",
+    "details": "Details",
+    "yourPassport": "Your passport",
+    "visaType": "Visa type"
   }
 }

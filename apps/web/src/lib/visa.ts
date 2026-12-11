@@ -83,6 +83,15 @@ export const getDestinations = cache(
   },
 );
 
+export const getVisaRule = cache(async (passport: string, destination: string) => {
+  try {
+    return await getProvider().getRule(passport, destination);
+  } catch (error) {
+    console.error('[visa] failed to load rule', error);
+    return null;
+  }
+});
+
 export function filterDestinations(items: Destination[], filter: VisaFilter): Destination[] {
   return items.filter((d) => matchesVisaFilter(d.type, filter));
 }
