@@ -68,7 +68,7 @@ The sign-in page reads `/auth/v1/settings` and **only shows methods enabled in y
 
 | Mode       | When                                                             | Notes                                                         |
 | ---------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
-| `supabase` | `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` set | Real auth. Session cookies refreshed in `src/proxy.ts`.       |
+| `supabase` | `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or legacy `…_ANON_KEY`) set | Real auth. Session cookies refreshed in `src/proxy.ts`.       |
 | `dev`      | No Supabase keys, or `AUTH_PROVIDER=dev`                         | Local-only email login, no email sent. Refused in production. |
 
 Supabase dashboard checklist:

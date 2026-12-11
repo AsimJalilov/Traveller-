@@ -2,7 +2,9 @@ export type AuthMode = 'supabase' | 'dev';
 
 export function getSupabaseEnv(): { url: string; key: string } | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  // Supabase's new name first, legacy name as fallback (literal refs so Next.js inlines them)
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   return url && key ? { url, key } : null;
 }
 
@@ -27,7 +29,7 @@ export function getAuthMode(): AuthMode {
   }
   if (mode === 'supabase' && !getSupabaseEnv()) {
     throw new Error(
-      'AUTH_PROVIDER=supabase but NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY are missing',
+      'AUTH_PROVIDER=supabase but NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY are missing',
     );
   }
   return mode;
