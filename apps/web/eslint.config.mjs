@@ -5,6 +5,16 @@ const config = [
   { ignores: ['.next/**', 'next-env.d.ts', 'node_modules/**'] },
   ...nextVitals,
   ...nextTs,
+  {
+    files: ['src/**/*.tsx'],
+    rules: {
+      // Ground rule: every user-facing string lives in packages/i18n. Brand name and symbols are allowed.
+      'react/jsx-no-literals': [
+        'error',
+        { noStrings: false, ignoreProps: true, allowedStrings: ['TravelApp', '$', '·', '—'] },
+      ],
+    },
+  },
 ];
 
 export default config;

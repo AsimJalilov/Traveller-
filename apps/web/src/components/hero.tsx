@@ -25,7 +25,7 @@ export function Hero({
         <div className="mx-auto max-w-3xl text-center">
           {passport.code === 'AZ' && (
             <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-medium text-ink-700 shadow-soft ring-1 ring-ink-100">
-              <span aria-hidden>🇦🇿</span> {t.hero.badge}
+              <span aria-hidden>{flagEmoji('AZ')}</span> {t.hero.badge}
             </span>
           )}
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">

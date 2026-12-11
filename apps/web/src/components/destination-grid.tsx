@@ -1,9 +1,17 @@
 import { AlertTriangle, CalendarDays, ExternalLink } from 'lucide-react';
-import { format, type Messages } from '@travelapp/i18n';
+import { format, formatDaysAgo, plural, type Locale, type Messages } from '@travelapp/i18n';
 import type { DestinationCard } from '@/lib/destinations';
 import { VisaBadge } from './visa-badge';
 
-export function DestinationGrid({ t, items }: { t: Messages; items: DestinationCard[] | null }) {
+export function DestinationGrid({
+  t,
+  locale,
+  items,
+}: {
+  t: Messages;
+  locale: Locale;
+  items: DestinationCard[] | null;
+}) {
   const allNeedReview =
     !!items?.length && items.every((i) => i.freshness.status === 'needs_review');
 
@@ -47,7 +55,7 @@ export function DestinationGrid({ t, items }: { t: Messages; items: DestinationC
                     {d.maxStayDays && (
                       <p className="mt-1 flex items-center gap-1 text-sm text-ink-500">
                         <CalendarDays className="size-3.5" aria-hidden />
-                        {format(t.destinations.maxStay, { days: d.maxStayDays })}
+                        {plural(locale, t.destinations.maxStay, d.maxStayDays)}
                       </p>
                     )}
                   </div>
@@ -58,7 +66,9 @@ export function DestinationGrid({ t, items }: { t: Messages; items: DestinationC
               <div className="mt-auto flex items-center justify-between border-t border-ink-100 pt-3 text-xs">
                 {d.freshness.status === 'fresh' ? (
                   <span className="text-ink-500">
-                    {format(t.freshness.fresh, { days: d.freshness.ageDays })}
+                    {format(t.freshness.fresh, {
+                      when: formatDaysAgo(locale, d.freshness.ageDays),
+                    })}
                   </span>
                 ) : (
                   <span className="flex items-center gap-1 font-medium text-amber-700">
@@ -71,7 +81,8 @@ export function DestinationGrid({ t, items }: { t: Messages; items: DestinationC
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1 text-ink-400 hover:text-brand-600"
-                  aria-label={`${d.name} — source`}
+                  aria-label={format(t.destinations.sourceLabel, { name: d.name })}
+                  title={format(t.destinations.sourceLabel, { name: d.name })}
                 >
                   <ExternalLink className="size-3.5" aria-hidden />
                 </a>

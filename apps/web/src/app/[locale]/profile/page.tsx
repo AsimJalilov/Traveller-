@@ -1,13 +1,29 @@
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { SUPPORTED_PASSPORTS, flagEmoji } from '@travelapp/core';
 import { getPrisma } from '@travelapp/db';
-import { getMessages, isLocale } from '@travelapp/i18n';
+import { getMessages, isLocale, regionName } from '@travelapp/i18n';
 import { DeleteAccountForm, ProfileForm } from '@/components/profile-form';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { requireUser } from '@/lib/auth/session';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]/profile'>): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = getMessages(locale);
+  return pageMetadata(locale, {
+    title: t.profile.title,
+    description: t.profile.subtitle,
+    path: '/profile',
+    index: false,
+  });
+}
 
 export default async function ProfilePage({
   params,
@@ -21,10 +37,9 @@ export default async function ProfilePage({
 
   const withData = await getPrisma().visaRule.groupBy({ by: ['passportCountryCode'] });
   const hasData = new Set(withData.map((r) => r.passportCountryCode));
-  const names = new Intl.DisplayNames([locale], { type: 'region' });
   const passports = SUPPORTED_PASSPORTS.map((code) => ({
     code,
-    name: names.of(code) ?? code,
+    name: regionName(locale, code),
     flag: flagEmoji(code),
     hasData: hasData.has(code),
   }));
@@ -32,7 +47,7 @@ export default async function ProfilePage({
   return (
     <>
       <SiteHeader locale={locale} t={t} user={user} />
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <main id="main" className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <h1 className="text-3xl font-bold tracking-tight">{t.profile.title}</h1>
         <p className="mt-1.5 text-ink-500">{t.profile.subtitle}</p>
         <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm text-ink-700 ring-1 ring-ink-100">

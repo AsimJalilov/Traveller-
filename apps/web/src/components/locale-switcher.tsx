@@ -1,9 +1,13 @@
-import Link from 'next/link';
-import { Globe } from 'lucide-react';
-import { LOCALES, LOCALE_LABELS, type Locale } from '@travelapp/i18n';
+'use client';
 
-/** Works without JavaScript: a native <details> menu of plain links. */
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Globe } from 'lucide-react';
+import { LOCALES, LOCALE_LABELS, switchLocalePath, type Locale } from '@travelapp/i18n';
+
+/** Keeps the user on the same page when switching language. Works without JS (plain links in <details>). */
 export function LocaleSwitcher({ current, label }: { current: Locale; label: string }) {
+  const pathname = usePathname() ?? `/${current}`;
   return (
     <details className="group relative">
       <summary
@@ -17,13 +21,14 @@ export function LocaleSwitcher({ current, label }: { current: Locale; label: str
         {LOCALES.map((l) => (
           <li key={l}>
             <Link
-              href={`/${l}`}
+              href={switchLocalePath(pathname, l)}
               hrefLang={l}
+              lang={l}
               aria-current={l === current ? 'true' : undefined}
               className="flex items-center justify-between rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50 aria-[current]:bg-brand-50 aria-[current]:font-semibold aria-[current]:text-brand-700"
             >
               {LOCALE_LABELS[l]}
-              <span className="text-xs uppercase text-ink-400">{l}</span>
+              <span className="text-xs text-ink-400 uppercase">{l}</span>
             </Link>
           </li>
         ))}

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getMessages, isLocale } from '@travelapp/i18n';
+import { getMessages, isLocale, regionName } from '@travelapp/i18n';
 import { DestinationGrid } from '@/components/destination-grid';
 import { Features } from '@/components/features';
 import { Hero } from '@/components/hero';
@@ -28,17 +28,17 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   return (
     <>
       <SiteHeader locale={locale} t={t} user={user} />
-      <main>
+      <main id="main">
         <Hero
           t={t}
           stats={stats}
           passport={{
             code: passport,
-            name: new Intl.DisplayNames([locale], { type: 'region' }).of(passport) ?? passport,
+            name: regionName(locale, passport),
           }}
           origin={user?.homeAirport ?? 'GYD'}
         />
-        <DestinationGrid t={t} items={destinations} />
+        <DestinationGrid t={t} locale={locale} items={destinations} />
         <Features t={t} />
       </main>
       <SiteFooter t={t} />

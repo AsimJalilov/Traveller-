@@ -1,0 +1,88 @@
+import { DEFAULT_LOCALE, type Locale } from './locales';
+
+/** Plural forms (CLDR categories). `other` is required; ru uses one/few/many. */
+export interface PluralMessage {
+  zero?: string;
+  one?: string;
+  two?: string;
+  few?: string;
+  many?: string;
+  other: string;
+}
+
+export function isPluralMessage(value: unknown): value is PluralMessage {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as PluralMessage).other === 'string' &&
+    Object.keys(value).every((k) => ['zero', 'one', 'two', 'few', 'many', 'other'].includes(k))
+  );
+}
+
+/** Replace `{name}` placeholders. Unknown placeholders are left as-is so missing vars are visible. */
+export function format(template: string, vars: Record<string, string | number> = {}): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in vars ? String(vars[key]) : match,
+  );
+}
+
+/** Choose the right plural form, then fill `{count}` and other placeholders. */
+export function plural(
+  locale: Locale,
+  message: PluralMessage,
+  count: number,
+  vars: Record<string, string | number> = {},
+): string {
+  const category = new Intl.PluralRules(locale).select(count) as keyof PluralMessage;
+  const template = message[category] ?? message.other;
+  return format(template, { count: formatNumber(locale, count), ...vars });
+}
+
+// az is supported by ICU, but fall back defensively for runtimes with small ICU data.
+function intlLocale(locale: Locale): string[] {
+  return [locale, DEFAULT_LOCALE, 'en'];
+}
+
+export function formatNumber(
+  locale: Locale,
+  value: number,
+  options?: Intl.NumberFormatOptions,
+): string {
+  return new Intl.NumberFormat(intlLocale(locale), options).format(value);
+}
+
+/** Money is stored in minor units (cents). */
+export function formatMoney(locale: Locale, amountCents: number, currency: string): string {
+  const value = amountCents / 100;
+  return new Intl.NumberFormat(intlLocale(locale), {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
+  }).format(value);
+}
+
+export function formatDate(
+  locale: Locale,
+  date: Date,
+  options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' },
+): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), { timeZone: 'UTC', ...options }).format(date);
+}
+
+/** "today", "yesterday", "3 days ago" — in the user's language. */
+export function formatDaysAgo(locale: Locale, days: number): string {
+  return new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' }).format(
+    -Math.abs(days),
+    'day',
+  );
+}
+
+export function regionName(locale: Locale, countryCode: string): string {
+  try {
+    return (
+      new Intl.DisplayNames(intlLocale(locale), { type: 'region' }).of(countryCode) ?? countryCode
+    );
+  } catch {
+    return countryCode;
+  }
+}

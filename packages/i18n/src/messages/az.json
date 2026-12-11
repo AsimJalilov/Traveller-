@@ -11,7 +11,8 @@
     "signIn": "Daxil ol",
     "language": "Dil",
     "profile": "Profilim",
-    "signOut": "Çıxış"
+    "signOut": "Çıxış",
+    "skipToContent": "Əsas məzmuna keç"
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -60,7 +61,7 @@
     "visa_required": "Viza tələb olunur"
   },
   "freshness": {
-    "fresh": "{days} gün əvvəl yoxlanılıb",
+    "fresh": "{when} yoxlanılıb",
     "needsReview": "Məlumat yenilənməlidir — rəsmi saytı yoxlayın"
   },
   "footer": {
@@ -70,11 +71,15 @@
   "destinations": {
     "title": "Pasportunla gedə biləcəyin yerlər",
     "subtitle": "Vizasız və gəlişdə viza ilə gedilən istiqamətlər",
-    "maxStay": "{days} günə qədər",
+    "maxStay": {
+      "one": "{count} günə qədər",
+      "other": "{count} günə qədər"
+    },
     "empty": "Hələ məlumat yoxdur.",
     "error": "Məlumatı yükləmək alınmadı. Bir az sonra yenidən cəhd edin.",
     "sampleNotice": "Nümunə məlumatdır — admin tərəfindən yoxlanılmayıb.",
-    "filterAll": "Hamısı"
+    "filterAll": "Hamısı",
+    "sourceLabel": "{name}: rəsmi mənbə"
   },
   "auth": {
     "title": "Xoş gəldin!",

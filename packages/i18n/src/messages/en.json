@@ -11,7 +11,8 @@
     "signIn": "Sign in",
     "language": "Language",
     "profile": "My profile",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "skipToContent": "Skip to main content"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -60,7 +61,7 @@
     "visa_required": "Visa required"
   },
   "freshness": {
-    "fresh": "Verified {days} days ago",
+    "fresh": "Verified {when}",
     "needsReview": "Needs review — check the official site"
   },
   "footer": {
@@ -70,11 +71,15 @@
   "destinations": {
     "title": "Where your passport can take you",
     "subtitle": "Destinations you can visit visa-free or with a visa on arrival",
-    "maxStay": "Up to {days} days",
+    "maxStay": {
+      "one": "Up to {count} day",
+      "other": "Up to {count} days"
+    },
     "empty": "No data yet.",
     "error": "Could not load data. Please try again in a moment.",
     "sampleNotice": "Sample data — not yet verified by an admin.",
-    "filterAll": "All"
+    "filterAll": "All",
+    "sourceLabel": "{name}: official source"
   },
   "auth": {
     "title": "Welcome!",

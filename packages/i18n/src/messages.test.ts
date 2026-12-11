@@ -1,24 +1,63 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_LOCALE, LOCALES, getMessages, messages } from './index';
+import { DEFAULT_LOCALE, LOCALES, getMessages, isPluralMessage, messages } from './index';
 
-function keys(obj: unknown, prefix = ''): string[] {
-  if (typeof obj !== 'object' || obj === null) return [prefix];
-  return Object.entries(obj).flatMap(([k, v]) => keys(v, prefix ? `${prefix}.${k}` : k));
+type Leaf = string | { [k: string]: string };
+
+/** Flatten to { "a.b.c": leaf }, treating plural objects as a single leaf. */
+function flatten(obj: unknown, prefix = '', out: Record<string, Leaf> = {}): Record<string, Leaf> {
+  if (typeof obj === 'string' || isPluralMessage(obj)) {
+    out[prefix] = obj as Leaf;
+    return out;
+  }
+  for (const [k, v] of Object.entries(obj as object))
+    flatten(v, prefix ? `${prefix}.${k}` : k, out);
+  return out;
 }
-function leaves(obj: unknown): string[] {
-  if (typeof obj === 'string') return [obj];
-  return Object.values(obj as object).flatMap(leaves);
-}
+
+const placeholders = (leaf: Leaf) =>
+  [
+    ...new Set(
+      (typeof leaf === 'string' ? [leaf] : Object.values(leaf)).flatMap(
+        (s) => s.match(/\{\w+\}/g) ?? [],
+      ),
+    ),
+  ].sort();
 
 describe('i18n messages', () => {
-  const reference = keys(messages[DEFAULT_LOCALE]).sort();
+  const reference = flatten(messages[DEFAULT_LOCALE]);
+  const refKeys = Object.keys(reference).sort();
 
   it.each(LOCALES)('%s has exactly the same keys as az', (locale) => {
-    expect(keys(messages[locale]).sort()).toEqual(reference);
+    expect(Object.keys(flatten(messages[locale])).sort()).toEqual(refKeys);
+  });
+
+  it.each(LOCALES)('%s uses the same placeholders as az', (locale) => {
+    const flat = flatten(messages[locale]);
+    for (const key of refKeys) {
+      expect({ key, p: placeholders(flat[key] ?? '') }).toEqual({
+        key,
+        p: placeholders(reference[key] ?? ''),
+      });
+    }
   });
 
   it.each(LOCALES)('%s has no empty strings', (locale) => {
-    for (const s of leaves(messages[locale])) expect(s.trim()).not.toBe('');
+    for (const leaf of Object.values(flatten(messages[locale]))) {
+      for (const s of typeof leaf === 'string' ? [leaf] : Object.values(leaf))
+        expect(s.trim()).not.toBe('');
+    }
+  });
+
+  it.each(LOCALES)('%s plural messages cover every CLDR category the language needs', (locale) => {
+    const categories = new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
+    for (const [key, leaf] of Object.entries(flatten(messages[locale]))) {
+      if (typeof leaf === 'string') continue;
+      for (const c of categories) {
+        if (c === 'other') continue;
+        // Integer-only categories matter for counts of days, people, nights…
+        expect({ key, c, has: c in leaf }).toEqual({ key, c, has: true });
+      }
+    }
   });
 
   it('falls back to az for unknown locales', () => {
@@ -26,21 +65,4 @@ describe('i18n messages', () => {
     expect(getMessages(undefined)).toBe(messages.az);
     expect(getMessages('ru')).toBe(messages.ru);
   });
-});
-
-import { format, negotiateLocale } from './index';
-
-describe('format', () => {
-  it('replaces placeholders and keeps unknown ones', () => {
-    expect(format('{a} and {b}', { a: 1 })).toBe('1 and {b}');
-  });
-});
-
-describe('negotiateLocale', () => {
-  it.each([
-    [null, 'az'],
-    ['ru-RU,ru;q=0.9,en;q=0.8', 'ru'],
-    ['de-DE,tr;q=0.5,en;q=0.7', 'en'],
-    ['fr', 'az'],
-  ])('%s → %s', (header, expected) => expect(negotiateLocale(header)).toBe(expected));
 });

@@ -30,6 +30,19 @@ Useful scripts:
 
 See [`.env.example`](.env.example). Only `DATABASE_URL` and `REDIS_URL` are needed right now; every provider key is optional — empty means the mock provider is used.
 
+## Languages (i18n)
+
+UI languages: **az** (default), en, ru, tr — all strings live in `packages/i18n/src/messages/*.json`.
+
+- URLs are always prefixed: `/az`, `/en/profile` … `/` redirects by the `locale` cookie, then `Accept-Language`.
+- Switching language keeps you on the same page; the choice is remembered.
+- Plurals use CLDR rules (`plural()`), e.g. ru «До 1 дня / До 5 дней». Plural messages are objects: `{ "one": "...", "few": "...", "many": "...", "other": "..." }`.
+- Dates, money, relative days and country names use `Intl` (`formatDate`, `formatMoney`, `formatDaysAgo`, `regionName`).
+- Guards: tests fail if a locale misses a key, a placeholder or a plural form; ESLint (`react/jsx-no-literals`) fails on hard-coded JSX text.
+- SEO: `hreflang` + `x-default` alternates, localized Open Graph, `sitemap.xml`, `robots.txt` (private pages are `noindex`). Set `NEXT_PUBLIC_SITE_URL` in production.
+
+**Adding a string:** add the key to all 4 JSON files → use `t.section.key` in the component → `pnpm test`.
+
 ## Authentication
 
 Passwordless sign-in via Supabase Auth: email magic link, Google and phone OTP.

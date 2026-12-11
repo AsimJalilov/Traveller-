@@ -18,7 +18,17 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  return refreshSupabaseSession(request);
+  const response = await refreshSupabaseSession(request);
+  // Remember the language the user is browsing in, so "/" sends them back to it.
+  const current = pathname.split('/')[1];
+  if (hasLocale && current && request.cookies.get(LOCALE_COOKIE)?.value !== current) {
+    response.cookies.set(LOCALE_COOKIE, current, {
+      path: '/',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 365,
+    });
+  }
+  return response;
 }
 
 /** Keeps the Supabase auth cookies fresh on every navigation (no-op without Supabase). */

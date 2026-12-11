@@ -11,7 +11,8 @@
     "signIn": "Giriş yap",
     "language": "Dil",
     "profile": "Profilim",
-    "signOut": "Çıkış yap"
+    "signOut": "Çıkış yap",
+    "skipToContent": "Ana içeriğe geç"
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -60,7 +61,7 @@
     "visa_required": "Vize gerekli"
   },
   "freshness": {
-    "fresh": "{days} gün önce doğrulandı",
+    "fresh": "{when} doğrulandı",
     "needsReview": "Güncellenmeli — resmi siteyi kontrol edin"
   },
   "footer": {
@@ -70,11 +71,15 @@
   "destinations": {
     "title": "Pasaportunla gidebileceğin yerler",
     "subtitle": "Vizesiz veya kapıda vizeyle gidilebilen rotalar",
-    "maxStay": "{days} güne kadar",
+    "maxStay": {
+      "one": "{count} güne kadar",
+      "other": "{count} güne kadar"
+    },
     "empty": "Henüz veri yok.",
     "error": "Veriler yüklenemedi. Biraz sonra tekrar deneyin.",
     "sampleNotice": "Örnek veri — henüz yönetici tarafından doğrulanmadı.",
-    "filterAll": "Tümü"
+    "filterAll": "Tümü",
+    "sourceLabel": "{name}: resmi kaynak"
   },
   "auth": {
     "title": "Hoş geldin!",
