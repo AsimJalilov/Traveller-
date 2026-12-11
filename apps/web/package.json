@@ -17,17 +17,24 @@
     "@travelapp/core": "workspace:*",
     "@travelapp/db": "workspace:*",
     "@travelapp/i18n": "workspace:*",
+    "i18n-iso-countries": "^7.14.0",
     "lucide-react": "^1.90.0",
     "next": "16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-simple-maps": "^5.0.5",
     "server-only": "^0.0.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/geojson": "^7946.0.16",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "^4.3.5"
   }

@@ -238,5 +238,25 @@
       "duplicate": "A rule for this passport and destination already exists.",
       "form": "Please check the fields."
     }
+  },
+  "map": {
+    "title": "Visa-free map",
+    "subtitle": "The world with a {passport} passport — colors show the entry rule.",
+    "filterLabel": "Show",
+    "filters": {
+      "visa_free": "Visa-free only",
+      "easy": "Visa-free + eVisa",
+      "all": "All"
+    },
+    "legend": "Legend",
+    "noData": "No data",
+    "yourCountry": "Your country",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Reset",
+    "hint": "Tap a country for details.",
+    "close": "Close",
+    "listTitle": "List",
+    "smallCountries": "Small island countries are not visible on the map — see the list."
   }
 }

@@ -1,16 +1,18 @@
 import { AlertTriangle, CalendarDays, ExternalLink } from 'lucide-react';
 import { format, formatDaysAgo, plural, type Locale, type Messages } from '@travelapp/i18n';
-import type { DestinationCard } from '@/lib/destinations';
+import type { Destination } from '@/lib/visa';
 import { VisaBadge } from './visa-badge';
 
 export function DestinationGrid({
   t,
   locale,
   items,
+  subtitle,
 }: {
   t: Messages;
   locale: Locale;
-  items: DestinationCard[] | null;
+  items: Destination[] | null;
+  subtitle: string;
 }) {
   const allNeedReview =
     !!items?.length && items.every((i) => i.freshness.status === 'needs_review');
@@ -20,7 +22,7 @@ export function DestinationGrid({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t.destinations.title}</h2>
-          <p className="mt-1.5 text-ink-500">{t.destinations.subtitle}</p>
+          <p className="mt-1.5 text-ink-500">{subtitle}</p>
         </div>
       </div>
 

@@ -6,7 +6,7 @@ import {
   azPassportRules,
   countries,
   guides,
-} from './seed-data';
+} from '../src/fixtures/seed-data';
 
 const prisma = createPrismaClient();
 

@@ -238,5 +238,25 @@
       "duplicate": "Bu pasport və istiqamət üçün qayda artıq mövcuddur.",
       "form": "Xanaları yoxlayın."
     }
+  },
+  "map": {
+    "title": "Vizasız xəritə",
+    "subtitle": "{passport} pasportu ilə dünya — rənglər giriş qaydasını göstərir.",
+    "filterLabel": "Göstər",
+    "filters": {
+      "visa_free": "Yalnız vizasız",
+      "easy": "Vizasız + e-viza",
+      "all": "Hamısı"
+    },
+    "legend": "İşarələr",
+    "noData": "Məlumat yoxdur",
+    "yourCountry": "Sənin ölkən",
+    "zoomIn": "Yaxınlaşdır",
+    "zoomOut": "Uzaqlaşdır",
+    "reset": "Sıfırla",
+    "hint": "Ətraflı məlumat üçün ölkəyə toxun.",
+    "close": "Bağla",
+    "listTitle": "Siyahı",
+    "smallCountries": "Kiçik ada ölkələri xəritədə görünmür — siyahıya baxın."
   }
 }

@@ -30,6 +30,20 @@ Useful scripts:
 
 See [`.env.example`](.env.example). Only `DATABASE_URL` and `REDIS_URL` are needed right now; every provider key is optional — empty means the mock provider is used.
 
+## Visa-free map
+
+Home page (`/[locale]#map`): world map colored by visa type for the user's passport (default: AZ), with zoom, tap/keyboard selection and a details card. Filters via `?visa=visa_free|easy|all` (plain links — work without JavaScript). The list below the map is the accessible alternative and also covers tiny states missing from the 1:110m map (e.g. Maldives).
+
+Map: `react-simple-maps` + Natural Earth `world-atlas` (ISO numeric ids, mapped with `i18n-iso-countries`).
+
+## Providers (adapters)
+
+| Interface                            | Implementations                                                                                         | Select with                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `VisaDataProvider` (`packages/core`) | `DbVisaDataProvider` (default), `MockVisaDataProvider` (seed fixtures), `SherpaVisaDataProvider` (stub) | `VISA_DATA_PROVIDER=db\|mock\|sherpa` |
+
+All implementations pass the same contract test (`@travelapp/core/testing`).
+
 ## Languages (i18n)
 
 UI languages: **az** (default), en, ru, tr — all strings live in `packages/i18n/src/messages/*.json`.

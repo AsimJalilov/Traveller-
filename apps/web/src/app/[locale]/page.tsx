@@ -6,23 +6,25 @@ import { Hero } from '@/components/hero';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { getCurrentUser } from '@/lib/auth/session';
-import { getEasyDestinations } from '@/lib/destinations';
+import { MapSection } from '@/components/map-section';
+import { filterDestinations, getDestinations, parseVisaFilter } from '@/lib/visa';
 
 export const dynamic = 'force-dynamic';
 
-export default async function HomePage({ params }: PageProps<'/[locale]'>) {
+export default async function HomePage({ params, searchParams }: PageProps<'/[locale]'>) {
   const { locale } = await params;
+  const filter = parseVisaFilter((await searchParams).visa);
   if (!isLocale(locale)) notFound();
   const t = getMessages(locale);
 
   const user = await getCurrentUser();
   const passport = user?.passports[0]?.countryCode ?? 'AZ';
-  const destinations = await getEasyDestinations(passport, locale);
+  const all = await getDestinations(passport, locale);
+  const destinations = all && filterDestinations(all, filter);
   const stats = {
     visaFree:
-      destinations?.filter((d) => d.type === 'visa_free' || d.type === 'visa_on_arrival').length ??
-      0,
-    easy: destinations?.filter((d) => d.type === 'evisa' || d.type === 'eta').length ?? 0,
+      all?.filter((d) => d.type === 'visa_free' || d.type === 'visa_on_arrival').length ?? 0,
+    easy: all?.filter((d) => d.type === 'evisa' || d.type === 'eta').length ?? 0,
   };
 
   return (
@@ -38,7 +40,21 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           }}
           origin={user?.homeAirport ?? 'GYD'}
         />
-        <DestinationGrid t={t} locale={locale} items={destinations} />
+        {all && all.length > 0 && (
+          <MapSection
+            t={t}
+            locale={locale}
+            passport={passport}
+            destinations={all}
+            filter={filter}
+          />
+        )}
+        <DestinationGrid
+          t={t}
+          locale={locale}
+          items={destinations}
+          subtitle={t.map.filters[filter]}
+        />
         <Features t={t} />
       </main>
       <SiteFooter t={t} />

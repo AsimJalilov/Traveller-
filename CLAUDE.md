@@ -87,4 +87,5 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Phase 1.2 — auth (Supabase + local dev mode) + profile (passport, home airport, language, account deletion)
 - [x] Phase 1.3 — i18n: plurals, Intl formatting, locale-preserving switcher, locale cookie, hreflang/sitemap/robots, lint + parity guards
 - [x] Phase 1.4 — admin panel (ADMIN_EMAILS role, visa rule + country guide CRUD, stale-first review, dashboard)
-- [ ] Phase 2 — waiting for OK
+- [x] Phase 2.1/2.2/2.4 — world map + filters, VisaDataProvider (db/mock/sherpa stub) with contract tests
+- [ ] Phase 2.3 — country pages (/[locale]/country/[slug])

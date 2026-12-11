@@ -6,7 +6,7 @@ import {
   azPassportRules,
   countries,
   guides,
-} from '../prisma/seed-data';
+} from '../src/fixtures/seed-data';
 
 const codes = new Set(countries.map((c) => c.code));
 

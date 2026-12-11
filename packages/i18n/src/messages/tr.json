@@ -238,5 +238,25 @@
       "duplicate": "Bu pasaport ve rota için kural zaten var.",
       "form": "Alanları kontrol edin."
     }
+  },
+  "map": {
+    "title": "Vizesiz harita",
+    "subtitle": "{passport} pasaportuyla dünya — renkler giriş kuralını gösterir.",
+    "filterLabel": "Göster",
+    "filters": {
+      "visa_free": "Yalnızca vizesiz",
+      "easy": "Vizesiz + e-vize",
+      "all": "Tümü"
+    },
+    "legend": "Gösterge",
+    "noData": "Veri yok",
+    "yourCountry": "Senin ülken",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "reset": "Sıfırla",
+    "hint": "Ayrıntılar için bir ülkeye dokun.",
+    "close": "Kapat",
+    "listTitle": "Liste",
+    "smallCountries": "Küçük ada ülkeleri haritada görünmez — listeye bakın."
   }
 }
