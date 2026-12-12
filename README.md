@@ -81,6 +81,15 @@ Notifier code is server-only and imported from `@travelapp/core/notify` (it pull
 - **Admin** (`/[locale]/admin/checklists`): create/edit/delete, one-click "Confirm" (verified today), stale-first list, dashboard counters. Texts are entered per language with tabs; Azerbaijani is required, empty languages fall back to English, then Azerbaijani. Items can be added, reordered and removed; edited items keep their id, so users' ticks survive rewording and reordering.
 - Seed: sample checklists for Germany, Italy (Schengen C) and the UK for the Azerbaijani passport — **unverified sample data**, flagged as needing review until an admin checks them.
 
+### Reminders & free-slot reports
+
+TravelApp **never checks VFS/TLS/BLS or consulate sites itself**. Two features help users catch appointments instead:
+
+- **Reminders** (`/[locale]/reminders`, also "Set a reminder" on each checklist): the user picks a destination, days of the week, a time and a time zone (e.g. weekdays 08:55, Asia/Baku). When it is due, the worker sends the admin-verified official link via the user's connected channels. Up to 10 per user; pause, resume and delete. `nextReminderRun` handles time zones and DST.
+- **Free-slot reports** (on each checklist page, `#slots`): a signed-in user who saw a free slot on the official site shares the date, optional time and centre. Everyone who pressed **Watch** for that destination is notified right away with the **official link from the checklist** — never a user-supplied link (the centre field rejects links and e-mails). Other users can vote "I saw it too" / "It's gone"; a report with ≥2 "gone" votes (more than confirmations), older than 72 h or for a past date is hidden and not sent. Limits: 5 reports per user per day, one per destination per 30 min; each watcher gets at most one slot alert per 30 min; the reporter is never notified of their own report.
+- **Worker:** the `visa-helper` queue ticks every minute — due reminders, then pending slot reports.
+- **`AppointmentAvailabilityProvider`** (`packages/core`): an interface for an _official_ availability feed. `APPOINTMENT_PROVIDER=none` (default) means user reports only; `mock` produces demo slots labelled "Official source". Any other value is refused until there is an official API or written permission.
+
 ## Providers (adapters)
 
 | Interface                            | Implementations                                                                                                                                | Select with                            |
@@ -88,6 +97,7 @@ Notifier code is server-only and imported from `@travelapp/core/notify` (it pull
 | `VisaDataProvider` (`packages/core`) | `DbVisaDataProvider` (default), `MockVisaDataProvider` (seed fixtures), `SherpaVisaDataProvider` (stub)                                        | `VISA_DATA_PROVIDER=db\|mock\|sherpa`  |
 | `FlightProvider` (`packages/core`)   | `MockFlightProvider` (default, deterministic prices), `TravelpayoutsFlightProvider` (Data API `prices_for_dates`, needs `TRAVELPAYOUTS_TOKEN`) | `FLIGHT_PROVIDER=mock\|travelpayouts`  |
 | `Notifier` (`packages/core`)         | `TelegramNotifier`, `WebPushNotifier`, `ResendEmailNotifier`, `ConsoleNotifier` (mock) — tried in this order                                   | keys set in `.env` (see Notifications) |
+| `AppointmentAvailabilityProvider`    | none (default: user reports only), `MockAppointmentAvailabilityProvider` — real sources only via an official API / written permission          | `APPOINTMENT_PROVIDER=none\|mock`      |
 | `HotelProvider` (`packages/core`)    | `MockHotelProvider` (default), `TravelpayoutsHotelProvider` (stub: endpoint to be confirmed with the partner account)                          | `HOTEL_PROVIDER=mock\|travelpayouts`   |
 
 Visa data implementations pass the same contract test (`@travelapp/core/testing`). The Travelpayouts flight adapter is tested against mocked HTTP responses (token sent in a header, never in the URL). Travelpayouts prices are cached prices from recent user searches: indicative, not bookable quotes — the UI says so.
@@ -155,6 +165,7 @@ flowchart LR
   web -->|FlightProvider / HotelProvider| TP[Travelpayouts · mock]
   web -->|/go redirect + AffiliateClick| Partner[Partner sites]
   worker -->|price-alerts job · PriceSnapshot| PG
+  worker -->|visa-helper job · reminders + slot reports| PG
   worker -->|FlightProvider| TP
   worker -->|Notifier: Telegram → web push → email| Users((Users))
   worker -->|getUpdates · /start linking| TG[Telegram Bot API]

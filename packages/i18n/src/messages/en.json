@@ -12,7 +12,8 @@
     "language": "Language",
     "profile": "My profile",
     "signOut": "Sign out",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "reminders": "Reminders"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -582,13 +583,113 @@
     "appointmentNone": "No official appointment link has been added yet. Check the embassy's official website.",
     "waitlistTitle": "If there are no slots",
     "remindTitle": "Don't forget to check for slots",
-    "remindText": "Coming soon: set a reminder like \"every Monday 09:00\" and get it on Telegram or in your browser.",
+    "remindText": "Pick days and a time — we'll send you the official link when it's time.",
     "source": "Official source",
     "lastVerified": "Last verified: {date}",
     "staleWarning": "This checklist has not been verified for more than 30 days. Always check the documents on the official website.",
     "disclaimer": "This checklist is for information only and is not legal advice. Check the requirements on the official website before applying.",
     "countryCta": "Visa document checklist",
     "countryCtaText": "Required documents, the official appointment link and your progress.",
-    "backToList": "All checklists"
+    "backToList": "All checklists",
+    "remindCta": "Set a reminder"
+  },
+  "reminders": {
+    "title": "Reminders",
+    "subtitle": "Don't forget to check for appointments on the official site. When it's time, we send you the official link.",
+    "newTitle": "New reminder",
+    "destination": "Country",
+    "days": "Days",
+    "everyDay": "Every day",
+    "weekdays": "Weekdays",
+    "time": "Time",
+    "timezone": "Time zone",
+    "channels": "Where should we send it?",
+    "create": "Create reminder",
+    "empty": "You have no reminders yet.",
+    "next": "Next: {date} at {time}",
+    "paused": "Paused",
+    "pause": "Pause",
+    "resume": "Resume",
+    "delete": "Delete",
+    "confirmDelete": "Delete this reminder?",
+    "noChecklists": "Reminders can be set for countries that have a document checklist.",
+    "honest": "TravelApp does not check the official site itself — it only reminds you at the time you chose and sends the official link.",
+    "watchesTitle": "Slot reports you follow",
+    "watchesEmpty": "You don't follow any country. Press \"Follow\" on a checklist page.",
+    "open": "Open",
+    "stopWatch": "Stop following",
+    "errors": {
+      "days": "Pick at least one day.",
+      "time": "Pick a time.",
+      "timezone": "Pick a time zone.",
+      "channels": "Pick at least one connected channel.",
+      "destination": "Pick a country.",
+      "limit": "You can have at most 10 reminders.",
+      "form": "Please check the fields.",
+      "invalid": "Invalid value."
+    },
+    "toast": {
+      "created": "Reminder created.",
+      "deleted": "Deleted.",
+      "paused": "Paused.",
+      "resumed": "Resumed.",
+      "unwatched": "You stopped following."
+    },
+    "message": {
+      "subject": "Reminder: check {country} visa appointments",
+      "text": "Time to check the official site for new dates. You set this reminder yourself; TravelApp does not check the site.",
+      "link": "Open official site"
+    },
+    "dayShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+  },
+  "slots": {
+    "title": "Free slot reports",
+    "subtitle": "People who see a free slot on the official site share it here. Unverified — always check the official site.",
+    "empty": "No reports in the last 72 hours.",
+    "reported": "Shared {when}",
+    "confirmations": {
+      "one": "{count} person confirmed",
+      "other": "{count} people confirmed"
+    },
+    "official": "Official source",
+    "sawToo": "I saw it too",
+    "gone": "No longer available",
+    "yours": "Your report",
+    "watchOn": "Follow",
+    "watchOff": "Following",
+    "watching": "You'll get a notification with the official link as soon as there's a new report.",
+    "watchHint": "Get a Telegram, browser or email notification as soon as someone shares a free slot.",
+    "needChannel": "Connect a notification channel in your profile first.",
+    "connect": "Connect",
+    "signIn": "Sign in to follow and share.",
+    "reportTitle": "I saw a free slot",
+    "reportHint": "Only share what you saw yourself on the official site. Links are not allowed.",
+    "date": "Date",
+    "time": "Time (optional)",
+    "centre": "Centre / city (optional)",
+    "submit": "Share",
+    "thanks": "Thank you! Followers are being notified.",
+    "errors": {
+      "date": "Pick a date.",
+      "pastDate": "The date cannot be in the past.",
+      "farDate": "The date cannot be more than a year away.",
+      "time": "Use HH:MM.",
+      "tooLong": "At most 60 characters.",
+      "noLinks": "Links and emails are not allowed.",
+      "dailyLimit": "You can share at most 5 reports a day.",
+      "tooSoon": "You can share one report per country every 30 minutes.",
+      "watchLimit": "You can follow at most 10 countries.",
+      "invalid": "Invalid value."
+    },
+    "message": {
+      "subject": "{country}: free visa appointment — {slot}",
+      "text": "A user reported a free slot on the official site for {slot}. Slots go fast — check the official site now. This is a user report and has not been verified.",
+      "textOfficial": "According to the official source there is a free slot for {slot}. Slots go fast — check the official site now.",
+      "link": "Open official site"
+    },
+    "voted": "Thanks, your vote is saved.",
+    "unwatched": "You stopped watching.",
+    "slotAt": "{date} at {time}",
+    "noTime": "no time given"
   }
 }

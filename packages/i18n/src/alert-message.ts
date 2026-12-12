@@ -48,3 +48,38 @@ export function botTexts(locale: string | null | undefined) {
   const l = isLocale(locale) ? locale : negotiateLocale(locale ?? null);
   return getMessages(l).bot;
 }
+
+/** Reminder notification ("check {country} appointments") in the user's language. */
+export function buildReminderMessage(locale: Locale, i: { countryName: string; url: string }) {
+  const t = getMessages(locale).reminders.message;
+  return {
+    subject: format(t.subject, { country: i.countryName }),
+    text: t.text,
+    url: i.url,
+    linkLabel: t.link,
+  };
+}
+
+export interface SlotMessageInput {
+  countryName: string;
+  slotDate: string; // YYYY-MM-DD
+  slotTime: string | null;
+  centre: string | null;
+  official: boolean;
+  url: string;
+}
+
+/** "Free slot" notification. The link is always the admin-verified official URL, never user input. */
+export function buildSlotMessage(locale: Locale, i: SlotMessageInput) {
+  const m = getMessages(locale);
+  const t = m.slots.message;
+  const d = new Date(`${i.slotDate}T00:00:00Z`);
+  const date = `${m.reminders.dayShort[d.getUTCDay()]}, ${formatDate(locale, d, { day: 'numeric', month: 'long', timeZone: 'UTC' })}`;
+  const slot = [i.slotTime ? `${date}, ${i.slotTime}` : date, i.centre].filter(Boolean).join(' · ');
+  return {
+    subject: format(t.subject, { country: i.countryName, slot }),
+    text: format(i.official ? t.textOfficial : t.text, { slot }),
+    url: i.url,
+    linkLabel: t.link,
+  };
+}

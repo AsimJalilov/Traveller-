@@ -61,6 +61,9 @@ model User {
   telegramLinkTokens TelegramLinkToken[]
   pushSubscriptions  PushSubscription[]
   checklistProgress  ChecklistProgress[]
+  slotWatches        SlotWatch[]
+  slotReports        SlotReport[]
+  slotVotes          SlotReportVote[]
   verifiedVisaRules VisaRule[] @relation("VisaRuleVerifier")
 }
 
@@ -247,18 +250,87 @@ model ChecklistProgress {
   @@index([itemId])
 }
 
+/** User-set reminder ("check appointments every Monday 09:00"). Never triggers any site automation. */
 model Reminder {
-  id        String                @id @default(cuid())
-  userId    String
-  title     String
-  cron      String                // e.g. "0 9 * * 1" — set by the user
-  timezone  String                @default("Asia/Baku")
-  channels  NotificationChannel[]
-  active    Boolean               @default(true)
-  nextRunAt DateTime?
-  createdAt DateTime              @default(now())
+  id                  String                @id @default(cuid())
+  userId              String
+  passportCountryCode String                @db.VarChar(2)
+  destinationCode     String                @db.VarChar(2)
+  daysOfWeek          Int[]                 // 0 = Sunday … 6 = Saturday, in `timezone`
+  timeOfDay           String                @db.VarChar(5) // "HH:MM"
+  timezone            String                @default("Asia/Baku") @db.VarChar(64)
+  channels            NotificationChannel[]
+  active              Boolean               @default(true)
+  nextRunAt           DateTime?
+  lastSentAt          DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([active, nextRunAt])
+  @@index([userId])
+}
+
+/** "Tell me when someone reports a free appointment slot" for one passport + destination. */
+model SlotWatch {
+  id                  String                @id @default(cuid())
+  userId              String
+  passportCountryCode String                @db.VarChar(2)
+  destinationCode     String                @db.VarChar(2)
+  channels            NotificationChannel[]
+  lastNotifiedAt      DateTime?
+  createdAt           DateTime              @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, passportCountryCode, destinationCode])
+  @@index([passportCountryCode, destinationCode])
+}
+
+enum SlotSource {
+  user     // a user saw it on the official site and reported it
+  official // from an official API / permitted feed (AppointmentAvailabilityProvider)
+}
+
+/** A free appointment slot seen on the official site. Unverified unless source = official. */
+model SlotReport {
+  id                  String     @id @default(cuid())
+  reporterId          String?
+  source              SlotSource @default(user)
+  passportCountryCode String     @db.VarChar(2)
+  destinationCode     String     @db.VarChar(2)
+  slotDate            DateTime   @db.Date
+  slotTime            String?    @db.VarChar(5) // "HH:MM", local time of the appointment centre
+  centre              String?    @db.VarChar(60) // e.g. "Baku"; plain text, links rejected
+  confirmCount        Int        @default(0)
+  goneCount           Int        @default(0)
+  notifiedAt          DateTime?  // fan-out to watchers done
+  createdAt           DateTime   @default(now())
+
+  reporter User?            @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  votes    SlotReportVote[]
+
+  @@index([passportCountryCode, destinationCode, createdAt])
+  @@index([notifiedAt])
+  @@index([reporterId, createdAt])
+}
+
+enum SlotVote {
+  confirm // "I saw it too"
+  gone    // "no longer available / wrong"
+}
+
+model SlotReportVote {
+  reportId  String
+  userId    String
+  vote      SlotVote
+  createdAt DateTime @default(now())
+
+  report SlotReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([reportId, userId])
 }
 
 model Trip {

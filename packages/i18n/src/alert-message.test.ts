@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from './locales';
-import { buildAlertMessage } from './alert-message';
+import { buildAlertMessage, buildReminderMessage, buildSlotMessage } from './alert-message';
 
 const input = {
   origin: 'GYD',
@@ -47,5 +47,35 @@ describe('botTexts', async () => {
     expect(botTexts('tr-TR').help).toContain('TravelApp botuyum');
     expect(botTexts('de').help).toContain('Salam');
     expect(botTexts(undefined).help).toContain('Salam');
+  });
+});
+
+describe('reminder and slot messages', () => {
+  it('builds a reminder in the user language', () => {
+    const m = buildReminderMessage('az', { countryName: 'Almaniya', url: 'https://x.gov' });
+    expect(m.subject).toBe('Xatırlatma: Almaniya viza növbəsini yoxlayın');
+    expect(m.url).toBe('https://x.gov');
+  });
+  it('formats the slot with date, time and centre', () => {
+    const m = buildSlotMessage('en', {
+      countryName: 'Germany',
+      slotDate: '2027-01-14',
+      slotTime: '10:30',
+      centre: 'Baku',
+      official: false,
+      url: 'https://x.gov',
+    });
+    expect(m.subject).toBe('Germany: free visa appointment — Thu, January 14, 10:30 · Baku');
+    expect(m.text).toContain('has not been verified');
+    const o = buildSlotMessage('ru', {
+      countryName: 'Германия',
+      slotDate: '2027-01-14',
+      slotTime: null,
+      centre: null,
+      official: true,
+      url: 'u',
+    });
+    expect(o.text).toContain('официального источника');
+    expect(o.subject).not.toContain('·');
   });
 });

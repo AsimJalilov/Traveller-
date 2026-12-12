@@ -1,16 +1,24 @@
 import { Queue, Worker } from 'bullmq';
 import Redis from 'ioredis';
-import { RateLimiter, RedisCache, createFlightProvider, parseTtl } from '@travelapp/core';
+import {
+  RateLimiter,
+  RedisCache,
+  createAvailabilityProvider,
+  createFlightProvider,
+  parseTtl,
+} from '@travelapp/core';
 import { TelegramClient, createNotifiers } from '@travelapp/core/notify';
 import { PrismaTelegramLinkStore, getPrisma, notificationRepo } from '@travelapp/db';
 import { pollTelegram } from './telegram';
 import { runAlertChecks } from './alerts';
+import { runDueReminders, runOfficialAvailability, runSlotFanout } from './visa';
 import { QUEUES, parseRedisUrl } from './queues';
 
 const connection = { ...parseRedisUrl(process.env.REDIS_URL), maxRetriesPerRequest: null };
 
 const systemQueue = new Queue(QUEUES.system, { connection });
 const alertsQueue = new Queue(QUEUES.alerts, { connection });
+const visaQueue = new Queue(QUEUES.visa, { connection });
 
 const flights = createFlightProvider();
 const notifiers = createNotifiers(process.env, {
@@ -22,6 +30,11 @@ const limiter = new RateLimiter(
   Math.max(1, Number(process.env.PROVIDER_MAX_CONCURRENCY) || 4),
   Math.max(0, Number(process.env.PROVIDER_MIN_INTERVAL_MS) || 0),
 );
+// Official appointment availability: off unless an official API is configured (never scraping).
+const availability = createAvailabilityProvider();
+const availabilityEveryMs =
+  Math.max(5, Number(process.env.APPOINTMENT_POLL_MINUTES) || 15) * 60_000;
+let lastAvailabilityRun = 0;
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 const systemWorker = new Worker(
@@ -53,13 +66,34 @@ const alertsWorker = new Worker(
   { connection, concurrency: 1 },
 );
 
-for (const w of [systemWorker, alertsWorker]) {
+// Every minute: due reminders, then fan-out of new free-slot reports.
+const visaWorker = new Worker(
+  QUEUES.visa,
+  async (job) => {
+    if (job.name !== 'visa-tick') throw new Error(`Unknown job: ${job.name}`);
+    const deps = { db: getPrisma(), notifiers, siteUrl };
+    let official = null;
+    if (availability && Date.now() - lastAvailabilityRun >= availabilityEveryMs) {
+      lastAvailabilityRun = Date.now();
+      official = await runOfficialAvailability({ ...deps, provider: availability });
+    }
+    const reminders = await runDueReminders(deps);
+    const slots = await runSlotFanout(deps);
+    if (reminders.due || slots.reports || official?.added)
+      console.log('[visa] tick:', JSON.stringify({ reminders, slots, official }));
+    return { reminders, slots, official };
+  },
+  { connection, concurrency: 1 },
+);
+
+for (const w of [systemWorker, alertsWorker, visaWorker]) {
   w.on('failed', (job, err) => console.error(`[worker] job ${job?.name} failed:`, err.message));
 }
 systemWorker.on('ready', () =>
   console.log(
     `[worker] connected to Redis, listening on ${Object.values(QUEUES).join(', ')}; ` +
-      `flights=${flights.name}, notifiers=${notifiers.map((n) => n.name).join('+')}`,
+      `flights=${flights.name}, notifiers=${notifiers.map((n) => n.name).join('+')}, ` +
+      `appointments=${availability?.name ?? 'none (user reports only)'}`,
   ),
 );
 
@@ -70,6 +104,12 @@ await alertsQueue.upsertJobScheduler(
   'check-due-alerts',
   { every: tickMinutes * 60_000 },
   { name: 'check-due-alerts', opts: { removeOnComplete: 100, removeOnFail: 100 } },
+);
+
+await visaQueue.upsertJobScheduler(
+  'visa-tick',
+  { every: 60_000 },
+  { name: 'visa-tick', opts: { removeOnComplete: 100, removeOnFail: 100 } },
 );
 
 // Telegram bot: /start <token> links a chat, /stop unlinks. Polling unless webhook mode is chosen.
@@ -85,8 +125,8 @@ if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_UPDATES !== 'webhook'
 async function shutdown() {
   console.log('[worker] shutting down…');
   telegramAbort.abort();
-  await Promise.all([systemWorker.close(), alertsWorker.close()]);
-  await Promise.all([systemQueue.close(), alertsQueue.close()]);
+  await Promise.all([systemWorker.close(), alertsWorker.close(), visaWorker.close()]);
+  await Promise.all([systemQueue.close(), alertsQueue.close(), visaQueue.close()]);
   cacheRedis.disconnect();
   await getPrisma().$disconnect();
   process.exit(0);

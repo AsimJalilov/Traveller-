@@ -12,7 +12,8 @@
     "language": "Dil",
     "profile": "Profilim",
     "signOut": "Çıkış yap",
-    "skipToContent": "Ana içeriğe geç"
+    "skipToContent": "Ana içeriğe geç",
+    "reminders": "Hatırlatıcılar"
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -582,13 +583,113 @@
     "appointmentNone": "Resmi randevu bağlantısı henüz eklenmedi. Büyükelçiliğin resmi sitesine bakın.",
     "waitlistTitle": "Boş randevu yoksa",
     "remindTitle": "Randevuları kontrol etmeyi unutmayın",
-    "remindText": "Yakında: \"her pazartesi 09:00\" gibi bir hatırlatıcı kurup Telegram'da veya tarayıcıda alabileceksiniz.",
+    "remindText": "Gün ve saat seçin — zamanı gelince resmi bağlantıyı gönderelim.",
     "source": "Resmi kaynak",
     "lastVerified": "Son doğrulama: {date}",
     "staleWarning": "Bu liste 30 günden uzun süredir doğrulanmadı. Belgeleri mutlaka resmi sitede kontrol edin.",
     "disclaimer": "Bu liste yalnızca bilgi amaçlıdır, hukuki tavsiye değildir. Başvurmadan önce şartları resmi sitede kontrol edin.",
     "countryCta": "Vize belge listesi",
     "countryCtaText": "Gerekli belgeler, resmi randevu bağlantısı ve ilerlemeniz.",
-    "backToList": "Tüm listeler"
+    "backToList": "Tüm listeler",
+    "remindCta": "Hatırlatıcı kur"
+  },
+  "reminders": {
+    "title": "Hatırlatıcılar",
+    "subtitle": "Resmi sitede randevuyu kontrol etmeyi unutmayın. Zamanı gelince resmi bağlantıyı gönderiyoruz.",
+    "newTitle": "Yeni hatırlatıcı",
+    "destination": "Ülke",
+    "days": "Günler",
+    "everyDay": "Her gün",
+    "weekdays": "Hafta içi",
+    "time": "Saat",
+    "timezone": "Saat dilimi",
+    "channels": "Nereye gönderelim?",
+    "create": "Hatırlatıcı oluştur",
+    "empty": "Henüz hatırlatıcınız yok.",
+    "next": "Sonraki: {date}, saat {time}",
+    "paused": "Durduruldu",
+    "pause": "Durdur",
+    "resume": "Devam et",
+    "delete": "Sil",
+    "confirmDelete": "Hatırlatıcı silinsin mi?",
+    "noChecklists": "Hatırlatıcı, belge listesi olan ülkeler için kurulabilir.",
+    "honest": "TravelApp resmi siteyi kendisi kontrol etmez — yalnızca seçtiğiniz saatte hatırlatır ve resmi bağlantıyı gönderir.",
+    "watchesTitle": "Takip ettiğiniz boş randevu bildirimleri",
+    "watchesEmpty": "Hiçbir ülkeyi takip etmiyorsunuz. Belge listesi sayfasında \"Takip et\"e basın.",
+    "open": "Aç",
+    "stopWatch": "Takibi bırak",
+    "errors": {
+      "days": "En az bir gün seçin.",
+      "time": "Saat seçin.",
+      "timezone": "Saat dilimi seçin.",
+      "channels": "En az bir bağlı kanal seçin.",
+      "destination": "Ülke seçin.",
+      "limit": "En fazla 10 hatırlatıcı.",
+      "form": "Lütfen alanları kontrol edin.",
+      "invalid": "Geçersiz değer."
+    },
+    "toast": {
+      "created": "Hatırlatıcı oluşturuldu.",
+      "deleted": "Silindi.",
+      "paused": "Durduruldu.",
+      "resumed": "Devam ettirildi.",
+      "unwatched": "Takip bırakıldı."
+    },
+    "message": {
+      "subject": "Hatırlatma: {country} vize randevusunu kontrol edin",
+      "text": "Resmi sitede yeni tarihleri kontrol etme zamanı. Bu hatırlatıcıyı siz kurdunuz; TravelApp siteyi kontrol etmez.",
+      "link": "Resmi siteye git"
+    },
+    "dayShort": ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
+  },
+  "slots": {
+    "title": "Boş randevu bildirimleri",
+    "subtitle": "Resmi sitede boş randevu gören kullanıcılar burada paylaşıyor. Doğrulanmamıştır — her zaman resmi siteyi kontrol edin.",
+    "empty": "Son 72 saatte bildirim yok.",
+    "reported": "{when} paylaşıldı",
+    "confirmations": {
+      "one": "{count} kişi doğruladı",
+      "other": "{count} kişi doğruladı"
+    },
+    "official": "Resmi kaynak",
+    "sawToo": "Ben de gördüm",
+    "gone": "Artık yok",
+    "yours": "Sizin bildiriminiz",
+    "watchOn": "Takip et",
+    "watchOff": "Takip ediliyor",
+    "watching": "Yeni bildirim gelir gelmez resmi bağlantıyla haber vereceğiz.",
+    "watchHint": "Biri boş randevu paylaşır paylaşmaz Telegram, tarayıcı veya e-postayla haber verelim.",
+    "needChannel": "Önce profilde bir bildirim kanalı bağlayın.",
+    "connect": "Bağla",
+    "signIn": "Takip etmek ve paylaşmak için giriş yapın.",
+    "reportTitle": "Boş randevu gördüm",
+    "reportHint": "Yalnızca resmi sitede kendi gözünüzle gördüğünüzü paylaşın. Bağlantı eklenemez.",
+    "date": "Tarih",
+    "time": "Saat (isteğe bağlı)",
+    "centre": "Merkez / şehir (isteğe bağlı)",
+    "submit": "Paylaş",
+    "thanks": "Teşekkürler! Takipçilere bildirim gönderiliyor.",
+    "errors": {
+      "date": "Tarih seçin.",
+      "pastDate": "Tarih geçmişte olamaz.",
+      "farDate": "Tarih bir yıldan uzak olamaz.",
+      "time": "SS:DD biçimini kullanın.",
+      "tooLong": "En fazla 60 karakter.",
+      "noLinks": "Bağlantı ve e-posta yazılamaz.",
+      "dailyLimit": "Günde en fazla 5 bildirim.",
+      "tooSoon": "Her ülke için 30 dakikada bir bildirim.",
+      "watchLimit": "En fazla 10 ülke takip edebilirsiniz.",
+      "invalid": "Geçersiz değer."
+    },
+    "message": {
+      "subject": "{country}: boş vize randevusu — {slot}",
+      "text": "Bir kullanıcı resmi sitede {slot} için boş randevu gördüğünü bildirdi. Yerler hızlı dolar — hemen resmi siteyi kontrol edin. Bu bir kullanıcı bildirimidir, doğrulanmamıştır.",
+      "textOfficial": "Resmi kaynağa göre {slot} için boş randevu var. Yerler hızlı dolar — hemen resmi siteyi kontrol edin.",
+      "link": "Resmi siteye git"
+    },
+    "voted": "Oyunuz kaydedildi.",
+    "unwatched": "Takip durduruldu.",
+    "slotAt": "{date}, saat {time}",
+    "noTime": "saat belirtilmedi"
   }
 }

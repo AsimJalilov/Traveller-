@@ -93,5 +93,5 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Phase 4a — price alerts: alert CRUD (/[locale]/alerts), worker job + PriceSnapshot history, evaluate/notify logic, Notifier (console mock + Resend email), price chart
 - [x] Phase 4b — Telegram bot linking (/start token, polling + webhook), web push (VAPID, service worker), channel fallback, profile notification settings, test notification
 - [x] Phase 5a — visa checklists (/[locale]/visa), ticks without uploads, official appointment links + waiting-list info, admin checklist CRUD with language tabs
-- [ ] Phase 5b — user reminders (Telegram/push) — waiting for OK
-- [ ] Phase 5c — AI helper (Claude API, grounded in stored data only)
+- [x] Phase 5b — user reminders (days/time/time zone, official link only), crowd-sourced free-slot reports with watch/votes/limits, AppointmentAvailabilityProvider (none/mock; no scraping)
+- [ ] Phase 5c — AI helper (Claude API, grounded in stored data only) — waiting for OK

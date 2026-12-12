@@ -87,3 +87,13 @@ export function regionName(locale: Locale, countryCode: string): string {
     return countryCode;
   }
 }
+
+/** "5 minutes ago", "2 hours ago", "yesterday" — for recent events. */
+export function formatTimeAgo(locale: Locale, date: Date, now: Date = new Date()): string {
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' });
+  const minutes = Math.max(0, Math.round((now.getTime() - date.getTime()) / 60_000));
+  if (minutes < 60) return rtf.format(-minutes, 'minute');
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return rtf.format(-hours, 'hour');
+  return rtf.format(-Math.round(hours / 24), 'day');
+}

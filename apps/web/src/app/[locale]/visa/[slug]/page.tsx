@@ -23,6 +23,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { VisaBadge } from '@/components/visa-badge';
 import { Checklist } from '@/components/visa/checklist';
+import { SlotsSection } from '@/components/visa/slots-section';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { getChecklistView } from '@/lib/checklist';
 import { getCountryBySlug } from '@/lib/country';
@@ -64,8 +65,12 @@ export async function generateMetadata({
   });
 }
 
-export default async function VisaChecklistPage({ params }: PageProps<'/[locale]/visa/[slug]'>) {
+export default async function VisaChecklistPage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/visa/[slug]'>) {
   const { locale: l, slug } = await params;
+  const sp = await searchParams;
   const { locale, country, passport, user, checklist, rule } = await load(l, slug);
   const t = getMessages(locale);
   const v = t.visa;
@@ -192,6 +197,12 @@ export default async function VisaChecklistPage({ params }: PageProps<'/[locale]
                     <div>
                       <h3 className="text-sm font-semibold">{v.remindTitle}</h3>
                       <p className="mt-1 text-sm text-ink-500">{v.remindText}</p>
+                      <Link
+                        href={`/${locale}/reminders?destination=${country.code}#new`}
+                        className="mt-3 inline-flex items-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
+                      >
+                        {v.remindCta}
+                      </Link>
                     </div>
                   </div>
                 </section>
@@ -224,6 +235,15 @@ export default async function VisaChecklistPage({ params }: PageProps<'/[locale]
                     {v.disclaimer}
                   </p>
                 </section>
+                <SlotsSection
+                  locale={locale}
+                  t={t}
+                  slug={country.slug}
+                  passport={passport}
+                  destination={country.code}
+                  userId={user?.id ?? null}
+                  status={typeof sp.slots === 'string' ? sp.slots : undefined}
+                />
               </div>
             </div>
           </>

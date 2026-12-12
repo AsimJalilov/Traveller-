@@ -3,6 +3,7 @@ import {
   format,
   formatDate,
   formatDaysAgo,
+  formatTimeAgo,
   formatMoney,
   negotiateLocale,
   plural,
@@ -91,4 +92,14 @@ describe('switchLocalePath', () => {
   ] as const)('%s + %s → %s', (path, l, expected) =>
     expect(switchLocalePath(path, l)).toBe(expected),
   );
+});
+
+describe('formatTimeAgo', () => {
+  const now = new Date('2027-01-04T12:00:00Z');
+  it('uses minutes, hours, then days', () => {
+    expect(formatTimeAgo('en', new Date('2027-01-04T11:55:00Z'), now)).toBe('5 minutes ago');
+    expect(formatTimeAgo('en', new Date('2027-01-04T09:00:00Z'), now)).toBe('3 hours ago');
+    expect(formatTimeAgo('en', new Date('2027-01-03T10:00:00Z'), now)).toBe('yesterday');
+    expect(formatTimeAgo('ru', new Date('2027-01-04T11:58:00Z'), now)).toBe('2 минуты назад');
+  });
 });

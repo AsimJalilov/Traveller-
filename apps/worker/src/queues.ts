@@ -2,6 +2,7 @@
 export const QUEUES = {
   system: 'system',
   alerts: 'price-alerts',
+  visa: 'visa-helper',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];

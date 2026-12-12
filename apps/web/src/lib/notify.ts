@@ -25,3 +25,9 @@ export function pushPublicKey(): string | null {
 export function emailIsMock(): boolean {
   return !(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
+
+/** Channels this user has actually connected, in a form actions can filter with. */
+export async function reachableChannels(userId: string) {
+  const s = await notificationRepo.notificationStatus(getPrisma(), userId);
+  return { telegram: s.telegram, push: s.pushCount > 0, email: s.email };
+}

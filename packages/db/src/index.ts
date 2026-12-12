@@ -10,3 +10,5 @@ export * as notificationRepo from './repositories/notifications';
 export { PrismaTelegramLinkStore } from './repositories/notifications';
 export * as checklistRepo from './repositories/checklists';
 export { DuplicateChecklistError } from './repositories/checklists';
+export * as reminderRepo from './repositories/reminders';
+export { ReminderLimitError, WatchLimitError } from './repositories/reminders';

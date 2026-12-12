@@ -12,7 +12,8 @@
     "language": "Dil",
     "profile": "Profilim",
     "signOut": "Çıxış",
-    "skipToContent": "Əsas məzmuna keç"
+    "skipToContent": "Əsas məzmuna keç",
+    "reminders": "Xatırlatmalar"
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -582,13 +583,113 @@
     "appointmentNone": "Rəsmi növbə linki hələ əlavə edilməyib. Səfirliyin rəsmi saytına baxın.",
     "waitlistTitle": "Növbə tapılmırsa",
     "remindTitle": "Növbəni yoxlamağı unutmayın",
-    "remindText": "Tezliklə: \"hər bazar ertəsi 09:00\" kimi xatırlatma qurub Telegram və ya brauzerə bildiriş ala biləcəksiniz.",
+    "remindText": "Gün və saat seçin — vaxtı gələndə rəsmi linki göndərək.",
     "source": "Rəsmi mənbə",
     "lastVerified": "Son yoxlama: {date}",
     "staleWarning": "Bu siyahı 30 gündən çoxdur yoxlanılmayıb. Sənədləri mütləq rəsmi saytda yoxlayın.",
     "disclaimer": "Bu siyahı məlumat xarakterlidir və hüquqi məsləhət deyil. Müraciətdən əvvəl tələbləri rəsmi saytda yoxlayın.",
     "countryCta": "Viza sənədləri siyahısı",
     "countryCtaText": "Lazım olan sənədlər, rəsmi növbə linki və irəliləyişiniz.",
-    "backToList": "Bütün siyahılar"
+    "backToList": "Bütün siyahılar",
+    "remindCta": "Xatırlatma qur"
+  },
+  "reminders": {
+    "title": "Xatırlatmalar",
+    "subtitle": "Rəsmi saytda növbəni yoxlamağı unutmayın. Vaxtı gələndə rəsmi linki sizə göndəririk.",
+    "newTitle": "Yeni xatırlatma",
+    "destination": "Ölkə",
+    "days": "Günlər",
+    "everyDay": "Hər gün",
+    "weekdays": "İş günləri",
+    "time": "Saat",
+    "timezone": "Saat qurşağı",
+    "channels": "Harada alım?",
+    "create": "Xatırlatma yarat",
+    "empty": "Hələ xatırlatmanız yoxdur.",
+    "next": "Növbəti: {date}, saat {time}",
+    "paused": "Dayandırılıb",
+    "pause": "Dayandır",
+    "resume": "Davam et",
+    "delete": "Sil",
+    "confirmDelete": "Xatırlatma silinsin?",
+    "noChecklists": "Xatırlatma sənəd siyahısı olan ölkələr üçün qurulur.",
+    "honest": "TravelApp rəsmi saytı özü yoxlamır — sadəcə seçdiyiniz vaxtda xatırladır və rəsmi linki göndərir.",
+    "watchesTitle": "İzlədiyiniz boş vaxt xəbərləri",
+    "watchesEmpty": "Heç bir ölkəni izləmirsiniz. Sənəd siyahısı səhifəsində \"İzlə\" düyməsini basın.",
+    "open": "Aç",
+    "stopWatch": "İzləməni dayandır",
+    "errors": {
+      "days": "Ən azı bir gün seçin.",
+      "time": "Saatı seçin.",
+      "timezone": "Saat qurşağını seçin.",
+      "channels": "Ən azı bir qoşulmuş kanal seçin.",
+      "destination": "Ölkə seçin.",
+      "limit": "Ən çox 10 xatırlatma qura bilərsiniz.",
+      "form": "Xanaları yoxlayın.",
+      "invalid": "Yanlış dəyər."
+    },
+    "toast": {
+      "created": "Xatırlatma yaradıldı.",
+      "deleted": "Silindi.",
+      "paused": "Dayandırıldı.",
+      "resumed": "Davam etdirildi.",
+      "unwatched": "İzləmə dayandırıldı."
+    },
+    "message": {
+      "subject": "Xatırlatma: {country} viza növbəsini yoxlayın",
+      "text": "Rəsmi saytda yeni tarixləri yoxlamaq vaxtıdır. Bu xatırlatmanı özünüz qurmusunuz; TravelApp saytı özü yoxlamır.",
+      "link": "Rəsmi sayta keç"
+    },
+    "dayShort": ["Baz", "B.e", "Ç.a", "Çər", "C.a", "Cüm", "Şən"]
+  },
+  "slots": {
+    "title": "Boş vaxt xəbərləri",
+    "subtitle": "Rəsmi saytda boş vaxt görən istifadəçilər burada paylaşır. Məlumat təsdiqlənməyib — həmişə rəsmi saytda yoxlayın.",
+    "empty": "Son 72 saatda xəbər yoxdur.",
+    "reported": "{when} paylaşılıb",
+    "confirmations": {
+      "one": "{count} nəfər təsdiqlədi",
+      "other": "{count} nəfər təsdiqlədi"
+    },
+    "official": "Rəsmi mənbə",
+    "sawToo": "Mən də gördüm",
+    "gone": "Artıq yoxdur",
+    "yours": "Sizin xəbəriniz",
+    "watchOn": "İzlə",
+    "watchOff": "İzləyirsiniz",
+    "watching": "Yeni xəbər gələn kimi rəsmi linklə bildiriş alacaqsınız.",
+    "watchHint": "Kimsə boş vaxt paylaşan kimi Telegram, brauzer və ya e-poçtla xəbər verək.",
+    "needChannel": "Əvvəlcə profildə bildiriş kanalı qoşun.",
+    "connect": "Qoş",
+    "signIn": "İzləmək və paylaşmaq üçün daxil olun.",
+    "reportTitle": "Boş vaxt gördüm",
+    "reportHint": "Yalnız rəsmi saytda öz gözünüzlə gördüyünüzü yazın. Link əlavə etmək olmaz.",
+    "date": "Tarix",
+    "time": "Saat (istəyə bağlı)",
+    "centre": "Mərkəz / şəhər (istəyə bağlı)",
+    "submit": "Paylaş",
+    "thanks": "Təşəkkürlər! İzləyənlərə bildiriş göndərilir.",
+    "errors": {
+      "date": "Tarixi seçin.",
+      "pastDate": "Keçmiş tarix ola bilməz.",
+      "farDate": "Tarix bir ildən uzaq ola bilməz.",
+      "time": "Saatı SS:DD formatında yazın.",
+      "tooLong": "Ən çox 60 simvol.",
+      "noLinks": "Link və e-poçt yazmaq olmaz.",
+      "dailyLimit": "Gündə ən çox 5 xəbər paylaşa bilərsiniz.",
+      "tooSoon": "Bu ölkə üçün 30 dəqiqədə bir xəbər paylaşa bilərsiniz.",
+      "watchLimit": "Ən çox 10 ölkəni izləyə bilərsiniz.",
+      "invalid": "Yanlış dəyər."
+    },
+    "message": {
+      "subject": "{country}: boş viza görüşü — {slot}",
+      "text": "İstifadəçi rəsmi saytda {slot} üçün boş vaxt gördüyünü bildirdi. Boş yerlər tez dolur — dərhal rəsmi saytda yoxlayın. Bu məlumat istifadəçi xəbəridir və təsdiqlənməyib.",
+      "textOfficial": "Rəsmi mənbəyə görə {slot} üçün boş vaxt var. Boş yerlər tez dolur — dərhal rəsmi saytda yoxlayın.",
+      "link": "Rəsmi sayta keç"
+    },
+    "voted": "Səsiniz qeydə alındı.",
+    "unwatched": "İzləmə dayandırıldı.",
+    "slotAt": "{date}, saat {time}",
+    "noTime": "saat göstərilməyib"
   }
 }
