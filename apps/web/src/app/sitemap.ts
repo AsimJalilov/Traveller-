@@ -7,7 +7,11 @@ export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const paths = ['', ...(await listIndexableCountrySlugs()).map((slug) => `/country/${slug}`)];
+  const paths = [
+    '',
+    '/search',
+    ...(await listIndexableCountrySlugs()).map((slug) => `/country/${slug}`),
+  ];
   return paths.flatMap((path) =>
     LOCALES.map((locale) => ({
       url: `${base}/${locale}${path}`,

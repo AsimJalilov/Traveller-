@@ -1,0 +1,304 @@
+import { ProviderNotConfiguredError, ProviderNotImplementedError } from '../providers/errors';
+import { addDays, nightsBetween, type Cents } from './money';
+
+export interface FlightQuery {
+  origin: string;
+  destination: string;
+  /** Earliest wanted departure (YYYY-MM-DD). */
+  departDate: string;
+  /** Wanted return (YYYY-MM-DD). Trip length stays fixed when dates shift. */
+  returnDate: string;
+  /** Departure may move up to this many days later. */
+  flexDays: number;
+  currency: string;
+}
+
+export interface FlightQuote {
+  provider: string;
+  origin: string;
+  destination: string;
+  departDate: string;
+  returnDate: string;
+  /** Round trip, one adult. */
+  pricePerPersonCents: Cents;
+  currency: string;
+  airline: string | null;
+  transfers: number;
+  /** Partner deep link without the affiliate marker. */
+  bookingUrl: string;
+}
+
+export interface HotelQuery {
+  /** IATA city code of the destination. */
+  city: string;
+  countryCode: string;
+  checkIn: string;
+  checkOut: string;
+  guests: number;
+  rooms: number;
+  currency: string;
+}
+
+export interface HotelQuote {
+  provider: string;
+  name: string;
+  stars: number | null;
+  totalCents: Cents;
+  currency: string;
+  bookingUrl: string;
+}
+
+export interface FlightProvider {
+  readonly name: string;
+  /** Cheapest round trip in the window, or null when nothing is known. */
+  cheapestRoundTrip(query: FlightQuery): Promise<FlightQuote | null>;
+}
+
+export interface HotelProvider {
+  readonly name: string;
+  /** Cheapest stay for all rooms and nights, or null when nothing is known. */
+  cheapestStay(query: HotelQuery): Promise<HotelQuote | null>;
+}
+
+/** Deterministic pseudo-random 0..1 from a string, so mock prices are stable. */
+export function stableUnit(seed: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) / 0xffffffff;
+}
+
+/** Base round-trip price (USD) from Baku-area origins; unknown routes get a mid value. */
+const MOCK_FLIGHT_BASE_USD: Record<string, number> = {
+  TBS: 90,
+  IST: 160,
+  TAS: 210,
+  ALA: 260,
+  FRU: 280,
+  MOW: 230,
+  MSQ: 250,
+  KIV: 270,
+  BEG: 300,
+  KUL: 620,
+  MLE: 540,
+  DPS: 780,
+  CMB: 560,
+  DXB: 240,
+  CAI: 330,
+  BER: 340,
+  ROM: 320,
+  LON: 390,
+};
+
+export const MOCK_BOOKING_HOST = 'https://example.com/mock-booking';
+
+export class MockFlightProvider implements FlightProvider {
+  readonly name = 'mock';
+
+  async cheapestRoundTrip(q: FlightQuery): Promise<FlightQuote | null> {
+    if (q.origin === q.destination) return null;
+    const base = MOCK_FLIGHT_BASE_USD[q.destination] ?? 400;
+    let best: FlightQuote | null = null;
+    for (let shift = 0; shift <= q.flexDays; shift++) {
+      const depart = addDays(q.departDate, shift);
+      const ret = addDays(q.returnDate, shift);
+      const factor = 0.75 + stableUnit(`${q.origin}-${q.destination}-${depart}`) * 0.6;
+      const price = Math.round(base * factor) * 100;
+      if (!best || price < best.pricePerPersonCents) {
+        best = {
+          provider: this.name,
+          origin: q.origin,
+          destination: q.destination,
+          departDate: depart,
+          returnDate: ret,
+          pricePerPersonCents: price,
+          currency: q.currency,
+          airline: null,
+          transfers: base > 450 ? 1 : 0,
+          bookingUrl: `${MOCK_BOOKING_HOST}/flights?from=${q.origin}&to=${q.destination}&depart=${depart}&return=${ret}`,
+        };
+      }
+    }
+    return best;
+  }
+}
+
+/** Cheapest nightly room price (USD) per destination country. */
+const MOCK_HOTEL_NIGHT_USD: Record<string, number> = {
+  GE: 22,
+  TR: 35,
+  UZ: 25,
+  KZ: 30,
+  KG: 20,
+  RU: 40,
+  BY: 30,
+  MD: 28,
+  RS: 35,
+  MY: 25,
+  MV: 70,
+  ID: 20,
+  LK: 18,
+  AE: 55,
+  EG: 25,
+  DE: 75,
+  IT: 70,
+  GB: 90,
+};
+
+export class MockHotelProvider implements HotelProvider {
+  readonly name = 'mock';
+
+  async cheapestStay(q: HotelQuery): Promise<HotelQuote | null> {
+    const nightly = MOCK_HOTEL_NIGHT_USD[q.countryCode];
+    if (nightly === undefined) return null;
+    const nights = nightsBetween(q.checkIn, q.checkOut);
+    if (nights <= 0) return null;
+    const factor = 0.9 + stableUnit(`${q.city}-${q.checkIn}`) * 0.3;
+    const perRoomNight = Math.round(nightly * factor) * 100;
+    return {
+      provider: this.name,
+      name: `Mock Hostel ${q.city}`,
+      stars: 2,
+      totalCents: perRoomNight * nights * q.rooms,
+      currency: q.currency,
+      bookingUrl: `${MOCK_BOOKING_HOST}/hotels?city=${q.city}&in=${q.checkIn}&out=${q.checkOut}&guests=${q.guests}`,
+    };
+  }
+}
+
+type FetchLike = (
+  url: string,
+  init?: { headers?: Record<string, string> },
+) => Promise<{
+  ok: boolean;
+  status: number;
+  json(): Promise<unknown>;
+}>;
+
+interface TpPrice {
+  origin: string;
+  destination: string;
+  price: number;
+  airline?: string;
+  departure_at: string;
+  return_at?: string;
+  transfers?: number;
+  return_transfers?: number;
+  link?: string;
+}
+
+/**
+ * Travelpayouts Data API (Aviasales cached prices, "prices_for_dates").
+ * Prices are from recent user searches (cache), so they are a guide, not a booking price.
+ */
+export class TravelpayoutsFlightProvider implements FlightProvider {
+  readonly name = 'travelpayouts';
+  static readonly API = 'https://api.travelpayouts.com/aviasales/v3/prices_for_dates';
+  static readonly SITE = 'https://www.aviasales.com';
+
+  constructor(
+    private readonly token: string | undefined = process.env.TRAVELPAYOUTS_TOKEN,
+    private readonly fetchImpl: FetchLike = globalThis.fetch as unknown as FetchLike,
+  ) {
+    if (!this.token)
+      throw new ProviderNotConfiguredError('TravelpayoutsFlightProvider', 'TRAVELPAYOUTS_TOKEN');
+  }
+
+  async cheapestRoundTrip(q: FlightQuery): Promise<FlightQuote | null> {
+    // One request per month touched by the window; filter to the window locally.
+    const lastDepart = addDays(q.departDate, q.flexDays);
+    const months = [...new Set([q.departDate.slice(0, 7), lastDepart.slice(0, 7)])];
+    const tripNights = nightsBetween(q.departDate, q.returnDate);
+    let best: FlightQuote | null = null;
+    for (const month of months) {
+      const params = new URLSearchParams({
+        origin: q.origin,
+        destination: q.destination,
+        departure_at: month,
+        one_way: 'false',
+        currency: q.currency.toLowerCase(),
+        sorting: 'price',
+        limit: '1000',
+      });
+      const res = await this.fetchImpl(`${TravelpayoutsFlightProvider.API}?${params}`, {
+        headers: { 'X-Access-Token': this.token as string, 'Accept-Encoding': 'gzip' },
+      });
+      if (!res.ok) throw new Error(`Travelpayouts flights HTTP ${res.status}`);
+      const body = (await res.json()) as { success?: boolean; data?: TpPrice[] };
+      for (const p of body.data ?? []) {
+        if (!p.return_at || typeof p.price !== 'number') continue;
+        const depart = p.departure_at.slice(0, 10);
+        const ret = p.return_at.slice(0, 10);
+        if (depart < q.departDate || depart > lastDepart) continue;
+        const nights = nightsBetween(depart, ret);
+        if (nights !== tripNights) continue;
+        const cents = Math.round(p.price * 100);
+        if (best && cents >= best.pricePerPersonCents) continue;
+        best = {
+          provider: this.name,
+          origin: p.origin,
+          destination: p.destination,
+          departDate: depart,
+          returnDate: ret,
+          pricePerPersonCents: cents,
+          currency: q.currency,
+          airline: p.airline ?? null,
+          transfers: Math.max(p.transfers ?? 0, p.return_transfers ?? 0),
+          bookingUrl: p.link
+            ? `${TravelpayoutsFlightProvider.SITE}${p.link}`
+            : `${TravelpayoutsFlightProvider.SITE}/search/${q.origin}${ddmm(depart)}${q.destination}${ddmm(ret)}1`,
+        };
+      }
+    }
+    return best;
+  }
+}
+
+function ddmm(iso: string): string {
+  return iso.slice(8, 10) + iso.slice(5, 7);
+}
+
+/**
+ * Travelpayouts hotel data — stub. The public hotel cache API has changed over time;
+ * the endpoint must be confirmed against the partner account before implementing.
+ */
+export class TravelpayoutsHotelProvider implements HotelProvider {
+  readonly name = 'travelpayouts';
+
+  constructor(private readonly token: string | undefined = process.env.TRAVELPAYOUTS_TOKEN) {
+    if (!this.token)
+      throw new ProviderNotConfiguredError('TravelpayoutsHotelProvider', 'TRAVELPAYOUTS_TOKEN');
+  }
+
+  async cheapestStay(_q: HotelQuery): Promise<HotelQuote | null> {
+    throw new ProviderNotImplementedError('TravelpayoutsHotelProvider', 'cheapestStay');
+  }
+}
+
+export function createFlightProvider(
+  name: string | undefined = process.env.FLIGHT_PROVIDER,
+): FlightProvider {
+  switch (name ?? 'mock') {
+    case 'mock':
+      return new MockFlightProvider();
+    case 'travelpayouts':
+      return new TravelpayoutsFlightProvider();
+    default:
+      throw new Error(`Unknown FLIGHT_PROVIDER "${name}" (expected mock | travelpayouts)`);
+  }
+}
+
+export function createHotelProvider(
+  name: string | undefined = process.env.HOTEL_PROVIDER,
+): HotelProvider {
+  switch (name ?? 'mock') {
+    case 'mock':
+      return new MockHotelProvider();
+    case 'travelpayouts':
+      return new TravelpayoutsHotelProvider();
+    default:
+      throw new Error(`Unknown HOTEL_PROVIDER "${name}" (expected mock | travelpayouts)`);
+  }
+}

@@ -8,7 +8,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hasLocale = LOCALES.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
 
-  if (!hasLocale && !pathname.startsWith('/auth/')) {
+  if (!hasLocale && !pathname.startsWith('/auth/') && pathname !== '/go') {
     const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
     const locale =
       LOCALES.find((l) => l === cookieLocale) ??

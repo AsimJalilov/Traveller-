@@ -31,7 +31,7 @@ export function SiteHeader({
             {t.nav.map}
           </Link>
           <Link
-            href={`/${locale}#features`}
+            href={`/${locale}/search`}
             className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
           >
             {t.nav.search}

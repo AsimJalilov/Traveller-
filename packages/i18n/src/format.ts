@@ -57,6 +57,7 @@ export function formatMoney(locale: Locale, amountCents: number, currency: strin
   return new Intl.NumberFormat(intlLocale(locale), {
     style: 'currency',
     currency,
+    currencyDisplay: 'narrowSymbol',
     maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
   }).format(value);
 }

@@ -22,8 +22,7 @@
     "budgetLabel": "Budget",
     "budgetPlaceholder": "e.g. 500",
     "fromLabel": "From",
-    "cta": "Find a trip",
-    "ctaSoon": "Coming soon"
+    "cta": "Find a trip"
   },
   "stats": {
     "visaFree": "visa-free countries",
@@ -287,5 +286,91 @@
     "details": "Details",
     "yourPassport": "Your passport",
     "visaType": "Visa type"
+  },
+  "search": {
+    "metaTitle": "Budget trip search",
+    "metaDescription": "Find visa-free destinations that fit your budget: flight + hotel together, cheapest first.",
+    "title": "Trips that fit your budget",
+    "subtitle": "Flight and hotel are added up for you. Only countries your passport can enter are shown.",
+    "passportNote": "For {passport} passport holders",
+    "form": {
+      "origin": "From",
+      "originHint": "Airport or city code, e.g. GYD",
+      "depart": "Depart",
+      "return": "Return",
+      "flex": "Date flexibility",
+      "flexExact": "Exact dates",
+      "flexDays": {
+        "one": "Up to {count} day later",
+        "other": "Up to {count} days later"
+      },
+      "budget": "Total budget",
+      "budgetHint": "For everyone, flight + hotel",
+      "travelers": "Travelers",
+      "travelersCount": {
+        "one": "{count} traveler",
+        "other": "{count} travelers"
+      },
+      "visa": "Visa",
+      "submit": "Search",
+      "searching": "Searching…"
+    },
+    "errors": {
+      "origin_invalid": "Enter a 3-letter code, e.g. GYD",
+      "date_invalid": "Pick a date",
+      "return_before_depart": "Return must be after departure",
+      "trip_too_long": "Trips can be at most 30 nights",
+      "budget_min": "Budget must be at least $50",
+      "budget_invalid": "Enter the budget as a number",
+      "date_in_past": "Departure can’t be in the past",
+      "date_too_far": "You can search up to 1 year ahead",
+      "generic": "Please check the form."
+    },
+    "results": {
+      "within": {
+        "one": "{count} trip within budget",
+        "other": "{count} trips within budget"
+      },
+      "overTitle": "Slightly over budget",
+      "none": "No trips found within {budget}",
+      "noneHint": "Raise the budget, make the dates flexible or include eVisa countries.",
+      "noData": "No prices found for these dates. Try other dates.",
+      "total": "Total",
+      "perPerson": "{amount} per person",
+      "flight": "Flight (round trip)",
+      "flightFor": {
+        "one": "for {count} traveler",
+        "other": "for {count} travelers"
+      },
+      "hotel": "Hotel",
+      "rooms": {
+        "one": "{count} room",
+        "other": "{count} rooms"
+      },
+      "nights": {
+        "one": "{count} night",
+        "other": "{count} nights"
+      },
+      "direct": "Direct",
+      "transfers": {
+        "one": "{count} stop",
+        "other": "{count} stops"
+      },
+      "bookFlight": "View flight",
+      "bookHotel": "View hotel",
+      "countryPage": "About the country",
+      "exceedsMaxStay": "Longer than the allowed stay ({days} days)",
+      "budgetLeft": "{amount} left",
+      "budgetOver": "{amount} over",
+      "cheapest": "Cheapest",
+      "priceNote": "Prices are estimates based on recent searches. The final price is shown on the partner site.",
+      "mockNotice": "Demo prices: no real provider is connected yet.",
+      "partial": "Some destinations could not be checked, so results may be incomplete.",
+      "sponsored": "Partner link"
+    },
+    "empty": {
+      "title": "Tell us your budget, we’ll do the math",
+      "text": "Choose where you fly from, your dates and your total budget. Visa-free countries are ranked from cheapest."
+    }
   }
 }

@@ -22,8 +22,7 @@
     "budgetLabel": "Bütçe",
     "budgetPlaceholder": "örn. 500",
     "fromLabel": "Nereden",
-    "cta": "Seyahat bul",
-    "ctaSoon": "Yakında"
+    "cta": "Seyahat bul"
   },
   "stats": {
     "visaFree": "vizesiz ülke",
@@ -287,5 +286,91 @@
     "details": "Ayrıntılar",
     "yourPassport": "Senin pasaportun",
     "visaType": "Vize türü"
+  },
+  "search": {
+    "metaTitle": "Bütçeye göre seyahat arama",
+    "metaDescription": "Bütçenize uyan vizesiz rotaları bulun: uçak + otel birlikte, en ucuzdan başlayarak.",
+    "title": "Bütçenize uyan seyahatler",
+    "subtitle": "Uçak ve otel birlikte hesaplanır. Yalnızca pasaportunuzla girebileceğiniz ülkeler gösterilir.",
+    "passportNote": "{passport} pasaportu için",
+    "form": {
+      "origin": "Nereden",
+      "originHint": "Havalimanı veya şehir kodu, örn. GYD",
+      "depart": "Gidiş",
+      "return": "Dönüş",
+      "flex": "Tarih esnekliği",
+      "flexExact": "Kesin tarihler",
+      "flexDays": {
+        "one": "{count} gün sonrasına kadar",
+        "other": "{count} gün sonrasına kadar"
+      },
+      "budget": "Toplam bütçe",
+      "budgetHint": "Herkes için, uçak + otel",
+      "travelers": "Yolcular",
+      "travelersCount": {
+        "one": "{count} yolcu",
+        "other": "{count} yolcu"
+      },
+      "visa": "Vize",
+      "submit": "Ara",
+      "searching": "Aranıyor…"
+    },
+    "errors": {
+      "origin_invalid": "3 harfli bir kod girin, örn. GYD",
+      "date_invalid": "Bir tarih seçin",
+      "return_before_depart": "Dönüş gidişten sonra olmalı",
+      "trip_too_long": "Seyahat en fazla 30 gece olabilir",
+      "budget_min": "Bütçe en az $50 olmalı",
+      "budget_invalid": "Bütçeyi sayı olarak girin",
+      "date_in_past": "Gidiş tarihi geçmişte olamaz",
+      "date_too_far": "En fazla 1 yıl sonrasını arayabilirsiniz",
+      "generic": "Lütfen formu kontrol edin."
+    },
+    "results": {
+      "within": {
+        "one": "Bütçeye uyan {count} seyahat",
+        "other": "Bütçeye uyan {count} seyahat"
+      },
+      "overTitle": "Bütçenin biraz üstünde",
+      "none": "{budget} bütçeye uygun seyahat bulunamadı",
+      "noneHint": "Bütçeyi artırın, tarihleri esnek yapın veya e-vizeli ülkeleri de gösterin.",
+      "noData": "Bu tarihler için fiyat bulunamadı. Başka tarihler deneyin.",
+      "total": "Toplam",
+      "perPerson": "kişi başı {amount}",
+      "flight": "Uçak (gidiş-dönüş)",
+      "flightFor": {
+        "one": "{count} yolcu için",
+        "other": "{count} yolcu için"
+      },
+      "hotel": "Otel",
+      "rooms": {
+        "one": "{count} oda",
+        "other": "{count} oda"
+      },
+      "nights": {
+        "one": "{count} gece",
+        "other": "{count} gece"
+      },
+      "direct": "Direkt",
+      "transfers": {
+        "one": "{count} aktarma",
+        "other": "{count} aktarma"
+      },
+      "bookFlight": "Uçuşa bak",
+      "bookHotel": "Otele bak",
+      "countryPage": "Ülke hakkında",
+      "exceedsMaxStay": "İzin verilen süreden uzun ({days} gün)",
+      "budgetLeft": "{amount} kalıyor",
+      "budgetOver": "{amount} fazla",
+      "cheapest": "En ucuz",
+      "priceNote": "Fiyatlar son aramalara dayanan tahmini fiyatlardır. Son fiyat partner sitesinde gösterilir.",
+      "mockNotice": "Demo fiyatlar: gerçek sağlayıcı henüz bağlı değil.",
+      "partial": "Bazı rotalar kontrol edilemedi, sonuçlar eksik olabilir.",
+      "sponsored": "Partner bağlantısı"
+    },
+    "empty": {
+      "title": "Bütçenizi yazın, gerisini biz hesaplayalım",
+      "text": "Nereden uçacağınızı, tarihleri ve toplam bütçeyi seçin. Vizesiz ülkeler en ucuzdan sıralanır."
+    }
   }
 }

@@ -40,13 +40,25 @@ Map: `react-simple-maps` + Natural Earth `world-atlas` (ISO numeric ids, mapped 
 
 `/[locale]/country/[slug]` (e.g. `/az/country/georgia`): visa rule for the viewer's passport (signed-in user's, otherwise AZ), max stay, notes, official eVisa + source links, "last verified" badge (stale → warning banner), and the country guide (daily budget, currency, language, plug, safety, tips in the user's language with en → az fallback). Server-rendered with localized title/description, hreflang and canonical; all countries with data are in `sitemap.xml`. `verifiedBy` is intentionally **not** shown publicly (it usually contains an admin's email).
 
+## Budget search
+
+`/[locale]/search` (also the search card on the home page). Inputs: origin (IATA code), depart/return dates, date flexibility (departure may move up to 7 days later, trip length fixed), total budget in USD, travelers (1–9), visa filter.
+
+For every destination the passport can enter under the chosen filter, the engine (`searchBudgetTrips` in `packages/core`) asks the `FlightProvider` for the cheapest round trip in the window and the `HotelProvider` for the cheapest stay on the actual flight dates (2 guests per room). Total = flight × travelers + hotel. Results are ranked by total cost; trips longer than the allowed visa-free stay are flagged and ranked last; options up to 25% over budget are shown separately. A provider error for one destination never breaks the whole search (it is reported as "results may be incomplete").
+
+- **Cache:** every provider answer is cached in Redis (`travelapp:flight:…` / `travelapp:hotel:…`), TTL `SEARCH_CACHE_TTL_SECONDS` (default 3600, `0` = off). If Redis is down the search still works, just uncached.
+- **Rate limits:** all provider calls go through one shared limiter: `PROVIDER_MAX_CONCURRENCY` (default 4) parallel calls, `PROVIDER_MIN_INTERVAL_MS` between call starts.
+- **Affiliate links:** "View flight / hotel" goes through `/go?p=…&k=…&d=…&u=…`. The route only redirects to allow-listed partner hosts over https (no open redirect), adds `TRAVELPAYOUTS_MARKER`, logs an `AffiliateClick` (user id if signed in, destination; no other personal data) and answers 404 for anything else. `/go` is disallowed in robots.txt and links carry `rel="sponsored nofollow"`.
+
 ## Providers (adapters)
 
-| Interface                            | Implementations                                                                                         | Select with                           |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `VisaDataProvider` (`packages/core`) | `DbVisaDataProvider` (default), `MockVisaDataProvider` (seed fixtures), `SherpaVisaDataProvider` (stub) | `VISA_DATA_PROVIDER=db\|mock\|sherpa` |
+| Interface                            | Implementations                                                                                                                                | Select with                           |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `VisaDataProvider` (`packages/core`) | `DbVisaDataProvider` (default), `MockVisaDataProvider` (seed fixtures), `SherpaVisaDataProvider` (stub)                                        | `VISA_DATA_PROVIDER=db\|mock\|sherpa` |
+| `FlightProvider` (`packages/core`)   | `MockFlightProvider` (default, deterministic prices), `TravelpayoutsFlightProvider` (Data API `prices_for_dates`, needs `TRAVELPAYOUTS_TOKEN`) | `FLIGHT_PROVIDER=mock\|travelpayouts` |
+| `HotelProvider` (`packages/core`)    | `MockHotelProvider` (default), `TravelpayoutsHotelProvider` (stub: endpoint to be confirmed with the partner account)                          | `HOTEL_PROVIDER=mock\|travelpayouts`  |
 
-All implementations pass the same contract test (`@travelapp/core/testing`).
+Visa data implementations pass the same contract test (`@travelapp/core/testing`). The Travelpayouts flight adapter is tested against mocked HTTP responses (token sent in a header, never in the URL). Travelpayouts prices are cached prices from recent user searches: indicative, not bookable quotes — the UI says so.
 
 ## Languages (i18n)
 
@@ -66,10 +78,10 @@ UI languages: **az** (default), en, ru, tr — all strings live in `packages/i18
 Passwordless sign-in via Supabase Auth: email magic link, Google and phone OTP.
 The sign-in page reads `/auth/v1/settings` and **only shows methods enabled in your Supabase project**.
 
-| Mode       | When                                                             | Notes                                                         |
-| ---------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
+| Mode       | When                                                                                             | Notes                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
 | `supabase` | `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or legacy `…_ANON_KEY`) set | Real auth. Session cookies refreshed in `src/proxy.ts`.       |
-| `dev`      | No Supabase keys, or `AUTH_PROVIDER=dev`                         | Local-only email login, no email sent. Refused in production. |
+| `dev`      | No Supabase keys, or `AUTH_PROVIDER=dev`                                                         | Local-only email login, no email sent. Refused in production. |
 
 Supabase dashboard checklist:
 
@@ -107,7 +119,9 @@ flowchart LR
   db --> core
   db --> PG[(PostgreSQL)]
   worker --> R[(Redis)]
-  web -.later.-> R
+  web -->|search cache| R
+  web -->|FlightProvider / HotelProvider| TP[Travelpayouts · mock]
+  web -->|/go redirect + AffiliateClick| Partner[Partner sites]
 ```
 
 ## Data trust rules

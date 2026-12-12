@@ -33,7 +33,8 @@ export interface Destination {
   evisaUrl: string | null;
 }
 
-const getProvider = cache(() => createVisaDataProvider(getPrisma));
+export const getVisaProvider = cache(() => createVisaDataProvider(getPrisma));
+const getProvider = getVisaProvider;
 
 /** slug/flag per country: database first, seed fixtures as fallback (e.g. mock provider without DB). */
 const getCountryIndex = cache(async () => {

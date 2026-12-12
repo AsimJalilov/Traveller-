@@ -33,6 +33,7 @@ export default async function HomePage({ params, searchParams }: PageProps<'/[lo
       <main id="main">
         <Hero
           t={t}
+          locale={locale}
           stats={stats}
           passport={{
             code: passport,
