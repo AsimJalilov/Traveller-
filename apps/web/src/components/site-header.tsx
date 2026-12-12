@@ -37,6 +37,12 @@ export function SiteHeader({
             {t.nav.search}
           </Link>
           <Link
+            href={`/${locale}/alerts`}
+            className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
+          >
+            {t.nav.alerts}
+          </Link>
+          <Link
             href={`/${locale}#features`}
             className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
           >

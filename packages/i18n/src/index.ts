@@ -13,3 +13,4 @@ export const messages: Record<Locale, Messages> = { az, en, ru, tr };
 export function getMessages(locale: string | undefined | null): Messages {
   return messages[isLocale(locale) ? locale : DEFAULT_LOCALE];
 }
+export * from './alert-message';

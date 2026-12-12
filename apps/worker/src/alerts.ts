@@ -1,0 +1,96 @@
+import {
+  DEFAULT_ALERT_CHECK_HOURS,
+  checkAlert,
+  parseHours,
+  type Cache,
+  type FlightProvider,
+  type Notifier,
+  type RateLimiter,
+} from '@travelapp/core';
+import { PrismaAlertStore, alertRepo, type PrismaClient } from '@travelapp/db';
+import { buildAlertMessage, isLocale, regionName, DEFAULT_LOCALE } from '@travelapp/i18n';
+
+export interface AlertRunDeps {
+  db: PrismaClient;
+  flights: FlightProvider;
+  notifiers: readonly Notifier[];
+  cache?: Cache;
+  cacheTtlSeconds?: number;
+  limiter?: RateLimiter;
+  siteUrl: string;
+  intervalHours?: number;
+  now?: Date;
+  log?: (line: string) => void;
+}
+
+export interface AlertRunSummary {
+  due: number;
+  checked: number;
+  expired: number;
+  notified: number;
+  failed: number;
+}
+
+/** Checks every alert that is due. One failing alert never stops the others. */
+export async function runAlertChecks(deps: AlertRunDeps): Promise<AlertRunSummary> {
+  const log = deps.log ?? console.log;
+  const now = deps.now ?? new Date();
+  const interval =
+    deps.intervalHours ??
+    parseHours(process.env.ALERT_CHECK_INTERVAL_HOURS, DEFAULT_ALERT_CHECK_HOURS);
+  const due = await alertRepo.dueAlerts(deps.db, interval, now);
+  const store = new PrismaAlertStore(deps.db);
+  const summary: AlertRunSummary = {
+    due: due.length,
+    checked: 0,
+    expired: 0,
+    notified: 0,
+    failed: 0,
+  };
+
+  await Promise.all(
+    due.map(async (a) => {
+      const locale = isLocale(a.user.locale) ? a.user.locale : DEFAULT_LOCALE;
+      try {
+        const r = await checkAlert(alertRepo.toAlertRecord(a, a.user), {
+          flights: deps.flights,
+          store,
+          notifiers: deps.notifiers,
+          cache: deps.cache,
+          cacheTtlSeconds: deps.cacheTtlSeconds,
+          limiter: deps.limiter,
+          now,
+          buildMessage: (alert, decision, quote) =>
+            buildAlertMessage(locale, {
+              origin: alert.origin,
+              destination: alert.destination,
+              destinationName: a.countryCode ? regionName(locale, a.countryCode) : null,
+              priceCents: quote.pricePerPersonCents,
+              targetCents: alert.maxPriceCents,
+              currency: alert.currency,
+              departDate: quote.departDate,
+              returnDate: quote.returnDate,
+              reason: decision.reason ?? 'target',
+              referenceCents: decision.referenceCents,
+              url: `${deps.siteUrl}/${locale}/alerts/${alert.id}`,
+            }),
+        });
+        if (r.status === 'expired') summary.expired++;
+        else {
+          summary.checked++;
+          if (r.dispatch?.sent) summary.notified++;
+          if (r.dispatch && !r.dispatch.sent)
+            log(
+              `[alerts] ${a.id}: not delivered (${r.dispatch.errors.join('; ') || 'no reachable channel'})`,
+            );
+        }
+      } catch (error) {
+        summary.failed++;
+        log(
+          `[alerts] ${a.id}: check failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }),
+  );
+  return summary;
+}

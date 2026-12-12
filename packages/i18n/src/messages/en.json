@@ -372,5 +372,103 @@
       "title": "Tell us your budget, we’ll do the math",
       "text": "Choose where you fly from, your dates and your total budget. Visa-free countries are ranked from cheapest."
     }
+  },
+  "alerts": {
+    "metaTitle": "Price alerts",
+    "title": "Price alerts",
+    "subtitle": "Pick a route and a target price. We’ll tell you when the price drops.",
+    "everyHours": {
+      "one": "Prices are checked every {count} hour.",
+      "other": "Prices are checked every {count} hours."
+    },
+    "empty": {
+      "title": "No alerts yet",
+      "text": "Tap “Track price” on a search result, or create one with the form below."
+    },
+    "newTitle": "New alert",
+    "trackPrice": "Track price",
+    "form": {
+      "origin": "From",
+      "destination": "To",
+      "departFrom": "Earliest departure",
+      "departTo": "Latest departure",
+      "nights": "Trip length",
+      "nightsCount": {
+        "one": "{count} night",
+        "other": "{count} nights"
+      },
+      "maxPrice": "Target price",
+      "maxPriceHint": "Round-trip ticket for one person",
+      "dropPercent": "Also notify me",
+      "dropNone": "Only at the target price",
+      "dropOption": "When the price drops {percent}%",
+      "channels": "Where should we notify you?",
+      "channelEmail": "Email",
+      "channelTelegram": "Telegram",
+      "channelPush": "Browser notification",
+      "channelSoon": "Connected in the next step",
+      "noEmail": "Your account has no email",
+      "submit": "Create alert"
+    },
+    "errors": {
+      "origin_invalid": "Enter a 3-letter code, e.g. GYD",
+      "destination_invalid": "Choose a destination",
+      "same_route": "From and To can’t be the same",
+      "date_invalid": "Pick a date",
+      "window_invalid": "Latest date must be after the earliest date",
+      "window_too_long": "The date range can be at most 60 days",
+      "date_in_past": "The date can’t be in the past",
+      "date_too_far": "You can track up to 1 year ahead",
+      "nights_invalid": "Choose 1–30 nights",
+      "price_invalid": "Enter a price between $10 and $20,000",
+      "channels_required": "Choose at least one channel",
+      "limit_reached": "You can have at most 20 active alerts",
+      "generic": "Please check the form."
+    },
+    "list": {
+      "route": "{origin} → {destination}",
+      "target": "Target: {amount}",
+      "current": "Now",
+      "lowest": "Lowest: {amount}",
+      "noPrice": "No price",
+      "checked": "Checked {when}",
+      "neverChecked": "Not checked yet",
+      "active": "Active",
+      "paused": "Paused",
+      "reached": "Target reached",
+      "open": "Details"
+    },
+    "detail": {
+      "back": "All alerts",
+      "historyTitle": "Price history",
+      "historyEmpty": "No checks yet.",
+      "chartSummary": "Last {count} checks: lowest {min}, highest {max}, latest {last}.",
+      "target": "Target",
+      "tableTitle": "Checks",
+      "colDate": "Checked",
+      "colPrice": "Price",
+      "colFlight": "Flight dates",
+      "window": "Departure: {from} – {to}",
+      "lastNotified": "Last notification: {when}",
+      "pause": "Pause",
+      "resume": "Resume",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this alert and its whole price history?",
+      "viewFlights": "View flights",
+      "lowestLabel": "Lowest",
+      "lastNotifiedLabel": "Last notification"
+    },
+    "toast": {
+      "created": "Alert created.",
+      "deleted": "Alert deleted.",
+      "paused": "Alert paused.",
+      "resumed": "Alert is active again."
+    },
+    "notification": {
+      "subjectTarget": "{route}: {price} — target price reached",
+      "subjectDrop": "{route}: price dropped {percent}% — {price}",
+      "text": "A {route} round trip now costs {price} per person. Flight: {dates}. Your target: {target}.",
+      "link": "Open alert"
+    }
   }
 }

@@ -372,5 +372,103 @@
       "title": "Büdcənizi yazın, qalanını biz hesablayaq",
       "text": "Haradan uçduğunuzu, tarixləri və ümumi büdcəni seçin. Vizasız ölkələr ən ucuzdan bahaya sıralanacaq."
     }
+  },
+  "alerts": {
+    "metaTitle": "Qiymət xəbərdarlıqları",
+    "title": "Qiymət xəbərdarlıqları",
+    "subtitle": "Marşrut və hədəf qiyməti seçin. Qiymət düşəndə sizə xəbər verəcəyik.",
+    "everyHours": {
+      "one": "Qiymətlər hər {count} saatdan bir yoxlanılır.",
+      "other": "Qiymətlər hər {count} saatdan bir yoxlanılır."
+    },
+    "empty": {
+      "title": "Hələ xəbərdarlığınız yoxdur",
+      "text": "Axtarış nəticəsində \"Qiyməti izlə\" düyməsinə basın və ya aşağıdakı formadan yaradın."
+    },
+    "newTitle": "Yeni xəbərdarlıq",
+    "trackPrice": "Qiyməti izlə",
+    "form": {
+      "origin": "Haradan",
+      "destination": "Hara",
+      "departFrom": "Ən tez gediş",
+      "departTo": "Ən gec gediş",
+      "nights": "Səyahət müddəti",
+      "nightsCount": {
+        "one": "{count} gecə",
+        "other": "{count} gecə"
+      },
+      "maxPrice": "Hədəf qiymət",
+      "maxPriceHint": "Bir nəfər üçün gediş-dönüş bileti",
+      "dropPercent": "Həmçinin xəbər ver",
+      "dropNone": "Yalnız hədəf qiymətdə",
+      "dropOption": "Qiymət {percent}% düşəndə",
+      "channels": "Harada xəbər verək?",
+      "channelEmail": "E-poçt",
+      "channelTelegram": "Telegram",
+      "channelPush": "Brauzer bildirişi",
+      "channelSoon": "Növbəti addımda qoşulacaq",
+      "noEmail": "Hesabınızda e-poçt yoxdur",
+      "submit": "Xəbərdarlıq yarat"
+    },
+    "errors": {
+      "origin_invalid": "3 hərfli kod yazın, məs. GYD",
+      "destination_invalid": "İstiqaməti seçin",
+      "same_route": "Haradan və hara eyni ola bilməz",
+      "date_invalid": "Tarixi seçin",
+      "window_invalid": "Ən gec tarix ən tez tarixdən sonra olmalıdır",
+      "window_too_long": "Tarix aralığı ən çox 60 gün ola bilər",
+      "date_in_past": "Tarix keçmişdə ola bilməz",
+      "date_too_far": "Ən çox 1 il sonrasını izləmək olar",
+      "nights_invalid": "1–30 gecə seçin",
+      "price_invalid": "Qiyməti $10 ilə $20 000 arasında yazın",
+      "channels_required": "Ən azı bir kanal seçin",
+      "limit_reached": "Ən çox 20 aktiv xəbərdarlıq ola bilər",
+      "generic": "Formada səhv var, yoxlayın."
+    },
+    "list": {
+      "route": "{origin} → {destination}",
+      "target": "Hədəf: {amount}",
+      "current": "İndi",
+      "lowest": "Ən aşağı: {amount}",
+      "noPrice": "Qiymət yoxdur",
+      "checked": "Yoxlanılıb: {when}",
+      "neverChecked": "Hələ yoxlanılmayıb",
+      "active": "Aktiv",
+      "paused": "Dayandırılıb",
+      "reached": "Hədəfə çatıb",
+      "open": "Ətraflı"
+    },
+    "detail": {
+      "back": "Bütün xəbərdarlıqlar",
+      "historyTitle": "Qiymət tarixçəsi",
+      "historyEmpty": "Hələ yoxlama yoxdur.",
+      "chartSummary": "Son {count} yoxlama: ən aşağı {min}, ən yüksək {max}, son qiymət {last}.",
+      "target": "Hədəf",
+      "tableTitle": "Yoxlamalar",
+      "colDate": "Yoxlama",
+      "colPrice": "Qiymət",
+      "colFlight": "Uçuş tarixləri",
+      "window": "Gediş: {from} – {to}",
+      "lastNotified": "Son bildiriş: {when}",
+      "pause": "Dayandır",
+      "resume": "Davam etdir",
+      "delete": "Sil",
+      "deleteConfirm": "Bu xəbərdarlıq və onun bütün qiymət tarixçəsi silinsin?",
+      "viewFlights": "Biletlərə bax",
+      "lowestLabel": "Ən aşağı",
+      "lastNotifiedLabel": "Son bildiriş"
+    },
+    "toast": {
+      "created": "Xəbərdarlıq yaradıldı.",
+      "deleted": "Xəbərdarlıq silindi.",
+      "paused": "Xəbərdarlıq dayandırıldı.",
+      "resumed": "Xəbərdarlıq yenidən aktivdir."
+    },
+    "notification": {
+      "subjectTarget": "{route}: {price} — hədəf qiymətə çatdı",
+      "subjectDrop": "{route}: qiymət {percent}% düşdü — {price}",
+      "text": "{route} gediş-dönüş bileti indi nəfər başına {price}. Uçuş: {dates}. Hədəfiniz: {target}.",
+      "link": "Xəbərdarlığa bax"
+    }
   }
 }

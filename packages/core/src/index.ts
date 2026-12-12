@@ -13,3 +13,7 @@ export * from './travel/airports';
 export * from './travel/providers';
 export * from './travel/budget-search';
 export * from './travel/affiliate';
+export * from './alerts/evaluate';
+export * from './alerts/check';
+export * from './notify/notify';
+export * from './alerts/input';

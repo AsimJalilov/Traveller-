@@ -1,0 +1,64 @@
+'use server';
+import { redirect } from 'next/navigation';
+import { AlertLimitError, alertRepo, getPrisma } from '@travelapp/db';
+import { isLocale } from '@travelapp/i18n';
+import { initialCheck, parseAlertForm, type AlertErrors } from '@/lib/alerts/alerts';
+import { getCurrentUser } from '@/lib/auth/session';
+
+export type AlertFormState =
+  { status: 'idle' } | { status: 'error'; errors: AlertErrors; limit?: boolean };
+
+function localeOf(form: FormData) {
+  const l = String(form.get('locale') ?? '');
+  return isLocale(l) ? l : 'az';
+}
+
+export async function createAlertAction(
+  _prev: AlertFormState,
+  form: FormData,
+): Promise<AlertFormState> {
+  const locale = localeOf(form);
+  const user = await getCurrentUser();
+  if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/alerts`)}`);
+
+  const raw = { ...Object.fromEntries(form), channels: form.getAll('channels') };
+  const parsed = parseAlertForm(raw, new Date().toISOString().slice(0, 10));
+  if (!parsed.ok) return { status: 'error', errors: parsed.errors };
+  // Only email can deliver until Telegram / push are connected (Phase 4b).
+  const channels = parsed.data.channels.filter((c) => c === 'email');
+  if (channels.length === 0 || !user.email)
+    return { status: 'error', errors: { channels: 'channels_required' } };
+
+  let id: string;
+  try {
+    id = (await alertRepo.createAlert(getPrisma(), user.id, { ...parsed.data, channels })).id;
+  } catch (error) {
+    if (error instanceof AlertLimitError) return { status: 'error', errors: {}, limit: true };
+    throw error;
+  }
+  await initialCheck(id, user.id);
+  redirect(`/${locale}/alerts/${id}?toast=created`);
+}
+
+export async function toggleAlertAction(form: FormData) {
+  const locale = localeOf(form);
+  const user = await getCurrentUser();
+  if (!user) redirect(`/${locale}/sign-in`);
+  const id = String(form.get('id') ?? '');
+  const active = form.get('active') === '1';
+  try {
+    await alertRepo.setAlertActive(getPrisma(), user.id, id, active);
+  } catch (error) {
+    if (!(error instanceof AlertLimitError)) throw error;
+    redirect(`/${locale}/alerts/${id}?toast=limit`);
+  }
+  redirect(`/${locale}/alerts/${id}?toast=${active ? 'resumed' : 'paused'}`);
+}
+
+export async function deleteAlertAction(form: FormData) {
+  const locale = localeOf(form);
+  const user = await getCurrentUser();
+  if (!user) redirect(`/${locale}/sign-in`);
+  await alertRepo.deleteAlert(getPrisma(), user.id, String(form.get('id') ?? ''));
+  redirect(`/${locale}/alerts?toast=deleted`);
+}

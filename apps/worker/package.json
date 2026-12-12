@@ -12,9 +12,13 @@
   },
   "dependencies": {
     "@travelapp/core": "workspace:*",
-    "bullmq": "^5.81.6"
+    "@travelapp/db": "workspace:*",
+    "@travelapp/i18n": "workspace:*",
+    "bullmq": "^5.81.6",
+    "ioredis": "5.11.1"
   },
   "devDependencies": {
+    "dotenv": "^17.4.2",
     "tsx": "^4.23.15"
   }
 }

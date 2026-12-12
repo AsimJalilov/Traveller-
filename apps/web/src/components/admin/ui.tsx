@@ -39,7 +39,7 @@ export function FreshnessPill({ stale, t }: { stale: boolean; t: Messages['admin
   );
 }
 
-export function Toast({ kind, t }: { kind: string | undefined; t: Messages['admin']['toast'] }) {
+export function Toast({ kind, t }: { kind: string | undefined; t: Record<string, string> }) {
   if (!kind || !(kind in t)) return null;
   return (
     <p
@@ -47,7 +47,7 @@ export function Toast({ kind, t }: { kind: string | undefined; t: Messages['admi
       className="mb-5 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200"
     >
       <CheckCircle2 className="size-4" aria-hidden />
-      {t[kind as keyof typeof t]}
+      {t[kind]}
     </p>
   );
 }

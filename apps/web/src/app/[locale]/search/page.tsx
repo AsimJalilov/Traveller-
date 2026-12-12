@@ -147,6 +147,7 @@ async function Results({
     travelers: params.travelers,
     budgetCents: result.budgetCents,
     currency: result.currency,
+    origin: params.origin,
   };
 
   return (

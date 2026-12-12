@@ -1,6 +1,7 @@
 /** Central list of queue names. Jobs are added in later phases (price checks, reminders). */
 export const QUEUES = {
   system: 'system',
+  alerts: 'price-alerts',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];

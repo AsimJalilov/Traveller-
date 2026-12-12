@@ -1,0 +1,279 @@
+'use client';
+
+import { useActionState } from 'react';
+import { BellPlus, Loader2 } from 'lucide-react';
+import { DROP_PERCENT_OPTIONS } from '@travelapp/core/alerts';
+import { format, plural, type Locale, type Messages } from '@travelapp/i18n';
+import { createAlertAction, type AlertFormState } from '@/app/[locale]/alerts/actions';
+import { submitKeepingValues } from '@/lib/use-submit-keep-values';
+
+export interface AlertFormValues {
+  origin: string;
+  destination: string;
+  departFrom: string;
+  departTo: string;
+  nights: string;
+  maxPrice: string;
+  dropPercent: string;
+}
+
+export interface DestinationOption {
+  code: string;
+  name: string;
+  flag: string;
+}
+
+const NIGHT_OPTIONS = Array.from({ length: 30 }, (_, i) => i + 1);
+
+export function AlertForm({
+  t,
+  locale,
+  values,
+  destinations,
+  today,
+  hasEmail,
+}: {
+  t: Messages['alerts'];
+  locale: Locale;
+  values: AlertFormValues;
+  destinations: DestinationOption[];
+  today: string;
+  hasEmail: boolean;
+}) {
+  const [state, action, pending] = useActionState<AlertFormState, FormData>(createAlertAction, {
+    status: 'idle',
+  });
+  const errors = state.status === 'error' ? state.errors : {};
+  const err = (k: keyof typeof errors) => {
+    const code = errors[k];
+    return code ? (t.errors[code as keyof typeof t.errors] ?? t.errors.generic) : null;
+  };
+  const f = t.form;
+
+  return (
+    <form
+      action={action}
+      onSubmit={submitKeepingValues(action)}
+      className="grid grid-cols-2 gap-4 rounded-[1.75rem] bg-white p-5 shadow-soft ring-1 ring-ink-100 lg:grid-cols-4"
+      noValidate
+    >
+      <input type="hidden" name="locale" value={locale} />
+      {state.status === 'error' && state.limit && (
+        <p
+          role="alert"
+          className="col-span-full rounded-xl bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700"
+        >
+          {t.errors.limit_reached}
+        </p>
+      )}
+
+      <Field wide id="a-origin" label={f.origin} error={err('origin')}>
+        <input
+          id="a-origin"
+          name="origin"
+          defaultValue={values.origin}
+          maxLength={3}
+          autoComplete="off"
+          aria-invalid={!!errors.origin}
+          aria-describedby="a-origin-error"
+          className="input uppercase"
+        />
+      </Field>
+      <Field wide id="a-destination" label={f.destination} error={err('destination')}>
+        <select
+          id="a-destination"
+          name="destination"
+          defaultValue={values.destination}
+          aria-invalid={!!errors.destination}
+          aria-describedby="a-destination-error"
+          className="input"
+        >
+          <option value="" disabled>
+            {'—'}
+          </option>
+          {destinations.map((d) => (
+            <option key={d.code} value={d.code}>
+              {`${d.flag} ${d.name}`}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field id="a-departFrom" label={f.departFrom} error={err('departFrom')}>
+        <input
+          id="a-departFrom"
+          name="departFrom"
+          type="date"
+          min={today}
+          defaultValue={values.departFrom}
+          aria-invalid={!!errors.departFrom}
+          aria-describedby="a-departFrom-error"
+          className="input"
+        />
+      </Field>
+      <Field id="a-departTo" label={f.departTo} error={err('departTo')}>
+        <input
+          id="a-departTo"
+          name="departTo"
+          type="date"
+          min={today}
+          defaultValue={values.departTo}
+          aria-invalid={!!errors.departTo}
+          aria-describedby="a-departTo-error"
+          className="input"
+        />
+      </Field>
+      <Field id="a-nights" label={f.nights} error={err('nights')}>
+        <select id="a-nights" name="nights" defaultValue={values.nights} className="input">
+          {NIGHT_OPTIONS.map((n) => (
+            <option key={n} value={n}>
+              {plural(locale, f.nightsCount, n)}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field id="a-maxPrice" label={f.maxPrice} hint={f.maxPriceHint} error={err('maxPrice')}>
+        <div className="relative">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-semibold text-ink-400"
+          >
+            $
+          </span>
+          <input
+            id="a-maxPrice"
+            name="maxPrice"
+            type="number"
+            inputMode="numeric"
+            min={10}
+            defaultValue={values.maxPrice}
+            aria-invalid={!!errors.maxPrice}
+            aria-describedby="a-maxPrice-hint a-maxPrice-error"
+            className="input pl-7"
+          />
+        </div>
+      </Field>
+      <Field wide id="a-dropPercent" label={f.dropPercent} error={err('dropPercent')}>
+        <select
+          id="a-dropPercent"
+          name="dropPercent"
+          defaultValue={values.dropPercent}
+          className="input"
+        >
+          <option value="">{f.dropNone}</option>
+          {DROP_PERCENT_OPTIONS.map((p) => (
+            <option key={p} value={p}>
+              {format(f.dropOption, { percent: p })}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      <fieldset
+        className="col-span-full"
+        aria-describedby={errors.channels ? 'a-channels-error' : undefined}
+      >
+        <legend className="text-sm font-medium text-ink-700">{f.channels}</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Channel
+            name={f.channelEmail}
+            value="email"
+            defaultChecked={hasEmail}
+            disabled={!hasEmail}
+            note={hasEmail ? null : f.noEmail}
+          />
+          <Channel name={f.channelTelegram} value="telegram" disabled note={f.channelSoon} />
+          <Channel name={f.channelPush} value="push" disabled note={f.channelSoon} />
+        </div>
+        {err('channels') && (
+          <p
+            id="a-channels-error"
+            role="alert"
+            className="mt-1.5 text-sm font-medium text-rose-600"
+          >
+            {err('channels')}
+          </p>
+        )}
+      </fieldset>
+
+      <div className="col-span-full flex justify-end">
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 font-semibold text-white shadow-soft transition hover:bg-brand-700 disabled:opacity-70 sm:w-auto"
+        >
+          {pending ? (
+            <Loader2 aria-hidden className="size-5 animate-spin" />
+          ) : (
+            <BellPlus aria-hidden className="size-5" />
+          )}
+          {f.submit}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function Channel({
+  name,
+  value,
+  defaultChecked,
+  disabled,
+  note,
+}: {
+  name: string;
+  value: string;
+  defaultChecked?: boolean;
+  disabled?: boolean;
+  note: string | null;
+}) {
+  return (
+    <label
+      className={`flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 ring-1 ring-ink-200 transition has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500 ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:ring-ink-400'}`}
+    >
+      <input
+        type="checkbox"
+        name="channels"
+        value={value}
+        defaultChecked={defaultChecked}
+        disabled={disabled}
+        className="size-4 accent-brand-600"
+      />
+      <span className="text-sm font-semibold">{name}</span>
+      {note && <span className="text-xs text-ink-500">{note}</span>}
+    </label>
+  );
+}
+
+function Field({
+  wide = false,
+  id,
+  label,
+  hint,
+  error,
+  children,
+}: {
+  wide?: boolean;
+  id: string;
+  label: string;
+  hint?: string;
+  error: string | null;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={`flex min-w-0 flex-col gap-1.5 ${wide ? 'col-span-2' : ''}`}>
+      <label htmlFor={id} className="text-sm font-medium text-ink-700">
+        {label}
+      </label>
+      {children}
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="text-sm font-medium text-rose-600">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="text-xs text-ink-500">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}

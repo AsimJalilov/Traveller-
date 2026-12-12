@@ -372,5 +372,103 @@
       "title": "Bütçenizi yazın, gerisini biz hesaplayalım",
       "text": "Nereden uçacağınızı, tarihleri ve toplam bütçeyi seçin. Vizesiz ülkeler en ucuzdan sıralanır."
     }
+  },
+  "alerts": {
+    "metaTitle": "Fiyat alarmları",
+    "title": "Fiyat alarmları",
+    "subtitle": "Bir rota ve hedef fiyat seçin. Fiyat düştüğünde size haber verelim.",
+    "everyHours": {
+      "one": "Fiyatlar her {count} saatte bir kontrol edilir.",
+      "other": "Fiyatlar her {count} saatte bir kontrol edilir."
+    },
+    "empty": {
+      "title": "Henüz alarmınız yok",
+      "text": "Bir arama sonucunda “Fiyatı takip et”e dokunun veya aşağıdaki formdan oluşturun."
+    },
+    "newTitle": "Yeni alarm",
+    "trackPrice": "Fiyatı takip et",
+    "form": {
+      "origin": "Nereden",
+      "destination": "Nereye",
+      "departFrom": "En erken gidiş",
+      "departTo": "En geç gidiş",
+      "nights": "Seyahat süresi",
+      "nightsCount": {
+        "one": "{count} gece",
+        "other": "{count} gece"
+      },
+      "maxPrice": "Hedef fiyat",
+      "maxPriceHint": "Bir kişilik gidiş-dönüş bilet",
+      "dropPercent": "Ayrıca haber ver",
+      "dropNone": "Yalnızca hedef fiyatta",
+      "dropOption": "Fiyat %{percent} düştüğünde",
+      "channels": "Size nereden haber verelim?",
+      "channelEmail": "E-posta",
+      "channelTelegram": "Telegram",
+      "channelPush": "Tarayıcı bildirimi",
+      "channelSoon": "Bir sonraki adımda bağlanacak",
+      "noEmail": "Hesabınızda e-posta yok",
+      "submit": "Alarm oluştur"
+    },
+    "errors": {
+      "origin_invalid": "3 harfli bir kod girin, örn. GYD",
+      "destination_invalid": "Bir varış noktası seçin",
+      "same_route": "Nereden ve nereye aynı olamaz",
+      "date_invalid": "Bir tarih seçin",
+      "window_invalid": "En geç tarih en erken tarihten sonra olmalı",
+      "window_too_long": "Tarih aralığı en fazla 60 gün olabilir",
+      "date_in_past": "Tarih geçmişte olamaz",
+      "date_too_far": "En fazla 1 yıl sonrasını takip edebilirsiniz",
+      "nights_invalid": "1–30 gece seçin",
+      "price_invalid": "$10 ile $20.000 arasında bir fiyat girin",
+      "channels_required": "En az bir kanal seçin",
+      "limit_reached": "En fazla 20 aktif alarmınız olabilir",
+      "generic": "Lütfen formu kontrol edin."
+    },
+    "list": {
+      "route": "{origin} → {destination}",
+      "target": "Hedef: {amount}",
+      "current": "Şu an",
+      "lowest": "En düşük: {amount}",
+      "noPrice": "Fiyat yok",
+      "checked": "Kontrol: {when}",
+      "neverChecked": "Henüz kontrol edilmedi",
+      "active": "Aktif",
+      "paused": "Duraklatıldı",
+      "reached": "Hedefe ulaştı",
+      "open": "Ayrıntılar"
+    },
+    "detail": {
+      "back": "Tüm alarmlar",
+      "historyTitle": "Fiyat geçmişi",
+      "historyEmpty": "Henüz kontrol yok.",
+      "chartSummary": "Son {count} kontrol: en düşük {min}, en yüksek {max}, son fiyat {last}.",
+      "target": "Hedef",
+      "tableTitle": "Kontroller",
+      "colDate": "Kontrol",
+      "colPrice": "Fiyat",
+      "colFlight": "Uçuş tarihleri",
+      "window": "Gidiş: {from} – {to}",
+      "lastNotified": "Son bildirim: {when}",
+      "pause": "Duraklat",
+      "resume": "Devam ettir",
+      "delete": "Sil",
+      "deleteConfirm": "Bu alarm ve tüm fiyat geçmişi silinsin mi?",
+      "viewFlights": "Uçuşlara bak",
+      "lowestLabel": "En düşük",
+      "lastNotifiedLabel": "Son bildirim"
+    },
+    "toast": {
+      "created": "Alarm oluşturuldu.",
+      "deleted": "Alarm silindi.",
+      "paused": "Alarm duraklatıldı.",
+      "resumed": "Alarm yeniden aktif."
+    },
+    "notification": {
+      "subjectTarget": "{route}: {price} — hedef fiyata ulaştı",
+      "subjectDrop": "{route}: fiyat %{percent} düştü — {price}",
+      "text": "{route} gidiş-dönüş bileti şu an kişi başı {price}. Uçuş: {dates}. Hedefiniz: {target}.",
+      "link": "Alarmı aç"
+    }
   }
 }

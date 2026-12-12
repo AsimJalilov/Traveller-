@@ -99,9 +99,9 @@ async function loadOrCreateUser(): Promise<AppUser | null> {
   }
 }
 
-export async function requireUser(locale: string): Promise<AppUser> {
+export async function requireUser(locale: string, nextPath = '/profile'): Promise<AppUser> {
   const user = await getCurrentUser();
-  if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/profile`)}`);
+  if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}${nextPath}`)}`);
   return user;
 }
 

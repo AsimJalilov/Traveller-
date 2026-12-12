@@ -1,0 +1,44 @@
+import { format, formatDate, formatMoney } from './format';
+import { getMessages } from './index';
+import type { Locale } from './locales';
+
+export interface AlertMessageInput {
+  origin: string;
+  destination: string;
+  /** Localized destination name, if known (falls back to the IATA code). */
+  destinationName?: string | null;
+  priceCents: number;
+  targetCents: number;
+  currency: string;
+  departDate: string;
+  returnDate: string;
+  reason: 'target' | 'drop';
+  referenceCents?: number | null;
+  url: string;
+}
+
+/** Subject + text of a price alert notification in the user's language. */
+export function buildAlertMessage(locale: Locale, i: AlertMessageInput) {
+  const t = getMessages(locale).alerts;
+  const money = (c: number) => formatMoney(locale, c, i.currency);
+  const day = (iso: string) =>
+    formatDate(locale, new Date(`${iso}T00:00:00Z`), { day: 'numeric', month: 'short' });
+  const to = i.destinationName ? `${i.destinationName} (${i.destination})` : i.destination;
+  const route = format(t.list.route, { origin: i.origin, destination: to });
+  const price = money(i.priceCents);
+  const percent =
+    i.referenceCents && i.referenceCents > 0
+      ? Math.round(((i.referenceCents - i.priceCents) / i.referenceCents) * 100)
+      : 0;
+  const subject =
+    i.reason === 'drop'
+      ? format(t.notification.subjectDrop, { route, percent, price })
+      : format(t.notification.subjectTarget, { route, price });
+  const text = format(t.notification.text, {
+    route,
+    price,
+    dates: `${day(i.departDate)} – ${day(i.returnDate)}`,
+    target: money(i.targetCents),
+  });
+  return { subject, text, url: i.url, linkLabel: t.notification.link };
+}

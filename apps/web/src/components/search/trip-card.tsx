@@ -1,7 +1,15 @@
 import Link from 'next/link';
-import { AlertTriangle, ArrowRight, BedDouble, ExternalLink, Info, Plane } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  BedDouble,
+  BellPlus,
+  ExternalLink,
+  Info,
+  Plane,
+} from 'lucide-react';
 import type { TripOption } from '@travelapp/core';
-import { roomsFor } from '@travelapp/core';
+import { addDays, roomsFor } from '@travelapp/core';
 import {
   format,
   formatDate,
@@ -29,6 +37,7 @@ export function TripCard({
   budgetCents,
   currency,
   rank,
+  origin,
 }: {
   t: Messages;
   locale: Locale;
@@ -38,6 +47,7 @@ export function TripCard({
   budgetCents: number;
   currency: string;
   rank: number;
+  origin: string;
 }) {
   const r = t.search.results;
   const money = (c: number) => formatMoney(locale, c, currency);
@@ -139,15 +149,32 @@ export function TripCard({
         </ul>
       )}
 
-      {country.slug && (
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
         <Link
-          href={`/${locale}/country/${country.slug}`}
-          className="mt-auto text-sm font-semibold text-brand-600 hover:underline"
+          href={`/${locale}/alerts?${new URLSearchParams({
+            origin,
+            destination: o.destinationCode,
+            departFrom: o.departDate,
+            departTo: addDays(o.departDate, 14),
+            nights: String(o.nights),
+            // Suggest a target ~10% below today's flight price per person.
+            maxPrice: String(Math.max(10, Math.floor((o.flight.pricePerPersonCents * 0.9) / 100))),
+          })}#new`}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-100"
         >
-          {r.countryPage}
-          <ArrowRight aria-hidden className="ml-1 inline size-4" />
+          <BellPlus aria-hidden className="size-4" />
+          {t.alerts.trackPrice}
         </Link>
-      )}
+        {country.slug && (
+          <Link
+            href={`/${locale}/country/${country.slug}`}
+            className="text-sm font-semibold text-brand-600 hover:underline"
+          >
+            {r.countryPage}
+            <ArrowRight aria-hidden className="ml-1 inline size-4" />
+          </Link>
+        )}
+      </div>
     </article>
   );
 }

@@ -114,10 +114,22 @@ importers:
       '@travelapp/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@travelapp/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@travelapp/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       bullmq:
         specifier: ^5.81.6
         version: 5.81.6
+      ioredis:
+        specifier: 5.11.1
+        version: 5.11.1
     devDependencies:
+      dotenv:
+        specifier: ^17.4.2
+        version: 17.4.2
       tsx:
         specifier: ^4.23.15
         version: 4.23.15

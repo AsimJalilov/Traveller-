@@ -50,12 +50,25 @@ For every destination the passport can enter under the chosen filter, the engine
 - **Rate limits:** all provider calls go through one shared limiter: `PROVIDER_MAX_CONCURRENCY` (default 4) parallel calls, `PROVIDER_MIN_INTERVAL_MS` between call starts.
 - **Affiliate links:** "View flight / hotel" goes through `/go?p=…&k=…&d=…&u=…`. The route only redirects to allow-listed partner hosts over https (no open redirect), adds `TRAVELPAYOUTS_MARKER`, logs an `AffiliateClick` (user id if signed in, destination; no other personal data) and answers 404 for anything else. `/go` is disallowed in robots.txt and links carry `rel="sponsored nofollow"`.
 
+## Price alerts
+
+`/[locale]/alerts` (signed-in users; also "Track price" on every search result, which pre-fills the form). An alert is a route (origin IATA → destination country's main airport), a departure window (≤ 60 days), trip length, a target price (round trip, one person) and optionally "also notify when the price drops X%". Max 20 active alerts per user.
+
+- **Worker** (`apps/worker`): a BullMQ job (`price-alerts` queue) runs every `ALERT_TICK_MINUTES` (default 15) and checks each active alert that wasn't checked in the last `ALERT_CHECK_INTERVAL_HOURS` (default 6). Each check stores a `PriceSnapshot` (also "no price" checks), updates last/lowest price, and decides whether to notify (`evaluateAlert` in `packages/core`):
+  - price ≤ target, or price fell ≥ X% vs the last notified price (before the first notification: vs the first recorded price);
+  - never again for the same or a higher price than last time, and at most once per 12 h;
+  - alerts whose departure window has passed are switched off.
+- **Notifications** go through `Notifier` adapters, tried in order Telegram → web push → email with fallback to the next channel. Now: `ResendEmailNotifier` (with `RESEND_API_KEY` + `EMAIL_FROM`) and `ConsoleNotifier` (mock, prints the subject, no personal data) when no key is set. Messages are in the user's language. Telegram and web push come in Phase 4b.
+- **Alert page** `/[locale]/alerts/[id]`: current / target / lowest price, last notification, an interactive price-history chart (crosshair tooltip on hover/touch and with ← → keys, target as a dashed reference line, gaps for checks without a price), a text summary, and the full table of checks. Pause/resume and delete. Alerts are only visible to their owner (404 for anyone else) and are deleted with the account.
+- Right after an alert is created the first price is fetched (no notification), so the chart is never empty.
+
 ## Providers (adapters)
 
 | Interface                            | Implementations                                                                                                                                | Select with                           |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | `VisaDataProvider` (`packages/core`) | `DbVisaDataProvider` (default), `MockVisaDataProvider` (seed fixtures), `SherpaVisaDataProvider` (stub)                                        | `VISA_DATA_PROVIDER=db\|mock\|sherpa` |
 | `FlightProvider` (`packages/core`)   | `MockFlightProvider` (default, deterministic prices), `TravelpayoutsFlightProvider` (Data API `prices_for_dates`, needs `TRAVELPAYOUTS_TOKEN`) | `FLIGHT_PROVIDER=mock\|travelpayouts` |
+| `Notifier` (`packages/core`)         | `ConsoleNotifier` (default mock), `ResendEmailNotifier` (email) — Telegram + web push in Phase 4b                                              | `RESEND_API_KEY` + `EMAIL_FROM`       |
 | `HotelProvider` (`packages/core`)    | `MockHotelProvider` (default), `TravelpayoutsHotelProvider` (stub: endpoint to be confirmed with the partner account)                          | `HOTEL_PROVIDER=mock\|travelpayouts`  |
 
 Visa data implementations pass the same contract test (`@travelapp/core/testing`). The Travelpayouts flight adapter is tested against mocked HTTP responses (token sent in a header, never in the URL). Travelpayouts prices are cached prices from recent user searches: indicative, not bookable quotes — the UI says so.
@@ -122,6 +135,9 @@ flowchart LR
   web -->|search cache| R
   web -->|FlightProvider / HotelProvider| TP[Travelpayouts · mock]
   web -->|/go redirect + AffiliateClick| Partner[Partner sites]
+  worker -->|price-alerts job · PriceSnapshot| PG
+  worker -->|FlightProvider| TP
+  worker -->|Notifier: email · console| Users((Users))
 ```
 
 ## Data trust rules

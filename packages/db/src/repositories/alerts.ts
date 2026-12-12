@@ -1,0 +1,167 @@
+import {
+  MAX_ACTIVE_ALERTS,
+  type AlertInput,
+  type AlertRecord,
+  type AlertStore,
+  type Channel,
+  type FlightQuote,
+} from '@travelapp/core';
+import type { PriceAlert, PrismaClient, User } from '../generated/prisma/client';
+
+type Db = PrismaClient;
+
+export class AlertLimitError extends Error {
+  constructor() {
+    super(`At most ${MAX_ACTIVE_ALERTS} active alerts`);
+    this.name = 'AlertLimitError';
+  }
+}
+
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
+export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+export async function createAlert(db: Db, userId: string, input: AlertInput) {
+  return db.$transaction(async (tx) => {
+    const active = await tx.priceAlert.count({ where: { userId, active: true } });
+    if (active >= MAX_ACTIVE_ALERTS) throw new AlertLimitError();
+    return tx.priceAlert.create({
+      data: {
+        userId,
+        origin: input.origin,
+        destination: input.destination,
+        countryCode: input.countryCode ?? null,
+        departFrom: day(input.departFrom),
+        departTo: day(input.departTo),
+        nights: input.nights,
+        maxPriceCents: Math.round(input.maxPrice * 100),
+        dropPercent: input.dropPercent,
+        channels: input.channels,
+      },
+    });
+  });
+}
+
+/** All of a user's alerts, active first, newest first. */
+export function listAlerts(db: Db, userId: string) {
+  return db.priceAlert.findMany({
+    where: { userId },
+    orderBy: [{ active: 'desc' }, { createdAt: 'desc' }],
+  });
+}
+
+/** Alert with its history — only if it belongs to the user. */
+export function getAlert(db: Db, userId: string, id: string, historyLimit = 120) {
+  return db.priceAlert
+    .findFirst({
+      where: { id, userId },
+      include: { snapshots: { orderBy: { capturedAt: 'desc' }, take: historyLimit } },
+    })
+    .then((a) => (a ? { ...a, snapshots: a.snapshots.reverse() } : null));
+}
+
+export async function setAlertActive(db: Db, userId: string, id: string, active: boolean) {
+  if (active) {
+    const count = await db.priceAlert.count({ where: { userId, active: true, NOT: { id } } });
+    if (count >= MAX_ACTIVE_ALERTS) throw new AlertLimitError();
+  }
+  const r = await db.priceAlert.updateMany({ where: { id, userId }, data: { active } });
+  return r.count === 1;
+}
+
+export async function deleteAlert(db: Db, userId: string, id: string) {
+  const r = await db.priceAlert.deleteMany({ where: { id, userId } });
+  return r.count === 1;
+}
+
+/** Active alerts not checked within the interval, oldest check first. */
+export function dueAlerts(db: Db, intervalHours: number, now = new Date(), limit = 200) {
+  // 10% slack so a job that runs slightly early does not skip alerts.
+  const cutoff = new Date(now.getTime() - intervalHours * 3_600_000 * 0.9);
+  return db.priceAlert.findMany({
+    where: { active: true, OR: [{ lastCheckedAt: null }, { lastCheckedAt: { lt: cutoff } }] },
+    orderBy: [{ lastCheckedAt: { sort: 'asc', nulls: 'first' } }],
+    take: limit,
+    include: { user: true },
+  });
+}
+
+export function toAlertRecord(
+  a: PriceAlert,
+  user: Pick<User, 'email' | 'telegramChatId' | 'deletedAt'>,
+): AlertRecord {
+  return {
+    id: a.id,
+    origin: a.origin,
+    destination: a.destination,
+    departFrom: isoDay(a.departFrom),
+    departTo: isoDay(a.departTo),
+    nights: a.nights,
+    maxPriceCents: a.maxPriceCents,
+    currency: a.currency,
+    dropPercent: a.dropPercent,
+    channels: a.channels as Channel[],
+    lastNotifiedAt: a.lastNotifiedAt,
+    lastNotifiedPriceCents: a.lastNotifiedPriceCents,
+    recipient: {
+      email: user.deletedAt ? null : user.email,
+      telegramChatId: user.deletedAt ? null : user.telegramChatId,
+      hasPushSubscription: false,
+    },
+  };
+}
+
+export class PrismaAlertStore implements AlertStore {
+  constructor(private readonly db: Db) {}
+
+  async baselinePrice(alertId: string) {
+    const first = await this.db.priceSnapshot.findFirst({
+      where: { alertId, priceCents: { not: null } },
+      orderBy: { capturedAt: 'asc' },
+      select: { priceCents: true },
+    });
+    return first?.priceCents ?? null;
+  }
+
+  async recordCheck(alertId: string, quote: FlightQuote | null, provider: string, at: Date) {
+    const price = quote?.pricePerPersonCents ?? null;
+    await this.db.$transaction(async (tx) => {
+      const alert = await tx.priceAlert.findUnique({
+        where: { id: alertId },
+        select: { lowestPriceCents: true, currency: true },
+      });
+      if (!alert) return; // deleted meanwhile
+      await tx.priceSnapshot.create({
+        data: {
+          alertId,
+          priceCents: price,
+          currency: quote?.currency ?? alert.currency,
+          provider,
+          departDate: quote ? day(quote.departDate) : null,
+          returnDate: quote ? day(quote.returnDate) : null,
+          capturedAt: at,
+        },
+      });
+      await tx.priceAlert.update({
+        where: { id: alertId },
+        data: {
+          lastCheckedAt: at,
+          lastPriceCents: price,
+          ...(price !== null && (alert.lowestPriceCents === null || price < alert.lowestPriceCents)
+            ? { lowestPriceCents: price }
+            : {}),
+        },
+      });
+    });
+  }
+
+  async recordNotified(alertId: string, priceCents: number, at: Date) {
+    await this.db.priceAlert.updateMany({
+      where: { id: alertId },
+      data: { lastNotifiedAt: at, lastNotifiedPriceCents: priceCents },
+    });
+  }
+
+  async deactivate(alertId: string) {
+    await this.db.priceAlert.updateMany({ where: { id: alertId }, data: { active: false } });
+  }
+}
