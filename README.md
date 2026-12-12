@@ -184,6 +184,13 @@ flowchart LR
   TG -.->|webhook mode| web
 ```
 
+## Personal data & encryption
+
+- **Collected:** e-mail (sign-in), passport country (code only — no passport number), home airport, language, and what the user creates (alerts, reminders, slot watches/reports, checklist ticks). No documents, no ticket data, no AI question text.
+- **Encrypted at field level** (`@travelapp/core/crypto`, AES-256-GCM with a random IV per value): Telegram chat id and browser push subscriptions (endpoint and keys). Lookups use an HMAC-SHA256 blind index (`telegramChatIdHash`, `endpointHash`) so the plaintext is never stored. Keys for encryption and indexing are derived from `FIELD_ENCRYPTION_KEY` with HKDF; production refuses to start without it.
+- **Upgrading an existing database:** `pnpm db:setup` (or `pnpm --filter @travelapp/db db:encrypt`) encrypts rows saved before encryption existed. It is idempotent.
+- **Deletion:** "Delete account" on the profile removes the user row; everything above is deleted with it (cascade).
+
 ## Data trust rules
 
 Every `VisaRule`, `CountryGuide` and `VisaChecklist` stores `sourceUrl`, `lastVerifiedAt` and `verifiedBy`.

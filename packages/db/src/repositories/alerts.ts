@@ -1,3 +1,4 @@
+import { decryptChatId, decryptPushTargets } from '../crypto';
 import {
   MAX_ACTIVE_ALERTS,
   type AlertInput,
@@ -106,14 +107,8 @@ export function toAlertRecord(
     lastNotifiedPriceCents: a.lastNotifiedPriceCents,
     recipient: {
       email: user.deletedAt ? null : user.email,
-      telegramChatId: user.deletedAt ? null : user.telegramChatId,
-      pushSubscriptions: user.deletedAt
-        ? []
-        : (user.pushSubscriptions ?? []).map(({ endpoint, p256dh, auth }) => ({
-            endpoint,
-            p256dh,
-            auth,
-          })),
+      telegramChatId: user.deletedAt ? null : decryptChatId(user.telegramChatId),
+      pushSubscriptions: user.deletedAt ? [] : decryptPushTargets(user.pushSubscriptions ?? []),
     },
   };
 }

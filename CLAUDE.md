@@ -95,3 +95,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Phase 5a — visa checklists (/[locale]/visa), ticks without uploads, official appointment links + waiting-list info, admin checklist CRUD with language tabs
 - [x] Phase 5b — user reminders (days/time/time zone, official link only), crowd-sourced free-slot reports with watch/votes/limits, AppointmentAvailabilityProvider (none/mock; no scraping)
 - [x] Phase 5c — AI helper on checklist pages (Claude API via VisaAssistant adapter + mock; grounded in stored VisaRule/checklist only, structured output, fixed "I don't know", sources + disclaimer, 20/day, question text not stored)
+- [x] Hardening — CI on Node 24 actions; field-level encryption (Telegram chat id, push subscriptions) with blind index + backfill script

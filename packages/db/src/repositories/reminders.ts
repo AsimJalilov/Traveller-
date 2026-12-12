@@ -1,3 +1,4 @@
+import { decryptChatId, decryptPushTargets } from '../crypto';
 import {
   MAX_REMINDERS,
   MAX_SLOT_WATCHES,
@@ -32,12 +33,8 @@ export function toRecipient(user: {
 }) {
   return {
     email: user.email,
-    telegramChatId: user.telegramChatId,
-    pushSubscriptions: user.pushSubscriptions.map(({ endpoint, p256dh, auth }) => ({
-      endpoint,
-      p256dh,
-      auth,
-    })),
+    telegramChatId: decryptChatId(user.telegramChatId),
+    pushSubscriptions: decryptPushTargets(user.pushSubscriptions),
   };
 }
 

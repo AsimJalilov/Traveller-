@@ -69,4 +69,28 @@ describe.skipIf(!hasDb)('notification repository (integration)', () => {
     await repo.deletePushEndpoint(db, sub.endpoint);
     expect(await repo.notificationStatus(db, b)).toMatchObject({ pushCount: 0 });
   });
+
+  it('stores chat ids and push subscriptions encrypted, never in plaintext', async () => {
+    const store = new repo.PrismaTelegramLinkStore(db);
+    const chat = `7${Date.now()}`;
+    await store.linkChat(a, chat);
+    const row = await db.user.findUnique({ where: { id: a } });
+    expect(row?.telegramChatId).toMatch(/^v1\./);
+    expect(row?.telegramChatId).not.toContain(chat);
+    expect(row?.telegramChatIdHash).not.toContain(chat);
+    expect((await repo.recipientFor(db, a))?.recipient.telegramChatId).toBe(chat);
+
+    const sub = {
+      endpoint: `https://push.example.test/enc-${Date.now()}`,
+      p256dh: 'pkey',
+      auth: 'akey',
+    };
+    await repo.savePushSubscription(db, a, sub);
+    const raw = await db.pushSubscription.findFirst({ where: { userId: a } });
+    for (const v of [raw?.endpoint, raw?.p256dh, raw?.auth]) expect(v).toMatch(/^v1\./);
+    expect(JSON.stringify(raw)).not.toContain('push.example.test');
+    expect((await repo.recipientFor(db, a))?.recipient.pushSubscriptions).toEqual([sub]);
+    await store.unlinkChat(chat);
+    await repo.deletePushSubscription(db, a, sub.endpoint);
+  });
 });

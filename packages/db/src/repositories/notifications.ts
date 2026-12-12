@@ -1,6 +1,13 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { PushTarget, TelegramLinkStore } from '@travelapp/core/notify';
 import type { PrismaClient } from '../generated/prisma/client';
+import {
+  chatIdHash,
+  decryptChatId,
+  decryptPushTargets,
+  endpointHash,
+  fieldCipher,
+} from '../crypto';
 
 type Db = PrismaClient;
 
@@ -26,8 +33,10 @@ export async function createTelegramLinkToken(db: Db, userId: string, now = new 
   return token;
 }
 
+const NO_CHAT = { telegramChatId: null, telegramChatIdHash: null } as const;
+
 export async function unlinkTelegram(db: Db, userId: string) {
-  await db.user.update({ where: { id: userId }, data: { telegramChatId: null } });
+  await db.user.update({ where: { id: userId }, data: NO_CHAT });
 }
 
 export class PrismaTelegramLinkStore implements TelegramLinkStore {
@@ -51,28 +60,32 @@ export class PrismaTelegramLinkStore implements TelegramLinkStore {
 
   async linkChat(userId: string, chatId: string) {
     // A chat belongs to one account: move it if another account had it.
+    const hash = chatIdHash(chatId);
     await this.db.$transaction([
       this.db.user.updateMany({
-        where: { telegramChatId: chatId, NOT: { id: userId } },
-        data: { telegramChatId: null },
+        where: { telegramChatIdHash: hash, NOT: { id: userId } },
+        data: NO_CHAT,
       }),
-      this.db.user.update({ where: { id: userId }, data: { telegramChatId: chatId } }),
+      this.db.user.update({
+        where: { id: userId },
+        data: { telegramChatId: fieldCipher().encrypt(chatId), telegramChatIdHash: hash },
+      }),
     ]);
   }
 
   async unlinkChat(chatId: string) {
     const user = await this.db.user.findUnique({
-      where: { telegramChatId: chatId },
+      where: { telegramChatIdHash: chatIdHash(chatId) },
       select: { id: true, locale: true },
     });
     if (!user) return null;
-    await this.db.user.update({ where: { id: user.id }, data: { telegramChatId: null } });
+    await this.db.user.update({ where: { id: user.id }, data: NO_CHAT });
     return { locale: user.locale };
   }
 
   async localeForChat(chatId: string) {
     const user = await this.db.user.findUnique({
-      where: { telegramChatId: chatId },
+      where: { telegramChatIdHash: chatIdHash(chatId) },
       select: { locale: true },
     });
     return user?.locale ?? null;
@@ -81,21 +94,26 @@ export class PrismaTelegramLinkStore implements TelegramLinkStore {
 
 /** Saves (or moves to this user) a browser push subscription. */
 export async function savePushSubscription(db: Db, userId: string, sub: PushTarget) {
+  const c = fieldCipher();
+  const keys = { p256dh: c.encrypt(sub.p256dh), auth: c.encrypt(sub.auth) };
+  const hash = endpointHash(sub.endpoint);
   return db.pushSubscription.upsert({
-    where: { endpoint: sub.endpoint },
-    create: { userId, ...sub },
-    update: { userId, p256dh: sub.p256dh, auth: sub.auth },
+    where: { endpointHash: hash },
+    create: { userId, endpoint: c.encrypt(sub.endpoint), endpointHash: hash, ...keys },
+    update: { userId, ...keys },
   });
 }
 
 export async function deletePushSubscription(db: Db, userId: string, endpoint: string) {
-  const r = await db.pushSubscription.deleteMany({ where: { userId, endpoint } });
+  const r = await db.pushSubscription.deleteMany({
+    where: { userId, endpointHash: endpointHash(endpoint) },
+  });
   return r.count;
 }
 
 /** Called when the push service says a subscription no longer exists (404/410). */
 export async function deletePushEndpoint(db: Db, endpoint: string) {
-  await db.pushSubscription.deleteMany({ where: { endpoint } });
+  await db.pushSubscription.deleteMany({ where: { endpointHash: endpointHash(endpoint) } });
 }
 
 export async function notificationStatus(db: Db, userId: string) {
@@ -116,12 +134,8 @@ export async function recipientFor(db: Db, userId: string) {
     locale: user.locale,
     recipient: {
       email: user.email,
-      telegramChatId: user.telegramChatId,
-      pushSubscriptions: user.pushSubscriptions.map(({ endpoint, p256dh, auth }) => ({
-        endpoint,
-        p256dh,
-        auth,
-      })),
+      telegramChatId: decryptChatId(user.telegramChatId),
+      pushSubscriptions: decryptPushTargets(user.pushSubscriptions),
     },
   };
 }

@@ -39,18 +39,19 @@ enum NotificationChannel {
 }
 
 model User {
-  id             String    @id @default(cuid())
-  authId         String?   @unique // Supabase auth user id
-  email          String?   @unique
-  phone          String?   @unique
-  displayName    String?
-  role           Role      @default(USER)
-  locale         Locale    @default(az)
-  homeAirport    String?   @db.VarChar(3) // IATA
-  telegramChatId String?   @unique
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
-  deletedAt      DateTime? // soft-delete marker before hard purge
+  id                 String    @id @default(cuid())
+  authId             String?   @unique // Supabase auth user id
+  email              String?   @unique
+  phone              String?   @unique
+  displayName        String?
+  role               Role      @default(USER)
+  locale             Locale    @default(az)
+  homeAirport        String?   @db.VarChar(3) // IATA
+  telegramChatId     String? /// AES-GCM encrypted (FIELD_ENCRYPTION_KEY)
+  telegramChatIdHash String?   @unique /// HMAC blind index for lookups
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime? // soft-delete marker before hard purge
 
   passports          Passport[]
   savedSearches      SavedSearch[]
@@ -384,12 +385,13 @@ model TelegramLinkToken {
 
 /// Browser Web Push subscription (one per browser/device).
 model PushSubscription {
-  id        String   @id @default(cuid())
-  userId    String
-  endpoint  String   @unique @db.VarChar(2000)
-  p256dh    String   @db.VarChar(200)
-  auth      String   @db.VarChar(100)
-  createdAt DateTime @default(now())
+  id           String   @id @default(cuid())
+  userId       String
+  endpoint     String   @db.Text /// AES-GCM encrypted
+  endpointHash String?  @unique /// HMAC blind index
+  p256dh       String   @db.Text /// AES-GCM encrypted
+  auth         String   @db.Text /// AES-GCM encrypted
+  createdAt    DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

@@ -13,7 +13,7 @@
     "test": "turbo run test",
     "services:up": "docker compose up -d --wait",
     "services:down": "docker compose down",
-    "db:setup": "pnpm --filter @travelapp/db db:push && pnpm --filter @travelapp/db db:seed",
+    "db:setup": "pnpm --filter @travelapp/db db:push && pnpm --filter @travelapp/db db:seed && pnpm --filter @travelapp/db db:encrypt",
     "format": "prettier --write ."
   },
   "devDependencies": {
