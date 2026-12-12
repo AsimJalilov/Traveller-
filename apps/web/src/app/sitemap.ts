@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { LOCALES } from '@travelapp/i18n';
+import { listChecklistSlugs } from '@/lib/checklist';
 import { listIndexableCountrySlugs } from '@/lib/country';
 import { siteUrl } from '@/lib/seo';
 
@@ -10,7 +11,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = [
     '',
     '/search',
+    '/visa',
     ...(await listIndexableCountrySlugs()).map((slug) => `/country/${slug}`),
+    ...(await listChecklistSlugs()).map((slug) => `/visa/${slug}`),
   ];
   return paths.flatMap((path) =>
     LOCALES.map((locale) => ({

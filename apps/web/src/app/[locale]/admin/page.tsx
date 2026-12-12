@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { adminRepo, getPrisma } from '@travelapp/db';
+import { adminRepo, checklistRepo, getPrisma } from '@travelapp/db';
 import { formatNumber, getMessages, type Locale } from '@travelapp/i18n';
 import { PageTitle } from '@/components/admin/ui';
 
@@ -9,7 +9,10 @@ export const dynamic = 'force-dynamic';
 export default async function AdminDashboard({ params }: PageProps<'/[locale]/admin'>) {
   const locale = (await params).locale as Locale;
   const t = getMessages(locale).admin;
-  const s = await adminRepo.adminStats(getPrisma());
+  const [s, cl] = await Promise.all([
+    adminRepo.adminStats(getPrisma()),
+    checklistRepo.checklistStats(getPrisma()),
+  ]);
   const cards = [
     { label: t.dashboard.rules, value: s.rules, href: `/${locale}/admin/visa-rules` },
     {
@@ -25,14 +28,21 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
       href: `/${locale}/admin/guides`,
       warn: s.staleGuides > 0,
     },
+    { label: t.dashboard.checklists, value: cl.total, href: `/${locale}/admin/checklists` },
+    {
+      label: t.dashboard.staleChecklists,
+      value: cl.stale,
+      href: `/${locale}/admin/checklists`,
+      warn: cl.stale > 0,
+    },
     { label: t.dashboard.users, value: s.users },
   ];
-  const anyStale = s.staleRules + s.staleGuides > 0;
+  const anyStale = s.staleRules + s.staleGuides + cl.stale > 0;
 
   return (
     <>
       <PageTitle title={t.dashboard.title} />
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {cards.map((c) => {
           const body = (
             <>

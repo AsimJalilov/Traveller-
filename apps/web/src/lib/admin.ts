@@ -12,3 +12,10 @@ export async function countryOptions(locale: Locale) {
 
 export const todayIso = () => new Date().toISOString().slice(0, 10);
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
+
+/** DB localized JSON → a full { az, en, ru, tr } record of strings for form inputs. */
+export function toL10n(raw: unknown): Record<Locale, string> {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const s = (k: string) => (typeof o[k] === 'string' ? (o[k] as string) : '');
+  return { az: s('az'), en: s('en'), ru: s('ru'), tr: s('tr') };
+}

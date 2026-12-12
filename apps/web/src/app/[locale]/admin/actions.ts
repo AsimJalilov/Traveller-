@@ -2,13 +2,21 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import {
+  checklistInputSchema,
   countryGuideInputSchema,
+  parseItemsJson,
   parseForm,
   safeNextPath,
   visaRuleInputSchema,
   type FieldErrors,
 } from '@travelapp/core';
-import { DuplicateRuleError, adminRepo, getPrisma } from '@travelapp/db';
+import {
+  DuplicateChecklistError,
+  DuplicateRuleError,
+  adminRepo,
+  checklistRepo,
+  getPrisma,
+} from '@travelapp/db';
 import { isLocale } from '@travelapp/i18n';
 import { getCurrentUser, isStaff } from '@/lib/auth/session';
 
@@ -121,4 +129,60 @@ export async function deleteCountryGuide(form: FormData) {
   await adminRepo.deleteCountryGuide(getPrisma(), String(form.get('countryCode')));
   refreshPublicPages();
   redirect(`/${localeOf(form)}/admin/guides?toast=deleted`);
+}
+
+// ---------- Visa checklists ----------
+
+const LANGS = ['az', 'en', 'ru', 'tr'] as const;
+const localizedFromForm = (form: FormData, prefix: string) =>
+  Object.fromEntries(LANGS.map((l) => [l, String(form.get(`${prefix}_${l}`) ?? '')]));
+
+export async function saveChecklist(
+  _prev: AdminFormState,
+  form: FormData,
+): Promise<AdminFormState> {
+  await staffOrThrow();
+  const locale = localeOf(form);
+  const id = String(form.get('id') ?? '');
+  const raw = {
+    passportCountryCode: String(form.get('passportCountryCode') ?? ''),
+    destinationCode: String(form.get('destinationCode') ?? ''),
+    intro: localizedFromForm(form, 'intro'),
+    sourceUrl: String(form.get('sourceUrl') ?? ''),
+    appointmentUrl: String(form.get('appointmentUrl') ?? ''),
+    appointmentProvider: String(form.get('appointmentProvider') ?? ''),
+    waitlistInfo: localizedFromForm(form, 'waitlist'),
+    lastVerifiedAt: String(form.get('lastVerifiedAt') ?? ''),
+    verifiedBy: String(form.get('verifiedBy') ?? ''),
+    items: parseItemsJson(form.get('items')),
+  };
+  const parsed = parseForm(checklistInputSchema, raw);
+  if (!parsed.ok) return { errors: parsed.errors };
+  try {
+    await checklistRepo.saveChecklist(getPrisma(), parsed.data, id || undefined);
+  } catch (error) {
+    if (error instanceof DuplicateChecklistError)
+      return { errors: { destinationCode: 'duplicateChecklist' } };
+    throw error;
+  }
+  refreshPublicPages();
+  redirect(`/${locale}/admin/checklists?toast=${id ? 'saved' : 'created'}`);
+}
+
+export async function markChecklistVerified(form: FormData) {
+  const user = await staffOrThrow();
+  await checklistRepo.markChecklistVerified(
+    getPrisma(),
+    String(form.get('id')),
+    verifierName(user),
+  );
+  refreshPublicPages();
+  redirect(`/${localeOf(form)}/admin/checklists?toast=verified`);
+}
+
+export async function deleteChecklist(form: FormData) {
+  await staffOrThrow();
+  await checklistRepo.deleteChecklist(getPrisma(), String(form.get('id')));
+  refreshPublicPages();
+  redirect(`/${localeOf(form)}/admin/checklists?toast=deleted`);
 }

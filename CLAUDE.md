@@ -92,4 +92,6 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Phase 3 — budget search (/[locale]/search): Flight/HotelProvider (mock + Travelpayouts flights; hotels stub), ranking engine, Redis cache, rate limiter, /go affiliate redirect + AffiliateClick
 - [x] Phase 4a — price alerts: alert CRUD (/[locale]/alerts), worker job + PriceSnapshot history, evaluate/notify logic, Notifier (console mock + Resend email), price chart
 - [x] Phase 4b — Telegram bot linking (/start token, polling + webhook), web push (VAPID, service worker), channel fallback, profile notification settings, test notification
-- [ ] Phase 5 — visa application helper — waiting for OK
+- [x] Phase 5a — visa checklists (/[locale]/visa), ticks without uploads, official appointment links + waiting-list info, admin checklist CRUD with language tabs
+- [ ] Phase 5b — user reminders (Telegram/push) — waiting for OK
+- [ ] Phase 5c — AI helper (Claude API, grounded in stored data only)

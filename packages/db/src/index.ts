@@ -8,3 +8,5 @@ export * as alertRepo from './repositories/alerts';
 export { AlertLimitError, PrismaAlertStore } from './repositories/alerts';
 export * as notificationRepo from './repositories/notifications';
 export { PrismaTelegramLinkStore } from './repositories/notifications';
+export * as checklistRepo from './repositories/checklists';
+export { DuplicateChecklistError } from './repositories/checklists';

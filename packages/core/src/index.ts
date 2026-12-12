@@ -17,3 +17,4 @@ export * from './alerts/evaluate';
 export * from './alerts/check';
 export * from './alerts/input';
 export * from './notify/notify';
+export * from './checklist/checklist';

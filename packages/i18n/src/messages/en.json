@@ -133,7 +133,8 @@
       "visaRules": "Visa rules",
       "guides": "Country guides",
       "backToSite": "Back to site",
-      "open": "Admin panel"
+      "open": "Admin panel",
+      "checklists": "Checklists"
     },
     "dashboard": {
       "title": "Overview",
@@ -145,7 +146,9 @@
       "needsAttention": "Needs attention",
       "needsAttentionText": "Records not verified for more than 30 days are shown to users with a warning. Check the official source and confirm.",
       "allGood": "All good — every record was verified in the last 30 days.",
-      "reviewNow": "Review now"
+      "reviewNow": "Review now",
+      "checklists": "Document checklists",
+      "staleChecklists": "Checklists to review"
     },
     "table": {
       "destination": "Destination",
@@ -170,7 +173,12 @@
       },
       "country": "Country",
       "budget": "Daily budget",
-      "source": "Source"
+      "source": "Source",
+      "itemCount": {
+        "one": "{count} document",
+        "other": "{count} documents"
+      },
+      "view": "View on site"
     },
     "filters": {
       "search": "Country name or code",
@@ -211,7 +219,25 @@
       "plugType": "Plug type",
       "plugHint": "e.g. C, F",
       "tips": "Tips — {language}",
-      "tipsHint": "One tip per line"
+      "tipsHint": "One tip per line",
+      "newChecklist": "New checklist",
+      "editChecklist": "Edit checklist",
+      "intro": "Short intro",
+      "appointmentUrl": "Official appointment link (VFS/TLS/BLS/embassy)",
+      "appointmentHint": "Official https page only. Never automated — users just follow the link.",
+      "appointmentProvider": "Appointment provider name",
+      "appointmentProviderHint": "e.g. VFS Global, Embassy",
+      "waitlist": "Official waiting list / if there are no slots",
+      "items": "Documents",
+      "addItem": "Add document",
+      "itemLabel": "Name",
+      "itemDescription": "Explanation (optional)",
+      "itemRequired": "Required",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "removeItem": "Remove",
+      "langHint": "Azerbaijani is required. Empty languages fall back to English, then Azerbaijani.",
+      "itemNumber": "Document {n}"
     },
     "toast": {
       "saved": "Saved",
@@ -235,7 +261,12 @@
       "language": "Enter the language.",
       "invalid": "Invalid value.",
       "duplicate": "A rule for this passport and destination already exists.",
-      "form": "Please check the fields."
+      "form": "Please check the fields.",
+      "azRequired": "Every document needs an Azerbaijani name.",
+      "itemsRequired": "Add at least one document.",
+      "tooManyItems": "At most 40 documents.",
+      "tooLong": "Text is too long.",
+      "duplicateChecklist": "A checklist for this passport and country already exists."
     }
   },
   "map": {
@@ -519,5 +550,45 @@
     "unlinked": "Telegram is disconnected from your account. Notifications will no longer arrive here.",
     "notLinked": "This chat is not connected to any TravelApp account.",
     "help": "Hi! I’m the TravelApp bot. To get price alerts here, open TravelApp → Profile → Notifications → “Connect Telegram”. Send /stop to disconnect."
+  },
+  "visa": {
+    "metaTitle": "{country} visa: document checklist",
+    "metaDescription": "Documents needed for a {country} visa with a {passport} passport, the official appointment link and tips.",
+    "indexTitle": "Visa helper",
+    "indexSubtitle": "Document checklists for {passport} passport holders. Tick what you have ready — no uploads needed.",
+    "indexEmpty": "There are no checklists for your passport yet.",
+    "open": "Open checklist",
+    "items": {
+      "one": "{count} document",
+      "other": "{count} documents"
+    },
+    "progress": "{done}/{total} ready",
+    "checklistTitle": "Documents",
+    "optional": "Optional",
+    "requiredLeft": {
+      "one": "{count} required document left",
+      "other": "{count} required documents left"
+    },
+    "ready": "All required documents are ready!",
+    "reset": "Reset",
+    "confirmReset": "Clear all ticks?",
+    "saveError": "Could not save, please try again.",
+    "signInToSave": "Your ticks won't be kept. Sign in to save your progress.",
+    "signIn": "Sign in",
+    "appointmentTitle": "Official appointment",
+    "appointmentText": "Appointments are booked only on the official website. TravelApp does not book appointments or automate any website.",
+    "appointmentButton": "Official site: {provider}",
+    "appointmentButtonGeneric": "Official appointment site",
+    "appointmentNone": "No official appointment link has been added yet. Check the embassy's official website.",
+    "waitlistTitle": "If there are no slots",
+    "remindTitle": "Don't forget to check for slots",
+    "remindText": "Coming soon: set a reminder like \"every Monday 09:00\" and get it on Telegram or in your browser.",
+    "source": "Official source",
+    "lastVerified": "Last verified: {date}",
+    "staleWarning": "This checklist has not been verified for more than 30 days. Always check the documents on the official website.",
+    "disclaimer": "This checklist is for information only and is not legal advice. Check the requirements on the official website before applying.",
+    "countryCta": "Visa document checklist",
+    "countryCtaText": "Required documents, the official appointment link and your progress.",
+    "backToList": "All checklists"
   }
 }

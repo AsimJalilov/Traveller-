@@ -133,7 +133,8 @@
       "visaRules": "Viza qaydaları",
       "guides": "Ölkə bələdçiləri",
       "backToSite": "Sayta qayıt",
-      "open": "Admin panel"
+      "open": "Admin panel",
+      "checklists": "Sənəd siyahıları"
     },
     "dashboard": {
       "title": "Ümumi baxış",
@@ -145,7 +146,9 @@
       "needsAttention": "Diqqət tələb edir",
       "needsAttentionText": "30 gündən çox yoxlanılmayan qeydlər istifadəçilərə xəbərdarlıqla göstərilir. Rəsmi mənbəni yoxlayıb təsdiqləyin.",
       "allGood": "Hər şey qaydasındadır — bütün qeydlər son 30 gündə yoxlanılıb.",
-      "reviewNow": "İndi yoxla"
+      "reviewNow": "İndi yoxla",
+      "checklists": "Sənəd siyahıları",
+      "staleChecklists": "Yoxlanılmalı siyahılar"
     },
     "table": {
       "destination": "İstiqamət",
@@ -170,7 +173,12 @@
       },
       "country": "Ölkə",
       "budget": "Gündəlik büdcə",
-      "source": "Mənbə"
+      "source": "Mənbə",
+      "itemCount": {
+        "one": "{count} sənəd",
+        "other": "{count} sənəd"
+      },
+      "view": "Saytda bax"
     },
     "filters": {
       "search": "Ölkə adı və ya kodu",
@@ -211,7 +219,25 @@
       "plugType": "Rozetka tipi",
       "plugHint": "məs. C, F",
       "tips": "Məsləhətlər — {language}",
-      "tipsHint": "Hər sətir bir məsləhət"
+      "tipsHint": "Hər sətir bir məsləhət",
+      "newChecklist": "Yeni sənəd siyahısı",
+      "editChecklist": "Sənəd siyahısını redaktə et",
+      "intro": "Qısa giriş",
+      "appointmentUrl": "Rəsmi növbə linki (VFS/TLS/BLS/səfirlik)",
+      "appointmentHint": "Yalnız rəsmi https səhifə. Sayt avtomatlaşdırılmır, istifadəçi linkə keçir.",
+      "appointmentProvider": "Növbə xidmətinin adı",
+      "appointmentProviderHint": "məs. VFS Global, Embassy",
+      "waitlist": "Rəsmi gözləmə siyahısı / növbə tapılmırsa",
+      "items": "Sənədlər",
+      "addItem": "Sənəd əlavə et",
+      "itemLabel": "Ad",
+      "itemDescription": "İzah (istəyə bağlı)",
+      "itemRequired": "Vacib",
+      "moveUp": "Yuxarı",
+      "moveDown": "Aşağı",
+      "removeItem": "Sil",
+      "langHint": "Azərbaycanca məcburidir. Digər dillər boş qalsa, ingiliscə, o da yoxdursa azərbaycanca göstərilir.",
+      "itemNumber": "Sənəd {n}"
     },
     "toast": {
       "saved": "Yadda saxlanıldı",
@@ -235,7 +261,12 @@
       "language": "Dili yazın.",
       "invalid": "Yanlış dəyər.",
       "duplicate": "Bu pasport və istiqamət üçün qayda artıq mövcuddur.",
-      "form": "Xanaları yoxlayın."
+      "form": "Xanaları yoxlayın.",
+      "azRequired": "Hər sənədin azərbaycanca adı olmalıdır.",
+      "itemsRequired": "Ən azı bir sənəd əlavə edin.",
+      "tooManyItems": "Ən çox 40 sənəd.",
+      "tooLong": "Mətn çox uzundur.",
+      "duplicateChecklist": "Bu pasport və ölkə üçün siyahı artıq var."
     }
   },
   "map": {
@@ -519,5 +550,45 @@
     "unlinked": "Telegram hesabınızdan ayrıldı. Bildirişlər artıq buraya gəlməyəcək.",
     "notLinked": "Bu çat heç bir TravelApp hesabına qoşulmayıb.",
     "help": "Salam! Mən TravelApp botuyam. Qiymət xəbərdarlıqlarını burada almaq üçün TravelApp-da Profil → Bildirişlər → «Telegram-ı qoş» düyməsinə basın. Ayırmaq üçün /stop yazın."
+  },
+  "visa": {
+    "metaTitle": "{country} vizası: sənədlər siyahısı",
+    "metaDescription": "{passport} pasportu ilə {country} vizası üçün lazım olan sənədlər, rəsmi növbə linki və məsləhətlər.",
+    "indexTitle": "Viza köməkçisi",
+    "indexSubtitle": "{passport} pasportu üçün sənəd siyahıları. Hazırladığınızı işarələyin — heç nə yükləmək lazım deyil.",
+    "indexEmpty": "Pasportunuz üçün hələ sənəd siyahısı yoxdur.",
+    "open": "Siyahını aç",
+    "items": {
+      "one": "{count} sənəd",
+      "other": "{count} sənəd"
+    },
+    "progress": "{done}/{total} hazırdır",
+    "checklistTitle": "Sənədlər",
+    "optional": "İstəyə bağlı",
+    "requiredLeft": {
+      "one": "Daha {count} vacib sənəd qalıb",
+      "other": "Daha {count} vacib sənəd qalıb"
+    },
+    "ready": "Bütün vacib sənədlər hazırdır!",
+    "reset": "Sıfırla",
+    "confirmReset": "Bütün işarələr silinsin?",
+    "saveError": "Yadda saxlamaq alınmadı, yenidən cəhd edin.",
+    "signInToSave": "İşarələriniz bu cihazda yadda qalmayacaq. Daxil olun ki, irəliləyiş saxlanılsın.",
+    "signIn": "Daxil ol",
+    "appointmentTitle": "Rəsmi növbə",
+    "appointmentText": "Görüş yalnız rəsmi saytda alınır. TravelApp növbə götürmür və heç bir saytı avtomatlaşdırmır.",
+    "appointmentButton": "Rəsmi sayt: {provider}",
+    "appointmentButtonGeneric": "Rəsmi növbə saytı",
+    "appointmentNone": "Rəsmi növbə linki hələ əlavə edilməyib. Səfirliyin rəsmi saytına baxın.",
+    "waitlistTitle": "Növbə tapılmırsa",
+    "remindTitle": "Növbəni yoxlamağı unutmayın",
+    "remindText": "Tezliklə: \"hər bazar ertəsi 09:00\" kimi xatırlatma qurub Telegram və ya brauzerə bildiriş ala biləcəksiniz.",
+    "source": "Rəsmi mənbə",
+    "lastVerified": "Son yoxlama: {date}",
+    "staleWarning": "Bu siyahı 30 gündən çoxdur yoxlanılmayıb. Sənədləri mütləq rəsmi saytda yoxlayın.",
+    "disclaimer": "Bu siyahı məlumat xarakterlidir və hüquqi məsləhət deyil. Müraciətdən əvvəl tələbləri rəsmi saytda yoxlayın.",
+    "countryCta": "Viza sənədləri siyahısı",
+    "countryCtaText": "Lazım olan sənədlər, rəsmi növbə linki və irəliləyişiniz.",
+    "backToList": "Bütün siyahılar"
   }
 }

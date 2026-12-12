@@ -133,7 +133,8 @@
       "visaRules": "Vize kuralları",
       "guides": "Ülke rehberleri",
       "backToSite": "Siteye dön",
-      "open": "Yönetim paneli"
+      "open": "Yönetim paneli",
+      "checklists": "Belge listeleri"
     },
     "dashboard": {
       "title": "Genel bakış",
@@ -145,7 +146,9 @@
       "needsAttention": "İlgi gerektiriyor",
       "needsAttentionText": "30 günden uzun süredir doğrulanmayan kayıtlar kullanıcılara uyarıyla gösterilir. Resmi kaynağı kontrol edip onaylayın.",
       "allGood": "Her şey yolunda — tüm kayıtlar son 30 günde doğrulandı.",
-      "reviewNow": "Şimdi incele"
+      "reviewNow": "Şimdi incele",
+      "checklists": "Belge listeleri",
+      "staleChecklists": "Kontrol edilecek listeler"
     },
     "table": {
       "destination": "Rota",
@@ -170,7 +173,12 @@
       },
       "country": "Ülke",
       "budget": "Günlük bütçe",
-      "source": "Kaynak"
+      "source": "Kaynak",
+      "itemCount": {
+        "one": "{count} belge",
+        "other": "{count} belge"
+      },
+      "view": "Sitede gör"
     },
     "filters": {
       "search": "Ülke adı veya kodu",
@@ -211,7 +219,25 @@
       "plugType": "Priz tipi",
       "plugHint": "örn. C, F",
       "tips": "İpuçları — {language}",
-      "tipsHint": "Her satıra bir ipucu"
+      "tipsHint": "Her satıra bir ipucu",
+      "newChecklist": "Yeni belge listesi",
+      "editChecklist": "Belge listesini düzenle",
+      "intro": "Kısa giriş",
+      "appointmentUrl": "Resmi randevu bağlantısı (VFS/TLS/BLS/büyükelçilik)",
+      "appointmentHint": "Yalnızca resmi https sayfa. Otomasyon yok — kullanıcı bağlantıya gider.",
+      "appointmentProvider": "Randevu hizmetinin adı",
+      "appointmentProviderHint": "örn. VFS Global, Embassy",
+      "waitlist": "Resmi bekleme listesi / randevu yoksa",
+      "items": "Belgeler",
+      "addItem": "Belge ekle",
+      "itemLabel": "Ad",
+      "itemDescription": "Açıklama (isteğe bağlı)",
+      "itemRequired": "Zorunlu",
+      "moveUp": "Yukarı",
+      "moveDown": "Aşağı",
+      "removeItem": "Kaldır",
+      "langHint": "Azerbaycanca zorunludur. Boş diller önce İngilizce, sonra Azerbaycanca gösterilir.",
+      "itemNumber": "Belge {n}"
     },
     "toast": {
       "saved": "Kaydedildi",
@@ -235,7 +261,12 @@
       "language": "Dili yazın.",
       "invalid": "Geçersiz değer.",
       "duplicate": "Bu pasaport ve rota için kural zaten var.",
-      "form": "Alanları kontrol edin."
+      "form": "Alanları kontrol edin.",
+      "azRequired": "Her belgenin Azerbaycanca adı olmalı.",
+      "itemsRequired": "En az bir belge ekleyin.",
+      "tooManyItems": "En fazla 40 belge.",
+      "tooLong": "Metin çok uzun.",
+      "duplicateChecklist": "Bu pasaport ve ülke için liste zaten var."
     }
   },
   "map": {
@@ -519,5 +550,45 @@
     "unlinked": "Telegram hesabınızdan ayrıldı. Bildirimler artık buraya gelmeyecek.",
     "notLinked": "Bu sohbet hiçbir TravelApp hesabına bağlı değil.",
     "help": "Merhaba! Ben TravelApp botuyum. Fiyat alarmlarını burada almak için TravelApp → Profil → Bildirimler → «Telegram’ı bağla»ya dokunun. Bağlantıyı kesmek için /stop yazın."
+  },
+  "visa": {
+    "metaTitle": "{country} vizesi: belge listesi",
+    "metaDescription": "{passport} pasaportuyla {country} vizesi için gereken belgeler, resmi randevu bağlantısı ve ipuçları.",
+    "indexTitle": "Vize asistanı",
+    "indexSubtitle": "{passport} pasaportu için belge listeleri. Hazır olanları işaretleyin — hiçbir şey yüklemenize gerek yok.",
+    "indexEmpty": "Pasaportunuz için henüz belge listesi yok.",
+    "open": "Listeyi aç",
+    "items": {
+      "one": "{count} belge",
+      "other": "{count} belge"
+    },
+    "progress": "{done}/{total} hazır",
+    "checklistTitle": "Belgeler",
+    "optional": "İsteğe bağlı",
+    "requiredLeft": {
+      "one": "{count} zorunlu belge kaldı",
+      "other": "{count} zorunlu belge kaldı"
+    },
+    "ready": "Tüm zorunlu belgeler hazır!",
+    "reset": "Sıfırla",
+    "confirmReset": "Tüm işaretler silinsin mi?",
+    "saveError": "Kaydedilemedi, lütfen tekrar deneyin.",
+    "signInToSave": "İşaretleriniz saklanmayacak. İlerlemenizi kaydetmek için giriş yapın.",
+    "signIn": "Giriş yap",
+    "appointmentTitle": "Resmi randevu",
+    "appointmentText": "Randevu yalnızca resmi sitede alınır. TravelApp randevu almaz ve hiçbir siteyi otomatikleştirmez.",
+    "appointmentButton": "Resmi site: {provider}",
+    "appointmentButtonGeneric": "Resmi randevu sitesi",
+    "appointmentNone": "Resmi randevu bağlantısı henüz eklenmedi. Büyükelçiliğin resmi sitesine bakın.",
+    "waitlistTitle": "Boş randevu yoksa",
+    "remindTitle": "Randevuları kontrol etmeyi unutmayın",
+    "remindText": "Yakında: \"her pazartesi 09:00\" gibi bir hatırlatıcı kurup Telegram'da veya tarayıcıda alabileceksiniz.",
+    "source": "Resmi kaynak",
+    "lastVerified": "Son doğrulama: {date}",
+    "staleWarning": "Bu liste 30 günden uzun süredir doğrulanmadı. Belgeleri mutlaka resmi sitede kontrol edin.",
+    "disclaimer": "Bu liste yalnızca bilgi amaçlıdır, hukuki tavsiye değildir. Başvurmadan önce şartları resmi sitede kontrol edin.",
+    "countryCta": "Vize belge listesi",
+    "countryCtaText": "Gerekli belgeler, resmi randevu bağlantısı ve ilerlemeniz.",
+    "backToList": "Tüm listeler"
   }
 }

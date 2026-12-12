@@ -122,3 +122,254 @@ export const guides: SeedGuide[] = [
 export const SEED_SOURCE_URL = 'https://mfa.gov.az/en';
 export const SEED_VERIFIED_BY = 'seed (unverified sample data)';
 export const SEED_VERIFIED_AT = new Date('2000-01-01T00:00:00Z');
+
+export interface SeedChecklistItem {
+  label: Record<'az' | 'en' | 'ru' | 'tr', string>;
+  description?: Record<'az' | 'en' | 'ru' | 'tr', string>;
+  required: boolean;
+}
+
+export interface SeedChecklist {
+  destination: string;
+  sourceUrl: string;
+  appointmentUrl: string | null;
+  appointmentProvider: string | null;
+  intro: Record<'az' | 'en' | 'ru' | 'tr', string>;
+  waitlistInfo: Record<'az' | 'en' | 'ru' | 'tr', string> | null;
+  items: SeedChecklistItem[];
+}
+
+/** Typical Schengen short-stay (C) visa documents. SAMPLE — must be verified against the official site. */
+const schengenItems: SeedChecklistItem[] = [
+  {
+    label: {
+      az: 'Pasport (ən azı 3 ay əlavə etibarlı, 2 boş səhifə)',
+      en: 'Passport (valid 3+ months after return, 2 blank pages)',
+      ru: 'Паспорт (действует 3+ месяца после возвращения, 2 чистые страницы)',
+      tr: 'Pasaport (dönüşten sonra 3+ ay geçerli, 2 boş sayfa)',
+    },
+    description: {
+      az: 'Son 10 ildə verilmiş olmalıdır. Köhnə pasportlarınızın surətlərini də götürün.',
+      en: 'Must be issued within the last 10 years. Bring copies of old passports too.',
+      ru: 'Должен быть выдан не более 10 лет назад. Возьмите копии старых паспортов.',
+      tr: 'Son 10 yıl içinde verilmiş olmalı. Eski pasaportlarınızın kopyalarını da getirin.',
+    },
+    required: true,
+  },
+  {
+    label: {
+      az: 'Doldurulmuş və imzalanmış viza anketi',
+      en: 'Completed and signed application form',
+      ru: 'Заполненная и подписанная анкета',
+      tr: 'Doldurulmuş ve imzalanmış başvuru formu',
+    },
+    required: true,
+  },
+  {
+    label: {
+      az: '2 biometrik foto (35×45 mm)',
+      en: '2 biometric photos (35×45 mm)',
+      ru: '2 биометрических фото (35×45 мм)',
+      tr: '2 biyometrik fotoğraf (35×45 mm)',
+    },
+    description: {
+      az: 'Ağ fon, son 6 ayda çəkilmiş.',
+      en: 'White background, taken within the last 6 months.',
+      ru: 'Белый фон, сделаны за последние 6 месяцев.',
+      tr: 'Beyaz fon, son 6 ay içinde çekilmiş.',
+    },
+    required: true,
+  },
+  {
+    label: {
+      az: 'Tibbi səyahət sığortası (ən azı 30 000 €)',
+      en: 'Travel medical insurance (at least €30,000)',
+      ru: 'Медицинская страховка (не менее 30 000 €)',
+      tr: 'Seyahat sağlık sigortası (en az 30.000 €)',
+    },
+    required: true,
+  },
+  {
+    label: {
+      az: 'Gediş-qayıdış bilet rezervasiyası',
+      en: 'Round-trip flight reservation',
+      ru: 'Бронь авиабилетов туда и обратно',
+      tr: 'Gidiş-dönüş uçuş rezervasyonu',
+    },
+    required: true,
+  },
+  {
+    label: {
+      az: 'Yaşayış yeri təsdiqi (otel rezervasiyası və ya dəvət)',
+      en: 'Proof of accommodation (hotel booking or invitation)',
+      ru: 'Подтверждение проживания (бронь отеля или приглашение)',
+      tr: 'Konaklama belgesi (otel rezervasyonu veya davet)',
+    },
+    required: true,
+  },
+  {
+    label: {
+      az: 'Son 3–6 ayın bank çıxarışı',
+      en: 'Bank statements for the last 3–6 months',
+      ru: 'Банковская выписка за последние 3–6 месяцев',
+      tr: 'Son 3–6 aylık banka hesap dökümü',
+    },
+    description: {
+      az: 'Səfər xərclərini ödəyə biləcəyinizi göstərməlidir.',
+      en: 'Should show you can cover the trip costs.',
+      ru: 'Должна подтверждать, что вы покроете расходы на поездку.',
+      tr: 'Seyahat masraflarını karşılayabileceğinizi göstermeli.',
+    },
+    required: true,
+  },
+  {
+    label: {
+      az: 'İş yerindən arayış (vəzifə, maaş, məzuniyyət)',
+      en: 'Employment letter (position, salary, approved leave)',
+      ru: 'Справка с работы (должность, зарплата, отпуск)',
+      tr: 'İşveren yazısı (pozisyon, maaş, izin)',
+    },
+    required: true,
+  },
+  {
+    label: {
+      az: 'Viza rüsumunun ödənişi',
+      en: 'Visa fee payment',
+      ru: 'Оплата визового сбора',
+      tr: 'Vize ücreti ödemesi',
+    },
+    required: true,
+  },
+  {
+    label: {
+      az: 'Səyahət planı (gün-gün marşrut)',
+      en: 'Travel itinerary (day-by-day plan)',
+      ru: 'План поездки (маршрут по дням)',
+      tr: 'Seyahat planı (gün gün rota)',
+    },
+    required: false,
+  },
+];
+
+const schengenWaitlist = {
+  az: 'Yalnız rəsmi saytda yeni tarixləri yoxlayın (çox vaxt səhər saatlarında açılır). Rəsmi gözləmə siyahısı varsa, orada qeydiyyatdan keçin. Növbə "satan" vasitəçilərə pul ödəməyin.',
+  en: 'Check for new dates on the official site only (they often open in the morning). If there is an official waiting list, register there. Never pay middlemen who "sell" appointments.',
+  ru: 'Проверяйте новые даты только на официальном сайте (часто открываются утром). Если есть официальный лист ожидания — запишитесь в него. Не платите посредникам, которые «продают» записи.',
+  tr: 'Yeni tarihleri yalnızca resmi sitede kontrol edin (genellikle sabahları açılır). Resmi bekleme listesi varsa oraya kaydolun. Randevu "satan" aracılara asla ödeme yapmayın.',
+};
+
+/** SAMPLE DATA ONLY — links and documents must be checked by an admin before real use. */
+export const azPassportChecklists: SeedChecklist[] = [
+  {
+    destination: 'DE',
+    sourceUrl: 'https://baku.diplo.de/',
+    appointmentUrl: 'https://baku.diplo.de/',
+    appointmentProvider: 'Embassy',
+    intro: {
+      az: 'Qısamüddətli Şengen vizası (C tipi), 90 günə qədər.',
+      en: 'Short-stay Schengen visa (type C), up to 90 days.',
+      ru: 'Краткосрочная шенгенская виза (тип C), до 90 дней.',
+      tr: 'Kısa süreli Schengen vizesi (C tipi), 90 güne kadar.',
+    },
+    waitlistInfo: schengenWaitlist,
+    items: schengenItems,
+  },
+  {
+    destination: 'IT',
+    sourceUrl: 'https://ambbaku.esteri.it/',
+    appointmentUrl: 'https://ambbaku.esteri.it/',
+    appointmentProvider: 'Embassy',
+    intro: {
+      az: 'Qısamüddətli Şengen vizası (C tipi), 90 günə qədər.',
+      en: 'Short-stay Schengen visa (type C), up to 90 days.',
+      ru: 'Краткосрочная шенгенская виза (тип C), до 90 дней.',
+      tr: 'Kısa süreli Schengen vizesi (C tipi), 90 güne kadar.',
+    },
+    waitlistInfo: schengenWaitlist,
+    items: schengenItems,
+  },
+  {
+    destination: 'GB',
+    sourceUrl: 'https://www.gov.uk/standard-visitor',
+    appointmentUrl: 'https://www.gov.uk/standard-visitor/apply-standard-visitor-visa',
+    appointmentProvider: 'GOV.UK',
+    intro: {
+      az: 'Standart Visitor viza (turizm, ailə ziyarəti), adətən 6 aya qədər. Müraciət onlayn edilir, sonra biometrik məlumat verilir.',
+      en: 'Standard Visitor visa (tourism, visiting family), usually up to 6 months. Apply online, then give biometrics.',
+      ru: 'Стандартная гостевая виза (туризм, визит к родным), обычно до 6 месяцев. Подача онлайн, затем сдача биометрии.',
+      tr: 'Standart Ziyaretçi vizesi (turizm, aile ziyareti), genellikle 6 aya kadar. Online başvuru, ardından biyometri.',
+    },
+    waitlistInfo: null,
+    items: [
+      {
+        label: {
+          az: 'Etibarlı pasport',
+          en: 'Valid passport',
+          ru: 'Действующий паспорт',
+          tr: 'Geçerli pasaport',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'GOV.UK saytında onlayn müraciət',
+          en: 'Online application on GOV.UK',
+          ru: 'Онлайн-заявка на GOV.UK',
+          tr: 'GOV.UK üzerinden online başvuru',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'Maliyyə vəziyyətini göstərən sənədlər (bank çıxarışı)',
+          en: 'Proof of funds (bank statements)',
+          ru: 'Подтверждение средств (банковская выписка)',
+          tr: 'Mali durum belgesi (banka dökümü)',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'İş və ya təhsil yerindən arayış',
+          en: 'Letter from employer or school',
+          ru: 'Справка с работы или учёбы',
+          tr: 'İşveren veya okul yazısı',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'Səfər planı və yaşayış yeri',
+          en: 'Travel plans and accommodation',
+          ru: 'План поездки и проживание',
+          tr: 'Seyahat planı ve konaklama',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'Sənədlərin ingiliscə tərcüməsi',
+          en: 'English translations of documents',
+          ru: 'Переводы документов на английский',
+          tr: 'Belgelerin İngilizce çevirileri',
+        },
+        description: {
+          az: 'İngiliscə olmayan hər sənəd üçün.',
+          en: 'For every document not in English.',
+          ru: 'Для каждого документа не на английском.',
+          tr: 'İngilizce olmayan her belge için.',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'Biometrik məlumatların verilməsi (görüş)',
+          en: 'Biometrics appointment',
+          ru: 'Сдача биометрии (запись)',
+          tr: 'Biyometri randevusu',
+        },
+        required: true,
+      },
+    ],
+  },
+];

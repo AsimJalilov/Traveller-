@@ -72,6 +72,15 @@ Users connect channels in **Profile → Notifications** (`/[locale]/profile#noti
 
 Notifier code is server-only and imported from `@travelapp/core/notify` (it pulls in Node-only dependencies); the main `@travelapp/core` entry stays safe for client components.
 
+## Visa application helper
+
+- **`/[locale]/visa`** lists document checklists for the viewer's passport (signed-in users see their progress); **`/[locale]/visa/[slug]`** shows one checklist. The country page links to it when a checklist exists. Both are in the sitemap.
+- Users tick documents they have ready. Only the tick is stored (`ChecklistProgress`: user, item, time) — **no document upload or storage**. Guests can tick too, but nothing is saved. Progress and ticks are deleted with the account.
+- **Official appointment link** (VFS/TLS/BLS/embassy) and official waiting-list instructions per checklist. TravelApp never scrapes or automates these sites and never books appointments — the button simply opens the official page.
+- Each checklist has a source link, last-verified date and verifier; after 30 days users see a warning and admins see "Needs review". A disclaimer is always shown.
+- **Admin** (`/[locale]/admin/checklists`): create/edit/delete, one-click "Confirm" (verified today), stale-first list, dashboard counters. Texts are entered per language with tabs; Azerbaijani is required, empty languages fall back to English, then Azerbaijani. Items can be added, reordered and removed; edited items keep their id, so users' ticks survive rewording and reordering.
+- Seed: sample checklists for Germany, Italy (Schengen C) and the UK for the Azerbaijani passport — **unverified sample data**, flagged as needing review until an admin checks them.
+
 ## Providers (adapters)
 
 | Interface                            | Implementations                                                                                                                                | Select with                            |

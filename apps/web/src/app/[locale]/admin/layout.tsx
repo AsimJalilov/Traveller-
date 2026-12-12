@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BookOpen, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, BookOpen, FileCheck2, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { getMessages, isLocale } from '@travelapp/i18n';
 import { requireStaff } from '@/lib/auth/session';
 
@@ -21,6 +21,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
     { href: `/${locale}/admin`, label: t.dashboard, icon: LayoutDashboard },
     { href: `/${locale}/admin/visa-rules`, label: t.visaRules, icon: ShieldCheck },
     { href: `/${locale}/admin/guides`, label: t.guides, icon: BookOpen },
+    { href: `/${locale}/admin/checklists`, label: t.checklists, icon: FileCheck2 },
   ];
 
   return (

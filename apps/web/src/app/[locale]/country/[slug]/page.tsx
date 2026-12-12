@@ -7,6 +7,8 @@ import {
   Banknote,
   CalendarDays,
   ExternalLink,
+  FileCheck2,
+  ChevronRight,
   Languages,
   Lightbulb,
   Plug,
@@ -28,6 +30,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { VisaBadge } from '@/components/visa-badge';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
+import { hasChecklist } from '@/lib/checklist';
 import { getCountryBySlug, getGuide } from '@/lib/country';
 import { pageMetadata } from '@/lib/seo';
 import { getVisaRule } from '@/lib/visa';
@@ -39,11 +42,12 @@ async function load(localeParam: string, slug: string) {
   const country = await getCountryBySlug(slug);
   if (!country) notFound();
   const passport = await getViewerPassport();
-  const [rule, guide] = await Promise.all([
+  const [rule, guide, checklist] = await Promise.all([
     getVisaRule(passport, country.code),
     getGuide(country.code, localeParam),
+    hasChecklist(passport, country.code),
   ]);
-  return { locale: localeParam as Locale, country, passport, rule, guide };
+  return { locale: localeParam as Locale, country, passport, rule, guide, checklist };
 }
 
 export async function generateMetadata({
@@ -66,7 +70,7 @@ export async function generateMetadata({
 
 export default async function CountryPage({ params }: PageProps<'/[locale]/country/[slug]'>) {
   const { locale: l, slug } = await params;
-  const { locale, country, passport, rule, guide } = await load(l, slug);
+  const { locale, country, passport, rule, guide, checklist } = await load(l, slug);
   const t = getMessages(locale);
   const user = await getCurrentUser().catch(() => null);
   const name = regionName(locale, country.code);
@@ -194,6 +198,25 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
               <p className="mt-4 rounded-2xl border border-dashed border-ink-200 p-6 text-sm text-ink-500">
                 {format(t.country.noRule, { passport: passportName })}
               </p>
+            )}
+
+            {checklist && (
+              <Link
+                href={`/${locale}/visa/${country.slug}`}
+                className="group mt-6 flex items-center gap-4 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-100 transition hover:ring-brand-300"
+              >
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-brand-600">
+                  <FileCheck2 className="size-5" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-ink-900">{t.visa.countryCta}</span>
+                  <span className="block text-sm text-ink-500">{t.visa.countryCtaText}</span>
+                </span>
+                <ChevronRight
+                  className="size-5 shrink-0 text-brand-600 transition group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+              </Link>
             )}
           </section>
 

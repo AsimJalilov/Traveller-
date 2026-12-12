@@ -6,6 +6,7 @@ import {
   azPassportRules,
   countries,
   guides,
+  azPassportChecklists,
 } from '../src/fixtures/seed-data';
 
 const prisma = createPrismaClient();
@@ -54,8 +55,40 @@ async function main() {
     });
   }
 
+  // Checklists: created only when missing, so admin edits and users' ticks are never overwritten.
+  for (const c of azPassportChecklists) {
+    const where = {
+      passportCountryCode_destinationCode: {
+        passportCountryCode: 'AZ',
+        destinationCode: c.destination,
+      },
+    };
+    if (await prisma.visaChecklist.findUnique({ where })) continue;
+    await prisma.visaChecklist.create({
+      data: {
+        passportCountryCode: 'AZ',
+        destinationCode: c.destination,
+        intro: c.intro,
+        sourceUrl: c.sourceUrl,
+        appointmentUrl: c.appointmentUrl,
+        appointmentProvider: c.appointmentProvider,
+        waitlistInfo: c.waitlistInfo ?? undefined,
+        lastVerifiedAt: SEED_VERIFIED_AT,
+        verifiedBy: SEED_VERIFIED_BY,
+        items: {
+          create: c.items.map((it, order) => ({
+            order,
+            label: it.label,
+            description: it.description ?? undefined,
+            required: it.required,
+          })),
+        },
+      },
+    });
+  }
+
   console.log(
-    `Seeded ${countries.length} countries, ${azPassportRules.length} visa rules (AZ passport), ${guides.length} guides.`,
+    `Seeded ${countries.length} countries, ${azPassportRules.length} visa rules (AZ passport), ${guides.length} guides, ${azPassportChecklists.length} checklists.`,
   );
 }
 
