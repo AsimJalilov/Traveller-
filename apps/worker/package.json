@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@sentry/node": "^11.27.0",
     "@travelapp/core": "workspace:*",
     "@travelapp/db": "workspace:*",
     "@travelapp/i18n": "workspace:*",

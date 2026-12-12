@@ -13,6 +13,9 @@ import { pollTelegram } from './telegram';
 import { runAlertChecks } from './alerts';
 import { runDueReminders, runOfficialAvailability, runSlotFanout } from './visa';
 import { QUEUES, parseRedisUrl } from './queues';
+import { flushMonitoring, initMonitoring, reportError } from './monitoring';
+
+const monitoring = initMonitoring();
 
 const connection = { ...parseRedisUrl(process.env.REDIS_URL), maxRetriesPerRequest: null };
 
@@ -87,13 +90,16 @@ const visaWorker = new Worker(
 );
 
 for (const w of [systemWorker, alertsWorker, visaWorker]) {
-  w.on('failed', (job, err) => console.error(`[worker] job ${job?.name} failed:`, err.message));
+  w.on('failed', (job, err) => {
+    console.error(`[worker] job ${job?.name} failed:`, err.message);
+    reportError(err, { job: job?.name });
+  });
 }
 systemWorker.on('ready', () =>
   console.log(
     `[worker] connected to Redis, listening on ${Object.values(QUEUES).join(', ')}; ` +
       `flights=${flights.name}, notifiers=${notifiers.map((n) => n.name).join('+')}, ` +
-      `appointments=${availability?.name ?? 'none (user reports only)'}`,
+      `appointments=${availability?.name ?? 'none (user reports only)'}, sentry=${monitoring ? 'on' : 'off'}`,
   ),
 );
 
@@ -129,6 +135,7 @@ async function shutdown() {
   await Promise.all([systemQueue.close(), alertsQueue.close(), visaQueue.close()]);
   cacheRedis.disconnect();
   await getPrisma().$disconnect();
+  await flushMonitoring();
   process.exit(0);
 }
 process.on('SIGINT', shutdown);

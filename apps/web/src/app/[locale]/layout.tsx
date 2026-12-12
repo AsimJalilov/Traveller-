@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { LOCALES, getMessages, isLocale } from '@travelapp/i18n';
+import { Analytics } from '@/components/analytics';
 import { pageMetadata, siteUrl } from '@/lib/seo';
 import '../globals.css';
 
@@ -35,6 +36,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           {getMessages(locale).nav.skipToContent}
         </a>
         {children}
+        <Analytics />
       </body>
     </html>
   );

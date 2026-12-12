@@ -191,6 +191,12 @@ flowchart LR
 - **Upgrading an existing database:** `pnpm db:setup` (or `pnpm --filter @travelapp/db db:encrypt`) encrypts rows saved before encryption existed. It is idempotent.
 - **Deletion:** "Delete account" on the profile removes the user row; everything above is deleted with it (cascade).
 
+## Monitoring, analytics & security headers
+
+- **Errors (Sentry):** web (server, edge and browser via `instrumentation*.ts`) and worker (failed jobs) report to Sentry only when `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` are set. Personal data is not collected (`dataCollection` off) and every event passes `scrubEvent` (`packages/core`), which removes e-mails, long numbers such as chat ids, secret query parameters, cookies, bodies and all user fields except an opaque id.
+- **Analytics (PostHog):** page views only, when `NEXT_PUBLIC_POSTHOG_KEY` is set. In-memory persistence (no cookies or local storage), no autocapture, no session recording, no person profiles, Do-Not-Track respected.
+- **Headers** (`apps/web/next.config.ts`): `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`, a CSP with `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, and HSTS in production.
+
 ## Data trust rules
 
 Every `VisaRule`, `CountryGuide` and `VisaChecklist` stores `sourceUrl`, `lastVerifiedAt` and `verifiedBy`.
