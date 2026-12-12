@@ -20,3 +20,4 @@ export * from './notify/notify';
 export * from './checklist/checklist';
 export * from './reminders/schedule';
 export * from './slots/slots';
+export * from './assistant/assistant';

@@ -691,5 +691,35 @@
     "unwatched": "İzləmə dayandırıldı.",
     "slotAt": "{date}, saat {time}",
     "noTime": "saat göstərilməyib"
+  },
+  "assistant": {
+    "title": "Sənəd siyahısı haqqında soruşun",
+    "subtitle": "Cavablar yalnız bu səhifədəki yoxlanılmış məlumata əsaslanır.",
+    "placeholder": "Məsələn: bank çıxarışı neçə aylıq olmalıdır?",
+    "examples": [
+      "Hansı sənədlər məcburidir?",
+      "Sığorta haqqında nə yazılıb?",
+      "Növbəni harada götürə bilərəm?"
+    ],
+    "ask": "Soruş",
+    "asking": "Cavab hazırlanır…",
+    "you": "Sualınız",
+    "unknown": "Bilmirəm — bu barədə bizdə yoxlanılmış məlumat yoxdur. Rəsmi saytı yoxlayın.",
+    "officialSite": "Rəsmi sayt",
+    "sources": "Mənbələr",
+    "checklistSource": "Sənəd siyahısının mənbəyi",
+    "visaSource": "Viza qaydasının mənbəyi",
+    "disclaimer": "Bu, AI tərəfindən yaradılmış izahdır və hüquqi məsləhət deyil. Müraciətdən əvvəl hər şeyi rəsmi mənbədə yoxlayın.",
+    "demo": "Demo rejim: AI qoşulmayıb, uyğun sənəd bəndləri göstərilir.",
+    "limitHint": "Gündə ən çox {count} sual.",
+    "signIn": "Sual vermək üçün daxil olun.",
+    "errors": {
+      "tooShort": "Sualı bir az ətraflı yazın.",
+      "tooLong": "Sual ən çox 500 simvol ola bilər.",
+      "limit": "Bugünkü sual limitiniz bitdi. Sabah yenidən cəhd edin.",
+      "unavailable": "Köməkçi hazırda cavab verə bilmir. Bir az sonra yenidən cəhd edin.",
+      "invalid": "Yanlış sorğu.",
+      "signIn": "Sual vermək üçün daxil olun."
+    }
   }
 }

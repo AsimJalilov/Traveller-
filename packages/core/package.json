@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./testing": "./src/providers/visa-data.contract.ts",
     "./alerts": "./src/alerts/evaluate.ts",
-    "./notify": "./src/notify/index.ts"
+    "./notify": "./src/notify/index.ts",
+    "./assistant": "./src/assistant/claude.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -15,6 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "web-push": "^4.0.0",
     "zod": "^4.6.7"
   }

@@ -90,6 +90,16 @@ TravelApp **never checks VFS/TLS/BLS or consulate sites itself**. Two features h
 - **Worker:** the `visa-helper` queue ticks every minute — due reminders, then pending slot reports.
 - **`AppointmentAvailabilityProvider`** (`packages/core`): an interface for an _official_ availability feed. `APPOINTMENT_PROVIDER=none` (default) means user reports only; `mock` produces demo slots labelled "Official source". Any other value is refused until there is an official API or written permission.
 
+### AI helper (checklist questions)
+
+- On every checklist page (`#assistant`) a signed-in user can ask a question about that destination. Suggested questions are offered as chips; Enter sends.
+- **Grounded only in stored data:** the server builds a plain-text block from the admin-verified `VisaRule` and checklist (items, appointment link, waiting-list info, source URLs, verification dates) and sends only that plus the question. `verifiedBy` (often an admin e-mail) is never sent. With no stored data the model is not called at all.
+- **"I don't know":** the model returns structured JSON (`status: answered | unknown`, `answer`). For `unknown`, a refusal, or an empty answer, the UI shows a fixed translated message: "I don't know — check the official site". Invalid or cut-off output is shown as "try again later", never half-rendered.
+- **Always shown under an answer:** the source links (checklist source, visa rule source, official appointment page; duplicates removed) and an AI/legal disclaimer.
+- **Claude API** (`@travelapp/core/assistant`, server-only): model `claude-opus-5-5` (override with `ASSISTANT_MODEL`), low effort, structured output (`output_config.format`), server-side refusal fallback (`fallbacks: "default"`), the fixed instructions marked for prompt caching. The user's question is wrapped as data and the instructions tell the model to ignore instructions inside it.
+- **Privacy & limits:** the question text is sent to the model but **not stored**. Only a usage row (`AssistantQuestion`: user, destination, provider, outcome, time) is kept, for the limit of 20 questions per user per 24 h; it is deleted with the account.
+- **Without a key** (`ASSISTANT_PROVIDER=mock`, the default when `ANTHROPIC_API_KEY` is empty): a demo mode quotes matching checklist items and is labelled "Demo mode" in the UI.
+
 ## Providers (adapters)
 
 | Interface                            | Implementations                                                                                                                                | Select with                            |
@@ -98,6 +108,7 @@ TravelApp **never checks VFS/TLS/BLS or consulate sites itself**. Two features h
 | `FlightProvider` (`packages/core`)   | `MockFlightProvider` (default, deterministic prices), `TravelpayoutsFlightProvider` (Data API `prices_for_dates`, needs `TRAVELPAYOUTS_TOKEN`) | `FLIGHT_PROVIDER=mock\|travelpayouts`  |
 | `Notifier` (`packages/core`)         | `TelegramNotifier`, `WebPushNotifier`, `ResendEmailNotifier`, `ConsoleNotifier` (mock) — tried in this order                                   | keys set in `.env` (see Notifications) |
 | `AppointmentAvailabilityProvider`    | none (default: user reports only), `MockAppointmentAvailabilityProvider` — real sources only via an official API / written permission          | `APPOINTMENT_PROVIDER=none\|mock`      |
+| `VisaAssistant` (`packages/core`)    | `ClaudeVisaAssistant` (Claude API, grounded), `MockVisaAssistant` (demo keyword match)                                                         | `ASSISTANT_PROVIDER=mock\|claude`      |
 | `HotelProvider` (`packages/core`)    | `MockHotelProvider` (default), `TravelpayoutsHotelProvider` (stub: endpoint to be confirmed with the partner account)                          | `HOTEL_PROVIDER=mock\|travelpayouts`   |
 
 Visa data implementations pass the same contract test (`@travelapp/core/testing`). The Travelpayouts flight adapter is tested against mocked HTTP responses (token sent in a header, never in the URL). Travelpayouts prices are cached prices from recent user searches: indicative, not bookable quotes — the UI says so.
@@ -164,6 +175,7 @@ flowchart LR
   web -->|search cache| R
   web -->|FlightProvider / HotelProvider| TP[Travelpayouts · mock]
   web -->|/go redirect + AffiliateClick| Partner[Partner sites]
+  web -->|checklist Q&A · stored data only| Claude[Claude API · mock]
   worker -->|price-alerts job · PriceSnapshot| PG
   worker -->|visa-helper job · reminders + slot reports| PG
   worker -->|FlightProvider| TP

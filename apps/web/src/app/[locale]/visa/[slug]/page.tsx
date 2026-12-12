@@ -24,6 +24,8 @@ import { SiteHeader } from '@/components/site-header';
 import { VisaBadge } from '@/components/visa-badge';
 import { Checklist } from '@/components/visa/checklist';
 import { SlotsSection } from '@/components/visa/slots-section';
+import { VisaAssistantCard } from '@/components/visa/assistant';
+import { ASSISTANT_DAILY_LIMIT } from '@travelapp/core';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { getChecklistView } from '@/lib/checklist';
 import { getCountryBySlug } from '@/lib/country';
@@ -134,26 +136,38 @@ export default async function VisaChecklistPage({
             )}
 
             <div className="mt-6 grid gap-6 lg:grid-cols-5">
-              <section
-                aria-labelledby="docs-title"
-                className="rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 lg:col-span-3"
-              >
-                <h2 id="docs-title" className="text-lg font-bold">
-                  {v.checklistTitle}
-                </h2>
-                {checklist.intro && <p className="mt-2 text-sm text-ink-500">{checklist.intro}</p>}
-                <div className="mt-5">
-                  <Checklist
-                    locale={locale}
-                    t={v}
-                    checklistId={checklist.id}
-                    items={checklist.items}
-                    initialChecked={checklist.checked}
-                    signedIn={!!user}
-                    signInHref={`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/visa/${country.slug}`)}`}
-                  />
-                </div>
-              </section>
+              <div className="space-y-6 lg:col-span-3">
+                <section
+                  aria-labelledby="docs-title"
+                  className="rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
+                >
+                  <h2 id="docs-title" className="text-lg font-bold">
+                    {v.checklistTitle}
+                  </h2>
+                  {checklist.intro && (
+                    <p className="mt-2 text-sm text-ink-500">{checklist.intro}</p>
+                  )}
+                  <div className="mt-5">
+                    <Checklist
+                      locale={locale}
+                      t={v}
+                      checklistId={checklist.id}
+                      items={checklist.items}
+                      initialChecked={checklist.checked}
+                      signedIn={!!user}
+                      signInHref={`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/visa/${country.slug}`)}`}
+                    />
+                  </div>
+                </section>
+                <VisaAssistantCard
+                  locale={locale}
+                  t={t.assistant}
+                  destination={country.code}
+                  signedIn={!!user}
+                  signInHref={`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/visa/${country.slug}#assistant`)}`}
+                  dailyLimit={ASSISTANT_DAILY_LIMIT}
+                />
+              </div>
 
               <div className="space-y-6 lg:col-span-2">
                 <section

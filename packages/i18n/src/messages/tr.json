@@ -691,5 +691,35 @@
     "unwatched": "Takip durduruldu.",
     "slotAt": "{date}, saat {time}",
     "noTime": "saat belirtilmedi"
+  },
+  "assistant": {
+    "title": "Belge listesi hakkında sorun",
+    "subtitle": "Cevaplar yalnızca bu sayfadaki doğrulanmış bilgilere dayanır.",
+    "placeholder": "Örn: banka dökümü kaç aylık olmalı?",
+    "examples": [
+      "Hangi belgeler zorunlu?",
+      "Sigorta hakkında ne yazıyor?",
+      "Randevuyu nereden alabilirim?"
+    ],
+    "ask": "Sor",
+    "asking": "Cevap hazırlanıyor…",
+    "you": "Sorunuz",
+    "unknown": "Bilmiyorum — bu konuda doğrulanmış bilgimiz yok. Lütfen resmi siteyi kontrol edin.",
+    "officialSite": "Resmi site",
+    "sources": "Kaynaklar",
+    "checklistSource": "Belge listesinin kaynağı",
+    "visaSource": "Vize kuralının kaynağı",
+    "disclaimer": "Bu, yapay zekâ tarafından oluşturulmuş bir açıklamadır, hukuki tavsiye değildir. Başvurmadan önce her şeyi resmi kaynakta kontrol edin.",
+    "demo": "Demo mod: yapay zekâ bağlı değil, uygun liste maddeleri gösteriliyor.",
+    "limitHint": "Günde en fazla {count} soru.",
+    "signIn": "Soru sormak için giriş yapın.",
+    "errors": {
+      "tooShort": "Soruyu biraz daha ayrıntılı yazın.",
+      "tooLong": "Soru en fazla 500 karakter olabilir.",
+      "limit": "Bugünkü soru limitiniz doldu. Yarın tekrar deneyin.",
+      "unavailable": "Asistan şu anda cevap veremiyor. Biraz sonra tekrar deneyin.",
+      "invalid": "Geçersiz istek.",
+      "signIn": "Soru sormak için giriş yapın."
+    }
   }
 }

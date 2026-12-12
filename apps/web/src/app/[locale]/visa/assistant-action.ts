@@ -1,0 +1,125 @@
+'use server';
+import {
+  ASSISTANT_DAILY_LIMIT,
+  AssistantUnavailableError,
+  assistantQuestionSchema,
+  createVisaAssistant,
+  type AssistantContext,
+  type VisaAssistant,
+} from '@travelapp/core/assistant';
+import { assistantRepo, getPrisma } from '@travelapp/db';
+import { isLocale, regionName, type Locale } from '@travelapp/i18n';
+import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
+import { getChecklistView } from '@/lib/checklist';
+import { getVisaRule } from '@/lib/visa';
+
+export type AssistantState =
+  | null
+  | {
+      error: 'signIn' | 'tooShort' | 'tooLong' | 'limit' | 'unavailable' | 'invalid';
+      question?: string;
+    }
+  | {
+      question: string;
+      status: 'answered' | 'unknown';
+      answer: string;
+      demo: boolean;
+      sources: { kind: 'checklist' | 'visa' | 'appointment'; url: string }[];
+    };
+
+let assistant: VisaAssistant | null = null;
+const getAssistant = () => (assistant ??= createVisaAssistant());
+
+/**
+ * Answers a question about one destination's checklist using only stored, admin-verified data.
+ * The question text is sent to the model but never stored; only a usage row (for the daily limit) is.
+ */
+export async function askAssistant(_prev: AssistantState, form: FormData): Promise<AssistantState> {
+  const l = String(form.get('locale') ?? '');
+  const locale: Locale = isLocale(l) ? l : 'az';
+  const destination = String(form.get('destination') ?? '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(destination)) return { error: 'invalid' };
+
+  const user = await getCurrentUser();
+  if (!user) return { error: 'signIn' };
+
+  const parsed = assistantQuestionSchema.safeParse(form.get('question') ?? '');
+  if (!parsed.success) {
+    const code = parsed.error.issues[0]?.message === 'tooLong' ? 'tooLong' : 'tooShort';
+    return { error: code, question: String(form.get('question') ?? '').slice(0, 500) };
+  }
+  const question = parsed.data;
+
+  const db = getPrisma();
+  if ((await assistantRepo.questionsLastDay(db, user.id)) >= ASSISTANT_DAILY_LIMIT)
+    return { error: 'limit', question };
+
+  const passport = await getViewerPassport();
+  const [checklist, rule] = await Promise.all([
+    getChecklistView(passport, destination, locale, null),
+    getVisaRule(passport, destination),
+  ]);
+  // Note: verifiedBy (often an admin e-mail) is deliberately left out of what the model sees.
+  const context: AssistantContext = {
+    locale,
+    passportName: regionName('en', passport),
+    destinationName: regionName('en', destination),
+    visa: rule
+      ? {
+          type: rule.type,
+          maxStayDays: rule.maxStayDays,
+          notes: rule.notes,
+          evisaUrl: rule.evisaUrl,
+          sourceUrl: rule.sourceUrl,
+          lastVerifiedAt: rule.lastVerifiedAt,
+        }
+      : null,
+    checklist: checklist
+      ? {
+          intro: checklist.intro,
+          items: checklist.items.map(({ label, description, required }) => ({
+            label,
+            description,
+            required,
+          })),
+          appointmentProvider: checklist.appointmentProvider,
+          appointmentUrl: checklist.appointmentUrl,
+          waitlistInfo: checklist.waitlistInfo,
+          sourceUrl: checklist.sourceUrl,
+          lastVerifiedAt: checklist.lastVerifiedAt,
+        }
+      : null,
+  };
+
+  const a = getAssistant();
+  const log = (outcome: 'answered' | 'unknown' | 'failed') =>
+    assistantRepo.logQuestion(db, {
+      userId: user.id,
+      destinationCode: destination,
+      provider: a.name,
+      outcome,
+    });
+  try {
+    const result = await a.ask(context, question);
+    await log(result.status);
+    const sources: { kind: 'checklist' | 'visa' | 'appointment'; url: string }[] = [];
+    const add = (kind: 'checklist' | 'visa' | 'appointment', url: string | null | undefined) => {
+      if (url && !sources.some((s) => s.url === url)) sources.push({ kind, url });
+    };
+    add('checklist', checklist?.sourceUrl);
+    add('visa', rule?.sourceUrl);
+    add('appointment', checklist?.appointmentUrl);
+    return {
+      question,
+      status: result.status,
+      answer: result.answer,
+      demo: a.name === 'mock',
+      sources,
+    };
+  } catch (error) {
+    if (!(error instanceof AssistantUnavailableError)) throw error;
+    console.error('[assistant]', error.message, error.cause);
+    await log('failed');
+    return { error: 'unavailable', question };
+  }
+}

@@ -691,5 +691,35 @@
     "unwatched": "You stopped watching.",
     "slotAt": "{date} at {time}",
     "noTime": "no time given"
+  },
+  "assistant": {
+    "title": "Ask about this checklist",
+    "subtitle": "Answers use only the verified information on this page.",
+    "placeholder": "E.g. how many months of bank statements do I need?",
+    "examples": [
+      "Which documents are required?",
+      "What does it say about insurance?",
+      "Where can I book an appointment?"
+    ],
+    "ask": "Ask",
+    "asking": "Preparing an answer…",
+    "you": "Your question",
+    "unknown": "I don't know — we have no verified information about this. Please check the official site.",
+    "officialSite": "Official site",
+    "sources": "Sources",
+    "checklistSource": "Checklist source",
+    "visaSource": "Visa rule source",
+    "disclaimer": "This is an AI-generated explanation, not legal advice. Check everything with the official source before you apply.",
+    "demo": "Demo mode: AI is not connected, matching checklist items are shown.",
+    "limitHint": "Up to {count} questions per day.",
+    "signIn": "Sign in to ask a question.",
+    "errors": {
+      "tooShort": "Please write a bit more detail.",
+      "tooLong": "A question can be at most 500 characters.",
+      "limit": "You've reached today's question limit. Please try again tomorrow.",
+      "unavailable": "The assistant can't answer right now. Please try again a bit later.",
+      "invalid": "Invalid request.",
+      "signIn": "Sign in to ask a question."
+    }
   }
 }
