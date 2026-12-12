@@ -1,6 +1,6 @@
 'use server';
 import { redirect } from 'next/navigation';
-import { AlertLimitError, alertRepo, getPrisma } from '@travelapp/db';
+import { AlertLimitError, alertRepo, getPrisma, notificationRepo } from '@travelapp/db';
 import { isLocale } from '@travelapp/i18n';
 import { initialCheck, parseAlertForm, type AlertErrors } from '@/lib/alerts/alerts';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -24,10 +24,11 @@ export async function createAlertAction(
   const raw = { ...Object.fromEntries(form), channels: form.getAll('channels') };
   const parsed = parseAlertForm(raw, new Date().toISOString().slice(0, 10));
   if (!parsed.ok) return { status: 'error', errors: parsed.errors };
-  // Only email can deliver until Telegram / push are connected (Phase 4b).
-  const channels = parsed.data.channels.filter((c) => c === 'email');
-  if (channels.length === 0 || !user.email)
-    return { status: 'error', errors: { channels: 'channels_required' } };
+  // Keep only channels the user has actually connected.
+  const status = await notificationRepo.notificationStatus(getPrisma(), user.id);
+  const reachable = { email: status.email, telegram: status.telegram, push: status.pushCount > 0 };
+  const channels = parsed.data.channels.filter((c) => reachable[c]);
+  if (channels.length === 0) return { status: 'error', errors: { channels: 'channels_required' } };
 
   let id: string;
   try {

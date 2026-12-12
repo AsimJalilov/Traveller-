@@ -406,9 +406,9 @@
       "channelEmail": "Email",
       "channelTelegram": "Telegram",
       "channelPush": "Browser notification",
-      "channelSoon": "Connected in the next step",
       "noEmail": "Your account has no email",
-      "submit": "Create alert"
+      "submit": "Create alert",
+      "channelConnect": "Connect in your profile"
     },
     "errors": {
       "origin_invalid": "Enter a 3-letter code, e.g. GYD",
@@ -470,5 +470,54 @@
       "text": "A {route} round trip now costs {price} per person. Flight: {dates}. Your target: {target}.",
       "link": "Open alert"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Choose where you get your price alerts.",
+    "order": "We try Telegram first, then this browser, then email.",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "notConfigured": "Not set up yet",
+    "telegram": {
+      "title": "Telegram",
+      "connect": "Connect Telegram",
+      "disconnect": "Disconnect",
+      "hint": "Telegram will open: tap “Start” in the bot, then refresh this page. The link works for 15 minutes.",
+      "disconnected": "Telegram disconnected."
+    },
+    "push": {
+      "title": "Browser notifications",
+      "devices": {
+        "one": "On for {count} device",
+        "other": "On for {count} devices"
+      },
+      "enable": "Turn on in this browser",
+      "disable": "Turn off in this browser",
+      "working": "Please wait…",
+      "denied": "Notifications are blocked in your browser. Allow them in the site settings.",
+      "unsupported": "This browser does not support push notifications.",
+      "iosHint": "On iPhone, first add the site to your Home Screen: Share → “Add to Home Screen”.",
+      "error": "That didn’t work, please try again."
+    },
+    "email": {
+      "title": "Email",
+      "none": "No email on this account",
+      "mock": "Demo mode: emails are not sent, only written to the server log."
+    },
+    "test": {
+      "button": "Send a test notification",
+      "sent": "Test notification sent via {channel}.",
+      "failed": "Could not send. Connect at least one channel.",
+      "subject": "TravelApp: test notification",
+      "text": "Notifications work! This is how we’ll tell you when a price drops.",
+      "link": "Open my alerts"
+    }
+  },
+  "bot": {
+    "linked": "✅ Telegram is now connected to your TravelApp account. Price alerts will arrive here. Send /stop to disconnect.",
+    "invalidLink": "This link is invalid or has expired. Get a new one in TravelApp: Profile → Notifications.",
+    "unlinked": "Telegram is disconnected from your account. Notifications will no longer arrive here.",
+    "notLinked": "This chat is not connected to any TravelApp account.",
+    "help": "Hi! I’m the TravelApp bot. To get price alerts here, open TravelApp → Profile → Notifications → “Connect Telegram”. Send /stop to disconnect."
   }
 }

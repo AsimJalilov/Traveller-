@@ -3,12 +3,12 @@ import { ProviderNotConfiguredError } from '../providers/errors';
 import {
   ConsoleNotifier,
   ResendEmailNotifier,
-  createNotifiers,
   dispatchNotification,
   escapeHtml,
   type Notifier,
   type Recipient,
 } from '../notify/notify';
+import { createNotifiers } from '../notify/factory';
 import type { FlightProvider } from '../travel/providers';
 import { checkAlert, type AlertRecord, type AlertStore } from './check';
 import { alertWindow, evaluateAlert, parseHours, type AlertState } from './evaluate';
@@ -94,7 +94,7 @@ describe('alertWindow', () => {
 const recipient: Recipient = {
   email: 'a@example.com',
   telegramChatId: null,
-  hasPushSubscription: false,
+  pushSubscriptions: [],
 };
 const msg = { subject: 'S', text: 'T <b>', url: 'https://x.test/a', linkLabel: 'Open' };
 const fake = (channel: Notifier['channel'], name: string, fail = false, reach = true) => {

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BellRing, ChevronRight, PauseCircle, TrendingDown } from 'lucide-react';
 import { addDays, flagEmoji, nightsBetween } from '@travelapp/core';
-import { alertRepo, getPrisma } from '@travelapp/db';
+import { alertRepo, getPrisma, notificationRepo } from '@travelapp/db';
 import {
   format,
   formatDate,
@@ -50,9 +50,10 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
   const passport = user.passports[0]?.countryCode ?? 'AZ';
   const today = new Date().toISOString().slice(0, 10);
 
-  const [alerts, destinations] = await Promise.all([
+  const [alerts, destinations, notify] = await Promise.all([
     alertRepo.listAlerts(getPrisma(), user.id),
     destinationOptions(passport, locale),
+    notificationRepo.notificationStatus(getPrisma(), user.id),
   ]);
 
   // Prefill from "Track price" on a search result.
@@ -112,7 +113,12 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
             values={values}
             destinations={destinations.map(({ code, name, flag }) => ({ code, name, flag }))}
             today={today}
-            hasEmail={!!user.email}
+            reachable={{
+              email: notify.email,
+              telegram: notify.telegram,
+              push: notify.pushCount > 0,
+            }}
+            profileHref={`/${locale}/profile#notifications`}
           />
         </section>
       </main>

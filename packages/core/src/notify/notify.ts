@@ -13,10 +13,16 @@ export interface NotificationMessage {
   linkLabel: string;
 }
 
+export interface PushTarget {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+
 export interface Recipient {
   email: string | null;
   telegramChatId: string | null;
-  hasPushSubscription: boolean;
+  pushSubscriptions: PushTarget[];
 }
 
 export interface Notifier {
@@ -126,13 +132,4 @@ export function escapeHtml(s: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-/** Real notifiers when configured; the console mock otherwise so dev works without keys. */
-export function createNotifiers(env: Record<string, string | undefined> = process.env): Notifier[] {
-  const list: Notifier[] = [];
-  if (env.RESEND_API_KEY && env.EMAIL_FROM)
-    list.push(new ResendEmailNotifier(env.RESEND_API_KEY, env.EMAIL_FROM));
-  if (list.length === 0) list.push(new ConsoleNotifier());
-  return list;
 }

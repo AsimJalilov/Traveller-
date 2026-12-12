@@ -1,13 +1,9 @@
 import { Queue, Worker } from 'bullmq';
 import Redis from 'ioredis';
-import {
-  RateLimiter,
-  RedisCache,
-  createFlightProvider,
-  createNotifiers,
-  parseTtl,
-} from '@travelapp/core';
-import { getPrisma } from '@travelapp/db';
+import { RateLimiter, RedisCache, createFlightProvider, parseTtl } from '@travelapp/core';
+import { TelegramClient, createNotifiers } from '@travelapp/core/notify';
+import { PrismaTelegramLinkStore, getPrisma, notificationRepo } from '@travelapp/db';
+import { pollTelegram } from './telegram';
 import { runAlertChecks } from './alerts';
 import { QUEUES, parseRedisUrl } from './queues';
 
@@ -17,7 +13,9 @@ const systemQueue = new Queue(QUEUES.system, { connection });
 const alertsQueue = new Queue(QUEUES.alerts, { connection });
 
 const flights = createFlightProvider();
-const notifiers = createNotifiers();
+const notifiers = createNotifiers(process.env, {
+  onPushGone: (endpoint) => notificationRepo.deletePushEndpoint(getPrisma(), endpoint),
+});
 const cacheRedis = new Redis({ ...parseRedisUrl(process.env.REDIS_URL), maxRetriesPerRequest: 1 });
 const cache = new RedisCache(cacheRedis);
 const limiter = new RateLimiter(
@@ -74,8 +72,19 @@ await alertsQueue.upsertJobScheduler(
   { name: 'check-due-alerts', opts: { removeOnComplete: 100, removeOnFail: 100 } },
 );
 
+// Telegram bot: /start <token> links a chat, /stop unlinks. Polling unless webhook mode is chosen.
+const telegramAbort = new AbortController();
+if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_UPDATES !== 'webhook') {
+  void pollTelegram(
+    new TelegramClient(process.env.TELEGRAM_BOT_TOKEN),
+    new PrismaTelegramLinkStore(getPrisma()),
+    telegramAbort.signal,
+  );
+}
+
 async function shutdown() {
   console.log('[worker] shutting down…');
+  telegramAbort.abort();
   await Promise.all([systemWorker.close(), alertsWorker.close()]);
   await Promise.all([systemQueue.close(), alertsQueue.close()]);
   cacheRedis.disconnect();

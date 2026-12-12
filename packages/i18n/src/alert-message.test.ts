@@ -39,3 +39,13 @@ describe('buildAlertMessage', () => {
     }
   });
 });
+
+describe('botTexts', async () => {
+  const { botTexts } = await import('./alert-message');
+  it('uses the account locale, then the Telegram language, then az', () => {
+    expect(botTexts('ru').linked).toContain('Telegram подключён');
+    expect(botTexts('tr-TR').help).toContain('TravelApp botuyum');
+    expect(botTexts('de').help).toContain('Salam');
+    expect(botTexts(undefined).help).toContain('Salam');
+  });
+});

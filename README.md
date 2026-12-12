@@ -58,18 +58,28 @@ For every destination the passport can enter under the chosen filter, the engine
   - price ≤ target, or price fell ≥ X% vs the last notified price (before the first notification: vs the first recorded price);
   - never again for the same or a higher price than last time, and at most once per 12 h;
   - alerts whose departure window has passed are switched off.
-- **Notifications** go through `Notifier` adapters, tried in order Telegram → web push → email with fallback to the next channel. Now: `ResendEmailNotifier` (with `RESEND_API_KEY` + `EMAIL_FROM`) and `ConsoleNotifier` (mock, prints the subject, no personal data) when no key is set. Messages are in the user's language. Telegram and web push come in Phase 4b.
+- **Notifications** go through `Notifier` adapters, tried in order Telegram → web push → email with fallback to the next channel. Messages are in the user's language. Only channels the user has connected can be chosen on an alert. See [Notifications](#notifications).
 - **Alert page** `/[locale]/alerts/[id]`: current / target / lowest price, last notification, an interactive price-history chart (crosshair tooltip on hover/touch and with ← → keys, target as a dashed reference line, gaps for checks without a price), a text summary, and the full table of checks. Pause/resume and delete. Alerts are only visible to their owner (404 for anyone else) and are deleted with the account.
 - Right after an alert is created the first price is fetched (no notification), so the chart is never empty.
 
+## Notifications
+
+Users connect channels in **Profile → Notifications** (`/[locale]/profile#notifications`), which also has a "Send test notification" button that uses the same channel order as real alerts.
+
+- **Telegram** (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_BOT_USERNAME`): "Connect Telegram" creates a one-time link token (random, stored only as a SHA-256 hash, valid 15 minutes, single use) and opens `https://t.me/<bot>?start=<token>`. The bot links the chat when the user presses Start; `/stop` unlinks; group chats are ignored. Updates arrive by long polling in the worker (default) or via the webhook `POST /api/telegram/webhook` (`TELEGRAM_UPDATES=webhook`, protected by `TELEGRAM_WEBHOOK_SECRET` — register it with `setWebhook(..., secret_token=...)`).
+- **Web push** (`NEXT_PUBLIC_VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` + `VAPID_SUBJECT`): standard Web Push with VAPID keys (Chrome delivers through FCM; the old FCM server-key API is shut down, so no Firebase project is needed). Generate keys once with `pnpm --filter @travelapp/core exec web-push generate-vapid-keys`. Service worker: `apps/web/public/sw.js`. Several devices per user; subscriptions the push service reports as gone (404/410) are deleted automatically. On iPhone, push works only after "Add to Home Screen" (the UI explains this).
+- **Email** (`RESEND_API_KEY` + `EMAIL_FROM`), otherwise the console mock (prints the subject only, no personal data).
+
+Notifier code is server-only and imported from `@travelapp/core/notify` (it pulls in Node-only dependencies); the main `@travelapp/core` entry stays safe for client components.
+
 ## Providers (adapters)
 
-| Interface                            | Implementations                                                                                                                                | Select with                           |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `VisaDataProvider` (`packages/core`) | `DbVisaDataProvider` (default), `MockVisaDataProvider` (seed fixtures), `SherpaVisaDataProvider` (stub)                                        | `VISA_DATA_PROVIDER=db\|mock\|sherpa` |
-| `FlightProvider` (`packages/core`)   | `MockFlightProvider` (default, deterministic prices), `TravelpayoutsFlightProvider` (Data API `prices_for_dates`, needs `TRAVELPAYOUTS_TOKEN`) | `FLIGHT_PROVIDER=mock\|travelpayouts` |
-| `Notifier` (`packages/core`)         | `ConsoleNotifier` (default mock), `ResendEmailNotifier` (email) — Telegram + web push in Phase 4b                                              | `RESEND_API_KEY` + `EMAIL_FROM`       |
-| `HotelProvider` (`packages/core`)    | `MockHotelProvider` (default), `TravelpayoutsHotelProvider` (stub: endpoint to be confirmed with the partner account)                          | `HOTEL_PROVIDER=mock\|travelpayouts`  |
+| Interface                            | Implementations                                                                                                                                | Select with                            |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `VisaDataProvider` (`packages/core`) | `DbVisaDataProvider` (default), `MockVisaDataProvider` (seed fixtures), `SherpaVisaDataProvider` (stub)                                        | `VISA_DATA_PROVIDER=db\|mock\|sherpa`  |
+| `FlightProvider` (`packages/core`)   | `MockFlightProvider` (default, deterministic prices), `TravelpayoutsFlightProvider` (Data API `prices_for_dates`, needs `TRAVELPAYOUTS_TOKEN`) | `FLIGHT_PROVIDER=mock\|travelpayouts`  |
+| `Notifier` (`packages/core`)         | `TelegramNotifier`, `WebPushNotifier`, `ResendEmailNotifier`, `ConsoleNotifier` (mock) — tried in this order                                   | keys set in `.env` (see Notifications) |
+| `HotelProvider` (`packages/core`)    | `MockHotelProvider` (default), `TravelpayoutsHotelProvider` (stub: endpoint to be confirmed with the partner account)                          | `HOTEL_PROVIDER=mock\|travelpayouts`   |
 
 Visa data implementations pass the same contract test (`@travelapp/core/testing`). The Travelpayouts flight adapter is tested against mocked HTTP responses (token sent in a header, never in the URL). Travelpayouts prices are cached prices from recent user searches: indicative, not bookable quotes — the UI says so.
 
@@ -137,7 +147,9 @@ flowchart LR
   web -->|/go redirect + AffiliateClick| Partner[Partner sites]
   worker -->|price-alerts job · PriceSnapshot| PG
   worker -->|FlightProvider| TP
-  worker -->|Notifier: email · console| Users((Users))
+  worker -->|Notifier: Telegram → web push → email| Users((Users))
+  worker -->|getUpdates · /start linking| TG[Telegram Bot API]
+  TG -.->|webhook mode| web
 ```
 
 ## Data trust rules

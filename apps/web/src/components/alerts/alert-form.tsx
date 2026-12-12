@@ -31,14 +31,17 @@ export function AlertForm({
   values,
   destinations,
   today,
-  hasEmail,
+  reachable,
+  profileHref,
 }: {
   t: Messages['alerts'];
   locale: Locale;
   values: AlertFormValues;
   destinations: DestinationOption[];
   today: string;
-  hasEmail: boolean;
+  /** Channels the user has connected. */
+  reachable: { email: boolean; telegram: boolean; push: boolean };
+  profileHref: string;
 }) {
   const [state, action, pending] = useActionState<AlertFormState, FormData>(createAlertAction, {
     status: 'idle',
@@ -175,14 +178,29 @@ export function AlertForm({
         <legend className="text-sm font-medium text-ink-700">{f.channels}</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           <Channel
+            name={f.channelTelegram}
+            value="telegram"
+            defaultChecked={reachable.telegram}
+            disabled={!reachable.telegram}
+            note={reachable.telegram ? null : f.channelConnect}
+            href={reachable.telegram ? null : profileHref}
+          />
+          <Channel
+            name={f.channelPush}
+            value="push"
+            defaultChecked={reachable.push}
+            disabled={!reachable.push}
+            note={reachable.push ? null : f.channelConnect}
+            href={reachable.push ? null : profileHref}
+          />
+          <Channel
             name={f.channelEmail}
             value="email"
-            defaultChecked={hasEmail}
-            disabled={!hasEmail}
-            note={hasEmail ? null : f.noEmail}
+            defaultChecked={reachable.email}
+            disabled={!reachable.email}
+            note={reachable.email ? null : f.noEmail}
+            href={null}
           />
-          <Channel name={f.channelTelegram} value="telegram" disabled note={f.channelSoon} />
-          <Channel name={f.channelPush} value="push" disabled note={f.channelSoon} />
         </div>
         {err('channels') && (
           <p
@@ -219,12 +237,14 @@ function Channel({
   defaultChecked,
   disabled,
   note,
+  href,
 }: {
   name: string;
   value: string;
   defaultChecked?: boolean;
   disabled?: boolean;
   note: string | null;
+  href: string | null;
 }) {
   return (
     <label
@@ -239,7 +259,17 @@ function Channel({
         className="size-4 accent-brand-600"
       />
       <span className="text-sm font-semibold">{name}</span>
-      {note && <span className="text-xs text-ink-500">{note}</span>}
+      {note &&
+        (href ? (
+          <a
+            href={href}
+            className="text-xs font-semibold text-brand-600 underline-offset-2 hover:underline"
+          >
+            {note}
+          </a>
+        ) : (
+          <span className="text-xs text-ink-500">{note}</span>
+        ))}
     </label>
   );
 }

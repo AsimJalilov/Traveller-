@@ -58,6 +58,8 @@ model User {
   reminders      Reminder[]
   trips          Trip[]
   affiliateClicks AffiliateClick[]
+  telegramLinkTokens TelegramLinkToken[]
+  pushSubscriptions  PushSubscription[]
   verifiedVisaRules VisaRule[] @relation("VisaRuleVerifier")
 }
 
@@ -263,4 +265,32 @@ model AffiliateClick {
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([provider, createdAt])
+}
+
+/// One-time token for linking a Telegram chat via t.me/<bot>?start=<token>. Only the SHA-256 hash is stored.
+model TelegramLinkToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique @db.VarChar(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Browser Web Push subscription (one per browser/device).
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique @db.VarChar(2000)
+  p256dh    String   @db.VarChar(200)
+  auth      String   @db.VarChar(100)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

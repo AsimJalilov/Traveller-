@@ -1,6 +1,6 @@
 import { format, formatDate, formatMoney } from './format';
 import { getMessages } from './index';
-import type { Locale } from './locales';
+import { isLocale, negotiateLocale, type Locale } from './locales';
 
 export interface AlertMessageInput {
   origin: string;
@@ -41,4 +41,10 @@ export function buildAlertMessage(locale: Locale, i: AlertMessageInput) {
     target: money(i.targetCents),
   });
   return { subject, text, url: i.url, linkLabel: t.notification.link };
+}
+
+/** Bot replies in the account language, else the Telegram app language (e.g. "ru", "en-US"). */
+export function botTexts(locale: string | null | undefined) {
+  const l = isLocale(locale) ? locale : negotiateLocale(locale ?? null);
+  return getMessages(l).bot;
 }

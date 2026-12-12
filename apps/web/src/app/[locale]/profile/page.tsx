@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { SUPPORTED_PASSPORTS, flagEmoji } from '@travelapp/core';
-import { getPrisma } from '@travelapp/db';
+import { getPrisma, notificationRepo } from '@travelapp/db';
 import { getMessages, isLocale, regionName } from '@travelapp/i18n';
 import { DeleteAccountForm, ProfileForm } from '@/components/profile-form';
+import { NotificationsSection } from '@/components/notifications/notifications-section';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { requireUser } from '@/lib/auth/session';
+import { emailIsMock, pushPublicKey, telegramBotUsername } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +37,10 @@ export default async function ProfilePage({
   const t = getMessages(locale);
   const sp = await searchParams;
 
-  const withData = await getPrisma().visaRule.groupBy({ by: ['passportCountryCode'] });
+  const [withData, notifyStatus] = await Promise.all([
+    getPrisma().visaRule.groupBy({ by: ['passportCountryCode'] }),
+    notificationRepo.notificationStatus(getPrisma(), user.id),
+  ]);
   const hasData = new Set(withData.map((r) => r.passportCountryCode));
   const passports = SUPPORTED_PASSPORTS.map((code) => ({
     code,
@@ -68,6 +73,17 @@ export default async function ProfilePage({
             }}
           />
         </section>
+
+        <NotificationsSection
+          t={t.notifications}
+          locale={locale}
+          status={notifyStatus}
+          bot={telegramBotUsername()}
+          pushKey={pushPublicKey()}
+          email={user.email}
+          emailMock={emailIsMock()}
+          notice={typeof sp.n === 'string' ? sp.n : undefined}
+        />
 
         <section className="mt-6 rounded-[1.75rem] bg-white p-6 ring-1 ring-rose-200 sm:p-8">
           <h2 className="text-lg font-semibold text-rose-700">{t.profile.dangerTitle}</h2>

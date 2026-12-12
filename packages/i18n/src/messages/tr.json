@@ -406,9 +406,9 @@
       "channelEmail": "E-posta",
       "channelTelegram": "Telegram",
       "channelPush": "Tarayıcı bildirimi",
-      "channelSoon": "Bir sonraki adımda bağlanacak",
       "noEmail": "Hesabınızda e-posta yok",
-      "submit": "Alarm oluştur"
+      "submit": "Alarm oluştur",
+      "channelConnect": "Profilden bağlayın"
     },
     "errors": {
       "origin_invalid": "3 harfli bir kod girin, örn. GYD",
@@ -470,5 +470,54 @@
       "text": "{route} gidiş-dönüş bileti şu an kişi başı {price}. Uçuş: {dates}. Hedefiniz: {target}.",
       "link": "Alarmı aç"
     }
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "subtitle": "Fiyat alarmlarını nereden alacağınızı seçin.",
+    "order": "Önce Telegram, olmazsa tarayıcı, o da olmazsa e-posta denenir.",
+    "connected": "Bağlı",
+    "notConnected": "Bağlı değil",
+    "notConfigured": "Henüz kurulmadı",
+    "telegram": {
+      "title": "Telegram",
+      "connect": "Telegram’ı bağla",
+      "disconnect": "Bağlantıyı kes",
+      "hint": "Telegram açılacak: botta «Start»a dokunun, sonra bu sayfayı yenileyin. Bağlantı 15 dakika geçerlidir.",
+      "disconnected": "Telegram bağlantısı kesildi."
+    },
+    "push": {
+      "title": "Tarayıcı bildirimleri",
+      "devices": {
+        "one": "{count} cihazda açık",
+        "other": "{count} cihazda açık"
+      },
+      "enable": "Bu tarayıcıda aç",
+      "disable": "Bu tarayıcıda kapat",
+      "working": "Lütfen bekleyin…",
+      "denied": "Bildirimler tarayıcıda engellenmiş. Site ayarlarından izin verin.",
+      "unsupported": "Bu tarayıcı anlık bildirimleri desteklemiyor.",
+      "iosHint": "iPhone’da önce siteyi ana ekrana ekleyin: Paylaş → «Ana Ekrana Ekle».",
+      "error": "Olmadı, lütfen tekrar deneyin."
+    },
+    "email": {
+      "title": "E-posta",
+      "none": "Hesapta e-posta yok",
+      "mock": "Demo modu: e-postalar gönderilmez, yalnızca sunucu günlüğüne yazılır."
+    },
+    "test": {
+      "button": "Test bildirimi gönder",
+      "sent": "Test bildirimi gönderildi: {channel}.",
+      "failed": "Gönderilemedi. En az bir kanal bağlayın.",
+      "subject": "TravelApp: test bildirimi",
+      "text": "Bildirimler çalışıyor! Fiyat düştüğünde size böyle haber vereceğiz.",
+      "link": "Alarmlarımı aç"
+    }
+  },
+  "bot": {
+    "linked": "✅ Telegram, TravelApp hesabınıza bağlandı. Fiyat alarmları buraya gelecek. Bağlantıyı kesmek için /stop yazın.",
+    "invalidLink": "Bu bağlantı geçersiz veya süresi dolmuş. TravelApp’ta Profil → Bildirimler bölümünden yenisini alın.",
+    "unlinked": "Telegram hesabınızdan ayrıldı. Bildirimler artık buraya gelmeyecek.",
+    "notLinked": "Bu sohbet hiçbir TravelApp hesabına bağlı değil.",
+    "help": "Merhaba! Ben TravelApp botuyum. Fiyat alarmlarını burada almak için TravelApp → Profil → Bildirimler → «Telegram’ı bağla»ya dokunun. Bağlantıyı kesmek için /stop yazın."
   }
 }

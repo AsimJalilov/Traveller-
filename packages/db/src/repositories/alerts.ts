@@ -6,7 +6,7 @@ import {
   type Channel,
   type FlightQuote,
 } from '@travelapp/core';
-import type { PriceAlert, PrismaClient, User } from '../generated/prisma/client';
+import type { PriceAlert, PrismaClient, PushSubscription, User } from '../generated/prisma/client';
 
 type Db = PrismaClient;
 
@@ -81,13 +81,15 @@ export function dueAlerts(db: Db, intervalHours: number, now = new Date(), limit
     where: { active: true, OR: [{ lastCheckedAt: null }, { lastCheckedAt: { lt: cutoff } }] },
     orderBy: [{ lastCheckedAt: { sort: 'asc', nulls: 'first' } }],
     take: limit,
-    include: { user: true },
+    include: { user: { include: { pushSubscriptions: true } } },
   });
 }
 
 export function toAlertRecord(
   a: PriceAlert,
-  user: Pick<User, 'email' | 'telegramChatId' | 'deletedAt'>,
+  user: Pick<User, 'email' | 'telegramChatId' | 'deletedAt'> & {
+    pushSubscriptions?: Pick<PushSubscription, 'endpoint' | 'p256dh' | 'auth'>[];
+  },
 ): AlertRecord {
   return {
     id: a.id,
@@ -105,7 +107,13 @@ export function toAlertRecord(
     recipient: {
       email: user.deletedAt ? null : user.email,
       telegramChatId: user.deletedAt ? null : user.telegramChatId,
-      hasPushSubscription: false,
+      pushSubscriptions: user.deletedAt
+        ? []
+        : (user.pushSubscriptions ?? []).map(({ endpoint, p256dh, auth }) => ({
+            endpoint,
+            p256dh,
+            auth,
+          })),
     },
   };
 }
