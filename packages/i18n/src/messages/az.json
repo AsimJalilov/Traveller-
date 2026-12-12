@@ -125,7 +125,10 @@
     "dangerText": "Hesabın və bütün məlumatların (axtarışlar, xəbərdarlıqlar, xatırlatmalar) birdəfəlik silinəcək.",
     "deleteConfirmLabel": "Təsdiq üçün {word} yazın",
     "deleteButton": "Hesabımı birdəfəlik sil",
-    "deleteError": "Təsdiq sözü düzgün deyil."
+    "deleteError": "Təsdiq sözü düzgün deyil.",
+    "exportTitle": "Məlumatlarınız",
+    "exportText": "Bizdə sizin haqqınızda saxlanılan bütün məlumatları JSON faylı kimi yükləyin.",
+    "exportButton": "Məlumatlarımı yüklə"
   },
   "admin": {
     "nav": {
@@ -721,5 +724,11 @@
       "invalid": "Yanlış sorğu.",
       "signIn": "Sual vermək üçün daxil olun."
     }
+  },
+  "offline": {
+    "title": "İnternet bağlantısı yoxdur",
+    "text": "Bu səhifə hələ yadda saxlanılmayıb. Bağlantı bərpa olunanda yenidən cəhd edin.",
+    "retry": "Yenidən cəhd et",
+    "home": "Ana səhifə"
   }
 }

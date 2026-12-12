@@ -125,7 +125,10 @@
     "dangerText": "Hesabın ve tüm verilerin (aramalar, alarmlar, hatırlatıcılar) kalıcı olarak silinecek.",
     "deleteConfirmLabel": "Onaylamak için {word} yazın",
     "deleteButton": "Hesabımı kalıcı olarak sil",
-    "deleteError": "Onay kelimesi doğru değil."
+    "deleteError": "Onay kelimesi doğru değil.",
+    "exportTitle": "Verileriniz",
+    "exportText": "Hakkınızda sakladığımız tüm verileri JSON dosyası olarak indirin.",
+    "exportButton": "Verilerimi indir"
   },
   "admin": {
     "nav": {
@@ -721,5 +724,11 @@
       "invalid": "Geçersiz istek.",
       "signIn": "Soru sormak için giriş yapın."
     }
+  },
+  "offline": {
+    "title": "İnternet bağlantısı yok",
+    "text": "Bu sayfa henüz çevrimdışı kullanılamıyor. Bağlantı geri geldiğinde tekrar deneyin.",
+    "retry": "Tekrar dene",
+    "home": "Ana sayfa"
   }
 }

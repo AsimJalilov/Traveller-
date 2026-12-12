@@ -125,7 +125,10 @@
     "dangerText": "Your account and all your data (searches, alerts, reminders) will be permanently deleted.",
     "deleteConfirmLabel": "Type {word} to confirm",
     "deleteButton": "Permanently delete my account",
-    "deleteError": "The confirmation word is not correct."
+    "deleteError": "The confirmation word is not correct.",
+    "exportTitle": "Your data",
+    "exportText": "Download everything we store about you as a JSON file.",
+    "exportButton": "Download my data"
   },
   "admin": {
     "nav": {
@@ -721,5 +724,11 @@
       "invalid": "Invalid request.",
       "signIn": "Sign in to ask a question."
     }
+  },
+  "offline": {
+    "title": "You're offline",
+    "text": "This page isn't available offline yet. Try again when you're back online.",
+    "retry": "Try again",
+    "home": "Home"
   }
 }

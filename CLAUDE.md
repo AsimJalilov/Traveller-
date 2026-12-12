@@ -97,3 +97,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Phase 5c — AI helper on checklist pages (Claude API via VisaAssistant adapter + mock; grounded in stored VisaRule/checklist only, structured output, fixed "I don't know", sources + disclaimer, 20/day, question text not stored)
 - [x] Hardening — CI on Node 24 actions; field-level encryption (Telegram chat id, push subscriptions) with blind index + backfill script
 - [x] Hardening — Sentry (web + worker) and PostHog behind env with PII scrubbing; security headers
+- [x] Hardening — personal data export (JSON download from profile), PWA offline fallback page

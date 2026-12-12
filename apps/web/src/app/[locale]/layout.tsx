@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import { LOCALES, getMessages, isLocale } from '@travelapp/i18n';
 import { Analytics } from '@/components/analytics';
+import { ServiceWorker } from '@/components/service-worker';
 import { pageMetadata, siteUrl } from '@/lib/seo';
 import '../globals.css';
 
@@ -37,6 +38,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         </a>
         {children}
         <Analytics />
+        <ServiceWorker />
       </body>
     </html>
   );

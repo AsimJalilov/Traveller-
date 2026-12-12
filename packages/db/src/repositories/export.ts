@@ -1,0 +1,67 @@
+import type { PrismaClient } from '../generated/prisma/client';
+import { decryptChatId } from '../crypto';
+
+/**
+ * Everything we hold about one user, as plain JSON (right of access / portability).
+ * Left out on purpose: login-token hashes, lookup hashes and push endpoints (capability URLs
+ * for a browser — only their count and dates are listed).
+ */
+export async function exportUserData(db: PrismaClient, userId: string, now = new Date()) {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    include: {
+      passports: true,
+      savedSearches: true,
+      priceAlerts: { include: { snapshots: { orderBy: { capturedAt: 'asc' } } } },
+      reminders: true,
+      trips: true,
+      affiliateClicks: { select: { provider: true, kind: true, targetUrl: true, createdAt: true } },
+      pushSubscriptions: { select: { createdAt: true } },
+      checklistProgress: {
+        include: { item: { select: { checklist: { select: { destinationCode: true } } } } },
+      },
+      slotWatches: true,
+      slotReports: true,
+      slotVotes: true,
+      assistantQuestions: true,
+    },
+  });
+  if (!user) return null;
+  const strip = <T extends { userId?: string }>(rows: T[]) => rows.map(({ userId: _u, ...r }) => r);
+  return {
+    exportedAt: now.toISOString(),
+    profile: {
+      id: user.id,
+      email: user.email,
+      phone: user.phone,
+      displayName: user.displayName,
+      role: user.role,
+      locale: user.locale,
+      homeAirport: user.homeAirport,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    },
+    passports: strip(user.passports),
+    notifications: {
+      telegramChatId: decryptChatId(user.telegramChatId),
+      browserPushSubscriptions: user.pushSubscriptions.map((p) => ({ createdAt: p.createdAt })),
+    },
+    savedSearches: strip(user.savedSearches),
+    priceAlerts: strip(user.priceAlerts).map(({ snapshots, ...a }) => ({
+      ...a,
+      snapshots: snapshots.map(({ alertId: _a, ...s }) => s),
+    })),
+    reminders: strip(user.reminders),
+    slotWatches: strip(user.slotWatches),
+    slotReports: user.slotReports.map(({ reporterId: _r, ...r }) => r),
+    slotVotes: strip(user.slotVotes),
+    checklistProgress: user.checklistProgress.map((p) => ({
+      itemId: p.itemId,
+      destinationCode: p.item.checklist.destinationCode,
+      checkedAt: p.checkedAt,
+    })),
+    assistantQuestions: strip(user.assistantQuestions),
+    trips: strip(user.trips),
+    affiliateClicks: user.affiliateClicks,
+  };
+}

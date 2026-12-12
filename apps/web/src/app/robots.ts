@@ -14,6 +14,8 @@ export default function robots(): MetadataRoute.Robots {
         '/*/admin',
         '/*/alerts',
         '/*/reminders',
+        '/*/offline',
+        '/api/',
       ],
     },
     sitemap: `${siteUrl()}/sitemap.xml`,
