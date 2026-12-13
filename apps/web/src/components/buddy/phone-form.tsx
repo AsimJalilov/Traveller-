@@ -9,7 +9,9 @@ import { inputCls } from '@/components/admin/ui';
 export function PhoneForm({ locale, t }: { locale: string; t: Messages['buddy'] }) {
   const [state, action, pending] = useActionState<PhoneState, FormData>(phoneAction, null);
   const step = state?.step ?? 'phone';
-  const error = state?.error ? (t.errors as Record<string, string>)[state.error] : undefined;
+  const error = state?.error
+    ? ((t.errors as Record<string, unknown>)[state.error] as string | undefined)
+    : undefined;
   const errId = 'phone-error';
 
   return (

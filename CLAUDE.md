@@ -107,3 +107,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Later 6b2 — claims sent by the worker to admin-verified airline addresses (ClaimMailer: console + Resend, once only, retry), needs_contact wait, admin claims (status transitions, 80/20 settlement, notes) + airline address CRUD with 30-day staleness, passenger notifications per step
 - [x] Fee change — success fee 25% for new claims; each claim stores the percent it was signed with (older claims stay 20%)
 - [x] Later 7a — travel buddy verification (/[locale]/buddy): email, SMS code (PhoneVerifier: mock + Twilio Verify), KYC document + selfie (KycProvider: mock + Veriff, signed webhook), 18+ check, only outcomes stored
+- [x] Later 7b — trip plans (/[locale]/buddy): browse with filters, share a plan, join requests with accept/decline/withdraw/close, contacts only after acceptance, worker notifications both ways, export

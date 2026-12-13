@@ -1,26 +1,23 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ChevronLeft, ChevronRight, Compass, Users } from 'lucide-react';
+import { isBuddyVerified } from '@travelapp/core/buddy';
+import { buddyRepo, getPrisma, planRepo } from '@travelapp/db';
 import {
-  AlertTriangle,
-  BadgeCheck,
-  CheckCircle2,
-  Circle,
-  IdCard,
-  Mail,
-  Smartphone,
-  Users,
-} from 'lucide-react';
-import { isBuddyVerified, maskPhone } from '@travelapp/core/buddy';
-import { buddyRepo, getPrisma } from '@travelapp/db';
-import { format, getMessages, isLocale, type Locale } from '@travelapp/i18n';
-import { Toast } from '@/components/admin/ui';
-import { PhoneForm } from '@/components/buddy/phone-form';
+  format,
+  formatDate,
+  getMessages,
+  isLocale,
+  regionName,
+  type Locale,
+} from '@travelapp/i18n';
+import { BuddyTabs, PlanCard, SafetyNote } from '@/components/buddy/plan-ui';
+import { ReadinessBanner } from '@/components/buddy/readiness';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { requireUser } from '@/lib/auth/session';
-import { kycProvider, phoneVerifier } from '@/lib/buddy';
 import { pageMetadata } from '@/lib/seo';
-import { startIdentityAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,44 +35,18 @@ export async function generateMetadata({
   });
 }
 
-function Step({
-  icon: Icon,
-  title,
-  done,
-  children,
-}: {
-  icon: typeof Mail;
-  title: string;
-  done: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <li
-      className={`rounded-2xl bg-white p-5 shadow-soft ring-1 ${done ? 'ring-emerald-200' : 'ring-ink-100'}`}
-    >
-      <div className="flex items-start gap-3">
-        <span
-          className={`grid size-10 shrink-0 place-items-center rounded-xl ${done ? 'bg-emerald-50 text-emerald-700' : 'bg-ink-50 text-ink-500'}`}
-        >
-          <Icon className="size-5" aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="flex items-center gap-2 font-semibold">
-            {title}
-            {done ? (
-              <CheckCircle2 className="size-4 text-emerald-600" aria-hidden />
-            ) : (
-              <Circle className="size-4 text-ink-300" aria-hidden />
-            )}
-          </h2>
-          {children}
-        </div>
-      </div>
-    </li>
-  );
+/** The next twelve months, for the month filter. */
+function nextMonths(now = new Date()) {
+  return Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));
+    return { value: d.toISOString().slice(0, 7), date: d };
+  });
 }
 
-export default async function BuddyPage({ params, searchParams }: PageProps<'/[locale]/buddy'>) {
+export default async function BuddyBrowsePage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/buddy'>) {
   const { locale: l } = await params;
   if (!isLocale(l)) notFound();
   const locale = l as Locale;
@@ -83,121 +54,134 @@ export default async function BuddyPage({ params, searchParams }: PageProps<'/[l
   const user = await requireUser(locale, '/buddy');
   const t = getMessages(locale);
   const b = t.buddy;
-  const facts = await buddyRepo.trustFacts(getPrisma(), user.id);
+  const db = getPrisma();
+
+  const destination =
+    typeof sp.destination === 'string' && /^[A-Z]{2}$/.test(sp.destination) ? sp.destination : '';
+  const month = typeof sp.month === 'string' && /^\d{4}-\d{2}$/.test(sp.month) ? sp.month : '';
+  const page = Math.max(1, Number(sp.page) || 1);
+
+  const [facts, list, destinations] = await Promise.all([
+    buddyRepo.trustFacts(db, user.id),
+    planRepo.listPlans(db, { destination, month, page }),
+    planRepo.planDestinations(db),
+  ]);
   const verified = isBuddyVerified(facts);
-  const kyc = kycProvider();
-  const sms = phoneVerifier();
-  const idState = facts.identity;
-  const idLabel = idState === 'none' ? null : b.identity.state[idState];
-  const canStart = idState !== 'approved' && idState !== 'review';
-  const startLabel =
-    idState === 'none'
-      ? b.identity.start
-      : idState === 'started'
-        ? b.identity.continue
-        : b.identity.retry;
+  const destOptions = destinations
+    .map((d) => ({ ...d, name: regionName(locale, d.code) }))
+    .sort((a, b2) => a.name.localeCompare(b2.name, locale));
+  const pageHref = (p: number) => {
+    const q = new URLSearchParams();
+    if (destination) q.set('destination', destination);
+    if (month) q.set('month', month);
+    if (p > 1) q.set('page', String(p));
+    const s = q.toString();
+    return `/${locale}/buddy${s ? `?${s}` : ''}`;
+  };
 
   return (
     <>
       <SiteHeader locale={locale} t={t} user={user} />
-      <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+      <main id="main" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="flex items-start gap-4">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
             <Users className="size-6" aria-hidden />
           </span>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{b.title}</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{b.plans.title}</h1>
             <p className="mt-1 text-ink-500">{b.subtitle}</p>
           </div>
         </div>
 
-        <div className="mt-6">
-          <Toast kind={typeof sp.toast === 'string' ? sp.toast : undefined} t={b.toast} />
-          {sp.error === 'tooMany' && (
-            <p
-              role="alert"
-              className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200"
-            >
-              {b.errors.tooMany}
-            </p>
-          )}
+        <div className="mt-6 space-y-4">
+          <BuddyTabs locale={locale} t={b} current="browse" />
+          <ReadinessBanner
+            locale={locale}
+            t={b}
+            verified={verified}
+            hasName={!!user.displayName?.trim()}
+          />
+          <SafetyNote t={b} />
         </div>
 
-        <section
-          className={`flex items-start gap-3 rounded-2xl p-5 ring-1 ${verified ? 'bg-emerald-50 text-emerald-900 ring-emerald-200' : 'bg-brand-50 text-brand-900 ring-brand-100'}`}
+        <form
+          method="get"
+          className="mt-6 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-end"
         >
-          <BadgeCheck className="mt-0.5 size-6 shrink-0" aria-hidden />
-          <div>
-            <p className="font-semibold">{verified ? b.status.ready : b.status.todo}</p>
-            <p className="mt-0.5 text-sm">{verified ? b.status.readyText : b.status.todoText}</p>
+          <label className="block flex-1 text-sm font-medium text-ink-700">
+            {b.plans.destination}
+            <select
+              name="destination"
+              defaultValue={destination}
+              className="mt-1.5 w-full rounded-xl border-0 bg-ink-50 px-3 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500"
+            >
+              <option value="">{b.plans.anyDestination}</option>
+              {destOptions.map((d) => (
+                <option key={d.code} value={d.code}>
+                  {`${d.name} (${d.count})`}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block flex-1 text-sm font-medium text-ink-700">
+            {b.plans.month}
+            <select
+              name="month"
+              defaultValue={month}
+              className="mt-1.5 w-full rounded-xl border-0 bg-ink-50 px-3 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500"
+            >
+              <option value="">{b.plans.anyMonth}</option>
+              {nextMonths().map((m) => (
+                <option key={m.value} value={m.value}>
+                  {formatDate(locale, m.date, { month: 'long', year: 'numeric' })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="rounded-xl bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-700">
+            {b.plans.apply}
+          </button>
+        </form>
+
+        {list.items.length === 0 ? (
+          <div className="mt-8 rounded-2xl border border-dashed border-ink-200 p-10 text-center">
+            <Compass className="mx-auto size-8 text-ink-300" aria-hidden />
+            <p className="mt-3 text-ink-500">{b.plans.empty}</p>
           </div>
-        </section>
+        ) : (
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+            {list.items.map((p) => (
+              <PlanCard key={p.id} plan={p} locale={locale} t={b} />
+            ))}
+          </ul>
+        )}
 
-        <ol className="mt-6 space-y-4">
-          <Step icon={Mail} title={b.email.title} done={facts.emailVerified}>
-            <p className="mt-1 text-sm break-words text-ink-500">
-              {facts.emailVerified
-                ? format(b.email.ok, { email: user.email ?? '' })
-                : b.email.missing}
-            </p>
-          </Step>
-
-          <Step icon={Smartphone} title={b.phone.title} done={facts.phoneVerified}>
-            {facts.phone ? (
-              <p className="mt-1 text-sm text-ink-500">
-                {format(b.phone.ok, { phone: maskPhone(facts.phone) })}
-              </p>
-            ) : (
-              <>
-                <p className="mt-1 text-sm text-ink-500">{b.phone.hint}</p>
-                {sms ? (
-                  <PhoneForm locale={locale} t={b} />
-                ) : (
-                  <p className="mt-3 text-sm text-amber-700">{b.errors.unavailable}</p>
-                )}
-              </>
+        {list.pages > 1 && (
+          <nav
+            className="mt-8 flex items-center justify-center gap-2"
+            aria-label={format(t.admin.table.page, { page, pages: list.pages })}
+          >
+            {page > 1 && (
+              <Link
+                href={pageHref(page - 1)}
+                className="grid size-10 place-items-center rounded-full ring-1 ring-ink-200 hover:bg-ink-50"
+                aria-label={t.admin.table.prev}
+              >
+                <ChevronLeft className="size-4" aria-hidden />
+              </Link>
             )}
-          </Step>
-
-          <Step icon={IdCard} title={b.identity.title} done={idState === 'approved'}>
-            <p className="mt-1 text-sm text-ink-500">{b.identity.hint}</p>
-            {idLabel && (
-              <p className="mt-3 text-sm">
-                <span className="rounded-full bg-ink-50 px-2.5 py-1 text-xs font-semibold text-ink-700 ring-1 ring-ink-200">
-                  {idLabel}
-                </span>
-              </p>
+            <span className="text-sm text-ink-600">{`${page} / ${list.pages}`}</span>
+            {page < list.pages && (
+              <Link
+                href={pageHref(page + 1)}
+                className="grid size-10 place-items-center rounded-full ring-1 ring-ink-200 hover:bg-ink-50"
+                aria-label={t.admin.table.next}
+              >
+                <ChevronRight className="size-4" aria-hidden />
+              </Link>
             )}
-            {idState === 'approved' && facts.over18 === false && (
-              <p className="mt-3 flex items-center gap-2 text-sm text-rose-700">
-                <AlertTriangle className="size-4" aria-hidden /> {b.age.under18}
-              </p>
-            )}
-            {idState === 'approved' && facts.over18 === null && (
-              <p className="mt-3 flex items-center gap-2 text-sm text-amber-700">
-                <AlertTriangle className="size-4" aria-hidden /> {b.age.unknown}
-              </p>
-            )}
-            {!kyc ? (
-              <p className="mt-3 text-sm text-amber-700">{b.identity.unavailable}</p>
-            ) : !facts.phoneVerified ? (
-              <p className="mt-3 text-sm text-ink-500">{b.identity.needPhone}</p>
-            ) : (
-              canStart && (
-                <form action={startIdentityAction} className="mt-4">
-                  <input type="hidden" name="locale" value={locale} />
-                  <button className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
-                    {startLabel}
-                  </button>
-                </form>
-              )
-            )}
-          </Step>
-        </ol>
-
-        <p className="mt-8 rounded-2xl border border-dashed border-ink-200 p-5 text-center text-sm text-ink-500">
-          {b.plansSoon}
-        </p>
+          </nav>
+        )}
       </main>
       <SiteFooter t={t} />
     </>

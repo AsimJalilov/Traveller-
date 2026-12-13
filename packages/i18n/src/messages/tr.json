@@ -725,7 +725,15 @@
       "text": "Resmi sitede yeni tarihleri kontrol etme zamanı. Bu hatırlatıcıyı siz kurdunuz; TravelApp siteyi kontrol etmez.",
       "link": "Resmi siteye git"
     },
-    "dayShort": ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
+    "dayShort": [
+      "Paz",
+      "Pzt",
+      "Sal",
+      "Çar",
+      "Per",
+      "Cum",
+      "Cmt"
+    ]
   },
   "slots": {
     "title": "Boş randevu bildirimleri",
@@ -1034,7 +1042,6 @@
       "todo": "Başlamak için doğrulama gerekli",
       "todoText": "Üç adım: e-posta, telefon ve kimlik. Yaklaşık 5 dakika sürer."
     },
-    "plansSoon": "Seyahat planları ve katılma istekleri bir sonraki güncellemede gelecek.",
     "email": {
       "title": "E-posta",
       "ok": "{email} — girişle doğrulandı",
@@ -1078,7 +1085,29 @@
       "taken": "Bu numara başka bir hesapta zaten doğrulanmış.",
       "tooMany": "Çok fazla deneme. Biraz sonra tekrar deneyin.",
       "unavailable": "SMS gönderimi henüz bağlı değil.",
-      "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
+      "generic": "Bir hata oluştu. Lütfen tekrar deneyin.",
+      "destination": "Bir ülke seçin.",
+      "city": "Şehir adı çok uzun.",
+      "date": "Bir tarih seçin.",
+      "pastDate": "Tarih geçmişte olamaz.",
+      "tooFar": "En fazla bir yıl sonrası için plan yapılabilir.",
+      "endBeforeStart": "Bitiş başlangıçtan önce olamaz.",
+      "tooLong": "Seyahat 60 günden uzun olamaz.",
+      "spots": "1 ile 10 arasında bir sayı girin.",
+      "budget": "10 ile 100000 arasında tam sayı girin.",
+      "description": "20–1000 karakter yazın.",
+      "message": "10–500 karakter yazın.",
+      "limit": "Aynı anda en fazla 5 açık planınız olabilir.",
+      "form": "Lütfen alanları kontrol edin.",
+      "join": {
+        "own": "Bu sizin planınız.",
+        "closed": "Bu plan artık istek kabul etmiyor.",
+        "past": "Bu seyahatin tarihi geçti.",
+        "already": "Bu plana zaten istek gönderdiniz.",
+        "limit": "Yanıt bekleyen çok fazla isteğiniz var.",
+        "notFound": "Plan bulunamadı.",
+        "full": "Tüm yerler doldu."
+      }
     },
     "toast": {
       "phone": "Telefon doğrulandı",
@@ -1092,6 +1121,115 @@
       "approveMinor": "Onayla (18 yaş altı)",
       "decline": "Reddet",
       "resubmit": "Yeniden gönderim iste"
+    },
+    "nav": {
+      "browse": "Planlar",
+      "mine": "Benim",
+      "verify": "Doğrulama",
+      "new": "Plan paylaş"
+    },
+    "plans": {
+      "title": "Açık seyahat planları",
+      "empty": "Bu filtreye uyan plan yok. Kendi planınızı paylaşın!",
+      "destination": "Rota",
+      "anyDestination": "Tümü",
+      "month": "Ay",
+      "anyMonth": "Herhangi bir zaman",
+      "apply": "Göster",
+      "spotsLeft": {
+        "one": "{count} yer kaldı",
+        "other": "{count} yer kaldı"
+      },
+      "budget": "{amount}/kişi",
+      "memberSince": "{date} tarihinden beri üye",
+      "open": "Ayrıntılar",
+      "verified": "Doğrulanmış",
+      "needVerify": "Plan paylaşmak ve katılmak için önce doğrulanın.",
+      "verifyCta": "Doğrulan",
+      "needName": "Diğer üyeler sizi tanısın diye profilinize adınızı yazın.",
+      "nameCta": "Profile git",
+      "safety": "Güvenlik: ilk buluşmayı kalabalık bir yerde yapın, kimseye para göndermeyin ve belgelerinizi vermeyin."
+    },
+    "form": {
+      "title": "Yeni seyahat planı",
+      "destination": "Ülke",
+      "select": "Seçin…",
+      "city": "Şehir",
+      "optional": "İsteğe bağlı",
+      "start": "Başlangıç",
+      "end": "Bitiş",
+      "spots": "Kaç yol arkadaşı arıyorsunuz",
+      "budget": "Kişi başı bütçe (USD)",
+      "description": "Plan hakkında",
+      "descriptionHint": "Ne yapmak istediğinizi ve nasıl seyahat ettiğinizi yazın (20–1000 karakter). Telefon veya e-posta yazmayın: iletişim bilgileri istek kabul edilince açılır.",
+      "submit": "Planı paylaş"
+    },
+    "detail": {
+      "back": "Planlara dön",
+      "owner": "Planlayan",
+      "requestTitle": "Katılmak istiyorum",
+      "message": "Kendinizden kısaca bahsedin",
+      "messageHint": "Bu seyahat neden ilginizi çekiyor, nasıl seyahat edersiniz (10–500 karakter).",
+      "send": "İstek gönder",
+      "yourRequest": "İsteğiniz",
+      "cancel": "İsteği geri çek",
+      "cancelConfirm": "İstek geri çekilsin mi?",
+      "requests": "Katılma istekleri",
+      "noRequests": "Henüz istek yok.",
+      "accept": "Kabul et",
+      "decline": "Reddet",
+      "close": "Planı kapat",
+      "closeConfirm": "Plan kapatılsın mı? Bekleyen istekler reddedilecek.",
+      "contacts": "İletişim",
+      "contactsHint": "Bunu yalnızca siz görürsünüz. İlk buluşmayı kalabalık bir yerde yapın.",
+      "phone": "Telefon",
+      "email": "E-posta",
+      "requestStatus": {
+        "pending": "Yanıt bekliyor",
+        "accepted": "Kabul edildi",
+        "declined": "Kabul edilmedi",
+        "cancelled": "Geri çekildi"
+      },
+      "status": {
+        "open": "Açık",
+        "full": "Yerler doldu",
+        "closed": "Kapandı",
+        "cancelled": "İptal edildi"
+      }
+    },
+    "mine": {
+      "title": "Planlarım ve isteklerim",
+      "plans": "Planlarım",
+      "requests": "Gönderdiğim istekler",
+      "emptyPlans": "Henüz plan paylaşmadınız.",
+      "emptyRequests": "Henüz istek göndermediniz.",
+      "pending": {
+        "one": "{count} yeni istek",
+        "other": "{count} yeni istek"
+      }
+    },
+    "toastPlans": {
+      "created": "Plan paylaşıldı",
+      "requested": "İstek gönderildi. Plan sahibine bildirim gitti.",
+      "accepted": "İstek kabul edildi. İletişim bilgileri açıldı.",
+      "declined": "İstek reddedildi",
+      "cancelled": "İstek geri çekildi",
+      "closed": "Plan kapatıldı"
+    },
+    "notify": {
+      "link": "Planı aç",
+      "request": {
+        "subject": "{name}, {destination} seyahatinize katılmak istiyor",
+        "text": "İsteği inceleyip kabul edin veya reddedin."
+      },
+      "accepted": {
+        "subject": "{destination} seyahati: isteğiniz kabul edildi",
+        "text": "Plan sahibinin iletişim bilgileri artık görünür. Güvenliğiniz için ilk buluşmayı kalabalık bir yerde yapın."
+      },
+      "declined": {
+        "subject": "{destination} seyahati: isteğiniz kabul edilmedi",
+        "text": "Diğer açık planlara göz atabilirsiniz."
+      }
     }
   }
 }

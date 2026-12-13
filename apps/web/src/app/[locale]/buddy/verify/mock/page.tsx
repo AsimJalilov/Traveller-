@@ -16,7 +16,7 @@ export default async function MockKycPage({
 }: PageProps<'/[locale]/buddy/verify/mock'>) {
   const { locale } = await params;
   if (!isLocale(locale) || kycProvider()?.name !== 'mock') notFound();
-  const user = await requireUser(locale, '/buddy');
+  const user = await requireUser(locale, '/buddy/verify');
   const session = String((await searchParams).session ?? '');
   const s = await buddyRepo.getIdentitySession(getPrisma(), session);
   if (!s || s.userId !== user.id) notFound();

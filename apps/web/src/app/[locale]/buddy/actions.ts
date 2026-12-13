@@ -18,7 +18,7 @@ const localeOf = (form: FormData) => {
 
 async function userOrRedirect(locale: string) {
   const user = await getCurrentUser();
-  if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/buddy`)}`);
+  if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/buddy/verify`)}`);
   return user;
 }
 
@@ -55,8 +55,8 @@ export async function phoneAction(_prev: PhoneState, form: FormData): Promise<Ph
     if (e instanceof PhoneTakenError) return { step: 'phone', phone, error: 'taken' };
     throw e;
   }
-  revalidatePath('/[locale]/buddy', 'page');
-  redirect(`/${locale}/buddy?toast=phone`);
+  revalidatePath('/[locale]/buddy/verify', 'page');
+  redirect(`/${locale}/buddy/verify?toast=phone`);
 }
 
 /** Opens a KYC session at the provider and sends the user there. */
@@ -65,14 +65,14 @@ export async function startIdentityAction(form: FormData) {
   const user = await userOrRedirect(locale);
   const provider = kycProvider();
   const facts = await buddyRepo.trustFacts(getPrisma(), user.id);
-  if (!provider || !facts.phoneVerified) redirect(`/${locale}/buddy`);
+  if (!provider || !facts.phoneVerified) redirect(`/${locale}/buddy/verify`);
   if (!(await withinLimit(REQUEST_LIMITS.kycStart, user.id)))
-    redirect(`/${locale}/buddy?error=tooMany`);
+    redirect(`/${locale}/buddy/verify?error=tooMany`);
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
   const session = await provider.startSession({
     userId: user.id,
     locale,
-    returnUrl: `${siteUrl}/${locale}/buddy?toast=returned`,
+    returnUrl: `${siteUrl}/${locale}/buddy/verify?toast=returned`,
   });
   await buddyRepo.startIdentity(getPrisma(), user.id, provider.name, session.sessionId);
   redirect(session.url);
@@ -82,11 +82,11 @@ export async function startIdentityAction(form: FormData) {
 export async function mockKycDecisionAction(form: FormData) {
   const locale = localeOf(form);
   const user = await userOrRedirect(locale);
-  if (kycProvider()?.name !== 'mock') redirect(`/${locale}/buddy`);
+  if (kycProvider()?.name !== 'mock') redirect(`/${locale}/buddy/verify`);
   const sessionId = String(form.get('session') ?? '');
   const session = await buddyRepo.getIdentitySession(getPrisma(), sessionId);
   // Only the session's own user can decide it, even in development.
-  if (!session || session.userId !== user.id) redirect(`/${locale}/buddy`);
+  if (!session || session.userId !== user.id) redirect(`/${locale}/buddy/verify`);
   const outcome = String(form.get('outcome') ?? '');
   const year = new Date().getUTCFullYear();
   const decision =
@@ -98,5 +98,5 @@ export async function mockKycDecisionAction(form: FormData) {
           ? { status: 'resubmission' as const, dateOfBirth: null }
           : { status: 'declined' as const, dateOfBirth: null };
   await recordKycDecision({ sessionId, ...decision });
-  redirect(`/${locale}/buddy?toast=identity`);
+  redirect(`/${locale}/buddy/verify?toast=identity`);
 }

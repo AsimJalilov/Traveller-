@@ -725,7 +725,15 @@
       "text": "Time to check the official site for new dates. You set this reminder yourself; TravelApp does not check the site.",
       "link": "Open official site"
     },
-    "dayShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    "dayShort": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ]
   },
   "slots": {
     "title": "Free slot reports",
@@ -1034,7 +1042,6 @@
       "todo": "Verification needed to start",
       "todoText": "Three steps: email, phone and identity. Takes about 5 minutes."
     },
-    "plansSoon": "Trip plans and join requests are coming in the next update.",
     "email": {
       "title": "Email",
       "ok": "{email} — confirmed by sign-in",
@@ -1078,7 +1085,29 @@
       "taken": "This number is already verified on another account.",
       "tooMany": "Too many attempts. Try again a bit later.",
       "unavailable": "SMS sending is not connected yet.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "destination": "Select a country.",
+      "city": "The city name is too long.",
+      "date": "Pick a date.",
+      "pastDate": "The date can’t be in the past.",
+      "tooFar": "Plans can be at most a year ahead.",
+      "endBeforeStart": "The end can’t be before the start.",
+      "tooLong": "A trip can’t be longer than 60 days.",
+      "spots": "Enter a number from 1 to 10.",
+      "budget": "Enter a whole number from 10 to 100000.",
+      "description": "Write 20–1000 characters.",
+      "message": "Write 10–500 characters.",
+      "limit": "You can have at most 5 open plans at a time.",
+      "form": "Please check the fields.",
+      "join": {
+        "own": "This is your plan.",
+        "closed": "This plan no longer accepts requests.",
+        "past": "This trip is over.",
+        "already": "You already asked to join this plan.",
+        "limit": "You have too many requests waiting for an answer.",
+        "notFound": "Plan not found.",
+        "full": "All spots are taken."
+      }
     },
     "toast": {
       "phone": "Phone confirmed",
@@ -1092,6 +1121,115 @@
       "approveMinor": "Approve (under 18)",
       "decline": "Decline",
       "resubmit": "Request resubmission"
+    },
+    "nav": {
+      "browse": "Plans",
+      "mine": "Mine",
+      "verify": "Verification",
+      "new": "Share a plan"
+    },
+    "plans": {
+      "title": "Open trip plans",
+      "empty": "No plans match this filter. Share your own!",
+      "destination": "Destination",
+      "anyDestination": "All",
+      "month": "Month",
+      "anyMonth": "Any time",
+      "apply": "Show",
+      "spotsLeft": {
+        "one": "{count} spot left",
+        "other": "{count} spots left"
+      },
+      "budget": "{amount}/person",
+      "memberSince": "Member since {date}",
+      "open": "Details",
+      "verified": "Verified",
+      "needVerify": "Get verified first to share plans and ask to join.",
+      "verifyCta": "Get verified",
+      "needName": "Add your name in your profile so other members know who you are.",
+      "nameCta": "Go to profile",
+      "safety": "Safety: meet first in a public place, never send money and don’t hand over your documents."
+    },
+    "form": {
+      "title": "New trip plan",
+      "destination": "Country",
+      "select": "Select…",
+      "city": "City",
+      "optional": "Optional",
+      "start": "Start",
+      "end": "End",
+      "spots": "How many companions you’re looking for",
+      "budget": "Budget per person (USD)",
+      "description": "About the plan",
+      "descriptionHint": "What you want to do and how you travel (20–1000 characters). Don’t add a phone or email: contacts open once a request is accepted.",
+      "submit": "Share plan"
+    },
+    "detail": {
+      "back": "Back to plans",
+      "owner": "Planned by",
+      "requestTitle": "I’d like to join",
+      "message": "A few words about you",
+      "messageHint": "Why this trip interests you and how you travel (10–500 characters).",
+      "send": "Send request",
+      "yourRequest": "Your request",
+      "cancel": "Withdraw request",
+      "cancelConfirm": "Withdraw the request?",
+      "requests": "Join requests",
+      "noRequests": "No requests yet.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "close": "Close plan",
+      "closeConfirm": "Close the plan? Pending requests will be declined.",
+      "contacts": "Contact",
+      "contactsHint": "Only you can see this. Meet first in a public place.",
+      "phone": "Phone",
+      "email": "Email",
+      "requestStatus": {
+        "pending": "Waiting for an answer",
+        "accepted": "Accepted",
+        "declined": "Not accepted",
+        "cancelled": "Withdrawn"
+      },
+      "status": {
+        "open": "Open",
+        "full": "All spots taken",
+        "closed": "Closed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "mine": {
+      "title": "My plans and requests",
+      "plans": "My plans",
+      "requests": "Requests I sent",
+      "emptyPlans": "You haven’t shared a plan yet.",
+      "emptyRequests": "You haven’t sent any requests yet.",
+      "pending": {
+        "one": "{count} new request",
+        "other": "{count} new requests"
+      }
+    },
+    "toastPlans": {
+      "created": "Plan shared",
+      "requested": "Request sent. The planner has been notified.",
+      "accepted": "Request accepted. Contact details are now visible.",
+      "declined": "Request declined",
+      "cancelled": "Request withdrawn",
+      "closed": "Plan closed"
+    },
+    "notify": {
+      "link": "Open plan",
+      "request": {
+        "subject": "{name} wants to join your {destination} trip",
+        "text": "Review the request and accept or decline it."
+      },
+      "accepted": {
+        "subject": "{destination} trip: your request was accepted",
+        "text": "The planner’s contact details are now visible. For safety, meet first in a public place."
+      },
+      "declined": {
+        "subject": "{destination} trip: your request was not accepted",
+        "text": "Have a look at other open plans."
+      }
     }
   }
 }

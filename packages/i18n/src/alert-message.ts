@@ -1,4 +1,4 @@
-import { format, formatDate, formatMoney } from './format';
+import { format, formatDate, formatMoney, regionName } from './format';
 import { getMessages } from './index';
 import { isLocale, negotiateLocale, type Locale } from './locales';
 
@@ -119,5 +119,22 @@ export function buildClaimStatusMessage(
     text: i.note ? `${text}\n\n${i.note}` : text,
     url: i.url,
     linkLabel: m.notify.link,
+  };
+}
+
+export type BuddyNotifyKind = 'request' | 'accepted' | 'declined';
+
+/** Travel buddy: a new join request (to the planner) or the planner's answer (to the requester). */
+export function buildBuddyMessage(
+  locale: Locale,
+  i: { kind: BuddyNotifyKind; name: string; destinationCode: string; url: string },
+) {
+  const m = getMessages(locale).buddy.notify;
+  const destination = regionName(locale, i.destinationCode);
+  return {
+    subject: format(m[i.kind].subject, { name: i.name, destination }),
+    text: m[i.kind].text,
+    url: i.url,
+    linkLabel: m.link,
   };
 }

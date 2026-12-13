@@ -725,7 +725,15 @@
       "text": "Rəsmi saytda yeni tarixləri yoxlamaq vaxtıdır. Bu xatırlatmanı özünüz qurmusunuz; TravelApp saytı özü yoxlamır.",
       "link": "Rəsmi sayta keç"
     },
-    "dayShort": ["Baz", "B.e", "Ç.a", "Çər", "C.a", "Cüm", "Şən"]
+    "dayShort": [
+      "Baz",
+      "B.e",
+      "Ç.a",
+      "Çər",
+      "C.a",
+      "Cüm",
+      "Şən"
+    ]
   },
   "slots": {
     "title": "Boş vaxt xəbərləri",
@@ -1034,7 +1042,6 @@
       "todo": "Başlamaq üçün təsdiqləmə lazımdır",
       "todoText": "Üç addım: e-poçt, telefon və şəxsiyyət. Təxminən 5 dəqiqə çəkir."
     },
-    "plansSoon": "Səyahət planları və qoşulma sorğuları növbəti yeniləmədə əlavə olunacaq.",
     "email": {
       "title": "E-poçt",
       "ok": "{email} — girişlə təsdiqlənib",
@@ -1078,7 +1085,29 @@
       "taken": "Bu nömrə artıq başqa hesabda təsdiqlənib.",
       "tooMany": "Çox cəhd oldu. Bir az sonra yenidən yoxlayın.",
       "unavailable": "SMS göndərmə hələ qoşulmayıb.",
-      "generic": "Xəta baş verdi. Yenidən cəhd edin."
+      "generic": "Xəta baş verdi. Yenidən cəhd edin.",
+      "destination": "Ölkə seçin.",
+      "city": "Şəhər adı çox uzundur.",
+      "date": "Tarix seçin.",
+      "pastDate": "Tarix keçmişdə ola bilməz.",
+      "tooFar": "Ən çox bir il qabağa plan qurmaq olar.",
+      "endBeforeStart": "Son tarix başlanğıcdan əvvəl ola bilməz.",
+      "tooLong": "Səfər 60 gündən uzun ola bilməz.",
+      "spots": "1 ilə 10 arasında rəqəm yazın.",
+      "budget": "10 ilə 100000 arasında tam rəqəm yazın.",
+      "description": "20–1000 simvol yazın.",
+      "message": "10–500 simvol yazın.",
+      "limit": "Eyni vaxtda ən çox 5 açıq planınız ola bilər.",
+      "form": "Xanaları yoxlayın.",
+      "join": {
+        "own": "Bu sizin planınızdır.",
+        "closed": "Bu plan artıq qəbul etmir.",
+        "past": "Bu səfərin vaxtı keçib.",
+        "already": "Bu plana artıq sorğu göndərmisiniz.",
+        "limit": "Cavab gözləyən sorğunuz çoxdur.",
+        "notFound": "Plan tapılmadı.",
+        "full": "Bütün yerlər tutulub."
+      }
     },
     "toast": {
       "phone": "Telefon təsdiqləndi",
@@ -1092,6 +1121,115 @@
       "approveMinor": "Təsdiqlə (18 yaşdan kiçik)",
       "decline": "Rədd et",
       "resubmit": "Yenidən göndərmə istə"
+    },
+    "nav": {
+      "browse": "Planlar",
+      "mine": "Mənim",
+      "verify": "Təsdiqləmə",
+      "new": "Plan paylaş"
+    },
+    "plans": {
+      "title": "Açıq səyahət planları",
+      "empty": "Bu filtrə uyğun plan yoxdur. Öz planınızı paylaşın!",
+      "destination": "İstiqamət",
+      "anyDestination": "Hamısı",
+      "month": "Ay",
+      "anyMonth": "İstənilən vaxt",
+      "apply": "Göstər",
+      "spotsLeft": {
+        "one": "{count} yer qalıb",
+        "other": "{count} yer qalıb"
+      },
+      "budget": "{amount}/nəfər",
+      "memberSince": "{date} tarixindən üzv",
+      "open": "Ətraflı",
+      "verified": "Təsdiqlənmiş",
+      "needVerify": "Plan paylaşmaq və qoşulmaq üçün əvvəlcə təsdiqlənin.",
+      "verifyCta": "Təsdiqlən",
+      "needName": "Digər üzvlər sizi tanısın deyə profildə adınızı yazın.",
+      "nameCta": "Profilə keç",
+      "safety": "Təhlükəsizlik: ilk görüşü ictimai yerdə edin, heç kimə pul köçürməyin və sənədlərinizi verməyin."
+    },
+    "form": {
+      "title": "Yeni səyahət planı",
+      "destination": "Ölkə",
+      "select": "Seçin…",
+      "city": "Şəhər",
+      "optional": "İstəyə görə",
+      "start": "Başlanğıc",
+      "end": "Son",
+      "spots": "Neçə yoldaş axtarırsınız",
+      "budget": "Büdcə, nəfər başına (USD)",
+      "description": "Plan haqqında",
+      "descriptionHint": "Nə etmək istəyirsiniz, necə səyahət edirsiniz (20–1000 simvol). Telefon və ya e-poçt yazmayın: əlaqə sorğu qəbul olunandan sonra açılır.",
+      "submit": "Planı paylaş"
+    },
+    "detail": {
+      "back": "Planlara qayıt",
+      "owner": "Planı quran",
+      "requestTitle": "Qoşulmaq istəyirəm",
+      "message": "Özünüz haqqında qısa yazın",
+      "messageHint": "Niyə bu səfər sizə maraqlıdır, necə səyahət edirsiniz (10–500 simvol).",
+      "send": "Sorğu göndər",
+      "yourRequest": "Sorğunuz",
+      "cancel": "Sorğunu geri götür",
+      "cancelConfirm": "Sorğu geri götürülsün?",
+      "requests": "Qoşulma sorğuları",
+      "noRequests": "Hələ sorğu yoxdur.",
+      "accept": "Qəbul et",
+      "decline": "Rədd et",
+      "close": "Planı bağla",
+      "closeConfirm": "Plan bağlansın? Cavab gözləyən sorğular rədd ediləcək.",
+      "contacts": "Əlaqə",
+      "contactsHint": "Bu məlumatı yalnız siz görürsünüz. İlk görüşü ictimai yerdə edin.",
+      "phone": "Telefon",
+      "email": "E-poçt",
+      "requestStatus": {
+        "pending": "Cavab gözləyir",
+        "accepted": "Qəbul edildi",
+        "declined": "Qəbul edilmədi",
+        "cancelled": "Geri götürüldü"
+      },
+      "status": {
+        "open": "Açıq",
+        "full": "Yerlər tutulub",
+        "closed": "Bağlanıb",
+        "cancelled": "Ləğv edilib"
+      }
+    },
+    "mine": {
+      "title": "Planlarım və sorğularım",
+      "plans": "Mənim planlarım",
+      "requests": "Göndərdiyim sorğular",
+      "emptyPlans": "Hələ plan paylaşmamısınız.",
+      "emptyRequests": "Hələ sorğu göndərməmisiniz.",
+      "pending": {
+        "one": "{count} yeni sorğu",
+        "other": "{count} yeni sorğu"
+      }
+    },
+    "toastPlans": {
+      "created": "Plan paylaşıldı",
+      "requested": "Sorğu göndərildi. Plan sahibinə bildiriş getdi.",
+      "accepted": "Sorğu qəbul edildi. Əlaqə məlumatları açıldı.",
+      "declined": "Sorğu rədd edildi",
+      "cancelled": "Sorğu geri götürüldü",
+      "closed": "Plan bağlandı"
+    },
+    "notify": {
+      "link": "Planı aç",
+      "request": {
+        "subject": "{name} {destination} səfərinizə qoşulmaq istəyir",
+        "text": "Sorğuya baxın və qəbul və ya rədd edin."
+      },
+      "accepted": {
+        "subject": "{destination} səfəri: sorğunuz qəbul edildi",
+        "text": "Plan sahibinin əlaqə məlumatları artıq açıqdır. Təhlükəsizlik üçün ilk görüşü ictimai yerdə edin."
+      },
+      "declined": {
+        "subject": "{destination} səfəri: sorğunuz qəbul edilmədi",
+        "text": "Başqa açıq planlara baxa bilərsiniz."
+      }
     }
   }
 }

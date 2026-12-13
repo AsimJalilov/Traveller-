@@ -20,6 +20,8 @@ export const REQUEST_LIMITS = {
   phoneCodeSend: { name: 'phone-send', max: 3, windowSeconds: 600 },
   phoneCodeCheck: { name: 'phone-check', max: 8, windowSeconds: 600 },
   kycStart: { name: 'kyc-start', max: 5, windowSeconds: 3600 },
+  planCreate: { name: 'plan-create', max: 10, windowSeconds: 86_400 },
+  joinRequest: { name: 'join-request', max: 20, windowSeconds: 3600 },
 } as const satisfies Record<string, LimitRule>;
 
 export interface CounterStore {

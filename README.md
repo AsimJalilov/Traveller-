@@ -231,7 +231,7 @@ stateDiagram-v2
 
 ## Travel buddy — verification (7a)
 
-`/[locale]/buddy` (sign-in required). Before posting or joining trip plans (7b), a member proves three things:
+`/[locale]/buddy/verify` (sign-in required). Before posting or joining trip plans, a member proves three things:
 
 | Step           | How                                                                                                    | What we store                                                                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
@@ -243,6 +243,29 @@ stateDiagram-v2
 - An approval is final; later events for that session cannot undo it. Under-18 members cannot use the feature.
 - Mocks are refused in production unless `ALLOW_MOCK_PHONE=1` / `ALLOW_MOCK_KYC=1` (tests only). The mock KYC page is visible only to the session's own user.
 - Limits: 3 SMS / 10 min, 8 code checks / 10 min, 5 KYC starts / h per user. Verification data is in the data export and deleted with the account.
+
+## Travel buddy — trip plans (7b)
+
+| Page                         | What it does                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `/[locale]/buddy`            | open plans (status `open`, not yet over), filter by destination and month, 20 per page                 |
+| `/[locale]/buddy/plans/new`  | share a plan: country, optional city, dates (≤ 1 year ahead, ≤ 60 days long), 1–10 spots, budget, text |
+| `/[locale]/buddy/plans/[id]` | plan details; ask to join with a short message, or (planner) accept / decline / close                  |
+| `/[locale]/buddy/mine`       | my plans (with new-request counts) and the requests I sent                                             |
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: member asks to join
+  pending --> accepted: planner accepts (plan "full" when spots run out)
+  pending --> declined: planner declines / closes the plan
+  pending --> cancelled: member withdraws
+  accepted --> cancelled: member leaves (plan opens again)
+```
+
+- Only verified adults (email + phone + KYC 18+) with a display name can post or ask to join; others see what is missing. Browsing needs sign-in, and members appear only by display name and "member since".
+- Contact details (verified phone, email) are shown only between the planner and an accepted member, both ways. A declined or withdrawn request cannot be sent again.
+- The worker tells the planner about each new request and the member about the answer (Telegram → push → email), once per side.
+- Limits: 5 open plans and 20 waiting requests per member; 10 new plans / day and 20 requests / h. Plans and requests are in the data export and deleted with the account.
 
 ## eSIM offers
 
@@ -266,6 +289,7 @@ Fixed-window limits in `packages/core/src/cache/request-limit.ts`, counted in Re
 | Test notification, Telegram link | 5 / h, 10 / h per user           | profile notice                    |
 | Push subscription                | 20 / h per user                  | ignored                           |
 | Data export                      | 10 / h per user                  | back to profile with notice       |
+| Trip plans, join requests        | 10 / day, 20 / h per user        | form error                        |
 
 The client IP is the first `X-Forwarded-For` address, so run behind a proxy that sets it. `RATE_LIMITS=off` disables all limits (load tests only).
 

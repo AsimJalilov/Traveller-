@@ -12,6 +12,7 @@ import { PrismaTelegramLinkStore, getPrisma, notificationRepo } from '@travelapp
 import { pollTelegram } from './telegram';
 import { runAlertChecks } from './alerts';
 import { runDueReminders, runOfficialAvailability, runSlotFanout } from './visa';
+import { runBuddyNotifications } from './buddy';
 import { runClaimNotifications, runClaimSubmissions } from './claims';
 import { createClaimMailer } from '@travelapp/core/compensation';
 import { QUEUES, parseRedisUrl } from './queues';
@@ -95,12 +96,21 @@ const visaWorker = new Worker(
     };
     const claims = await runClaimSubmissions(claimDeps);
     const claimNotices = await runClaimNotifications(claimDeps);
-    if (reminders.due || slots.reports || official?.added || claims.sent || claimNotices.notified)
+    // Travel buddy: new join requests and answers.
+    const buddy = await runBuddyNotifications(deps);
+    if (
+      reminders.due ||
+      slots.reports ||
+      official?.added ||
+      claims.sent ||
+      claimNotices.notified ||
+      buddy.notified
+    )
       console.log(
         '[visa] tick:',
-        JSON.stringify({ reminders, slots, official, claims, claimNotices }),
+        JSON.stringify({ reminders, slots, official, claims, claimNotices, buddy }),
       );
-    return { reminders, slots, official, claims, claimNotices };
+    return { reminders, slots, official, claims, claimNotices, buddy };
   },
   { connection, concurrency: 1 },
 );

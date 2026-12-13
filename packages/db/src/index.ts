@@ -19,3 +19,5 @@ export { ClaimLimitError, ClaimTransitionError, MAX_OPEN_CLAIMS } from './reposi
 export * as airlineRepo from './repositories/airlines';
 export * as buddyRepo from './repositories/buddy';
 export { PhoneTakenError } from './repositories/buddy';
+export * as planRepo from './repositories/plans';
+export { JoinError, PlanLimitError } from './repositories/plans';

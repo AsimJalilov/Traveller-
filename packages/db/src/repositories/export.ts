@@ -27,6 +27,12 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       claims: { include: { events: true } },
       verifiedPhone: true,
       identity: true,
+      tripPlans: { include: { requests: { select: { status: true, createdAt: true } } } },
+      joinRequests: {
+        include: {
+          plan: { select: { destinationCode: true, city: true, startDate: true, endDate: true } },
+        },
+      },
     },
   });
   if (!user) return null;
@@ -90,6 +96,12 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
             decidedAt: user.identity.decidedAt,
           }
         : null,
+      // Others' names and messages are theirs: requests to your plans are listed by status only.
+      tripPlans: user.tripPlans.map(({ ownerId: _o, requests, ...p }) => ({
+        ...p,
+        requests: requests.map((r) => ({ status: r.status, createdAt: r.createdAt })),
+      })),
+      joinRequests: user.joinRequests.map(({ requesterId: _r, ...r }) => r),
     },
   };
 }
