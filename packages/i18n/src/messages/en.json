@@ -13,7 +13,8 @@
     "profile": "My profile",
     "signOut": "Sign out",
     "skipToContent": "Skip to main content",
-    "reminders": "Reminders"
+    "reminders": "Reminders",
+    "compensation": "Compensation"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -757,5 +758,100 @@
     "unavailable": "eSIM offers could not be loaded right now.",
     "from": "eSIM from {price}",
     "sponsored": "Partner link"
+  },
+  "compensation": {
+    "nav": "Compensation",
+    "metaTitle": "Compensation for delayed or cancelled flights",
+    "metaDescription": "Delayed, cancelled or denied boarding? Check how much compensation you can get under EU, UK and Türkiye rules.",
+    "title": "Was your flight delayed or cancelled?",
+    "subtitle": "Check in one minute under EU (261/2004), UK (UK261) and Türkiye (SHY-YOLCU) rules. Free.",
+    "form": {
+      "flight": "Flight number",
+      "flightHint": "E.g. TK342",
+      "date": "Flight date",
+      "from": "From",
+      "to": "To (final destination)",
+      "airportHint": "Airport code, e.g. IST",
+      "type": "What happened?",
+      "types": {
+        "delay": "Delay",
+        "cancellation": "Cancellation",
+        "denied_boarding": "Denied boarding"
+      },
+      "delay": "Delay at final destination (minutes)",
+      "delayHint": "Leave empty to use flight data.",
+      "noticeDays": "How many days before departure were you told?",
+      "reroute": "The airline offered another flight (optional)",
+      "rerouteEarlier": "How many minutes earlier did you depart?",
+      "rerouteLater": "How many minutes later did you arrive?",
+      "reason": "Reason given by the airline",
+      "reasons": {
+        "technical": "Technical problem",
+        "airline_staff_strike": "Airline staff strike",
+        "weather": "Bad weather",
+        "air_traffic_control": "Air traffic control / airport",
+        "security": "Security",
+        "other_extraordinary": "Other extraordinary event",
+        "unknown": "Don't know / not told"
+      },
+      "volunteered": "I gave up my seat voluntarily",
+      "submit": "Check"
+    },
+    "errors": {
+      "flight": "Enter a valid flight number, e.g. TK342.",
+      "date": "Choose a past date (last 6 years).",
+      "airport": "Enter a 3-letter airport code.",
+      "sameAirport": "From and To must differ.",
+      "delay": "Enter a delay between 0 and 2880 minutes.",
+      "notice": "Enter 0–365 days.",
+      "generic": "Please check this field."
+    },
+    "result": {
+      "eligibleTitle": "You may be owed {amount}",
+      "reducedTitle": "You may be owed {amount} (reduced)",
+      "notEligibleTitle": "Cash compensation is unlikely",
+      "notCoveredTitle": "This flight is not covered by these rules",
+      "invalidTitle": "Airport not found",
+      "perPassenger": "per passenger",
+      "regime": "Rule",
+      "regimes": {
+        "EU261": "EU 261/2004",
+        "UK261": "UK261",
+        "TR_SHY": "Türkiye SHY-YOLCU"
+      },
+      "distance": "Distance",
+      "carrier": "Airline",
+      "fromStatus": "Delay taken from flight data: {minutes} min.",
+      "statusCancelled": "Flight data shows this flight as cancelled.",
+      "statusUnknown": "No flight data found — enter the delay yourself.",
+      "source": "Official text",
+      "otherRightsTitle": "Rights you have in any case",
+      "fee": "Success fee: 20% only if compensation is paid. If not, you pay nothing.",
+      "startClaim": "Start a claim",
+      "startClaimSoon": "Sending claims is added in the next step.",
+      "disclaimer": "This is a rule-based first assessment, not legal advice. The airline or the authority makes the final decision.",
+      "demo": "Demo flight data — real provider not connected yet."
+    },
+    "reasons": {
+      "unknownAirport": "Check the airport codes.",
+      "outOfScope": "The flight neither departs from the EU, UK or Türkiye nor lands there on an airline from that region.",
+      "extraordinary": "Airlines do not pay compensation for extraordinary circumstances (weather, air traffic control, security). The airline must prove the reason.",
+      "trDelayNoCash": "Türkiye rules give no cash compensation for delays.",
+      "delayUnder3h": "Compensation needs an arrival delay of at least 3 hours.",
+      "delayLongHaulReduced": "On flights over 3,500 km, a 3–4 hour delay halves the amount.",
+      "delayOver3h": "You arrived more than 3 hours late.",
+      "noticeOver14": "No compensation if you were told 14 days or more in advance.",
+      "rerouteCloseEnough": "The replacement flight was within the times the rules allow.",
+      "rerouteReduced": "You arrived with only a small delay on the replacement flight, so the amount is halved.",
+      "cancelledLate": "The flight was cancelled less than 14 days before departure.",
+      "volunteered": "If you volunteered, the benefits you agreed with the airline apply.",
+      "deniedBoarding": "You were denied boarding against your will."
+    },
+    "rights": {
+      "care": "Meals, drinks and a hotel if needed while you wait",
+      "refundOrReroute": "A refund or a replacement flight",
+      "refund": "A refund for delays over 5 hours",
+      "agreedBenefits": "The benefits you agreed with the airline"
+    }
   }
 }

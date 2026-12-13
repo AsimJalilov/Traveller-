@@ -48,6 +48,12 @@ export function SiteHeader({
           >
             {t.nav.visaHelper}
           </Link>
+          <Link
+            href={`/${locale}/compensation`}
+            className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
+          >
+            {t.nav.compensation}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-1">

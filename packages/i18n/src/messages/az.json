@@ -13,7 +13,8 @@
     "profile": "Profilim",
     "signOut": "Çıxış",
     "skipToContent": "Əsas məzmuna keç",
-    "reminders": "Xatırlatmalar"
+    "reminders": "Xatırlatmalar",
+    "compensation": "Kompensasiya"
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -757,5 +758,100 @@
     "unavailable": "eSIM təklifləri hazırda yüklənmədi.",
     "from": "eSIM: ən ucuzu {price}",
     "sponsored": "Partnyor linki"
+  },
+  "compensation": {
+    "nav": "Kompensasiya",
+    "metaTitle": "Uçuş gecikməsi və ləğvi üçün kompensasiya",
+    "metaDescription": "Uçuşunuz gecikdi, ləğv olundu və ya minməyə icazə verilmədi? AB, Böyük Britaniya və Türkiyə qaydalarına görə nə qədər kompensasiya ala biləcəyinizi yoxlayın.",
+    "title": "Uçuşunuz gecikdi və ya ləğv olundu?",
+    "subtitle": "AB (261/2004), Böyük Britaniya (UK261) və Türkiyə (SHY-YOLCU) qaydalarına görə 1 dəqiqədə yoxlayın. Pulsuzdur.",
+    "form": {
+      "flight": "Uçuş nömrəsi",
+      "flightHint": "Məs. TK342",
+      "date": "Uçuş tarixi",
+      "from": "Haradan",
+      "to": "Haraya (son məntəqə)",
+      "airportHint": "Hava limanı kodu, məs. IST",
+      "type": "Nə baş verdi?",
+      "types": {
+        "delay": "Gecikmə",
+        "cancellation": "Ləğv",
+        "denied_boarding": "Minməyə icazə verilmədi"
+      },
+      "delay": "Son məntəqəyə gecikmə (dəqiqə)",
+      "delayHint": "Boş saxlasanız, uçuş məlumatından götürülür.",
+      "noticeDays": "Ləğv barədə neçə gün əvvəl xəbər verildi?",
+      "reroute": "Aviaşirkət alternativ uçuş təklif etdi (istəyə görə)",
+      "rerouteEarlier": "Neçə dəqiqə tez uçdunuz?",
+      "rerouteLater": "Neçə dəqiqə gec çatdınız?",
+      "reason": "Aviaşirkətin göstərdiyi səbəb",
+      "reasons": {
+        "technical": "Texniki nasazlıq",
+        "airline_staff_strike": "Aviaşirkət işçilərinin tətili",
+        "weather": "Pis hava",
+        "air_traffic_control": "Hava hərəkəti idarəsi / hava limanı",
+        "security": "Təhlükəsizlik",
+        "other_extraordinary": "Digər fövqəladə hal",
+        "unknown": "Bilmirəm / deyilmədi"
+      },
+      "volunteered": "Yerimi könüllü olaraq güzəştə getdim",
+      "submit": "Yoxla"
+    },
+    "errors": {
+      "flight": "Uçuş nömrəsini düzgün yazın, məs. TK342.",
+      "date": "Keçmiş tarix seçin (son 6 il).",
+      "airport": "3 hərfli hava limanı kodu yazın.",
+      "sameAirport": "Haradan və haraya fərqli olmalıdır.",
+      "delay": "Gecikməni 0–2880 dəqiqə arasında yazın.",
+      "notice": "Gün sayını 0–365 arasında yazın.",
+      "generic": "Bu sahəni yoxlayın."
+    },
+    "result": {
+      "eligibleTitle": "{amount} kompensasiya ala bilərsiniz",
+      "reducedTitle": "{amount} kompensasiya ala bilərsiniz (azaldılmış)",
+      "notEligibleTitle": "Pul kompensasiyası çətin ki, düşür",
+      "notCoveredTitle": "Bu uçuş qaydaların əhatəsinə düşmür",
+      "invalidTitle": "Hava limanı tapılmadı",
+      "perPassenger": "hər sərnişin üçün",
+      "regime": "Qayda",
+      "regimes": {
+        "EU261": "AB 261/2004",
+        "UK261": "Böyük Britaniya UK261",
+        "TR_SHY": "Türkiyə SHY-YOLCU"
+      },
+      "distance": "Məsafə",
+      "carrier": "Aviaşirkət",
+      "fromStatus": "Gecikmə uçuş məlumatından götürüldü: {minutes} dəq.",
+      "statusCancelled": "Uçuş məlumatına görə bu reys ləğv olunub.",
+      "statusUnknown": "Uçuş məlumatı tapılmadı, gecikməni özünüz yazın.",
+      "source": "Rəsmi mətn",
+      "otherRightsTitle": "Hər halda olan hüquqlarınız",
+      "fee": "Uğur haqqı: yalnız kompensasiya alınarsa 20%. Alınmasa, heç nə ödəmirsiniz.",
+      "startClaim": "İddia başlat",
+      "startClaimSoon": "İddia göndərmə növbəti addımda əlavə olunur.",
+      "disclaimer": "Bu, qaydalara əsaslanan ilkin qiymətləndirmədir, hüquqi məsləhət deyil. Son qərarı aviaşirkət və ya müvafiq qurum verir.",
+      "demo": "Demo uçuş məlumatı — real provayder hələ qoşulmayıb."
+    },
+    "reasons": {
+      "unknownAirport": "Hava limanı kodlarını yoxlayın.",
+      "outOfScope": "Uçuş AB, Böyük Britaniya və ya Türkiyədən qalxmır və bu ölkələrin aviaşirkəti ilə ora enmir.",
+      "extraordinary": "Fövqəladə hallarda (hava, hava hərəkəti, təhlükəsizlik) aviaşirkət kompensasiya ödəmir. Səbəbi isbat etmək aviaşirkətin borcudur.",
+      "trDelayNoCash": "Türkiyə qaydaları gecikmə üçün pul kompensasiyası nəzərdə tutmur.",
+      "delayUnder3h": "Kompensasiya üçün son məntəqəyə ən azı 3 saat gec çatmaq lazımdır.",
+      "delayLongHaulReduced": "3500 km-dən uzun uçuşda 3–4 saatlıq gecikmə üçün məbləğ yarıya enir.",
+      "delayOver3h": "Son məntəqəyə 3 saatdan çox gec çatmısınız.",
+      "noticeOver14": "Ləğv barədə 14 gün və ya daha əvvəl xəbər verilibsə, kompensasiya düşmür.",
+      "rerouteCloseEnough": "Alternativ uçuş qaydaların icazə verdiyi vaxt çərçivəsindədir.",
+      "rerouteReduced": "Alternativ uçuşla az gecikmə ilə çatdığınız üçün məbləğ yarıya enir.",
+      "cancelledLate": "Uçuş 14 gündən az qalmış ləğv olunub.",
+      "volunteered": "Könüllü imtina edəndə razılaşdığınız güzəştlər tətbiq olunur.",
+      "deniedBoarding": "İstəyiniz xaricində minməyə icazə verilməyib."
+    },
+    "rights": {
+      "care": "Yemək, içki və lazım olsa otel (gözləmə zamanı)",
+      "refundOrReroute": "Bilet pulunun qaytarılması və ya alternativ uçuş",
+      "refund": "5 saatdan çox gecikmədə bilet pulunun qaytarılması",
+      "agreedBenefits": "Aviaşirkətlə razılaşdığınız güzəştlər"
+    }
   }
 }

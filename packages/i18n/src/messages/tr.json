@@ -13,7 +13,8 @@
     "profile": "Profilim",
     "signOut": "Çıkış yap",
     "skipToContent": "Ana içeriğe geç",
-    "reminders": "Hatırlatıcılar"
+    "reminders": "Hatırlatıcılar",
+    "compensation": "Tazminat"
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -757,5 +758,100 @@
     "unavailable": "eSIM teklifleri şu anda yüklenemedi.",
     "from": "eSIM: en ucuzu {price}",
     "sponsored": "Partner bağlantısı"
+  },
+  "compensation": {
+    "nav": "Tazminat",
+    "metaTitle": "Rötar ve iptal edilen uçuşlar için tazminat",
+    "metaDescription": "Uçuşunuz rötar mı yaptı, iptal mi edildi ya da uçağa alınmadınız mı? AB, Birleşik Krallık ve Türkiye kurallarına göre ne kadar tazminat alabileceğinizi kontrol edin.",
+    "title": "Uçuşunuz rötar mı yaptı ya da iptal mi edildi?",
+    "subtitle": "AB (261/2004), Birleşik Krallık (UK261) ve Türkiye (SHY-YOLCU) kurallarına göre 1 dakikada kontrol edin. Ücretsiz.",
+    "form": {
+      "flight": "Uçuş numarası",
+      "flightHint": "Örn. TK342",
+      "date": "Uçuş tarihi",
+      "from": "Nereden",
+      "to": "Nereye (son varış)",
+      "airportHint": "Havalimanı kodu, örn. IST",
+      "type": "Ne oldu?",
+      "types": {
+        "delay": "Rötar",
+        "cancellation": "İptal",
+        "denied_boarding": "Uçağa alınmama"
+      },
+      "delay": "Son varış noktasına gecikme (dakika)",
+      "delayHint": "Boş bırakırsanız uçuş verisinden alınır.",
+      "noticeDays": "İptal kaç gün önce bildirildi?",
+      "reroute": "Havayolu alternatif uçuş sundu (isteğe bağlı)",
+      "rerouteEarlier": "Kaç dakika erken kalktınız?",
+      "rerouteLater": "Kaç dakika geç vardınız?",
+      "reason": "Havayolunun belirttiği neden",
+      "reasons": {
+        "technical": "Teknik arıza",
+        "airline_staff_strike": "Havayolu personel grevi",
+        "weather": "Kötü hava",
+        "air_traffic_control": "Hava trafik kontrolü / havalimanı",
+        "security": "Güvenlik",
+        "other_extraordinary": "Diğer olağanüstü durum",
+        "unknown": "Bilmiyorum / söylenmedi"
+      },
+      "volunteered": "Koltuğumdan gönüllü olarak vazgeçtim",
+      "submit": "Kontrol et"
+    },
+    "errors": {
+      "flight": "Geçerli bir uçuş numarası girin, örn. TK342.",
+      "date": "Geçmiş bir tarih seçin (son 6 yıl).",
+      "airport": "3 harfli havalimanı kodu girin.",
+      "sameAirport": "Nereden ve nereye farklı olmalı.",
+      "delay": "Gecikmeyi 0–2880 dakika arasında girin.",
+      "notice": "0–365 gün arasında girin.",
+      "generic": "Bu alanı kontrol edin."
+    },
+    "result": {
+      "eligibleTitle": "{amount} tazminat alabilirsiniz",
+      "reducedTitle": "{amount} tazminat alabilirsiniz (indirimli)",
+      "notEligibleTitle": "Nakit tazminat pek olası değil",
+      "notCoveredTitle": "Bu uçuş bu kuralların kapsamında değil",
+      "invalidTitle": "Havalimanı bulunamadı",
+      "perPassenger": "yolcu başına",
+      "regime": "Kural",
+      "regimes": {
+        "EU261": "AB 261/2004",
+        "UK261": "Birleşik Krallık UK261",
+        "TR_SHY": "Türkiye SHY-YOLCU"
+      },
+      "distance": "Mesafe",
+      "carrier": "Havayolu",
+      "fromStatus": "Gecikme uçuş verisinden alındı: {minutes} dk.",
+      "statusCancelled": "Uçuş verisine göre bu sefer iptal edilmiş.",
+      "statusUnknown": "Uçuş verisi bulunamadı, gecikmeyi kendiniz girin.",
+      "source": "Resmî metin",
+      "otherRightsTitle": "Her durumda sahip olduğunuz haklar",
+      "fee": "Başarı ücreti: yalnızca tazminat ödenirse %20. Ödenmezse hiçbir şey ödemezsiniz.",
+      "startClaim": "Talep başlat",
+      "startClaimSoon": "Talep gönderme bir sonraki adımda eklenecek.",
+      "disclaimer": "Bu, kurallara dayalı ön değerlendirmedir, hukuki tavsiye değildir. Son kararı havayolu veya yetkili kurum verir.",
+      "demo": "Demo uçuş verisi — gerçek sağlayıcı henüz bağlanmadı."
+    },
+    "reasons": {
+      "unknownAirport": "Havalimanı kodlarını kontrol edin.",
+      "outOfScope": "Uçuş AB, Birleşik Krallık veya Türkiye’den kalkmıyor ve oraya bu bölgenin bir havayoluyla inmiyor.",
+      "extraordinary": "Olağanüstü durumlarda (hava, hava trafiği, güvenlik) tazminat ödenmez. Nedeni kanıtlamak havayolunun görevidir.",
+      "trDelayNoCash": "Türkiye kuralları rötar için nakit tazminat öngörmez.",
+      "delayUnder3h": "Tazminat için son varışa en az 3 saat geç ulaşmak gerekir.",
+      "delayLongHaulReduced": "3.500 km’den uzun uçuşlarda 3–4 saatlik rötarda tutar yarıya iner.",
+      "delayOver3h": "Son varış noktasına 3 saatten fazla geç ulaştınız.",
+      "noticeOver14": "İptal 14 gün veya daha önce bildirildiyse tazminat yoktur.",
+      "rerouteCloseEnough": "Alternatif uçuş kuralların izin verdiği süre içinde.",
+      "rerouteReduced": "Alternatif uçuşla az bir gecikmeyle vardığınız için tutar yarıya iner.",
+      "cancelledLate": "Uçuş kalkıştan 14 günden az önce iptal edildi.",
+      "volunteered": "Gönüllü vazgeçtiyseniz havayoluyla anlaştığınız haklar geçerlidir.",
+      "deniedBoarding": "İsteğiniz dışında uçağa alınmadınız."
+    },
+    "rights": {
+      "care": "Beklerken yemek, içecek ve gerekirse otel",
+      "refundOrReroute": "Bilet ücretinin iadesi veya alternatif uçuş",
+      "refund": "5 saatten uzun rötarda bilet ücretinin iadesi",
+      "agreedBenefits": "Havayoluyla anlaştığınız haklar"
+    }
   }
 }

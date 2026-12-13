@@ -184,6 +184,17 @@ flowchart LR
   TG -.->|webhook mode| web
 ```
 
+## Flight delay compensation (check)
+
+`/[locale]/compensation` checks a disrupted flight against EU 261/2004, UK261 and Türkiye SHY-YOLCU with a deterministic rule engine (`packages/core/src/compensation`, server-only subpath `@travelapp/core/compensation`). AI never decides eligibility.
+
+- Scope: EU/EEA/CH departures (any airline) and arrivals on EU carriers; UK departures and arrivals on UK/EU carriers; Türkiye departures and arrivals on Turkish carriers.
+- Amounts: EU €250/€400/€600, UK £220/£350/£520 by great-circle distance; long-haul 3–4 h delays and close reroutes are halved. Türkiye: €100 domestic, €250/€400/€600 international for cancellation and denied boarding; delays give care/refund rights but no cash.
+- Extraordinary circumstances (weather, ATC, security) → no compensation; technical faults and airline staff strikes are not extraordinary.
+- `FlightStatusProvider` (mock by default) fills the arrival delay when the user leaves it empty.
+- Airport coordinates come from [mwgg/Airports](https://github.com/mwgg/Airports) (MIT), trimmed to IATA code, coordinates and country.
+- **The rule set must be reviewed by a lawyer before launch**, especially the Türkiye amounts and scope.
+
 ## eSIM offers
 
 Country pages show up to three data-only eSIM plans (`EsimProvider`: `MockEsimProvider` by default, `TravelpayoutsEsimProvider` stub). Plans that cover the trip are listed cheapest first; the best price per GB is highlighted. "View" goes through `/go` (kind `esim`), so the click is logged and the affiliate marker added. Results are cached for 6 h.

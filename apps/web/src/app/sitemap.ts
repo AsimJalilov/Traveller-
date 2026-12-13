@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = [
     '',
     '/search',
+    '/compensation',
     '/visa',
     ...(await listIndexableCountrySlugs()).map((slug) => `/country/${slug}`),
     ...(await listChecklistSlugs()).map((slug) => `/visa/${slug}`),

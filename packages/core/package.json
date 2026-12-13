@@ -9,7 +9,8 @@
     "./alerts": "./src/alerts/evaluate.ts",
     "./notify": "./src/notify/index.ts",
     "./assistant": "./src/assistant/claude.ts",
-    "./crypto": "./src/crypto/field.ts"
+    "./crypto": "./src/crypto/field.ts",
+    "./compensation": "./src/compensation/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
