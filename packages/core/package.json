@@ -10,7 +10,8 @@
     "./notify": "./src/notify/index.ts",
     "./assistant": "./src/assistant/claude.ts",
     "./crypto": "./src/crypto/field.ts",
-    "./compensation": "./src/compensation/index.ts"
+    "./compensation": "./src/compensation/index.ts",
+    "./buddy": "./src/buddy/index.ts"
   },
   "scripts": {
     "lint": "eslint .",

@@ -25,6 +25,8 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       slotVotes: true,
       assistantQuestions: true,
       claims: { include: { events: true } },
+      verifiedPhone: true,
+      identity: true,
     },
   });
   if (!user) return null;
@@ -72,5 +74,22 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       signatureName: fieldCipher().decryptNullable(c.signatureName),
       events: events.map(({ claimId: _c, ...e }) => e),
     })),
+    travelBuddy: {
+      verifiedPhone: user.verifiedPhone
+        ? {
+            phone: fieldCipher().decrypt(user.verifiedPhone.phone),
+            verifiedAt: user.verifiedPhone.verifiedAt,
+          }
+        : null,
+      // Only the outcome is stored; documents and selfies stay with the KYC provider.
+      identityCheck: user.identity
+        ? {
+            provider: user.identity.provider,
+            status: user.identity.status,
+            over18: user.identity.over18,
+            decidedAt: user.identity.decidedAt,
+          }
+        : null,
+    },
   };
 }

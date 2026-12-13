@@ -15,7 +15,8 @@
     "skipToContent": "Əsas məzmuna keç",
     "reminders": "Xatırlatmalar",
     "compensation": "Kompensasiya",
-    "claims": "İddialarım"
+    "claims": "İddialarım",
+    "buddy": "Səyahət yoldaşı"
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -1021,6 +1022,76 @@
         "rejected": "Aviaşirkət iddianı rədd etdi. Səbəb və növbəti imkanlar iddia səhifəsindədir.",
         "escalated": "İddia rəsmi quruma (nəzarət orqanına) göndərildi. Bu, bir neçə ay çəkə bilər."
       }
+    }
+  },
+  "buddy": {
+    "metaTitle": "Səyahət yoldaşı",
+    "title": "Səyahət yoldaşı",
+    "subtitle": "Birlikdə səyahət etmək üçün təsdiqlənmiş insanlar tapın. Təhlükəsizlik üçün hər üzv e-poçtunu, telefonunu və şəxsiyyətini təsdiqləyir.",
+    "status": {
+      "ready": "Siz təsdiqlənmiş səyahətçisiniz",
+      "readyText": "Səyahət planı paylaşa və başqalarının planlarına qoşulmaq üçün sorğu göndərə bilərsiniz.",
+      "todo": "Başlamaq üçün təsdiqləmə lazımdır",
+      "todoText": "Üç addım: e-poçt, telefon və şəxsiyyət. Təxminən 5 dəqiqə çəkir."
+    },
+    "plansSoon": "Səyahət planları və qoşulma sorğuları növbəti yeniləmədə əlavə olunacaq.",
+    "email": {
+      "title": "E-poçt",
+      "ok": "{email} — girişlə təsdiqlənib",
+      "missing": "Hesabınızda e-poçt yoxdur. E-poçtla daxil olun."
+    },
+    "phone": {
+      "title": "Telefon",
+      "hint": "SMS ilə 6 rəqəmli kod göndəririk. Nömrə digər üzvlərə yalnız siz qoşulma sorğusunu qəbul edəndən sonra göstərilir.",
+      "label": "Mobil nömrə (beynəlxalq formatda)",
+      "send": "Kod göndər",
+      "sent": "Kod {phone} nömrəsinə göndərildi. 10 dəqiqə etibarlıdır.",
+      "codeLabel": "SMS kodu",
+      "confirm": "Təsdiqlə",
+      "change": "Başqa nömrə",
+      "ok": "{phone} təsdiqlənib"
+    },
+    "identity": {
+      "title": "Şəxsiyyət (sənəd + selfi)",
+      "hint": "Yoxlama təhlükəsiz KYC provayderində aparılır: şəxsiyyət vəsiqəsi və ya pasportun şəkli və selfi. Biz sənəd şəkillərini saxlamırıq, yalnız nəticəni və 18 yaşdan böyük olub-olmadığınızı.",
+      "start": "Yoxlamaya başla",
+      "retry": "Yenidən cəhd et",
+      "continue": "Yoxlamaya davam et",
+      "unavailable": "Şəxsiyyət yoxlaması hələ qoşulmayıb.",
+      "needPhone": "Əvvəlcə telefonu təsdiqləyin.",
+      "state": {
+        "started": "Başlanıb, nəticə gözlənilir",
+        "approved": "Təsdiqlənib",
+        "declined": "Rədd edildi",
+        "resubmission": "Yenidən göndərmək lazımdır",
+        "review": "Yoxlanılır",
+        "expired": "Vaxtı bitib"
+      }
+    },
+    "age": {
+      "under18": "Səyahət yoldaşı xidməti yalnız 18 yaşdan böyüklər üçündür.",
+      "unknown": "Yaşınızı təsdiqləmək mümkün olmadı. Yenidən cəhd edin."
+    },
+    "errors": {
+      "phone": "Nömrəni beynəlxalq formatda yazın, məs. +994 50 123 45 67.",
+      "code": "Kod səhvdir və ya vaxtı bitib.",
+      "taken": "Bu nömrə artıq başqa hesabda təsdiqlənib.",
+      "tooMany": "Çox cəhd oldu. Bir az sonra yenidən yoxlayın.",
+      "unavailable": "SMS göndərmə hələ qoşulmayıb.",
+      "generic": "Xəta baş verdi. Yenidən cəhd edin."
+    },
+    "toast": {
+      "phone": "Telefon təsdiqləndi",
+      "identity": "Şəxsiyyət yoxlaması yeniləndi",
+      "returned": "Yoxlamanı tamamladınız. Nəticə adətən bir neçə dəqiqəyə gəlir."
+    },
+    "mock": {
+      "title": "Test KYC (yalnız inkişaf rejimi)",
+      "intro": "Bu səhifə real provayderi əvəz edir. Nəticəni seçin:",
+      "approve": "Təsdiqlə (yetkin)",
+      "approveMinor": "Təsdiqlə (18 yaşdan kiçik)",
+      "decline": "Rədd et",
+      "resubmit": "Yenidən göndərmə istə"
     }
   }
 }

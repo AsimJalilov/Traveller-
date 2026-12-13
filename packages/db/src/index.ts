@@ -17,3 +17,5 @@ export { ReminderLimitError, WatchLimitError } from './repositories/reminders';
 export * as claimRepo from './repositories/claims';
 export { ClaimLimitError, ClaimTransitionError, MAX_OPEN_CLAIMS } from './repositories/claims';
 export * as airlineRepo from './repositories/airlines';
+export * as buddyRepo from './repositories/buddy';
+export { PhoneTakenError } from './repositories/buddy';

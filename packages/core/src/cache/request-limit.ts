@@ -17,6 +17,9 @@ export const REQUEST_LIMITS = {
   telegramLink: { name: 'tg-link', max: 10, windowSeconds: 3600 },
   pushSubscribe: { name: 'push-sub', max: 20, windowSeconds: 3600 },
   dataExport: { name: 'export', max: 10, windowSeconds: 3600 },
+  phoneCodeSend: { name: 'phone-send', max: 3, windowSeconds: 600 },
+  phoneCodeCheck: { name: 'phone-check', max: 8, windowSeconds: 600 },
+  kycStart: { name: 'kyc-start', max: 5, windowSeconds: 3600 },
 } as const satisfies Record<string, LimitRule>;
 
 export interface CounterStore {

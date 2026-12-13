@@ -67,7 +67,9 @@ model User {
   slotVotes          SlotReportVote[]
   assistantQuestions AssistantQuestion[]
   claims             Claim[]
-  verifiedVisaRules  VisaRule[]          @relation("VisaRuleVerifier")
+  identity           IdentityVerification?
+  verifiedPhone      VerifiedPhone?
+  verifiedVisaRules  VisaRule[]            @relation("VisaRuleVerifier")
 }
 
 model Passport {
@@ -501,4 +503,38 @@ model AirlineContact {
   lastVerifiedAt DateTime
   verifiedBy     String   @db.VarChar(120)
   updatedAt      DateTime @updatedAt
+}
+
+/// Outcome of the KYC check (document + selfie at the provider). No document data, no birth date.
+enum IdentityStatus {
+  started
+  approved
+  declined
+  resubmission
+  review
+  expired
+}
+
+model IdentityVerification {
+  id        String         @id @default(cuid())
+  userId    String         @unique
+  provider  String         @db.VarChar(16)
+  sessionId String         @unique @db.VarChar(120)
+  status    IdentityStatus @default(started)
+  over18    Boolean?
+  decidedAt DateTime?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Travel buddy: a phone confirmed by SMS code. One phone can back only one account.
+model VerifiedPhone {
+  userId     String   @id
+  phone      String   @db.Text /// AES-GCM encrypted
+  phoneHash  String   @unique /// HMAC blind index
+  verifiedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

@@ -229,6 +229,21 @@ stateDiagram-v2
 - Settings: `CLAIMS_MAILER`, `CLAIMS_FROM`, `CLAIMS_REPLY_TO`, `CLAIMS_PAYMENT_DETAILS` (see `.env.example`).
 - **Before launch:** holding passengers' money needs a company, a separate client-money account and, in some countries, a licence; a lawyer should review the letter, the authorisation and the rule set. Payouts are made by hand from the admin page; nothing moves money automatically.
 
+## Travel buddy — verification (7a)
+
+`/[locale]/buddy` (sign-in required). Before posting or joining trip plans (7b), a member proves three things:
+
+| Step           | How                                                                                                    | What we store                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Email          | sign-in by magic link or Google                                                                        | the account email                                                                                |
+| Phone          | 6-digit SMS code (`PhoneVerifier`: `MockPhoneVerifier` dev only, `TwilioVerifyPhoneVerifier`)          | the number, encrypted, plus a blind index so one number backs only one account (`VerifiedPhone`) |
+| Identity + 18+ | document + selfie at the KYC provider (`KycProvider`: `MockKycProvider` dev only, `VeriffKycProvider`) | status, `over18`, decision time (`IdentityVerification`) — no document images, no birth date     |
+
+- The KYC session is opened with only our opaque user id; the decision arrives at `POST /api/kyc/webhook`, checked with the HMAC-SHA256 signature (`VERIFF_SHARED_SECRET`). The birth date is read once to compute 18+ and dropped. Enable "date of birth" in the Veriff integration, otherwise 18+ cannot be confirmed.
+- An approval is final; later events for that session cannot undo it. Under-18 members cannot use the feature.
+- Mocks are refused in production unless `ALLOW_MOCK_PHONE=1` / `ALLOW_MOCK_KYC=1` (tests only). The mock KYC page is visible only to the session's own user.
+- Limits: 3 SMS / 10 min, 8 code checks / 10 min, 5 KYC starts / h per user. Verification data is in the data export and deleted with the account.
+
 ## eSIM offers
 
 Country pages show up to three data-only eSIM plans (`EsimProvider`: `MockEsimProvider` by default, `TravelpayoutsEsimProvider` stub). Plans that cover the trip are listed cheapest first; the best price per GB is highlighted. "View" goes through `/go` (kind `esim`), so the click is logged and the affiliate marker added. Results are cached for 6 h.

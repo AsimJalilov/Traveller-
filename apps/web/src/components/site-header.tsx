@@ -54,6 +54,12 @@ export function SiteHeader({
           >
             {t.nav.compensation}
           </Link>
+          <Link
+            href={`/${locale}/buddy`}
+            className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
+          >
+            {t.nav.buddy}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-1">

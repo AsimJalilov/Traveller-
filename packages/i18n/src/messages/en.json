@@ -15,7 +15,8 @@
     "skipToContent": "Skip to main content",
     "reminders": "Reminders",
     "compensation": "Compensation",
-    "claims": "My claims"
+    "claims": "My claims",
+    "buddy": "Travel buddy"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -1021,6 +1022,76 @@
         "rejected": "The airline rejected the claim. The reason and your options are on the claim page.",
         "escalated": "The claim was escalated to the official enforcement body. This can take several months."
       }
+    }
+  },
+  "buddy": {
+    "metaTitle": "Travel buddy",
+    "title": "Travel buddy",
+    "subtitle": "Find verified people to travel with. For safety, every member confirms their email, phone and identity.",
+    "status": {
+      "ready": "You are a verified traveller",
+      "readyText": "You can share trip plans and ask to join other people’s trips.",
+      "todo": "Verification needed to start",
+      "todoText": "Three steps: email, phone and identity. Takes about 5 minutes."
+    },
+    "plansSoon": "Trip plans and join requests are coming in the next update.",
+    "email": {
+      "title": "Email",
+      "ok": "{email} — confirmed by sign-in",
+      "missing": "Your account has no email. Sign in with email."
+    },
+    "phone": {
+      "title": "Phone",
+      "hint": "We send a 6-digit code by SMS. Other members see your number only after you accept their join request.",
+      "label": "Mobile number (international format)",
+      "send": "Send code",
+      "sent": "Code sent to {phone}. Valid for 10 minutes.",
+      "codeLabel": "SMS code",
+      "confirm": "Confirm",
+      "change": "Use another number",
+      "ok": "{phone} confirmed"
+    },
+    "identity": {
+      "title": "Identity (document + selfie)",
+      "hint": "The check runs at a secure KYC provider: a photo of your ID card or passport and a selfie. We don’t keep document images, only the result and whether you are 18 or older.",
+      "start": "Start check",
+      "retry": "Try again",
+      "continue": "Continue check",
+      "unavailable": "Identity checks are not connected yet.",
+      "needPhone": "Confirm your phone first.",
+      "state": {
+        "started": "Started, waiting for the result",
+        "approved": "Verified",
+        "declined": "Declined",
+        "resubmission": "Needs resubmission",
+        "review": "Under review",
+        "expired": "Expired"
+      }
+    },
+    "age": {
+      "under18": "Travel buddy is only for people aged 18 or older.",
+      "unknown": "We could not confirm your age. Please try again."
+    },
+    "errors": {
+      "phone": "Enter the number in international format, e.g. +994 50 123 45 67.",
+      "code": "The code is wrong or expired.",
+      "taken": "This number is already verified on another account.",
+      "tooMany": "Too many attempts. Try again a bit later.",
+      "unavailable": "SMS sending is not connected yet.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "toast": {
+      "phone": "Phone confirmed",
+      "identity": "Identity check updated",
+      "returned": "You finished the check. The result usually arrives within a few minutes."
+    },
+    "mock": {
+      "title": "Test KYC (development only)",
+      "intro": "This page stands in for the real provider. Pick the outcome:",
+      "approve": "Approve (adult)",
+      "approveMinor": "Approve (under 18)",
+      "decline": "Decline",
+      "resubmit": "Request resubmission"
     }
   }
 }

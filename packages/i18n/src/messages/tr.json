@@ -15,7 +15,8 @@
     "skipToContent": "Ana içeriğe geç",
     "reminders": "Hatırlatıcılar",
     "compensation": "Tazminat",
-    "claims": "Taleplerim"
+    "claims": "Taleplerim",
+    "buddy": "Seyahat arkadaşı"
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -1021,6 +1022,76 @@
         "rejected": "Havayolu talebi reddetti. Gerekçe ve seçenekleriniz talep sayfasında.",
         "escalated": "Talep resmi denetim kurumuna iletildi. Bu birkaç ay sürebilir."
       }
+    }
+  },
+  "buddy": {
+    "metaTitle": "Seyahat arkadaşı",
+    "title": "Seyahat arkadaşı",
+    "subtitle": "Birlikte seyahat edebileceğiniz doğrulanmış kişiler bulun. Güvenlik için her üye e-postasını, telefonunu ve kimliğini doğrular.",
+    "status": {
+      "ready": "Doğrulanmış bir gezginsiniz",
+      "readyText": "Seyahat planı paylaşabilir ve başkalarının planlarına katılma isteği gönderebilirsiniz.",
+      "todo": "Başlamak için doğrulama gerekli",
+      "todoText": "Üç adım: e-posta, telefon ve kimlik. Yaklaşık 5 dakika sürer."
+    },
+    "plansSoon": "Seyahat planları ve katılma istekleri bir sonraki güncellemede gelecek.",
+    "email": {
+      "title": "E-posta",
+      "ok": "{email} — girişle doğrulandı",
+      "missing": "Hesabınızda e-posta yok. E-postayla giriş yapın."
+    },
+    "phone": {
+      "title": "Telefon",
+      "hint": "SMS ile 6 haneli bir kod göndeririz. Diğer üyeler numaranızı yalnızca katılma isteklerini kabul ettikten sonra görür.",
+      "label": "Cep telefonu (uluslararası biçimde)",
+      "send": "Kod gönder",
+      "sent": "Kod {phone} numarasına gönderildi. 10 dakika geçerlidir.",
+      "codeLabel": "SMS kodu",
+      "confirm": "Onayla",
+      "change": "Başka numara",
+      "ok": "{phone} doğrulandı"
+    },
+    "identity": {
+      "title": "Kimlik (belge + özçekim)",
+      "hint": "Kontrol güvenli bir KYC sağlayıcısında yapılır: kimlik kartınızın veya pasaportunuzun fotoğrafı ve bir özçekim. Belge görüntülerini saklamayız; yalnızca sonucu ve 18 yaşından büyük olup olmadığınızı.",
+      "start": "Kontrolü başlat",
+      "retry": "Tekrar dene",
+      "continue": "Kontrole devam et",
+      "unavailable": "Kimlik kontrolü henüz bağlı değil.",
+      "needPhone": "Önce telefonunuzu doğrulayın.",
+      "state": {
+        "started": "Başladı, sonuç bekleniyor",
+        "approved": "Doğrulandı",
+        "declined": "Reddedildi",
+        "resubmission": "Yeniden gönderim gerekli",
+        "review": "İnceleniyor",
+        "expired": "Süresi doldu"
+      }
+    },
+    "age": {
+      "under18": "Seyahat arkadaşı hizmeti yalnızca 18 yaş ve üzeri içindir.",
+      "unknown": "Yaşınız doğrulanamadı. Lütfen tekrar deneyin."
+    },
+    "errors": {
+      "phone": "Numarayı uluslararası biçimde yazın, ör. +994 50 123 45 67.",
+      "code": "Kod yanlış veya süresi dolmuş.",
+      "taken": "Bu numara başka bir hesapta zaten doğrulanmış.",
+      "tooMany": "Çok fazla deneme. Biraz sonra tekrar deneyin.",
+      "unavailable": "SMS gönderimi henüz bağlı değil.",
+      "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
+    },
+    "toast": {
+      "phone": "Telefon doğrulandı",
+      "identity": "Kimlik kontrolü güncellendi",
+      "returned": "Kontrolü tamamladınız. Sonuç genellikle birkaç dakika içinde gelir."
+    },
+    "mock": {
+      "title": "Test KYC (yalnızca geliştirme)",
+      "intro": "Bu sayfa gerçek sağlayıcının yerine geçer. Sonucu seçin:",
+      "approve": "Onayla (yetişkin)",
+      "approveMinor": "Onayla (18 yaş altı)",
+      "decline": "Reddet",
+      "resubmit": "Yeniden gönderim iste"
     }
   }
 }

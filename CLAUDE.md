@@ -105,3 +105,5 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Later 6a — delay compensation check (/[locale]/compensation): EU261/UK261/TR SHY rule engine, FlightStatusProvider (mock + api stub), airport distances
 - [x] Later 6b1 — claim workflow: encrypted claim data (name, PNR, IBAN), ClaimLetterWriter (template + Claude with fact check), typed e-signature + SHA-256 fingerprint, my claims list/detail, withdraw, export
 - [x] Later 6b2 — claims sent by the worker to admin-verified airline addresses (ClaimMailer: console + Resend, once only, retry), needs_contact wait, admin claims (status transitions, 80/20 settlement, notes) + airline address CRUD with 30-day staleness, passenger notifications per step
+- [x] Fee change — success fee 25% for new claims; each claim stores the percent it was signed with (older claims stay 20%)
+- [x] Later 7a — travel buddy verification (/[locale]/buddy): email, SMS code (PhoneVerifier: mock + Twilio Verify), KYC document + selfie (KycProvider: mock + Veriff, signed webhook), 18+ check, only outcomes stored
