@@ -1,7 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BookOpen, FileCheck2, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  FileCheck2,
+  LayoutDashboard,
+  Plane,
+  Scale,
+  ShieldCheck,
+} from 'lucide-react';
 import { getMessages, isLocale } from '@travelapp/i18n';
 import { requireStaff } from '@/lib/auth/session';
 
@@ -16,12 +24,15 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const user = await requireStaff();
-  const t = getMessages(locale).admin.nav;
+  const admin = getMessages(locale).admin;
+  const t = admin.nav;
   const links = [
     { href: `/${locale}/admin`, label: t.dashboard, icon: LayoutDashboard },
     { href: `/${locale}/admin/visa-rules`, label: t.visaRules, icon: ShieldCheck },
     { href: `/${locale}/admin/guides`, label: t.guides, icon: BookOpen },
     { href: `/${locale}/admin/checklists`, label: t.checklists, icon: FileCheck2 },
+    { href: `/${locale}/admin/claims`, label: admin.claims.nav, icon: Scale },
+    { href: `/${locale}/admin/airlines`, label: admin.claims.airlinesNav, icon: Plane },
   ];
 
   return (

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from './locales';
-import { buildAlertMessage, buildReminderMessage, buildSlotMessage } from './alert-message';
+import {
+  buildAlertMessage,
+  buildClaimStatusMessage,
+  buildReminderMessage,
+  buildSlotMessage,
+} from './alert-message';
 
 const input = {
   origin: 'GYD',
@@ -77,5 +82,34 @@ describe('reminder and slot messages', () => {
     });
     expect(o.text).toContain('официального источника');
     expect(o.subject).not.toContain('·');
+  });
+});
+
+describe('buildClaimStatusMessage', () => {
+  it('reports the payout in the passenger language', () => {
+    const m = buildClaimStatusMessage('en', {
+      flightNumber: 'TK1234',
+      flightDate: '2026-11-02',
+      status: 'paid',
+      note: null,
+      payoutMinor: 32_000,
+      currency: 'EUR',
+      url: 'https://app.test/en/compensation/claims/c1',
+    });
+    expect(m.subject).toBe('Claim TK1234 (Nov 2): Compensation received');
+    expect(m.text).toContain('€320');
+    expect(m.url).toContain('/claims/c1');
+  });
+  it('appends the admin note', () => {
+    const m = buildClaimStatusMessage('az', {
+      flightNumber: 'J2001',
+      flightDate: '2026-11-02',
+      status: 'rejected',
+      note: 'Hava şəraiti göstərilib.',
+      payoutMinor: null,
+      currency: 'EUR',
+      url: 'u',
+    });
+    expect(m.text.endsWith('Hava şəraiti göstərilib.')).toBe(true);
   });
 });

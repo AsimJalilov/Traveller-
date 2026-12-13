@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  airlineContactInputSchema,
+  claimStatusInputSchema,
   countryGuideInputSchema,
   isAdminEmail,
   parseAdminEmails,
@@ -112,5 +114,60 @@ describe('countryGuideInputSchema', () => {
     const r = parseForm(countryGuideInputSchema, { ...valid, ...patch });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[field]).toBe(field);
+  });
+});
+
+describe('compensation admin schemas', () => {
+  const contact = {
+    carrier: 'tk',
+    name: 'Turkish Airlines',
+    claimsEmail: ' Claims@Example.COM ',
+    claimsUrl: '',
+    sourceUrl: 'https://www.turkishairlines.com/en-int/contact',
+    lastVerifiedAt: '2026-12-01',
+    verifiedBy: 'Admin',
+  };
+  it('normalizes an airline contact', () => {
+    const r = parseForm(airlineContactInputSchema, contact);
+    expect(r.ok && r.data).toMatchObject({
+      carrier: 'TK',
+      claimsEmail: 'claims@example.com',
+      claimsUrl: null,
+    });
+  });
+  it('needs an email or a form URL, and a valid source', () => {
+    const r = parseForm(airlineContactInputSchema, {
+      ...contact,
+      claimsEmail: '',
+      sourceUrl: 'http://x',
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok)
+      expect(r.errors).toMatchObject({ claimsEmail: 'contactRequired', sourceUrl: 'sourceUrl' });
+    const bad = parseForm(airlineContactInputSchema, { ...contact, claimsEmail: 'not-an-email' });
+    expect(!bad.ok && bad.errors.claimsEmail).toBe('email');
+  });
+  it('requires the received amount when marking paid', () => {
+    const missing = parseForm(claimStatusInputSchema, {
+      status: 'paid',
+      note: '',
+      airlineRef: '',
+      received: '',
+    });
+    expect(!missing.ok && missing.errors.received).toBe('amount');
+    const ok = parseForm(claimStatusInputSchema, {
+      status: 'paid',
+      note: '',
+      airlineRef: 'R-1',
+      received: '400,50',
+    });
+    expect(ok.ok && ok.data).toMatchObject({ received: 40_050, airlineRef: 'R-1', note: null });
+    const neg = parseForm(claimStatusInputSchema, {
+      status: 'paid',
+      note: '',
+      airlineRef: '',
+      received: '-5',
+    });
+    expect(neg.ok).toBe(false);
   });
 });

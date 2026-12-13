@@ -12,6 +12,8 @@ import { PrismaTelegramLinkStore, getPrisma, notificationRepo } from '@travelapp
 import { pollTelegram } from './telegram';
 import { runAlertChecks } from './alerts';
 import { runDueReminders, runOfficialAvailability, runSlotFanout } from './visa';
+import { runClaimNotifications, runClaimSubmissions } from './claims';
+import { createClaimMailer } from '@travelapp/core/compensation';
 import { QUEUES, parseRedisUrl } from './queues';
 import { flushMonitoring, initMonitoring, reportError } from './monitoring';
 
@@ -38,6 +40,8 @@ const availability = createAvailabilityProvider();
 const availabilityEveryMs =
   Math.max(5, Number(process.env.APPOINTMENT_POLL_MINUTES) || 15) * 60_000;
 let lastAvailabilityRun = 0;
+const claimMailer = createClaimMailer();
+const claimsReplyTo = process.env.CLAIMS_REPLY_TO || null;
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 const systemWorker = new Worker(
@@ -82,9 +86,21 @@ const visaWorker = new Worker(
     }
     const reminders = await runDueReminders(deps);
     const slots = await runSlotFanout(deps);
-    if (reminders.due || slots.reports || official?.added)
-      console.log('[visa] tick:', JSON.stringify({ reminders, slots, official }));
-    return { reminders, slots, official };
+    // Compensation claims: send signed ones, then tell passengers about new steps.
+    const claimDeps = {
+      ...deps,
+      mailer: claimMailer,
+      replyTo: claimsReplyTo,
+      paymentDetails: process.env.CLAIMS_PAYMENT_DETAILS || null,
+    };
+    const claims = await runClaimSubmissions(claimDeps);
+    const claimNotices = await runClaimNotifications(claimDeps);
+    if (reminders.due || slots.reports || official?.added || claims.sent || claimNotices.notified)
+      console.log(
+        '[visa] tick:',
+        JSON.stringify({ reminders, slots, official, claims, claimNotices }),
+      );
+    return { reminders, slots, official, claims, claimNotices };
   },
   { connection, concurrency: 1 },
 );
@@ -99,7 +115,7 @@ systemWorker.on('ready', () =>
   console.log(
     `[worker] connected to Redis, listening on ${Object.values(QUEUES).join(', ')}; ` +
       `flights=${flights.name}, notifiers=${notifiers.map((n) => n.name).join('+')}, ` +
-      `appointments=${availability?.name ?? 'none (user reports only)'}, sentry=${monitoring ? 'on' : 'off'}`,
+      `appointments=${availability?.name ?? 'none (user reports only)'}, claims=${claimMailer.name}, sentry=${monitoring ? 'on' : 'off'}`,
   ),
 );
 

@@ -73,4 +73,43 @@ describe.skipIf(!hasDb)('claims repository (integration)', () => {
     expect(await claims.withdrawClaim(db, a.id, id)).toBe(true);
     expect((await claims.listClaims(db, a.id))[0]?.status).toBe('withdrawn');
   });
+
+  it('admin moves a claim forward once and records the 80/20 settlement', async () => {
+    const u = await db.user.create({ data: { email: `claim-admin-${Date.now()}@example.test` } });
+    ids.push(u.id);
+    const { id } = await claims.createClaim(db, u.id, { ...base(), flightNumber: 'LH601' });
+    await claims.signClaim(db, u.id, id, {
+      name: 'Aysel Mammadova',
+      signedAt: new Date(),
+      hash: 'e'.repeat(64),
+    });
+    expect(await claims.beginSubmission(db, id, 'claims@airline.test')).toBe(true);
+    expect(await claims.beginSubmission(db, id, 'claims@airline.test')).toBe(false);
+    await claims.completeSubmission(db, id, 'msg-1');
+
+    await claims.adminSetStatus(db, id, 'submitted', 'paid', {
+      note: 'Paid by bank transfer',
+      airlineRef: 'LH-REF-9',
+      settlement: { receivedMinor: 40_000, feeMinor: 8_000, payoutMinor: 32_000 },
+    });
+    // A stale form (still thinks "submitted") must not overwrite the newer state.
+    await expect(
+      claims.adminSetStatus(db, id, 'submitted', 'rejected', { note: null, airlineRef: null }),
+    ).rejects.toBeInstanceOf(claims.ClaimTransitionError);
+
+    const c = await claims.adminGetClaim(db, id);
+    expect(c).toMatchObject({
+      status: 'paid',
+      airlineRef: 'LH-REF-9',
+      feeMinor: 8_000,
+      payoutMinor: 32_000,
+      submissionId: 'msg-1',
+    });
+    expect(c?.passengerName).toBe('Aysel Mammadova');
+    expect(c?.events.map((e) => e.status)).toEqual(['draft', 'signed', 'submitted', 'paid']);
+    expect(c?.events.at(-1)?.note).toBe('Paid by bank transfer');
+    expect((await claims.adminClaimCounts(db)).paid).toBeGreaterThanOrEqual(1);
+    // New steps are queued for the passenger notification job.
+    expect(c?.events.at(-1)?.notifiedAt).toBeNull();
+  });
 });

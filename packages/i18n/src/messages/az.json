@@ -273,6 +273,85 @@
       "tooManyItems": "Ən çox 40 sənəd.",
       "tooLong": "Mətn çox uzundur.",
       "duplicateChecklist": "Bu pasport və ölkə üçün siyahı artıq var."
+    },
+    "claims": {
+      "nav": "İddialar",
+      "airlinesNav": "Aviaşirkətlər",
+      "title": "Kompensasiya iddiaları",
+      "all": "Hamısı",
+      "empty": "Bu statusda iddia yoxdur.",
+      "cols": {
+        "flight": "Uçuş",
+        "route": "Marşrut",
+        "status": "Status",
+        "amount": "Məbləğ",
+        "updated": "Yeniləndi"
+      },
+      "detail": {
+        "back": "İddialara qayıt",
+        "passenger": "Sərnişin",
+        "email": "İstifadəçinin e-poçtu",
+        "bookingRef": "Bron kodu",
+        "iban": "IBAN",
+        "regime": "Qayda",
+        "submittedTo": "Göndərildiyi ünvan",
+        "submittedAt": "Göndərilmə vaxtı",
+        "messageId": "Mesaj ID",
+        "airlineRef": "Aviaşirkətin istinad nömrəsi",
+        "letter": "Göndərilən məktub",
+        "received": "Alınan",
+        "fee": "Uğur haqqı (20%)",
+        "payout": "Sərnişinə köçürüləcək",
+        "timeline": "Gedişat",
+        "noContact": "Bu aviaşirkət üçün yoxlanılmış iddia ünvanı yoxdur.",
+        "addContact": "Ünvan əlavə et"
+      },
+      "update": {
+        "title": "Statusu dəyiş",
+        "to": "Yeni status",
+        "note": "Qeyd (sərnişin görür)",
+        "airlineRef": "Aviaşirkətin istinad nömrəsi",
+        "received": "Aviaşirkətdən alınan məbləğ ({currency})",
+        "receivedHint": "\"Kompensasiya alındı\" seçəndə məcburidir. 20% haqq və 80% köçürmə avtomatik hesablanır.",
+        "submit": "Yadda saxla",
+        "none": "Bu statusdan sonra admin addımı yoxdur.",
+        "conflict": "İddia bu arada dəyişib. Səhifəni yeniləyin.",
+        "invalid": "Bu keçid icazəli deyil.",
+        "amount": "Məbləği düzgün yazın, məs. 400 və ya 400.50."
+      },
+      "airlines": {
+        "title": "Aviaşirkət iddia ünvanları",
+        "intro": "İddialar yalnız burada rəsmi mənbə ilə təsdiqlənmiş ünvanlara göndərilir. 30 gündən köhnə ünvanlar yenidən yoxlanılana qədər istifadə olunmur.",
+        "new": "Yeni aviaşirkət",
+        "empty": "Hələ ünvan yoxdur. Əlavə olunana qədər iddialar \"Aviaşirkət ünvanı yoxlanılır\" statusunda gözləyir.",
+        "cols": {
+          "carrier": "Kod",
+          "name": "Ad",
+          "email": "İddia e-poçtu",
+          "verified": "Yoxlanılıb"
+        },
+        "form": {
+          "carrier": "IATA kodu (2 simvol)",
+          "name": "Aviaşirkət",
+          "claimsEmail": "Rəsmi iddia e-poçtu",
+          "claimsUrl": "Rəsmi iddia forması (URL)",
+          "claimsHint": "Ən azı biri lazımdır. Avtomatik göndərmə yalnız e-poçtla işləyir.",
+          "sourceUrl": "Mənbə (ünvanın göstərildiyi rəsmi səhifə)",
+          "verified": "Yoxlama tarixi",
+          "verifiedBy": "Yoxlayan"
+        },
+        "errors": {
+          "carrier": "2 simvollu IATA kodu yazın.",
+          "name": "Adı yazın.",
+          "email": "E-poçt düzgün deyil.",
+          "url": "Yalnız https:// linki.",
+          "contactRequired": "E-poçt və ya forma linki lazımdır."
+        },
+        "waiting": "{count} iddia ünvan gözləyir",
+        "editTitle": "Ünvanı redaktə et",
+        "newTitle": "Yeni aviaşirkət ünvanı",
+        "deleteConfirm": "Bu ünvan silinsin?"
+      }
     }
   },
   "map": {
@@ -922,12 +1001,26 @@
       "iban": "IBAN",
       "bookingRef": "Bron kodu",
       "passenger": "Sərnişin",
-      "nextSigned": "Növbəti addım: iddia aviaşirkətin rəsmi iddia ünvanına göndəriləcək. Cavab adətən 2–8 həftə çəkir."
+      "nextSigned": "Növbəti addım: iddia aviaşirkətin rəsmi iddia ünvanına göndəriləcək. Cavab adətən 2–8 həftə çəkir.",
+      "paidOut": "Sizə köçürüldü: {amount}"
     },
     "toast": {
       "created": "Məktub hazırdır. Yoxlayın və imzalayın.",
       "signed": "İmzalandı. İddia göndərilmə növbəsindədir.",
       "withdrawn": "İddia geri götürüldü."
+    },
+    "notify": {
+      "subject": "İddia {flight} ({date}): {status}",
+      "link": "İddianı aç",
+      "text": {
+        "needs_contact": "İddianız imzalanıb. Aviaşirkətin rəsmi iddia ünvanını yoxlayırıq; təsdiqlənən kimi göndərəcəyik.",
+        "submitted": "İddianız aviaşirkətin rəsmi iddia ünvanına göndərildi. Cavab adətən 2–8 həftə çəkir.",
+        "airline_replied": "Aviaşirkət iddianıza cavab verdi. Ətraflı məlumat iddia səhifəsindədir.",
+        "paid": "Aviaşirkət kompensasiyanı ödədi. Sizə köçürüləcək: {payout}.",
+        "payout_sent": "{payout} IBAN-ınıza köçürüldü. Bank 1–3 iş günü ərzində hesaba yazır.",
+        "rejected": "Aviaşirkət iddianı rədd etdi. Səbəb və növbəti imkanlar iddia səhifəsindədir.",
+        "escalated": "İddia rəsmi quruma (nəzarət orqanına) göndərildi. Bu, bir neçə ay çəkə bilər."
+      }
     }
   }
 }

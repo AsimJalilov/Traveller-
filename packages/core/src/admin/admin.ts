@@ -129,3 +129,58 @@ export function parseForm<S extends z.ZodType>(
   }
   return { ok: false, errors };
 }
+
+// ---------- Compensation: airline contacts and claim status ----------
+
+const optionalEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .transform((v) => (v === '' ? null : v))
+  .nullable()
+  .refine((v) => v === null || z.email().safeParse(v).success, 'email');
+
+export const airlineContactInputSchema = z
+  .object({
+    carrier: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9]{2}$/, 'carrier'),
+    name: z.string().trim().min(2, 'name').max(80),
+    claimsEmail: optionalEmail,
+    claimsUrl: optionalUrl,
+    sourceUrl,
+    lastVerifiedAt: verifiedDate,
+    verifiedBy: z.string().trim().min(2, 'verifiedBy').max(120),
+  })
+  .refine((v) => v.claimsEmail !== null || v.claimsUrl !== null, {
+    message: 'contactRequired',
+    path: ['claimsEmail'],
+  });
+
+export type AirlineContactInput = z.output<typeof airlineContactInputSchema>;
+
+/** Amount typed by an admin in major units ("400" or "400.50") → minor units. */
+const majorAmount = z
+  .string()
+  .trim()
+  .transform((v) => (v === '' ? null : v.replace(',', '.')))
+  .nullable()
+  .refine((v) => v === null || /^\d{1,6}(\.\d{1,2})?$/.test(v), 'amount')
+  .transform((v) => (v === null ? null : Math.round(Number(v) * 100)))
+  .refine((v) => v === null || v > 0, 'amount');
+
+export const claimStatusInputSchema = z
+  .object({
+    status: z.enum(['airline_replied', 'paid', 'payout_sent', 'rejected', 'escalated']),
+    note: optionalText(500),
+    airlineRef: optionalText(60),
+    received: majorAmount,
+  })
+  .refine((v) => v.status !== 'paid' || v.received !== null, {
+    message: 'amount',
+    path: ['received'],
+  });
+
+export type ClaimStatusInput = z.output<typeof claimStatusInputSchema>;

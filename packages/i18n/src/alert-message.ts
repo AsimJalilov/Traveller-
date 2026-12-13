@@ -83,3 +83,41 @@ export function buildSlotMessage(locale: Locale, i: SlotMessageInput) {
     linkLabel: t.link,
   };
 }
+
+export type ClaimNotifyStatus =
+  | 'needs_contact'
+  | 'submitted'
+  | 'airline_replied'
+  | 'paid'
+  | 'payout_sent'
+  | 'rejected'
+  | 'escalated';
+
+/** Claim progress notification in the passenger's language. */
+export function buildClaimStatusMessage(
+  locale: Locale,
+  i: {
+    flightNumber: string;
+    flightDate: string; // YYYY-MM-DD
+    status: ClaimNotifyStatus;
+    note: string | null;
+    payoutMinor: number | null;
+    currency: string;
+    url: string;
+  },
+) {
+  const m = getMessages(locale).claim;
+  const date = formatDate(locale, new Date(`${i.flightDate}T00:00:00Z`), {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+  const payout = i.payoutMinor === null ? '' : formatMoney(locale, i.payoutMinor, i.currency);
+  const text = format(m.notify.text[i.status], { payout });
+  return {
+    subject: format(m.notify.subject, { flight: i.flightNumber, date, status: m.status[i.status] }),
+    text: i.note ? `${text}\n\n${i.note}` : text,
+    url: i.url,
+    linkLabel: m.notify.link,
+  };
+}

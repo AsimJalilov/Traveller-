@@ -433,37 +433,39 @@ enum ClaimStatus {
 
 /// Delay-compensation claim. Personal fields are AES-GCM encrypted (FIELD_ENCRYPTION_KEY).
 model Claim {
-  id              String      @id @default(cuid())
-  userId          String
-  status          ClaimStatus @default(draft)
-  regime          String      @db.VarChar(8)
-  flightNumber    String      @db.VarChar(8)
-  flightDate      DateTime    @db.Date
-  fromIata        String      @db.VarChar(3)
-  toIata          String      @db.VarChar(3)
-  carrier         String      @db.VarChar(2)
-  disruption      String      @db.VarChar(20)
-  reason          String      @db.VarChar(30)
-  delayMinutes    Int?
-  noticeDays      Int?
-  distanceKm      Int
-  amountClaimed   Int // whole currency units per passenger
-  currency        String      @db.VarChar(3)
-  passengerName   String      @db.Text /// encrypted
-  bookingRef      String      @db.Text /// encrypted
-  payoutIban      String?     @db.Text /// encrypted
-  letter          String      @db.Text
-  letterProvider  String      @db.VarChar(16)
-  signatureName   String?     @db.Text /// encrypted
-  signedAt        DateTime?
-  signatureHash   String?     @db.VarChar(64) // sha256(letter + authorization + name + time)
-  submittedTo     String?     @db.VarChar(200)
-  submittedAt     DateTime?
-  receivedMinor   Int? // compensation received, minor units
-  feeMinor        Int?
-  payoutMinor     Int?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  id             String      @id @default(cuid())
+  userId         String
+  status         ClaimStatus @default(draft)
+  regime         String      @db.VarChar(8)
+  flightNumber   String      @db.VarChar(8)
+  flightDate     DateTime    @db.Date
+  fromIata       String      @db.VarChar(3)
+  toIata         String      @db.VarChar(3)
+  carrier        String      @db.VarChar(2)
+  disruption     String      @db.VarChar(20)
+  reason         String      @db.VarChar(30)
+  delayMinutes   Int?
+  noticeDays     Int?
+  distanceKm     Int
+  amountClaimed  Int // whole currency units per passenger
+  currency       String      @db.VarChar(3)
+  passengerName  String      @db.Text /// encrypted
+  bookingRef     String      @db.Text /// encrypted
+  payoutIban     String?     @db.Text /// encrypted
+  letter         String      @db.Text
+  letterProvider String      @db.VarChar(16)
+  signatureName  String?     @db.Text /// encrypted
+  signedAt       DateTime?
+  signatureHash  String?     @db.VarChar(64) // sha256(letter + authorization + name + time)
+  submittedTo    String?     @db.VarChar(200)
+  submittedAt    DateTime?
+  submissionId   String?     @db.VarChar(120) // mail provider message id
+  airlineRef     String?     @db.VarChar(60) // the airline's own case reference
+  receivedMinor  Int? // compensation received, minor units
+  feeMinor       Int?
+  payoutMinor    Int?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 
   user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   events ClaimEvent[]
@@ -473,15 +475,18 @@ model Claim {
 }
 
 model ClaimEvent {
-  id        String      @id @default(cuid())
-  claimId   String
-  status    ClaimStatus
-  note      String?     @db.VarChar(500)
-  createdAt DateTime    @default(now())
+  id         String      @id @default(cuid())
+  claimId    String
+  status     ClaimStatus
+  note       String?     @db.VarChar(500)
+  /// When the passenger was told about this step (null = still to notify).
+  notifiedAt DateTime?
+  createdAt  DateTime    @default(now())
 
   claim Claim @relation(fields: [claimId], references: [id], onDelete: Cascade)
 
   @@index([claimId, createdAt])
+  @@index([notifiedAt])
 }
 
 /// Official claims channel of an airline. Admin-maintained, like visa rules (source + verification).

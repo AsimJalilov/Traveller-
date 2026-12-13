@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { adminRepo, checklistRepo, getPrisma } from '@travelapp/db';
+import { adminRepo, checklistRepo, claimRepo, getPrisma } from '@travelapp/db';
 import { formatNumber, getMessages, type Locale } from '@travelapp/i18n';
 import { PageTitle } from '@/components/admin/ui';
 
@@ -8,11 +8,18 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboard({ params }: PageProps<'/[locale]/admin'>) {
   const locale = (await params).locale as Locale;
-  const t = getMessages(locale).admin;
-  const [s, cl] = await Promise.all([
+  const m = getMessages(locale);
+  const t = m.admin;
+  const [s, cl, claims] = await Promise.all([
     adminRepo.adminStats(getPrisma()),
     checklistRepo.checklistStats(getPrisma()),
+    claimRepo.adminClaimCounts(getPrisma()),
   ]);
+  const openClaims =
+    (claims.submitted ?? 0) +
+    (claims.airline_replied ?? 0) +
+    (claims.escalated ?? 0) +
+    (claims.paid ?? 0);
   const cards = [
     { label: t.dashboard.rules, value: s.rules, href: `/${locale}/admin/visa-rules` },
     {
@@ -34,6 +41,13 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
       value: cl.stale,
       href: `/${locale}/admin/checklists`,
       warn: cl.stale > 0,
+    },
+    { label: t.claims.nav, value: openClaims, href: `/${locale}/admin/claims` },
+    {
+      label: m.claim.status.needs_contact,
+      value: claims.needs_contact ?? 0,
+      href: `/${locale}/admin/claims?status=needs_contact`,
+      warn: (claims.needs_contact ?? 0) > 0,
     },
     { label: t.dashboard.users, value: s.users },
   ];

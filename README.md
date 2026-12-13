@@ -178,6 +178,7 @@ flowchart LR
   web -->|checklist Q&A · stored data only| Claude[Claude API · mock]
   worker -->|price-alerts job · PriceSnapshot| PG
   worker -->|visa-helper job · reminders + slot reports| PG
+  worker -->|ClaimMailer · signed claims| Airlines[Airline claims inboxes]
   worker -->|FlightProvider| TP
   worker -->|Notifier: Telegram → web push → email| Users((Users))
   worker -->|getUpdates · /start linking| TG[Telegram Bot API]
@@ -199,7 +200,34 @@ flowchart LR
 
 Eligible results link to `/[locale]/compensation/claim` (sign-in required). The passenger enters the full name, booking reference and payout IBAN (mod-97 checked); eligibility is re-checked on the server. A `ClaimLetterWriter` drafts the English letter: `TemplateLetterWriter` by default, `ClaudeLetterWriter` when `ANTHROPIC_API_KEY` is set. Claude only rewords the template, gets the facts as data, and its letter is rejected (template used instead) unless it repeats the flight number, booking reference, date and amount verbatim.
 
-The user signs by typing the passenger name and confirming; the server stores the time and a SHA-256 fingerprint of letter + English authorisation + name + time. Name, booking reference, IBAN and signature are encrypted at field level; claims are included in the data export and deleted with the account. Claims can be withdrawn until the airline has been contacted. Sending to airlines, the admin side and the 80/20 payout follow in 6b2.
+The user signs by typing the passenger name and confirming; the server stores the time and a SHA-256 fingerprint of letter + English authorisation + name + time. Name, booking reference, IBAN and signature are encrypted at field level; claims are included in the data export and deleted with the account. Claims can be withdrawn until the airline has been contacted.
+
+### Sending, admin and payout (6b2)
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft: passenger fills the form
+  draft --> signed: passenger e-signs
+  signed --> needs_contact: worker · no verified airline address
+  needs_contact --> submitted: worker · address verified by admin
+  signed --> submitted: worker · emails the airline
+  submitted --> airline_replied: admin
+  submitted --> paid: admin enters amount received
+  airline_replied --> paid
+  submitted --> rejected
+  rejected --> escalated: admin · enforcement body
+  escalated --> paid
+  paid --> payout_sent: admin transfers 80%
+  draft --> withdrawn
+  signed --> withdrawn
+```
+
+- **Sending (worker, every minute):** a signed claim is emailed (`ClaimMailer`: `ConsoleClaimMailer` mock, `ResendClaimMailer`) to the airline's claims address with the letter, the signed English authorisation, the signature time and fingerprint, and optionally the platform's payment details. Sending takes the claim with a conditional update, so it is never sent twice; Resend gets an idempotency key; a failed send goes back to `signed` and is retried.
+- **Airline addresses are never guessed.** Admins add them under _Admin → Airlines_ with the official source URL and verification date. Addresses older than 30 days are flagged and not used until re-verified; claims wait in `needs_contact`, and the admin claim page links straight to "Add address".
+- **Admin (_Admin → Claims_):** filter by status, see the decrypted claim (the IBAN is shown in full only once the claim is `paid`), and move it forward only along allowed transitions. "Compensation received" requires the amount; the 20% fee and 80% payout are stored (`receivedMinor`, `feeMinor`, `payoutMinor`). A stale form cannot overwrite a newer status.
+- **Passenger notifications:** each new step (and the admin's note) is sent on Telegram → web push → email, once, by the worker. The passenger's own actions (sign, withdraw) are not echoed back.
+- Settings: `CLAIMS_MAILER`, `CLAIMS_FROM`, `CLAIMS_REPLY_TO`, `CLAIMS_PAYMENT_DETAILS` (see `.env.example`).
+- **Before launch:** holding passengers' money needs a company, a separate client-money account and, in some countries, a licence; a lawyer should review the letter, the authorisation and the rule set. Payouts are made by hand from the admin page; nothing moves money automatically.
 
 ## eSIM offers
 

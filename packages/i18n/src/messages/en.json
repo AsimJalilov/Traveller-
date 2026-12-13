@@ -273,6 +273,85 @@
       "tooManyItems": "At most 40 documents.",
       "tooLong": "Text is too long.",
       "duplicateChecklist": "A checklist for this passport and country already exists."
+    },
+    "claims": {
+      "nav": "Claims",
+      "airlinesNav": "Airlines",
+      "title": "Compensation claims",
+      "all": "All",
+      "empty": "No claims with this status.",
+      "cols": {
+        "flight": "Flight",
+        "route": "Route",
+        "status": "Status",
+        "amount": "Amount",
+        "updated": "Updated"
+      },
+      "detail": {
+        "back": "Back to claims",
+        "passenger": "Passenger",
+        "email": "User email",
+        "bookingRef": "Booking reference",
+        "iban": "IBAN",
+        "regime": "Rule set",
+        "submittedTo": "Sent to",
+        "submittedAt": "Sent at",
+        "messageId": "Message ID",
+        "airlineRef": "Airline reference",
+        "letter": "Letter sent",
+        "received": "Received",
+        "fee": "Success fee (20%)",
+        "payout": "To transfer to passenger",
+        "timeline": "Timeline",
+        "noContact": "No verified claims address for this airline.",
+        "addContact": "Add address"
+      },
+      "update": {
+        "title": "Change status",
+        "to": "New status",
+        "note": "Note (visible to passenger)",
+        "airlineRef": "Airline reference",
+        "received": "Amount received from airline ({currency})",
+        "receivedHint": "Required for \"Compensation received\". The 20% fee and 80% payout are calculated automatically.",
+        "submit": "Save",
+        "none": "No admin step after this status.",
+        "conflict": "The claim changed meanwhile. Reload the page.",
+        "invalid": "This transition is not allowed.",
+        "amount": "Enter a valid amount, e.g. 400 or 400.50."
+      },
+      "airlines": {
+        "title": "Airline claims addresses",
+        "intro": "Claims are sent only to addresses verified here against an official source. Addresses older than 30 days are not used until re-verified.",
+        "new": "New airline",
+        "empty": "No addresses yet. Until one is added, claims wait in \"Verifying airline address\".",
+        "cols": {
+          "carrier": "Code",
+          "name": "Name",
+          "email": "Claims email",
+          "verified": "Verified"
+        },
+        "form": {
+          "carrier": "IATA code (2 characters)",
+          "name": "Airline",
+          "claimsEmail": "Official claims email",
+          "claimsUrl": "Official claims form (URL)",
+          "claimsHint": "At least one is required. Automatic sending works by email only.",
+          "sourceUrl": "Source (official page showing the address)",
+          "verified": "Verified on",
+          "verifiedBy": "Verified by"
+        },
+        "errors": {
+          "carrier": "Enter a 2-character IATA code.",
+          "name": "Enter the name.",
+          "email": "Invalid email.",
+          "url": "https:// links only.",
+          "contactRequired": "An email or a form link is required."
+        },
+        "waiting": "{count} claims waiting for an address",
+        "editTitle": "Edit address",
+        "newTitle": "New airline address",
+        "deleteConfirm": "Delete this address?"
+      }
     }
   },
   "map": {
@@ -922,12 +1001,26 @@
       "iban": "IBAN",
       "bookingRef": "Booking reference",
       "passenger": "Passenger",
-      "nextSigned": "Next: the claim is sent to the airline’s official claims address. Replies usually take 2–8 weeks."
+      "nextSigned": "Next: the claim is sent to the airline’s official claims address. Replies usually take 2–8 weeks.",
+      "paidOut": "Transferred to you: {amount}"
     },
     "toast": {
       "created": "Your letter is ready. Review and sign it.",
       "signed": "Signed. Your claim is queued for sending.",
       "withdrawn": "Claim withdrawn."
+    },
+    "notify": {
+      "subject": "Claim {flight} ({date}): {status}",
+      "link": "Open claim",
+      "text": {
+        "needs_contact": "Your claim is signed. We are verifying the airline’s official claims address and will send it as soon as it is confirmed.",
+        "submitted": "Your claim was sent to the airline’s official claims address. Replies usually take 2–8 weeks.",
+        "airline_replied": "The airline replied to your claim. Details are on the claim page.",
+        "paid": "The airline paid the compensation. We will transfer to you: {payout}.",
+        "payout_sent": "{payout} was transferred to your IBAN. Banks usually credit it within 1–3 business days.",
+        "rejected": "The airline rejected the claim. The reason and your options are on the claim page.",
+        "escalated": "The claim was escalated to the official enforcement body. This can take several months."
+      }
     }
   }
 }

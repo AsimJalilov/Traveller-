@@ -273,6 +273,85 @@
       "tooManyItems": "En fazla 40 belge.",
       "tooLong": "Metin çok uzun.",
       "duplicateChecklist": "Bu pasaport ve ülke için liste zaten var."
+    },
+    "claims": {
+      "nav": "Talepler",
+      "airlinesNav": "Havayolları",
+      "title": "Tazminat talepleri",
+      "all": "Tümü",
+      "empty": "Bu durumda talep yok.",
+      "cols": {
+        "flight": "Uçuş",
+        "route": "Rota",
+        "status": "Durum",
+        "amount": "Tutar",
+        "updated": "Güncellendi"
+      },
+      "detail": {
+        "back": "Taleplere dön",
+        "passenger": "Yolcu",
+        "email": "Kullanıcı e-postası",
+        "bookingRef": "Rezervasyon kodu",
+        "iban": "IBAN",
+        "regime": "Kural seti",
+        "submittedTo": "Gönderilen adres",
+        "submittedAt": "Gönderim zamanı",
+        "messageId": "Mesaj ID",
+        "airlineRef": "Havayolu referansı",
+        "letter": "Gönderilen mektup",
+        "received": "Alınan",
+        "fee": "Başarı ücreti (%20)",
+        "payout": "Yolcuya aktarılacak",
+        "timeline": "Süreç",
+        "noContact": "Bu havayolu için doğrulanmış talep adresi yok.",
+        "addContact": "Adres ekle"
+      },
+      "update": {
+        "title": "Durumu değiştir",
+        "to": "Yeni durum",
+        "note": "Not (yolcu görür)",
+        "airlineRef": "Havayolu referansı",
+        "received": "Havayolundan alınan tutar ({currency})",
+        "receivedHint": "\"Tazminat alındı\" için zorunludur. %20 ücret ve %80 aktarım otomatik hesaplanır.",
+        "submit": "Kaydet",
+        "none": "Bu durumdan sonra yönetici adımı yok.",
+        "conflict": "Talep bu arada değişti. Sayfayı yenileyin.",
+        "invalid": "Bu geçişe izin verilmiyor.",
+        "amount": "Geçerli bir tutar girin, ör. 400 veya 400.50."
+      },
+      "airlines": {
+        "title": "Havayolu talep adresleri",
+        "intro": "Talepler yalnızca burada resmi kaynakla doğrulanmış adreslere gönderilir. 30 günden eski adresler yeniden doğrulanana kadar kullanılmaz.",
+        "new": "Yeni havayolu",
+        "empty": "Henüz adres yok. Eklenene kadar talepler \"Havayolu adresi doğrulanıyor\" durumunda bekler.",
+        "cols": {
+          "carrier": "Kod",
+          "name": "Ad",
+          "email": "Talep e-postası",
+          "verified": "Doğrulandı"
+        },
+        "form": {
+          "carrier": "IATA kodu (2 karakter)",
+          "name": "Havayolu",
+          "claimsEmail": "Resmi talep e-postası",
+          "claimsUrl": "Resmi talep formu (URL)",
+          "claimsHint": "En az biri gerekli. Otomatik gönderim yalnızca e-postayla çalışır.",
+          "sourceUrl": "Kaynak (adresin gösterildiği resmi sayfa)",
+          "verified": "Doğrulama tarihi",
+          "verifiedBy": "Doğrulayan"
+        },
+        "errors": {
+          "carrier": "2 karakterli IATA kodu girin.",
+          "name": "Adı girin.",
+          "email": "Geçersiz e-posta.",
+          "url": "Yalnızca https:// bağlantıları.",
+          "contactRequired": "E-posta veya form bağlantısı gerekli."
+        },
+        "waiting": "Adres bekleyen talep: {count}",
+        "editTitle": "Adresi düzenle",
+        "newTitle": "Yeni havayolu adresi",
+        "deleteConfirm": "Bu adres silinsin mi?"
+      }
     }
   },
   "map": {
@@ -922,12 +1001,26 @@
       "iban": "IBAN",
       "bookingRef": "Rezervasyon kodu",
       "passenger": "Yolcu",
-      "nextSigned": "Sıradaki adım: talep havayolunun resmî talep adresine gönderilecek. Yanıt genellikle 2–8 hafta sürer."
+      "nextSigned": "Sıradaki adım: talep havayolunun resmî talep adresine gönderilecek. Yanıt genellikle 2–8 hafta sürer.",
+      "paidOut": "Size aktarıldı: {amount}"
     },
     "toast": {
       "created": "Mektubunuz hazır. Kontrol edip imzalayın.",
       "signed": "İmzalandı. Talebiniz gönderim sırasında.",
       "withdrawn": "Talep geri çekildi."
+    },
+    "notify": {
+      "subject": "Talep {flight} ({date}): {status}",
+      "link": "Talebi aç",
+      "text": {
+        "needs_contact": "Talebiniz imzalandı. Havayolunun resmi talep adresini doğruluyoruz; onaylanınca hemen göndereceğiz.",
+        "submitted": "Talebiniz havayolunun resmi talep adresine gönderildi. Yanıt genellikle 2–8 hafta sürer.",
+        "airline_replied": "Havayolu talebinize yanıt verdi. Ayrıntılar talep sayfasında.",
+        "paid": "Havayolu tazminatı ödedi. Size aktarılacak tutar: {payout}.",
+        "payout_sent": "{payout} IBAN’ınıza aktarıldı. Bankalar genellikle 1–3 iş günü içinde hesaba geçirir.",
+        "rejected": "Havayolu talebi reddetti. Gerekçe ve seçenekleriniz talep sayfasında.",
+        "escalated": "Talep resmi denetim kurumuna iletildi. Bu birkaç ay sürebilir."
+      }
     }
   }
 }

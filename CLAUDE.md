@@ -104,3 +104,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Later — eSIM offers on country pages (EsimProvider: mock + Travelpayouts stub, ranking, /go kind esim)
 - [x] Later 6a — delay compensation check (/[locale]/compensation): EU261/UK261/TR SHY rule engine, FlightStatusProvider (mock + api stub), airport distances
 - [x] Later 6b1 — claim workflow: encrypted claim data (name, PNR, IBAN), ClaimLetterWriter (template + Claude with fact check), typed e-signature + SHA-256 fingerprint, my claims list/detail, withdraw, export
+- [x] Later 6b2 — claims sent by the worker to admin-verified airline addresses (ClaimMailer: console + Resend, once only, retry), needs_contact wait, admin claims (status transitions, 80/20 settlement, notes) + airline address CRUD with 30-day staleness, passenger notifications per step

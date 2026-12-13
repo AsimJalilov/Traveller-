@@ -115,7 +115,9 @@ export default async function ClaimPage({
         {claim.payoutMinor !== null && claim.feeMinor !== null && (
           <div className="mt-4 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
             <p className="font-semibold">
-              {format(d.payout, { amount: money(claim.payoutMinor / 100) })}
+              {format(claim.status === 'payout_sent' ? d.paidOut : d.payout, {
+                amount: money(claim.payoutMinor / 100),
+              })}
             </p>
             <p>{format(d.fee, { fee, amount: money(claim.feeMinor / 100) })}</p>
           </div>
@@ -186,16 +188,19 @@ export default async function ClaimPage({
           </h2>
           <ol className="mt-3 space-y-2">
             {claim.events.map((e, i) => (
-              <li key={e.id} className="flex items-center gap-3 text-sm">
+              <li key={e.id} className="flex items-start gap-3 text-sm">
                 {i === claim.events.length - 1 ? (
-                  <CheckCircle2 className="size-4 text-brand-600" aria-hidden />
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
                 ) : (
-                  <Circle className="size-4 text-ink-300" aria-hidden />
+                  <Circle className="mt-0.5 size-4 shrink-0 text-ink-300" aria-hidden />
                 )}
-                <span className="font-medium">
-                  {(c.status as Record<string, string>)[e.status] ?? e.status}
+                <span>
+                  <span className="font-medium">
+                    {(c.status as Record<string, string>)[e.status] ?? e.status}
+                  </span>{' '}
+                  <span className="text-ink-500">{when.format(e.createdAt)}</span>
+                  {e.note && <span className="mt-0.5 block text-ink-700">{e.note}</span>}
                 </span>
-                <span className="text-ink-500">{when.format(e.createdAt)}</span>
               </li>
             ))}
           </ol>
