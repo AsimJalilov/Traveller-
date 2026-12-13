@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Info,
   Plane,
+  Ticket,
 } from 'lucide-react';
 import type { TripOption } from '@travelapp/core';
 import { addDays, roomsFor } from '@travelapp/core';
@@ -164,6 +165,19 @@ export function TripCard({
         >
           <BellPlus aria-hidden className="size-4" />
           {t.alerts.trackPrice}
+        </Link>
+        <Link
+          href={`/${locale}/book?${new URLSearchParams({
+            origin,
+            destination: o.destinationCode,
+            depart: o.flight.departDate,
+            return: o.flight.returnDate,
+            adults: String(Math.min(6, travelers)),
+          })}`}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-700"
+        >
+          <Ticket aria-hidden className="size-4" />
+          {t.book.cta}
         </Link>
         {country.slug && (
           <Link

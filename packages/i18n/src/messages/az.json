@@ -17,7 +17,8 @@
     "compensation": "Kompensasiya",
     "claims": "İddialarım",
     "buddy": "Səyahət yoldaşı",
-    "premium": "Premium"
+    "premium": "Premium",
+    "bookings": "Bronlarım"
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -1453,5 +1454,96 @@
       "cancel": "Ləğv et",
       "invalid": "Bu test ödəniş linki etibarsızdır."
     }
+  },
+  "book": {
+    "title": "Aviabilet bronu",
+    "lead": "Uçuşları axtarın və birbaşa TravelApp-da bron edin.",
+    "testMode": "Test rejimi: bronlar provayderin test mühitində edilir. Bilet verilmir və pul tutulmur.",
+    "form": {
+      "origin": "Haradan (aeroport kodu)",
+      "destination": "Haraya (aeroport kodu)",
+      "depart": "Gediş",
+      "return": "Qayıdış (istəyə görə)",
+      "adults": "Böyüklər",
+      "search": "Uçuş axtar"
+    },
+    "results": {
+      "title": "Uçuşlar",
+      "empty": "Bu tarixlər üçün uçuş tapılmadı. Başqa tarix və ya aeroport sınayın.",
+      "select": "Seç",
+      "total": "{count} nəfər üçün cəmi",
+      "direct": "Birbaşa",
+      "stops": {
+        "one": "{count} aktarma",
+        "other": "{count} aktarma"
+      },
+      "bag": "Baqaj daxildir",
+      "noBag": "Yalnız əl yükü",
+      "refundable": "Geri qaytarılır",
+      "outbound": "Gediş",
+      "inbound": "Qayıdış",
+      "duration": "{h} saat {m} dəq",
+      "expires": "Qiymətlər qısa müddət saxlanılır."
+    },
+    "checkout": {
+      "title": "Sərnişin məlumatları",
+      "passenger": "Sərnişin {n}",
+      "titleLabel": "Müraciət",
+      "titles": {
+        "mr": "Cənab",
+        "ms": "Xanım",
+        "mrs": "Xanım (evli)"
+      },
+      "givenName": "Ad (pasportdakı kimi)",
+      "familyName": "Soyad (pasportdakı kimi)",
+      "bornOn": "Doğum tarixi",
+      "gender": "Cins",
+      "genders": {
+        "m": "Kişi",
+        "f": "Qadın"
+      },
+      "contact": "Aviaşirkət üçün əlaqə",
+      "email": "E-poçt",
+      "phone": "Telefon (ölkə kodu ilə, məs. +994…)",
+      "consent": "Adları və tarixləri pasportlarla yoxladım və tarif qaydalarını qəbul edirəm.",
+      "confirm": "Bronu təsdiqlə",
+      "latinHint": "Yalnız latın hərfləri, pasportdakı kimi.",
+      "summary": "Səfəriniz",
+      "privacy": "Sərnişin məlumatları şifrələnir və yalnız bron provayderi vasitəsilə aviaşirkətə göndərilir."
+    },
+    "errors": {
+      "title": "Müraciət seçin.",
+      "givenName": "Adı yazın.",
+      "familyName": "Soyadı yazın.",
+      "latin": "Pasportdakı kimi latın hərfləri ilə yazın.",
+      "bornOn": "Düzgün tarix yazın.",
+      "gender": "Cinsi seçin.",
+      "email": "Düzgün e-poçt yazın.",
+      "phone": "Telefonu ölkə kodu ilə yazın, məs. +994501234567.",
+      "consent": "Məlumatları təsdiqləyin.",
+      "minor": "Burada yalnız böyüklər (18+) bron edilə bilər.",
+      "expired": "Bu təklifin vaxtı bitib. Yenidən axtarın.",
+      "priceChanged": "Qiymət {price} oldu. Yoxlayıb yenidən təsdiqləyin.",
+      "failed": "Bron alınmadı. Heç nə bron edilmədi, yenidən cəhd edin.",
+      "limit": "Çox bron cəhdi oldu. Bir az sonra yenidən cəhd edin.",
+      "search": "Aeroportları və tarixləri yoxlayın.",
+      "unavailable": "Bron hazırda mümkün deyil.",
+      "form": "Qeyd olunan xanaları yoxlayın."
+    },
+    "mine": {
+      "title": "Bronlarım",
+      "empty": "Hələ bron yoxdur.",
+      "reference": "Bron kodu",
+      "passengers": "Sərnişinlər",
+      "contact": "Əlaqə",
+      "paid": "Cəmi",
+      "test": "Test",
+      "booked": "{date} tarixində bron edilib",
+      "back": "Bütün bronlar"
+    },
+    "toast": {
+      "booked": "Bron təsdiqləndi."
+    },
+    "cta": "Bron et"
   }
 }

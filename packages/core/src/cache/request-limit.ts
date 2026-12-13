@@ -25,6 +25,8 @@ export const REQUEST_LIMITS = {
   memberReport: { name: 'member-report', max: 10, windowSeconds: 86_400 },
   chatMessage: { name: 'chat-message', max: 60, windowSeconds: 600 },
   checkout: { name: 'checkout', max: 10, windowSeconds: 3600 },
+  bookingSearch: { name: 'booking-search', max: 20, windowSeconds: 600 },
+  bookingCreate: { name: 'booking-create', max: 5, windowSeconds: 3600 },
 } as const satisfies Record<string, LimitRule>;
 
 export interface CounterStore {

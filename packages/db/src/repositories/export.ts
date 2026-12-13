@@ -46,6 +46,7 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       blocksMade: { select: { createdAt: true, blocked: { select: { displayName: true } } } },
       buddySuspension: { select: { createdAt: true } },
       subscription: true,
+      bookings: true,
       chatMessages: { select: { requestId: true, body: true, createdAt: true } },
       ratingsGiven: {
         select: {
@@ -61,7 +62,7 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
     },
   });
   if (!user) return null;
-  const chatCipher = fieldCipher();
+  const cipher = fieldCipher();
   const strip = <T extends { userId?: string }>(rows: T[]) => rows.map(({ userId: _u, ...r }) => r);
   return {
     exportedAt: now.toISOString(),
@@ -117,6 +118,20 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
           since: user.subscription.createdAt,
         }
       : null,
+    flightBookings: user.bookings.map((b) => ({
+      provider: b.provider,
+      testMode: b.testMode,
+      bookingReference: cipher.decrypt(b.bookingRef),
+      airline: b.airline,
+      itinerary: b.itinerary,
+      total: { cents: b.totalCents, currency: b.currency },
+      passengers: JSON.parse(cipher.decrypt(b.passengers)) as unknown,
+      contact: {
+        email: cipher.decrypt(b.contactEmail),
+        phone: cipher.decrypt(b.contactPhone),
+      },
+      createdAt: b.createdAt,
+    })),
     travelBuddy: {
       verifiedPhone: user.verifiedPhone
         ? {
@@ -148,7 +163,7 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       // Only your own messages; the other person's side of a chat is theirs.
       chatMessagesSent: user.chatMessages.map((m) => ({
         requestId: m.requestId,
-        body: chatCipher.decrypt(m.body),
+        body: cipher.decrypt(m.body),
         createdAt: m.createdAt,
       })),
       ratingsGiven: user.ratingsGiven.map(({ ratee, ...r }) => ({

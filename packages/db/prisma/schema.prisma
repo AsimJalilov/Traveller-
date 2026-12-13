@@ -77,6 +77,7 @@ model User {
   blockedBy          MemberBlock[]         @relation("BlockBlocked")
   buddySuspension    BuddySuspension?      @relation("SuspendedUser")
   subscription       Subscription?
+  bookings           Booking[]
   chatMessages       ChatMessage[]
   chatReads          ChatRead[]
   ratingsGiven       MemberRating[]        @relation("RatingRater")
@@ -756,4 +757,32 @@ model BillingEventLog {
   createdAt DateTime @default(now())
 
   @@id([provider, eventId])
+}
+
+/// A flight order made through a BookingProvider. Passenger names, birth dates, contact details
+/// and the airline booking reference are encrypted at field level.
+model Booking {
+  id           String    @id @default(cuid())
+  userId       String
+  provider     String
+  orderId      String
+  testMode     Boolean
+  bookingRef   String
+  totalCents   Int
+  currency     String    @db.VarChar(3)
+  airline      String
+  origin       String    @db.VarChar(3)
+  destination  String    @db.VarChar(3)
+  departAt     DateTime
+  returnAt     DateTime?
+  /// Flights only (no personal data): slices with segments.
+  itinerary    Json
+  passengers   String
+  contactEmail String
+  contactPhone String
+  createdAt    DateTime  @default(now())
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, orderId])
+  @@index([userId, createdAt])
 }

@@ -17,7 +17,8 @@
     "compensation": "Tazminat",
     "claims": "Taleplerim",
     "buddy": "Seyahat arkadaşı",
-    "premium": "Premium"
+    "premium": "Premium",
+    "bookings": "Rezervasyonlarım"
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -1453,5 +1454,96 @@
       "cancel": "İptal",
       "invalid": "Bu test ödeme bağlantısı geçersiz."
     }
+  },
+  "book": {
+    "title": "Uçak bileti rezervasyonu",
+    "lead": "Uçuşları arayın ve doğrudan TravelApp’te rezervasyon yapın.",
+    "testMode": "Test modu: rezervasyonlar sağlayıcının test ortamında yapılır. Bilet düzenlenmez ve ücret alınmaz.",
+    "form": {
+      "origin": "Nereden (havalimanı kodu)",
+      "destination": "Nereye (havalimanı kodu)",
+      "depart": "Gidiş",
+      "return": "Dönüş (isteğe bağlı)",
+      "adults": "Yetişkin",
+      "search": "Uçuş ara"
+    },
+    "results": {
+      "title": "Uçuşlar",
+      "empty": "Bu tarihler için uçuş bulunamadı. Başka tarih veya havalimanı deneyin.",
+      "select": "Seç",
+      "total": "{count} kişi için toplam",
+      "direct": "Direkt",
+      "stops": {
+        "one": "{count} aktarma",
+        "other": "{count} aktarma"
+      },
+      "bag": "Bagaj dahil",
+      "noBag": "Yalnızca kabin bagajı",
+      "refundable": "İade edilebilir",
+      "outbound": "Gidiş",
+      "inbound": "Dönüş",
+      "duration": "{h} sa {m} dk",
+      "expires": "Fiyatlar kısa süre tutulur."
+    },
+    "checkout": {
+      "title": "Yolcu bilgileri",
+      "passenger": "Yolcu {n}",
+      "titleLabel": "Hitap",
+      "titles": {
+        "mr": "Bay",
+        "ms": "Bayan",
+        "mrs": "Bayan (evli)"
+      },
+      "givenName": "Ad (pasaporttaki gibi)",
+      "familyName": "Soyad (pasaporttaki gibi)",
+      "bornOn": "Doğum tarihi",
+      "gender": "Cinsiyet",
+      "genders": {
+        "m": "Erkek",
+        "f": "Kadın"
+      },
+      "contact": "Havayolu için iletişim",
+      "email": "E-posta",
+      "phone": "Telefon (ülke koduyla, örn. +994…)",
+      "consent": "İsimleri ve tarihleri pasaportlarla kontrol ettim ve tarife kurallarını kabul ediyorum.",
+      "confirm": "Rezervasyonu onayla",
+      "latinHint": "Yalnızca Latin harfleri, pasaporttaki gibi.",
+      "summary": "Seyahatiniz",
+      "privacy": "Yolcu bilgileri şifrelenir ve yalnızca rezervasyon sağlayıcısı üzerinden havayoluna gönderilir."
+    },
+    "errors": {
+      "title": "Hitap seçin.",
+      "givenName": "Adı girin.",
+      "familyName": "Soyadı girin.",
+      "latin": "Pasaporttaki gibi Latin harfleriyle yazın.",
+      "bornOn": "Geçerli bir tarih girin.",
+      "gender": "Cinsiyet seçin.",
+      "email": "Geçerli bir e-posta girin.",
+      "phone": "Telefonu ülke koduyla girin, örn. +994501234567.",
+      "consent": "Lütfen bilgileri onaylayın.",
+      "minor": "Burada yalnızca yetişkinler (18+) için rezervasyon yapılabilir.",
+      "expired": "Bu teklifin süresi doldu. Lütfen yeniden arayın.",
+      "priceChanged": "Fiyat {price} oldu. Lütfen kontrol edip yeniden onaylayın.",
+      "failed": "Rezervasyon yapılamadı. Hiçbir şey rezerve edilmedi, tekrar deneyin.",
+      "limit": "Çok fazla rezervasyon denemesi. Lütfen daha sonra deneyin.",
+      "search": "Havalimanlarını ve tarihleri kontrol edin.",
+      "unavailable": "Rezervasyon şu anda kullanılamıyor.",
+      "form": "İşaretli alanları kontrol edin."
+    },
+    "mine": {
+      "title": "Rezervasyonlarım",
+      "empty": "Henüz rezervasyon yok.",
+      "reference": "Rezervasyon kodu",
+      "passengers": "Yolcular",
+      "contact": "İletişim",
+      "paid": "Toplam",
+      "test": "Test",
+      "booked": "{date} tarihinde rezerve edildi",
+      "back": "Tüm rezervasyonlar"
+    },
+    "toast": {
+      "booked": "Rezervasyon onaylandı."
+    },
+    "cta": "Rezervasyon yap"
   }
 }

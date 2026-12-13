@@ -111,6 +111,7 @@ TravelApp **never checks VFS/TLS/BLS or consulate sites itself**. Two features h
 | `VisaAssistant` (`packages/core`)    | `ClaudeVisaAssistant` (Claude API, grounded), `MockVisaAssistant` (demo keyword match)                                                         | `ASSISTANT_PROVIDER=mock\|claude`      |
 | `HotelProvider` (`packages/core`)    | `MockHotelProvider` (default), `TravelpayoutsHotelProvider` (stub: endpoint to be confirmed with the partner account)                          | `HOTEL_PROVIDER=mock\|travelpayouts`   |
 | `PaymentProvider` (`packages/core`)  | `MockPaymentProvider` (test checkout page), `StripePaymentProvider` (Checkout + signed webhooks), `AznPaymentProvider` (stub)                  | `PAYMENT_PROVIDERS=mock,stripe,azn`    |
+| `BookingProvider` (`packages/core`)  | `MockBookingProvider` (deterministic test offers), `DuffelBookingProvider` (Flights API v2, test tokens only)                                  | `BOOKING_PROVIDER=mock\|duffel\|off`   |
 
 Visa data implementations pass the same contract test (`@travelapp/core/testing`). The Travelpayouts flight adapter is tested against mocked HTTP responses (token sent in a header, never in the URL). Travelpayouts prices are cached prices from recent user searches: indicative, not bookable quotes — the UI says so.
 
@@ -303,6 +304,15 @@ stateDiagram-v2
 - Lower limits apply to new items only: existing alerts and reminders above the free limit keep working.
 - Stripe setup: create a product with two recurring Prices, set `STRIPE_*`, add the webhook endpoint `https://<domain>/api/billing/webhook/stripe` with `customer.subscription.created`, `.updated` and `.deleted`, and set `PAYMENT_PROVIDERS=stripe`.
 
+## Flight booking (9)
+
+- `/[locale]/book`: search (airports, dates, 1–6 adults), offers cheapest first with times, stops, baggage and refund flag. Budget search results link here with the route and dates filled in.
+- `/[locale]/book/[offerId]`: passenger details (Latin names as in the passport, birth date, 18+ on the departure date), airline contact, consent. The offer is re-read before ordering; if the price changed, the new price is shown and must be confirmed again.
+- `/[locale]/bookings`: the user's bookings with the airline reference, itinerary and passengers.
+- Names, birth dates, contact details and the booking reference are encrypted (`Booking`); the itinerary has no personal data. Bookings are in the data export and deleted with the account.
+- **Test mode only.** A Duffel order is paid from the business's Duffel balance and there is no step yet that charges the traveller, so `DuffelBookingProvider` refuses `duffel_live_` tokens. Going live needs a decision: charge the traveller first (e.g. Duffel Payments or Stripe) and only then create the order.
+- Limits: 20 searches / 10 min, 5 booking attempts / h per user.
+
 ## eSIM offers
 
 Country pages show up to three data-only eSIM plans (`EsimProvider`: `MockEsimProvider` by default, `TravelpayoutsEsimProvider` stub). Plans that cover the trip are listed cheapest first; the best price per GB is highlighted. "View" goes through `/go` (kind `esim`), so the click is logged and the affiliate marker added. Results are cached for 6 h.
@@ -329,6 +339,7 @@ Fixed-window limits in `packages/core/src/cache/request-limit.ts`, counted in Re
 | Member reports                   | 10 / day per user                | form error                        |
 | Buddy chat messages              | 60 / 10 min per user             | form error                        |
 | Premium checkout                 | 10 / h per user                  | error on Premium page             |
+| Flight search, booking           | 20 / 10 min, 5 / h per user      | error message                     |
 
 The client IP is the first `X-Forwarded-For` address, so run behind a proxy that sets it. `RATE_LIMITS=off` disables all limits (load tests only).
 

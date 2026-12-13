@@ -17,7 +17,8 @@
     "compensation": "Compensation",
     "claims": "My claims",
     "buddy": "Travel buddy",
-    "premium": "Premium"
+    "premium": "Premium",
+    "bookings": "My bookings"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -1453,5 +1454,96 @@
       "cancel": "Cancel",
       "invalid": "This test checkout link isn’t valid."
     }
+  },
+  "book": {
+    "title": "Book a flight",
+    "lead": "Search flights and book directly on TravelApp.",
+    "testMode": "Test mode: bookings are made in the provider’s sandbox. No ticket is issued and no money is charged.",
+    "form": {
+      "origin": "From (airport code)",
+      "destination": "To (airport code)",
+      "depart": "Departure",
+      "return": "Return (optional)",
+      "adults": "Adults",
+      "search": "Search flights"
+    },
+    "results": {
+      "title": "Flights",
+      "empty": "No flights found for these dates. Try other dates or airports.",
+      "select": "Select",
+      "total": "Total for {count}",
+      "direct": "Direct",
+      "stops": {
+        "one": "{count} stop",
+        "other": "{count} stops"
+      },
+      "bag": "Checked bag included",
+      "noBag": "Hand luggage only",
+      "refundable": "Refundable",
+      "outbound": "Outbound",
+      "inbound": "Return",
+      "duration": "{h} h {m} min",
+      "expires": "Prices are held for a short time."
+    },
+    "checkout": {
+      "title": "Passenger details",
+      "passenger": "Passenger {n}",
+      "titleLabel": "Title",
+      "titles": {
+        "mr": "Mr",
+        "ms": "Ms",
+        "mrs": "Mrs"
+      },
+      "givenName": "First name (as in passport)",
+      "familyName": "Last name (as in passport)",
+      "bornOn": "Date of birth",
+      "gender": "Gender",
+      "genders": {
+        "m": "Male",
+        "f": "Female"
+      },
+      "contact": "Contact for the airline",
+      "email": "Email",
+      "phone": "Phone (with country code, e.g. +994…)",
+      "consent": "I checked the names and dates against the passports and I accept the fare rules.",
+      "confirm": "Confirm booking",
+      "latinHint": "Latin letters only, exactly as in the passport.",
+      "summary": "Your trip",
+      "privacy": "Passenger details are encrypted and only sent to the airline through the booking provider."
+    },
+    "errors": {
+      "title": "Choose a title.",
+      "givenName": "Enter the first name.",
+      "familyName": "Enter the last name.",
+      "latin": "Use Latin letters as in the passport.",
+      "bornOn": "Enter a valid date.",
+      "gender": "Choose a gender.",
+      "email": "Enter a valid email.",
+      "phone": "Enter the phone with country code, e.g. +994501234567.",
+      "consent": "Please confirm the details.",
+      "minor": "Only adults (18+) can be booked here.",
+      "expired": "This offer has expired. Please search again.",
+      "priceChanged": "The price changed to {price}. Please review and confirm again.",
+      "failed": "The booking didn’t go through. Nothing was booked; please try again.",
+      "limit": "Too many booking attempts. Please try again later.",
+      "search": "Check the airports and dates.",
+      "unavailable": "Booking is not available right now.",
+      "form": "Please check the highlighted fields."
+    },
+    "mine": {
+      "title": "My bookings",
+      "empty": "No bookings yet.",
+      "reference": "Booking reference",
+      "passengers": "Passengers",
+      "contact": "Contact",
+      "paid": "Total",
+      "test": "Test",
+      "booked": "Booked on {date}",
+      "back": "All bookings"
+    },
+    "toast": {
+      "booked": "Booking confirmed."
+    },
+    "cta": "Book"
   }
 }

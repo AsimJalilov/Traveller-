@@ -1,5 +1,13 @@
 import Link from 'next/link';
-import { BellRing, Crown, FileText, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
+import {
+  BellRing,
+  Crown,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Ticket,
+  UserRound,
+} from 'lucide-react';
 import type { Locale, Messages } from '@travelapp/i18n';
 import { isStaff, type AppUser } from '@/lib/auth/session';
 import { LocaleSwitcher } from './locale-switcher';
@@ -93,6 +101,12 @@ export function SiteHeader({
                   className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50"
                 >
                   <FileText className="size-4" aria-hidden /> {t.nav.claims}
+                </Link>
+                <Link
+                  href={`/${locale}/bookings`}
+                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50"
+                >
+                  <Ticket className="size-4" aria-hidden /> {t.nav.bookings}
                 </Link>
                 <Link
                   href={`/${locale}/premium`}
