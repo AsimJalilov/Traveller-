@@ -1631,7 +1631,10 @@
       "newPlan": "Share a plan",
       "requestSent": "Request sent. You’ll get a notification when there is an answer.",
       "datesHint": "YYYY-MM-DD",
-      "joined": "You’re in"
+      "joined": "You’re in",
+      "chats": "Chats",
+      "rateDone": "Your rating was saved.",
+      "profile": "View profile"
     },
     "claims": {
       "startOnWeb": "New claims are created and signed on the website. Here you can follow their status.",

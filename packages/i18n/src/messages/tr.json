@@ -1631,7 +1631,10 @@
       "newPlan": "Plan paylaş",
       "requestSent": "İstek gönderildi. Yanıt gelince bildirim alacaksınız.",
       "datesHint": "YYYY-AA-GG",
-      "joined": "Kabul edildiniz"
+      "joined": "Kabul edildiniz",
+      "chats": "Sohbetler",
+      "rateDone": "Puanınız kaydedildi.",
+      "profile": "Profili gör"
     },
     "claims": {
       "startOnWeb": "Yeni talepler web sitesinde oluşturulur ve imzalanır. Buradan durumlarını takip edebilirsiniz.",

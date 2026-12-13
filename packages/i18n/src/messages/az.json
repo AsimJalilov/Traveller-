@@ -1631,7 +1631,10 @@
       "newPlan": "Plan paylaş",
       "requestSent": "Sorğu göndərildi. Cavab gələndə bildiriş alacaqsınız.",
       "datesHint": "İİİİ-AA-GG",
-      "joined": "Qəbul olundunuz"
+      "joined": "Qəbul olundunuz",
+      "chats": "Çatlar",
+      "rateDone": "Qiymətiniz yadda saxlandı.",
+      "profile": "Profilə bax"
     },
     "claims": {
       "startOnWeb": "Yeni iddia saytda yaradılır və imzalanır. Burada iddialarınızın vəziyyətini izləyə bilərsiniz.",

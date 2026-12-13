@@ -312,6 +312,8 @@ export function appRouteForUrl(url: unknown): string | null {
   }
   if (section === 'buddy') {
     if (id === 'plans' && safe(parts[2])) return `/buddy/plans/${parts[2]}`;
+    if (id === 'chat' && safe(parts[2])) return `/buddy/chat/${parts[2]}`;
+    if (id === 'members' && safe(parts[2])) return `/buddy/members/${parts[2]}`;
     return '/buddy';
   }
   return null;
@@ -409,10 +411,15 @@ export interface ClaimDetail extends ClaimSummary {
 
 export type JoinStatus = 'pending' | 'accepted' | 'declined' | 'cancelled';
 export type PlanStatus = 'open' | 'full' | 'closed' | 'cancelled';
+export interface RatingSummary {
+  average: number;
+  count: number;
+}
 export interface Member {
   id: string;
   displayName: string | null;
   memberSince?: string;
+  rating?: RatingSummary | null;
 }
 export interface Contact {
   displayName: string | null;
@@ -447,6 +454,47 @@ export interface PlanDetail extends PlanCard {
     createdAt: string;
     requester: Member;
     contact: Contact | null;
+  }[];
+  /** Companions this viewer may rate now. */
+  rateable: { id: string; displayName: string | null }[];
+}
+
+export type ChatRisk = 'money' | 'documents' | 'offPlatform';
+export interface ChatSummary {
+  requestId: string;
+  planId: string;
+  destinationCode: string;
+  city: string | null;
+  other: { id: string; displayName: string | null };
+  lastAt: string;
+  unread: number;
+}
+export interface Conversation {
+  requestId: string;
+  access: 'open' | 'readOnly';
+  plan: {
+    id: string;
+    destinationCode: string;
+    city: string | null;
+    startDate: string;
+    endDate: string;
+  };
+  other: { id: string; displayName: string | null };
+  messages: { id: string; mine: boolean; body: string; createdAt: string; risks: ChatRisk[] }[];
+}
+export interface MemberProfile {
+  id: string;
+  displayName: string | null;
+  memberSince: string;
+  verified: boolean;
+  plans: number;
+  rating: RatingSummary | null;
+  reviews: {
+    stars: number;
+    comment: string | null;
+    createdAt: string;
+    raterName: string | null;
+    destinationCode: string;
   }[];
 }
 
@@ -536,6 +584,18 @@ export function createMoreApi(base: Api['raw']) {
     cancelRequest: (requestId: string) =>
       base<null>(`/buddy/requests/${id(requestId)}`, { method: 'DELETE', auth: true }),
     mine: () => base<MinePlans>('/buddy/mine', { auth: true }),
+    chats: () => base<{ items: ChatSummary[] }>('/buddy/chats', { auth: true }),
+    chat: (requestId: string) =>
+      base<Conversation>(`/buddy/chats/${id(requestId)}`, { auth: true }),
+    sendChat: (requestId: string, body: string) =>
+      base<{ ok: true }>(`/buddy/chats/${id(requestId)}`, json('POST', { body })),
+    member: (memberId: string) =>
+      base<MemberProfile>(`/buddy/members/${id(memberId)}`, { auth: true }),
+    rate: (planId: string, rateeId: string, stars: number, comment: string) =>
+      base<{ ok: true }>(
+        `/buddy/plans/${id(planId)}/ratings`,
+        json('POST', { rateeId, stars, comment }),
+      ),
   };
 }
 

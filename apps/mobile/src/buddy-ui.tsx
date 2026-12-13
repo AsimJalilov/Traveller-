@@ -62,3 +62,17 @@ export function ContactCard({ contact }: { contact: Contact }) {
     </Card>
   );
 }
+
+/** "4.5 · 3 ratings", or null when the member has none yet. */
+export function ratingLabel(
+  locale: Locale,
+  msg: Parameters<typeof plural>[1],
+  r: { average: number; count: number } | null | undefined,
+): string | null {
+  if (!r) return null;
+  const average = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(r.average);
+  return `★ ${plural(locale, msg, r.count, { average })}`;
+}

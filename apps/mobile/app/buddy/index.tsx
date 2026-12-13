@@ -1,10 +1,16 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import { errorMessageKey, type BuddyStatus, type MinePlans, type PlanCard } from '@/api-core';
+import {
+  errorMessageKey,
+  type BuddyStatus,
+  type ChatSummary,
+  type MinePlans,
+  type PlanCard,
+} from '@/api-core';
 import { PlanSummary, placeLabel } from '@/buddy-ui';
 import { useI18n } from '@/i18n';
-import { countryName, formatDate, plural } from '@/i18n-core';
+import { countryName, formatDate, formatDateTime, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { Button, Card, Chip, ErrorState, Loading, Notice, SignInPrompt, styles } from '@/ui';
@@ -19,7 +25,8 @@ export default function Buddy() {
   const [destinations, setDestinations] = useState<{ code: string; count: number }[]>([]);
   const [destination, setDestination] = useState<string | undefined>();
   const [mine, setMine] = useState<MinePlans | null>(null);
-  const [tab, setTab] = useState<'browse' | 'mine'>('browse');
+  const [chats, setChats] = useState<ChatSummary[] | null>(null);
+  const [tab, setTab] = useState<'browse' | 'mine' | 'chats'>('browse');
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -29,10 +36,12 @@ export default function Buddy() {
       const s = await session.more.buddyStatus();
       setStatus(s);
       if (!s.verified || s.suspended || !s.hasName) return;
-      const [list, m] = await Promise.all([
+      const [list, m, c] = await Promise.all([
         session.more.plans({ destination }),
         session.more.mine(),
+        session.more.chats(),
       ]);
+      setChats(c.items);
       setPlans(list.items);
       setDestinations(list.destinations);
       setMine(m);
@@ -89,13 +98,14 @@ export default function Buddy() {
       </ScrollView>
     );
   }
-  if (!plans || !mine) return <Loading />;
+  if (!plans || !mine || !chats) return <Loading />;
+  const unread = chats.reduce((n, c) => n + c.unread, 0);
 
   const openPlan = (id: string) => router.push({ pathname: '/buddy/plans/[id]', params: { id } });
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Chip
           label={t.mobile.buddy.browse}
           selected={tab === 'browse'}
@@ -106,9 +116,43 @@ export default function Buddy() {
           selected={tab === 'mine'}
           onPress={() => setTab('mine')}
         />
+        <Chip
+          label={unread ? `${t.mobile.buddy.chats} (${unread})` : t.mobile.buddy.chats}
+          selected={tab === 'chats'}
+          onPress={() => setTab('chats')}
+        />
       </View>
       <Button label={t.mobile.buddy.newPlan} onPress={() => router.push('/buddy/new')} />
-      {tab === 'browse' ? (
+      {tab === 'chats' ? (
+        <>
+          {chats.length === 0 ? <Text style={styles.muted}>{b.chat.noConversations}</Text> : null}
+          {chats.map((c) => (
+            <Pressable
+              key={c.requestId}
+              accessibilityRole="button"
+              onPress={() =>
+                router.push({ pathname: '/buddy/chat/[id]', params: { id: c.requestId } })
+              }
+            >
+              <Card style={{ gap: 4 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+                  <Text style={{ fontWeight: '600', color: colors.text, flexShrink: 1 }}>
+                    {c.other.displayName ?? '—'}
+                  </Text>
+                  {c.unread ? (
+                    <Text style={{ color: colors.brand, fontWeight: '700' }}>
+                      {plural(locale, b.chat.unread, c.unread)}
+                    </Text>
+                  ) : null}
+                </View>
+                <Text style={styles.muted}>
+                  {`${placeLabel(locale, c.destinationCode, c.city)} · ${formatDateTime(locale, c.lastAt)}`}
+                </Text>
+              </Card>
+            </Pressable>
+          ))}
+        </>
+      ) : tab === 'browse' ? (
         <>
           {destinations.length ? (
             <ScrollView

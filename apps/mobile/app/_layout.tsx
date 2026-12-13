@@ -43,6 +43,8 @@ function Screens() {
       <Stack.Screen name="buddy/index" options={{ title: t.mobile.menu.buddy }} />
       <Stack.Screen name="buddy/plans/[id]" options={{ title: t.mobile.menu.buddy }} />
       <Stack.Screen name="buddy/new" options={{ title: t.buddy.form.title }} />
+      <Stack.Screen name="buddy/chat/[id]" options={{ title: t.buddy.chat.title }} />
+      <Stack.Screen name="buddy/members/[id]" options={{ title: t.mobile.menu.buddy }} />
       <Stack.Screen
         name="sign-in"
         options={{ title: t.mobile.signIn.title, presentation: 'modal' }}

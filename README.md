@@ -361,7 +361,18 @@ Scan the QR code. In development the app calls `http://<your computer>:3000`; se
 | `POST /buddy/requests/{id}/decision`, `DELETE /buddy/requests/{id}`       | Bearer   | owner accepts/declines; requester withdraws                                                            |
 | `GET /buddy/mine`                                                         | Bearer   | own plans (with new-request counts) and sent requests                                                  |
 
-New claims are still started and signed on the website (the app links there); identity verification also happens on the website. Buddy chat and ratings come to the app in 10d.
+New claims are still started and signed on the website (the app links there); identity verification also happens on the website.
+
+**Buddy chat, profiles and ratings (10d):**
+
+| Endpoint                              | Auth   | Purpose                                                                                                                                                                                                                            |
+| ------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /buddy/chats`                    | Bearer | conversations with the other member, plan and unread count                                                                                                                                                                         |
+| `GET`/`POST /buddy/chats/{requestId}` | Bearer | read (marks it read) / send; only the two members of an accepted request; read-only after withdrawal, a block or suspension; each message has `risks` (money, documents, offPlatform) shown as safety tips; 60 messages per 10 min |
+| `GET /buddy/members/{id}`             | Bearer | public profile: name, since, verified, plans shared, rating, recent reviews; suspended or blocked members are 404                                                                                                                  |
+| `POST /buddy/plans/{id}/ratings`      | Bearer | 1–5 stars + optional comment, after the trip, within 60 days, once per companion                                                                                                                                                   |
+
+Plan detail also returns `rateable` and each member's rating. The app's chat refreshes every 8 seconds while open; message text is never put in notifications.
 
 Checked here with typecheck, lint, unit tests, a live test against the API and an Android bundle (`pnpm --filter @travelapp/mobile bundle:check`). Not yet run on a real device or simulator.
 

@@ -1,8 +1,9 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert as NativeAlert, ScrollView, Text, TextInput, View } from 'react-native';
 import { ApiError, errorMessageKey, type PlanDetail } from '@/api-core';
-import { ContactCard, PlanSummary } from '@/buddy-ui';
+import { ContactCard, PlanSummary, ratingLabel } from '@/buddy-ui';
+import { RatingForm } from '@/rating-form';
 import { useI18n } from '@/i18n';
 import { formatDate } from '@/i18n-core';
 import { useSession } from '@/session';
@@ -13,6 +14,7 @@ export default function PlanScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, locale } = useI18n();
   const session = useSession();
+  const router = useRouter();
   const d = t.buddy.detail;
   const errs = t.buddy.errors;
   const [plan, setPlan] = useState<PlanDetail | null>(null);
@@ -66,6 +68,11 @@ export default function PlanScreen() {
       { text: label, style: 'destructive', onPress: () => void act(run) },
     ]);
 
+  const openChat = (requestId: string) =>
+    router.push({ pathname: '/buddy/chat/[id]', params: { id: requestId } });
+  const openMember = (memberId: string) =>
+    router.push({ pathname: '/buddy/members/[id]', params: { id: memberId } });
+
   if (!session.me) return <SignInPrompt />;
   if (loadError) return <ErrorState message={loadError} onRetry={() => void load()} />;
   if (!plan) return <Loading />;
@@ -80,6 +87,20 @@ export default function PlanScreen() {
       <Card style={{ gap: 6 }}>
         <Text style={styles.label}>{`${d.owner} · ${d.status[plan.status]}`}</Text>
         <Text style={{ color: colors.text, lineHeight: 21 }}>{plan.description}</Text>
+        {ratingLabel(locale, t.buddy.rating.summary, plan.owner.rating) ? (
+          <Text style={{ color: colors.text, fontWeight: '600' }}>
+            {ratingLabel(locale, t.buddy.rating.summary, plan.owner.rating)}
+          </Text>
+        ) : null}
+        {!plan.isOwner ? (
+          <Text
+            accessibilityRole="link"
+            style={{ color: colors.brand, fontWeight: '600' }}
+            onPress={() => openMember(plan.owner.id)}
+          >
+            {t.mobile.buddy.profile}
+          </Text>
+        ) : null}
       </Card>
       {actionError ? <Notice text={actionError} tone="error" /> : null}
 
@@ -99,6 +120,9 @@ export default function PlanScreen() {
               : d.requestStatus[plan.myRequest.status]}
           </Text>
           <Text style={styles.muted}>{plan.myRequest.message}</Text>
+          {plan.myRequest.status === 'accepted' || plan.myRequest.status === 'cancelled' ? (
+            <Button label={t.buddy.chat.open} onPress={() => openChat(plan.myRequest?.id ?? '')} />
+          ) : null}
           {plan.myRequest.status === 'pending' || plan.myRequest.status === 'accepted' ? (
             <Button
               label={d.cancel}
@@ -164,9 +188,18 @@ export default function PlanScreen() {
           {plan.requests.length === 0 ? <Text style={styles.muted}>{d.noRequests}</Text> : null}
           {plan.requests.map((r) => (
             <Card key={r.id} style={{ gap: 8 }}>
-              <Text style={{ fontWeight: '600', color: colors.text }}>
+              <Text
+                accessibilityRole="link"
+                onPress={() => openMember(r.requester.id)}
+                style={{ fontWeight: '600', color: colors.brand }}
+              >
                 {`${r.requester.displayName ?? '—'} · ${formatDate(locale, r.createdAt)}`}
               </Text>
+              {ratingLabel(locale, t.buddy.rating.summary, r.requester.rating) ? (
+                <Text style={styles.muted}>
+                  {ratingLabel(locale, t.buddy.rating.summary, r.requester.rating)}
+                </Text>
+              ) : null}
               <Text style={{ color: colors.text }}>{r.message}</Text>
               <Text
                 style={{
@@ -196,6 +229,9 @@ export default function PlanScreen() {
                 </View>
               ) : null}
               {r.contact ? <ContactCard contact={r.contact} /> : null}
+              {r.status === 'accepted' || r.status === 'cancelled' ? (
+                <Button label={t.buddy.chat.open} kind="secondary" onPress={() => openChat(r.id)} />
+              ) : null}
             </Card>
           ))}
           {plan.status === 'open' || plan.status === 'full' ? (
@@ -210,6 +246,14 @@ export default function PlanScreen() {
           ) : null}
         </>
       ) : null}
+      {plan.rateable.map((m) => (
+        <RatingForm
+          key={m.id}
+          name={m.displayName ?? '—'}
+          onSubmit={(stars, comment) => session.more.rate(plan.id, m.id, stars, comment)}
+          onDone={() => void load()}
+        />
+      ))}
       <Text style={[styles.muted, { fontSize: 13 }]}>{t.buddy.plans.safety}</Text>
     </ScrollView>
   );

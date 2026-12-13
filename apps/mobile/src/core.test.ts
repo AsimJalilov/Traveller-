@@ -143,7 +143,9 @@ describe('10b endpoints', () => {
     expect(appRouteForUrl('https://travel.az/az/alerts/ck123')).toBe('/alerts/ck123');
     expect(appRouteForUrl('https://travel.az/ru/visa/germany')).toBe('/visa/germany');
     expect(appRouteForUrl('https://travel.az/en/reminders')).toBe('/reminders');
-    expect(appRouteForUrl('https://travel.az/az/buddy/chat/1')).toBe('/buddy');
+    expect(appRouteForUrl('https://travel.az/az/buddy/chat/1')).toBe('/buddy/chat/1');
+    expect(appRouteForUrl('https://travel.az/az/buddy/members/m1')).toBe('/buddy/members/m1');
+    expect(appRouteForUrl('https://travel.az/az/buddy/verify')).toBe('/buddy');
     expect(appRouteForUrl('https://travel.az/az/buddy/plans/p1')).toBe('/buddy/plans/p1');
     expect(appRouteForUrl('https://travel.az/az/compensation/claims/c1')).toBe('/claims/c1');
     expect(appRouteForUrl('https://travel.az/az/compensation')).toBeNull();
