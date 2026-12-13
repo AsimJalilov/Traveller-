@@ -2,7 +2,13 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { parseForm, reminderInputSchema, type FieldErrors } from '@travelapp/core';
-import { ReminderLimitError, checklistRepo, getPrisma, reminderRepo } from '@travelapp/db';
+import {
+  ReminderLimitError,
+  billingRepo,
+  checklistRepo,
+  getPrisma,
+  reminderRepo,
+} from '@travelapp/db';
 import { isLocale } from '@travelapp/i18n';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { reachableChannels } from '@/lib/notify';
@@ -47,7 +53,8 @@ export async function createReminderAction(
   if (!(await checklistRepo.getChecklist(db, passport, parsed.data.destinationCode)))
     return { errors: { destinationCode: 'destination' } };
   try {
-    await reminderRepo.createReminder(db, user.id, parsed.data);
+    const plan = await billingRepo.entitlements(db, user.id);
+    await reminderRepo.createReminder(db, user.id, parsed.data, new Date(), plan.maxReminders);
   } catch (error) {
     if (error instanceof ReminderLimitError) return { errors: { _form: 'limit' } };
     throw error;

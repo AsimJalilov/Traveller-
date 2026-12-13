@@ -3,7 +3,8 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
 import { isDeleteConfirmed, parseProfileInput, type ProfileFieldError } from '@travelapp/core';
-import { getPrisma } from '@travelapp/db';
+import { createPaymentProvider, type PaymentProviderName } from '@travelapp/core/billing';
+import { billingRepo, getPrisma } from '@travelapp/db';
 import { isLocale } from '@travelapp/i18n';
 import { getAuthMode, getSupabaseEnv } from '@/lib/auth/config';
 import { DEV_SESSION_COOKIE } from '@/lib/auth/dev-session';
@@ -41,12 +42,27 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
   return { status: 'saved' };
 }
 
-export async function deleteAccount(_prev: { error?: boolean } | null, form: FormData) {
+export async function deleteAccount(
+  _prev: { error?: boolean; billing?: boolean } | null,
+  form: FormData,
+) {
   if (!isDeleteConfirmed(form.get('confirm'))) return { error: true };
   const user = await getCurrentUser();
   const localeRaw = String(form.get('currentLocale') ?? '');
   const locale = isLocale(localeRaw) ? localeRaw : 'az';
   if (!user) redirect(`/${locale}`);
+
+  // 0) A renewing Premium subscription is stopped first, so a deleted account is never charged.
+  const sub = await billingRepo.renewingSubscription(getPrisma(), user.id);
+  if (sub) {
+    try {
+      await createPaymentProvider(sub.provider as PaymentProviderName).cancelNow(sub.externalId);
+      await billingRepo.markExpired(getPrisma(), user.id);
+    } catch (e) {
+      console.error('[deleteAccount] could not cancel subscription', (e as Error).message);
+      return { billing: true };
+    }
+  }
 
   // 1) Our data: cascades to passports, searches, alerts, snapshots, reminders, trips.
   await getPrisma().user.delete({ where: { id: user.id } });

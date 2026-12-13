@@ -25,3 +25,4 @@ export * as moderationRepo from './repositories/moderation';
 export { ModerationError } from './repositories/moderation';
 export * as chatRepo from './repositories/chat';
 export { ChatError } from './repositories/chat';
+export * as billingRepo from './repositories/billing';

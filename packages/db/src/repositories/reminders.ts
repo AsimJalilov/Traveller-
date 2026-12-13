@@ -14,8 +14,8 @@ import type { PrismaClient, SlotSource, SlotVote } from '../generated/prisma/cli
 type Db = PrismaClient;
 
 export class ReminderLimitError extends Error {
-  constructor() {
-    super(`At most ${MAX_REMINDERS} reminders`);
+  constructor(readonly limit = MAX_REMINDERS) {
+    super(`At most ${limit} reminders`);
   }
 }
 export class WatchLimitError extends Error {
@@ -45,10 +45,11 @@ export async function createReminder(
   userId: string,
   input: ReminderInput,
   now = new Date(),
+  limit = MAX_REMINDERS,
 ) {
   return db.$transaction(async (tx) => {
-    if ((await tx.reminder.count({ where: { userId } })) >= MAX_REMINDERS)
-      throw new ReminderLimitError();
+    if ((await tx.reminder.count({ where: { userId } })) >= limit)
+      throw new ReminderLimitError(limit);
     return tx.reminder.create({
       data: {
         userId,

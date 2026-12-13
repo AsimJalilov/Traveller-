@@ -1,6 +1,12 @@
 'use server';
 import { redirect } from 'next/navigation';
-import { AlertLimitError, alertRepo, getPrisma, notificationRepo } from '@travelapp/db';
+import {
+  AlertLimitError,
+  alertRepo,
+  billingRepo,
+  getPrisma,
+  notificationRepo,
+} from '@travelapp/db';
 import { isLocale } from '@travelapp/i18n';
 import { initialCheck, parseAlertForm, type AlertErrors } from '@/lib/alerts/alerts';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -32,7 +38,15 @@ export async function createAlertAction(
 
   let id: string;
   try {
-    id = (await alertRepo.createAlert(getPrisma(), user.id, { ...parsed.data, channels })).id;
+    const plan = await billingRepo.entitlements(getPrisma(), user.id);
+    id = (
+      await alertRepo.createAlert(
+        getPrisma(),
+        user.id,
+        { ...parsed.data, channels },
+        plan.maxActiveAlerts,
+      )
+    ).id;
   } catch (error) {
     if (error instanceof AlertLimitError) return { status: 'error', errors: {}, limit: true };
     throw error;
@@ -48,7 +62,8 @@ export async function toggleAlertAction(form: FormData) {
   const id = String(form.get('id') ?? '');
   const active = form.get('active') === '1';
   try {
-    await alertRepo.setAlertActive(getPrisma(), user.id, id, active);
+    const plan = await billingRepo.entitlements(getPrisma(), user.id);
+    await alertRepo.setAlertActive(getPrisma(), user.id, id, active, plan.maxActiveAlerts);
   } catch (error) {
     if (!(error instanceof AlertLimitError)) throw error;
     redirect(`/${locale}/alerts/${id}?toast=limit`);

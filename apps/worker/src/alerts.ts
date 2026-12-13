@@ -1,3 +1,4 @@
+import { PREMIUM } from '@travelapp/core/billing';
 import {
   DEFAULT_ALERT_CHECK_HOURS,
   checkAlert,
@@ -19,6 +20,7 @@ export interface AlertRunDeps {
   limiter?: RateLimiter;
   siteUrl: string;
   intervalHours?: number;
+  premiumIntervalHours?: number;
   now?: Date;
   log?: (line: string) => void;
 }
@@ -38,7 +40,10 @@ export async function runAlertChecks(deps: AlertRunDeps): Promise<AlertRunSummar
   const interval =
     deps.intervalHours ??
     parseHours(process.env.ALERT_CHECK_INTERVAL_HOURS, DEFAULT_ALERT_CHECK_HOURS);
-  const due = await alertRepo.dueAlerts(deps.db, interval, now);
+  const premiumInterval =
+    deps.premiumIntervalHours ??
+    parseHours(process.env.ALERT_CHECK_INTERVAL_HOURS_PREMIUM, PREMIUM.alertCheckHours);
+  const due = await alertRepo.dueAlerts(deps.db, interval, now, 200, premiumInterval);
   const store = new PrismaAlertStore(deps.db);
   const summary: AlertRunSummary = {
     due: due.length,

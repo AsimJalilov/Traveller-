@@ -110,6 +110,7 @@ TravelApp **never checks VFS/TLS/BLS or consulate sites itself**. Two features h
 | `AppointmentAvailabilityProvider`    | none (default: user reports only), `MockAppointmentAvailabilityProvider` — real sources only via an official API / written permission          | `APPOINTMENT_PROVIDER=none\|mock`      |
 | `VisaAssistant` (`packages/core`)    | `ClaudeVisaAssistant` (Claude API, grounded), `MockVisaAssistant` (demo keyword match)                                                         | `ASSISTANT_PROVIDER=mock\|claude`      |
 | `HotelProvider` (`packages/core`)    | `MockHotelProvider` (default), `TravelpayoutsHotelProvider` (stub: endpoint to be confirmed with the partner account)                          | `HOTEL_PROVIDER=mock\|travelpayouts`   |
+| `PaymentProvider` (`packages/core`)  | `MockPaymentProvider` (test checkout page), `StripePaymentProvider` (Checkout + signed webhooks), `AznPaymentProvider` (stub)                  | `PAYMENT_PROVIDERS=mock,stripe,azn`    |
 
 Visa data implementations pass the same contract test (`@travelapp/core/testing`). The Travelpayouts flight adapter is tested against mocked HTTP responses (token sent in a header, never in the URL). Travelpayouts prices are cached prices from recent user searches: indicative, not bookable quotes — the UI says so.
 
@@ -284,6 +285,24 @@ stateDiagram-v2
 - **Ratings**: from the day after the trip ends until 60 days later, the planner and each accepted member can rate each other once (1–5 stars, optional public comment up to 500 characters). Averages show on plan cards, on the plan page and on the member profile (`/[locale]/buddy/members/[id]`, hidden for suspended or blocked members).
 - "Mine" lists chats with unread counts. Your own messages and the ratings you gave and received (without who gave them) are in the data export.
 
+## Premium (8)
+
+`/[locale]/premium` compares the plans and starts checkout. Limits live in `packages/core/src/billing/plans.ts`:
+
+|                      | Free      | Premium    |
+| -------------------- | --------- | ---------- |
+| Active price alerts  | 5         | 30         |
+| Price checks         | every 6 h | every hour |
+| Visa reminders       | 3         | 20         |
+| AI questions per day | 10        | 100        |
+
+- Default prices: $4.99 / month or $39.99 / year (Stripe), 8.49 ₼ / 69.99 ₼ (local AZN, when connected). Change them with `PREMIUM_*`; they must match the Stripe Prices.
+- Checkout happens on the provider's page; we store only the subscription id, status and period end (`Subscription`), never card data. Webhook events are verified (Stripe signature, 5-minute tolerance) and applied once (`BillingEventLog`).
+- Cancelling stops renewal; Premium lasts until the paid period ends. A failed renewal keeps Premium for 3 days while the provider retries.
+- Account deletion first cancels a renewing subscription at the provider; if that fails the account is not deleted and the user is asked to retry.
+- Lower limits apply to new items only: existing alerts and reminders above the free limit keep working.
+- Stripe setup: create a product with two recurring Prices, set `STRIPE_*`, add the webhook endpoint `https://<domain>/api/billing/webhook/stripe` with `customer.subscription.created`, `.updated` and `.deleted`, and set `PAYMENT_PROVIDERS=stripe`.
+
 ## eSIM offers
 
 Country pages show up to three data-only eSIM plans (`EsimProvider`: `MockEsimProvider` by default, `TravelpayoutsEsimProvider` stub). Plans that cover the trip are listed cheapest first; the best price per GB is highlighted. "View" goes through `/go` (kind `esim`), so the click is logged and the affiliate marker added. Results are cached for 6 h.
@@ -309,6 +328,7 @@ Fixed-window limits in `packages/core/src/cache/request-limit.ts`, counted in Re
 | Trip plans, join requests        | 10 / day, 20 / h per user        | form error                        |
 | Member reports                   | 10 / day per user                | form error                        |
 | Buddy chat messages              | 60 / 10 min per user             | form error                        |
+| Premium checkout                 | 10 / h per user                  | error on Premium page             |
 
 The client IP is the first `X-Forwarded-For` address, so run behind a proxy that sets it. `RATE_LIMITS=off` disables all limits (load tests only).
 

@@ -108,6 +108,7 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
             {t.alerts.newTitle}
           </h2>
           <AlertForm
+            premiumLabel={t.premium.upgrade}
             t={t.alerts}
             locale={locale}
             values={values}

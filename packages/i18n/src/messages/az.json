@@ -16,7 +16,8 @@
     "reminders": "Xatırlatmalar",
     "compensation": "Kompensasiya",
     "claims": "İddialarım",
-    "buddy": "Səyahət yoldaşı"
+    "buddy": "Səyahət yoldaşı",
+    "premium": "Premium"
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -131,7 +132,8 @@
     "deleteError": "Təsdiq sözü düzgün deyil.",
     "exportTitle": "Məlumatlarınız",
     "exportText": "Bizdə sizin haqqınızda saxlanılan bütün məlumatları JSON faylı kimi yükləyin.",
-    "exportButton": "Məlumatlarımı yüklə"
+    "exportButton": "Məlumatlarımı yüklə",
+    "deleteBillingError": "Premium abunəliyinizi ödəniş provayderində dayandıra bilmədik, ona görə hesab silinmədi. Bir az sonra yenidən cəhd edin."
   },
   "admin": {
     "nav": {
@@ -596,7 +598,7 @@
       "nights_invalid": "1–30 gecə seçin",
       "price_invalid": "Qiyməti $10 ilə $20 000 arasında yazın",
       "channels_required": "Ən azı bir kanal seçin",
-      "limit_reached": "Ən çox 20 aktiv xəbərdarlıq ola bilər",
+      "limit_reached": "Planınızdakı aktiv xəbərdarlıq limitinə çatdınız. Premium ilə daha çox ola bilər.",
       "generic": "Formada səhv var, yoxlayın."
     },
     "list": {
@@ -766,7 +768,7 @@
       "timezone": "Saat qurşağını seçin.",
       "channels": "Ən azı bir qoşulmuş kanal seçin.",
       "destination": "Ölkə seçin.",
-      "limit": "Ən çox 10 xatırlatma qura bilərsiniz.",
+      "limit": "Planınızdakı xatırlatma limitinə çatdınız. Premium ilə daha çox ola bilər.",
       "form": "Xanaları yoxlayın.",
       "invalid": "Yanlış dəyər."
     },
@@ -858,7 +860,7 @@
     "errors": {
       "tooShort": "Sualı bir az ətraflı yazın.",
       "tooLong": "Sual ən çox 500 simvol ola bilər.",
-      "limit": "Bugünkü sual limitiniz bitdi. Sabah yenidən cəhd edin.",
+      "limit": "Bugünkü sual limitinə çatdınız. Sabah yenidən cəhd edin və ya daha çox sual üçün Premium alın.",
       "unavailable": "Köməkçi hazırda cavab verə bilmir. Bir az sonra yenidən cəhd edin.",
       "invalid": "Yanlış sorğu.",
       "signIn": "Sual vermək üçün daxil olun.",
@@ -1386,6 +1388,70 @@
       "reviews": "Rəylər",
       "noReviews": "Hələ rəy yoxdur.",
       "trip": "{destination} səfəri"
+    }
+  },
+  "premium": {
+    "title": "TravelApp Premium",
+    "lead": "Daha çox qiymət xəbərdarlığı, daha tez yoxlama, daha çox xatırlatma və AI sualı.",
+    "free": "Pulsuz",
+    "premium": "Premium",
+    "badge": "Premium",
+    "upgrade": "Premium al",
+    "features": {
+      "alerts": "Aktiv qiymət xəbərdarlığı",
+      "checks": "Qiymət yoxlanır",
+      "reminders": "Viza xatırlatmaları",
+      "assistant": "Gündəlik AI sualı"
+    },
+    "every": {
+      "one": "hər saat",
+      "other": "hər {count} saatdan bir"
+    },
+    "monthly": "Aylıq",
+    "yearly": "İllik",
+    "perMonth": "{price} / ay",
+    "perYear": "{price} / il",
+    "save": "{percent}% qənaət",
+    "payWith": "Ödəniş üsulu",
+    "providers": {
+      "mock": "Test ödənişi",
+      "stripe": "Kart (Stripe)",
+      "azn": "Yerli kart (AZN)"
+    },
+    "subscribe": "Ödənişə keç",
+    "signIn": "Premium üçün daxil olun",
+    "secure": "Ödəniş provayderin səhifəsində olur: kart məlumatlarınızı görmürük və saxlamırıq. İstənilən vaxt ləğv edə bilərsiniz; Premium ödənilmiş müddətin sonuna qədər qalır.",
+    "current": {
+      "title": "Planınız",
+      "free": "Pulsuz plandasınız.",
+      "active": "Premium aktivdir. {date} tarixində yenilənəcək.",
+      "canceled": "Premium {date} tarixində bitəcək və yenilənməyəcək.",
+      "past_due": "Son ödəniş alınmadı. Ödəniş yenidən cəhd olunarkən Premium {date} tarixinə qədər qalır.",
+      "expired": "Premium-unuz bitib.",
+      "provider": "Ödəniş: {provider}"
+    },
+    "cancel": "Yenilənməni ləğv et",
+    "resume": "Yenilənməni bərpa et",
+    "cancelConfirm": "Premium ödənilmiş müddətin sonuna qədər qalacaq. Yenilənmə ləğv edilsin?",
+    "toast": {
+      "success": "Təşəkkürlər! Premium aktivdir.",
+      "pending": "Ödəniş alındı. Premium bir dəqiqə ərzində aktiv olacaq — səhifəni yeniləyin.",
+      "canceled": "Yenilənmə ləğv edildi.",
+      "resumed": "Yenilənmə bərpa edildi.",
+      "checkoutCanceled": "Ödəniş ləğv edildi. Heç nə tutulmadı."
+    },
+    "errors": {
+      "unavailable": "Bu ödəniş üsulu hazırda əlçatan deyil.",
+      "failed": "Ödəniş provayderinə qoşula bilmədik. Yenidən cəhd edin.",
+      "already": "Sizdə artıq Premium var."
+    },
+    "test": {
+      "title": "Test ödənişi",
+      "lead": "Bu test ödənişidir: pul tutulmur. Yalnız real ödəniş qoşulmayana qədər mövcuddur.",
+      "plan": "Plan",
+      "pay": "Ödə (test)",
+      "cancel": "Ləğv et",
+      "invalid": "Bu test ödəniş linki etibarsızdır."
     }
   }
 }

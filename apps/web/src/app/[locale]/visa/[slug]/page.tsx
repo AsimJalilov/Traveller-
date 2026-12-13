@@ -25,7 +25,8 @@ import { VisaBadge } from '@/components/visa-badge';
 import { Checklist } from '@/components/visa/checklist';
 import { SlotsSection } from '@/components/visa/slots-section';
 import { VisaAssistantCard } from '@/components/visa/assistant';
-import { ASSISTANT_DAILY_LIMIT } from '@travelapp/core';
+import { FREE } from '@travelapp/core/billing';
+import { billingRepo, getPrisma } from '@travelapp/db';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { getChecklistView } from '@/lib/checklist';
 import { getCountryBySlug } from '@/lib/country';
@@ -74,6 +75,7 @@ export default async function VisaChecklistPage({
   const { locale: l, slug } = await params;
   const sp = await searchParams;
   const { locale, country, passport, user, checklist, rule } = await load(l, slug);
+  const plan = user ? await billingRepo.entitlements(getPrisma(), user.id) : FREE;
   const t = getMessages(locale);
   const v = t.visa;
   const name = regionName(locale, country.code);
@@ -165,7 +167,7 @@ export default async function VisaChecklistPage({
                   destination={country.code}
                   signedIn={!!user}
                   signInHref={`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/visa/${country.slug}#assistant`)}`}
-                  dailyLimit={ASSISTANT_DAILY_LIMIT}
+                  dailyLimit={plan.assistantPerDay}
                 />
               </div>
 

@@ -76,6 +76,7 @@ model User {
   blocksMade         MemberBlock[]         @relation("BlockBlocker")
   blockedBy          MemberBlock[]         @relation("BlockBlocked")
   buddySuspension    BuddySuspension?      @relation("SuspendedUser")
+  subscription       Subscription?
   chatMessages       ChatMessage[]
   chatReads          ChatRead[]
   ratingsGiven       MemberRating[]        @relation("RatingRater")
@@ -718,4 +719,41 @@ model MemberRating {
 
   @@unique([planId, raterId, rateeId])
   @@index([rateeId, createdAt])
+}
+
+enum SubscriptionStatus {
+  active
+  past_due
+  canceled
+  expired
+}
+
+enum BillingPeriod {
+  monthly
+  yearly
+}
+
+/// One Premium subscription per user. No card data: only the provider's ids, status and period.
+model Subscription {
+  userId            String             @id
+  provider          String
+  externalId        String             @unique
+  customerId        String?
+  period            BillingPeriod
+  status            SubscriptionStatus
+  currentPeriodEnd  DateTime
+  cancelAtPeriodEnd Boolean            @default(false)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Provider events already applied (webhooks are retried and may arrive twice).
+model BillingEventLog {
+  provider  String
+  eventId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@id([provider, eventId])
 }

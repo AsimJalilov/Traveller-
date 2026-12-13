@@ -33,9 +33,11 @@ export function AlertForm({
   today,
   reachable,
   profileHref,
+  premiumLabel,
 }: {
   t: Messages['alerts'];
   locale: Locale;
+  premiumLabel: string;
   values: AlertFormValues;
   destinations: DestinationOption[];
   today: string;
@@ -66,7 +68,10 @@ export function AlertForm({
           role="alert"
           className="col-span-full rounded-xl bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700"
         >
-          {t.errors.limit_reached}
+          {t.errors.limit_reached}{' '}
+          <a href={`/${locale}/premium`} className="font-semibold underline">
+            {premiumLabel}
+          </a>
         </p>
       )}
 

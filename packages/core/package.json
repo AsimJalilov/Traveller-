@@ -11,7 +11,8 @@
     "./assistant": "./src/assistant/claude.ts",
     "./crypto": "./src/crypto/field.ts",
     "./compensation": "./src/compensation/index.ts",
-    "./buddy": "./src/buddy/index.ts"
+    "./buddy": "./src/buddy/index.ts",
+    "./billing": "./src/billing/index.ts"
   },
   "scripts": {
     "lint": "eslint .",

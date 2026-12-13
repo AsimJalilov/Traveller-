@@ -110,3 +110,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Later 7b — trip plans (/[locale]/buddy): browse with filters, share a plan, join requests with accept/decline/withdraw/close, contacts only after acceptance, worker notifications both ways, export
 - [x] Later 7c — buddy safety: report (reasons, details, optional block), silent blocking both ways, auto-hide after 3 reporters, admin reports (dismiss / hide plan / suspend, unhide, lift), suspension, export
 - [x] Later 7d — buddy chat (encrypted, accepted members only, risk warnings, read-only after block, worker notices without text) and ratings (after the trip, 60-day window, member profiles), export
+- [x] Later 8 — Premium: PaymentProvider (mock test checkout, Stripe Checkout + signed webhooks, AZN stub), Subscription + idempotent events, plan limits (alerts, check interval, reminders, AI questions), cancel/resume, cancel before account deletion, export

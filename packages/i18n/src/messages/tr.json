@@ -16,7 +16,8 @@
     "reminders": "Hatırlatıcılar",
     "compensation": "Tazminat",
     "claims": "Taleplerim",
-    "buddy": "Seyahat arkadaşı"
+    "buddy": "Seyahat arkadaşı",
+    "premium": "Premium"
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -131,7 +132,8 @@
     "deleteError": "Onay kelimesi doğru değil.",
     "exportTitle": "Verileriniz",
     "exportText": "Hakkınızda sakladığımız tüm verileri JSON dosyası olarak indirin.",
-    "exportButton": "Verilerimi indir"
+    "exportButton": "Verilerimi indir",
+    "deleteBillingError": "Premium aboneliğinizi ödeme sağlayıcısında durduramadık, bu yüzden hesap silinmedi. Lütfen biraz sonra tekrar deneyin."
   },
   "admin": {
     "nav": {
@@ -596,7 +598,7 @@
       "nights_invalid": "1–30 gece seçin",
       "price_invalid": "$10 ile $20.000 arasında bir fiyat girin",
       "channels_required": "En az bir kanal seçin",
-      "limit_reached": "En fazla 20 aktif alarmınız olabilir",
+      "limit_reached": "Planınızdaki aktif uyarı sınırına ulaştınız. Premium ile daha fazlası mümkün.",
       "generic": "Lütfen formu kontrol edin."
     },
     "list": {
@@ -766,7 +768,7 @@
       "timezone": "Saat dilimi seçin.",
       "channels": "En az bir bağlı kanal seçin.",
       "destination": "Ülke seçin.",
-      "limit": "En fazla 10 hatırlatıcı.",
+      "limit": "Planınızdaki hatırlatıcı sınırına ulaştınız. Premium ile daha fazlası mümkün.",
       "form": "Lütfen alanları kontrol edin.",
       "invalid": "Geçersiz değer."
     },
@@ -858,7 +860,7 @@
     "errors": {
       "tooShort": "Soruyu biraz daha ayrıntılı yazın.",
       "tooLong": "Soru en fazla 500 karakter olabilir.",
-      "limit": "Bugünkü soru limitiniz doldu. Yarın tekrar deneyin.",
+      "limit": "Bugünkü soru sınırına ulaştınız. Yarın tekrar deneyin veya daha fazla soru için Premium alın.",
       "unavailable": "Asistan şu anda cevap veremiyor. Biraz sonra tekrar deneyin.",
       "invalid": "Geçersiz istek.",
       "signIn": "Soru sormak için giriş yapın.",
@@ -1386,6 +1388,70 @@
       "reviews": "Yorumlar",
       "noReviews": "Henüz yorum yok.",
       "trip": "{destination} seyahati"
+    }
+  },
+  "premium": {
+    "title": "TravelApp Premium",
+    "lead": "Daha fazla fiyat uyarısı, daha sık kontrol, daha fazla hatırlatıcı ve yapay zekâ sorusu.",
+    "free": "Ücretsiz",
+    "premium": "Premium",
+    "badge": "Premium",
+    "upgrade": "Premium al",
+    "features": {
+      "alerts": "Aktif fiyat uyarısı",
+      "checks": "Fiyat kontrolü",
+      "reminders": "Vize hatırlatıcıları",
+      "assistant": "Günlük yapay zekâ sorusu"
+    },
+    "every": {
+      "one": "her saat",
+      "other": "her {count} saatte bir"
+    },
+    "monthly": "Aylık",
+    "yearly": "Yıllık",
+    "perMonth": "{price} / ay",
+    "perYear": "{price} / yıl",
+    "save": "%{percent} tasarruf",
+    "payWith": "Ödeme yöntemi",
+    "providers": {
+      "mock": "Test ödemesi",
+      "stripe": "Kart (Stripe)",
+      "azn": "Yerel kart (AZN)"
+    },
+    "subscribe": "Ödemeye geç",
+    "signIn": "Premium için giriş yapın",
+    "secure": "Ödeme sağlayıcının sayfasında yapılır: kart bilgilerinizi görmeyiz ve saklamayız. İstediğiniz zaman iptal edebilirsiniz; Premium ödenen dönemin sonuna kadar sürer.",
+    "current": {
+      "title": "Planınız",
+      "free": "Ücretsiz plandasınız.",
+      "active": "Premium aktif. {date} tarihinde yenilenecek.",
+      "canceled": "Premium {date} tarihinde sona erecek ve yenilenmeyecek.",
+      "past_due": "Son ödeme alınamadı. Ödeme yeniden denenirken Premium {date} tarihine kadar sürer.",
+      "expired": "Premium’unuz sona erdi.",
+      "provider": "Ödeme: {provider}"
+    },
+    "cancel": "Yenilemeyi iptal et",
+    "resume": "Yenilemeyi sürdür",
+    "cancelConfirm": "Premium ödenen dönemin sonuna kadar kalacak. Yenileme iptal edilsin mi?",
+    "toast": {
+      "success": "Teşekkürler! Premium aktif.",
+      "pending": "Ödeme alındı. Premium bir dakika içinde aktif olacak — sayfayı yenileyin.",
+      "canceled": "Yenileme iptal edildi.",
+      "resumed": "Yenileme sürdürüldü.",
+      "checkoutCanceled": "Ödeme iptal edildi. Ücret alınmadı."
+    },
+    "errors": {
+      "unavailable": "Bu ödeme yöntemi şu anda kullanılamıyor.",
+      "failed": "Ödeme sağlayıcısına ulaşılamadı. Lütfen tekrar deneyin.",
+      "already": "Zaten Premium’unuz var."
+    },
+    "test": {
+      "title": "Test ödemesi",
+      "lead": "Bu bir test ödemesidir: ücret alınmaz. Yalnızca gerçek ödemeler bağlanana kadar vardır.",
+      "plan": "Plan",
+      "pay": "Öde (test)",
+      "cancel": "İptal",
+      "invalid": "Bu test ödeme bağlantısı geçersiz."
     }
   }
 }

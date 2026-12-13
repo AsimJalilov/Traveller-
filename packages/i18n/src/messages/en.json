@@ -16,7 +16,8 @@
     "reminders": "Reminders",
     "compensation": "Compensation",
     "claims": "My claims",
-    "buddy": "Travel buddy"
+    "buddy": "Travel buddy",
+    "premium": "Premium"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -131,7 +132,8 @@
     "deleteError": "The confirmation word is not correct.",
     "exportTitle": "Your data",
     "exportText": "Download everything we store about you as a JSON file.",
-    "exportButton": "Download my data"
+    "exportButton": "Download my data",
+    "deleteBillingError": "We couldn’t stop your Premium subscription with the payment provider, so the account was not deleted. Please try again in a moment."
   },
   "admin": {
     "nav": {
@@ -596,7 +598,7 @@
       "nights_invalid": "Choose 1–30 nights",
       "price_invalid": "Enter a price between $10 and $20,000",
       "channels_required": "Choose at least one channel",
-      "limit_reached": "You can have at most 20 active alerts",
+      "limit_reached": "You’ve reached your plan’s limit of active alerts. Premium allows more.",
       "generic": "Please check the form."
     },
     "list": {
@@ -766,7 +768,7 @@
       "timezone": "Pick a time zone.",
       "channels": "Pick at least one connected channel.",
       "destination": "Pick a country.",
-      "limit": "You can have at most 10 reminders.",
+      "limit": "You’ve reached your plan’s reminder limit. Premium allows more.",
       "form": "Please check the fields.",
       "invalid": "Invalid value."
     },
@@ -858,7 +860,7 @@
     "errors": {
       "tooShort": "Please write a bit more detail.",
       "tooLong": "A question can be at most 500 characters.",
-      "limit": "You've reached today's question limit. Please try again tomorrow.",
+      "limit": "You’ve reached today’s question limit. Try again tomorrow, or get Premium for more questions.",
       "unavailable": "The assistant can't answer right now. Please try again a bit later.",
       "invalid": "Invalid request.",
       "signIn": "Sign in to ask a question.",
@@ -1386,6 +1388,70 @@
       "reviews": "Reviews",
       "noReviews": "No reviews yet.",
       "trip": "Trip to {destination}"
+    }
+  },
+  "premium": {
+    "title": "TravelApp Premium",
+    "lead": "More price alerts, faster price checks, more reminders and more AI questions.",
+    "free": "Free",
+    "premium": "Premium",
+    "badge": "Premium",
+    "upgrade": "Get Premium",
+    "features": {
+      "alerts": "Active price alerts",
+      "checks": "Prices checked",
+      "reminders": "Visa reminders",
+      "assistant": "AI questions per day"
+    },
+    "every": {
+      "one": "every hour",
+      "other": "every {count} hours"
+    },
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "perMonth": "{price} / month",
+    "perYear": "{price} / year",
+    "save": "Save {percent}%",
+    "payWith": "Pay with",
+    "providers": {
+      "mock": "Test payment",
+      "stripe": "Card (Stripe)",
+      "azn": "Local card (AZN)"
+    },
+    "subscribe": "Continue to payment",
+    "signIn": "Sign in to get Premium",
+    "secure": "Payment happens on the provider’s page: we never see or store your card details. Cancel any time; Premium stays until the end of the paid period.",
+    "current": {
+      "title": "Your plan",
+      "free": "You’re on the free plan.",
+      "active": "Premium is active. It renews on {date}.",
+      "canceled": "Premium ends on {date} and won’t renew.",
+      "past_due": "Your last payment failed. Premium stays until {date} while the payment is retried.",
+      "expired": "Your Premium has ended.",
+      "provider": "Paid with: {provider}"
+    },
+    "cancel": "Cancel renewal",
+    "resume": "Resume renewal",
+    "cancelConfirm": "Premium stays until the end of the paid period. Cancel renewal?",
+    "toast": {
+      "success": "Thank you! Premium is active.",
+      "pending": "Payment received. Premium will be active within a minute — refresh this page.",
+      "canceled": "Renewal cancelled.",
+      "resumed": "Renewal resumed.",
+      "checkoutCanceled": "Payment cancelled. Nothing was charged."
+    },
+    "errors": {
+      "unavailable": "This payment method isn’t available right now.",
+      "failed": "We couldn’t reach the payment provider. Please try again.",
+      "already": "You already have Premium."
+    },
+    "test": {
+      "title": "Test payment",
+      "lead": "This is a test checkout: no money is charged. It exists only while real payments aren’t connected.",
+      "plan": "Plan",
+      "pay": "Pay (test)",
+      "cancel": "Cancel",
+      "invalid": "This test checkout link isn’t valid."
     }
   }
 }

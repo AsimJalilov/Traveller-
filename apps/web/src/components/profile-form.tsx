@@ -153,6 +153,11 @@ export function DeleteAccountForm({ t, locale }: { t: Messages['profile']; local
             {t.deleteError}
           </span>
         )}
+        {state?.billing && (
+          <span role="alert" className="mt-1.5 block text-xs text-rose-600">
+            {t.deleteBillingError}
+          </span>
+        )}
       </label>
       <button
         type="submit"

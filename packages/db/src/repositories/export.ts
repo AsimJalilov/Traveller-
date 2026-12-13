@@ -45,6 +45,7 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       },
       blocksMade: { select: { createdAt: true, blocked: { select: { displayName: true } } } },
       buddySuspension: { select: { createdAt: true } },
+      subscription: true,
       chatMessages: { select: { requestId: true, body: true, createdAt: true } },
       ratingsGiven: {
         select: {
@@ -105,6 +106,17 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       signatureName: fieldCipher().decryptNullable(c.signatureName),
       events: events.map(({ claimId: _c, ...e }) => e),
     })),
+    // Premium: no card data is ever stored, only the provider's subscription state.
+    premium: user.subscription
+      ? {
+          provider: user.subscription.provider,
+          period: user.subscription.period,
+          status: user.subscription.status,
+          currentPeriodEnd: user.subscription.currentPeriodEnd,
+          cancelAtPeriodEnd: user.subscription.cancelAtPeriodEnd,
+          since: user.subscription.createdAt,
+        }
+      : null,
     travelBuddy: {
       verifiedPhone: user.verifiedPhone
         ? {

@@ -1,4 +1,5 @@
 import { decryptChatId, decryptPushTargets } from '../crypto';
+import { premiumUserWhere } from './billing';
 import {
   MAX_ACTIVE_ALERTS,
   type AlertInput,
@@ -12,8 +13,8 @@ import type { PriceAlert, PrismaClient, PushSubscription, User } from '../genera
 type Db = PrismaClient;
 
 export class AlertLimitError extends Error {
-  constructor() {
-    super(`At most ${MAX_ACTIVE_ALERTS} active alerts`);
+  constructor(readonly limit = MAX_ACTIVE_ALERTS) {
+    super(`At most ${limit} active alerts`);
     this.name = 'AlertLimitError';
   }
 }
@@ -21,10 +22,15 @@ export class AlertLimitError extends Error {
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
-export async function createAlert(db: Db, userId: string, input: AlertInput) {
+export async function createAlert(
+  db: Db,
+  userId: string,
+  input: AlertInput,
+  limit = MAX_ACTIVE_ALERTS,
+) {
   return db.$transaction(async (tx) => {
     const active = await tx.priceAlert.count({ where: { userId, active: true } });
-    if (active >= MAX_ACTIVE_ALERTS) throw new AlertLimitError();
+    if (active >= limit) throw new AlertLimitError(limit);
     return tx.priceAlert.create({
       data: {
         userId,
@@ -60,10 +66,16 @@ export function getAlert(db: Db, userId: string, id: string, historyLimit = 120)
     .then((a) => (a ? { ...a, snapshots: a.snapshots.reverse() } : null));
 }
 
-export async function setAlertActive(db: Db, userId: string, id: string, active: boolean) {
+export async function setAlertActive(
+  db: Db,
+  userId: string,
+  id: string,
+  active: boolean,
+  limit = MAX_ACTIVE_ALERTS,
+) {
   if (active) {
     const count = await db.priceAlert.count({ where: { userId, active: true, NOT: { id } } });
-    if (count >= MAX_ACTIVE_ALERTS) throw new AlertLimitError();
+    if (count >= limit) throw new AlertLimitError(limit);
   }
   const r = await db.priceAlert.updateMany({ where: { id, userId }, data: { active } });
   return r.count === 1;
@@ -75,11 +87,30 @@ export async function deleteAlert(db: Db, userId: string, id: string) {
 }
 
 /** Active alerts not checked within the interval, oldest check first. */
-export function dueAlerts(db: Db, intervalHours: number, now = new Date(), limit = 200) {
+/**
+ * Active alerts due for a check: every `intervalHours`, or every `premiumHours` for users whose
+ * Premium is in force.
+ */
+export function dueAlerts(
+  db: Db,
+  intervalHours: number,
+  now = new Date(),
+  limit = 200,
+  premiumHours = intervalHours,
+) {
   // 10% slack so a job that runs slightly early does not skip alerts.
-  const cutoff = new Date(now.getTime() - intervalHours * 3_600_000 * 0.9);
+  const cut = (h: number) => new Date(now.getTime() - h * 3_600_000 * 0.9);
   return db.priceAlert.findMany({
-    where: { active: true, OR: [{ lastCheckedAt: null }, { lastCheckedAt: { lt: cutoff } }] },
+    where: {
+      active: true,
+      OR: [
+        { lastCheckedAt: null },
+        { lastCheckedAt: { lt: cut(intervalHours) } },
+        ...(premiumHours < intervalHours
+          ? [{ lastCheckedAt: { lt: cut(premiumHours) }, user: premiumUserWhere(now) }]
+          : []),
+      ],
+    },
     orderBy: [{ lastCheckedAt: { sort: 'asc', nulls: 'first' } }],
     take: limit,
     include: { user: { include: { pushSubscriptions: true } } },

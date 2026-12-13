@@ -2,14 +2,13 @@
 import { REQUEST_LIMITS } from '@travelapp/core';
 import { withinLimit } from '@/lib/rate-limit';
 import {
-  ASSISTANT_DAILY_LIMIT,
   AssistantUnavailableError,
   assistantQuestionSchema,
   createVisaAssistant,
   type AssistantContext,
   type VisaAssistant,
 } from '@travelapp/core/assistant';
-import { assistantRepo, getPrisma } from '@travelapp/db';
+import { assistantRepo, billingRepo, getPrisma } from '@travelapp/db';
 import { isLocale, regionName, type Locale } from '@travelapp/i18n';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { getChecklistView } from '@/lib/checklist';
@@ -56,7 +55,8 @@ export async function askAssistant(_prev: AssistantState, form: FormData): Promi
     return { error: 'tooFast', question };
 
   const db = getPrisma();
-  if ((await assistantRepo.questionsLastDay(db, user.id)) >= ASSISTANT_DAILY_LIMIT)
+  const plan = await billingRepo.entitlements(db, user.id);
+  if ((await assistantRepo.questionsLastDay(db, user.id)) >= plan.assistantPerDay)
     return { error: 'limit', question };
 
   const passport = await getViewerPassport();
