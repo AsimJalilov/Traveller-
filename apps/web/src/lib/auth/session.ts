@@ -27,13 +27,19 @@ export const getIdentity = cache(async (): Promise<Identity | null> => {
   return { authId: data.user.id, email: data.user.email ?? null, phone: data.user.phone || null };
 });
 
-const userInclude = { passports: { where: { isPrimary: true }, take: 1 } } as const;
+export const userInclude = { passports: { where: { isPrimary: true }, take: 1 } } as const;
 
 export type AppUser = Prisma.UserGetPayload<{ include: typeof userInclude }>;
 
 /** The signed-in user's app record, created on first visit. Emails in ADMIN_EMAILS are promoted to ADMIN. */
 export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
-  const user = await loadOrCreateUser();
+  const identity = await getIdentity();
+  return identity ? userForIdentity(identity) : null;
+});
+
+/** App record for a verified identity (cookie session or mobile bearer token). */
+export async function userForIdentity(identity: Identity): Promise<AppUser | null> {
+  const user = await loadOrCreateUser(identity);
   if (user && user.role === 'USER' && isAdminEmail(user.email)) {
     return getPrisma().user.update({
       where: { id: user.id },
@@ -42,7 +48,7 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
     });
   }
   return user;
-});
+}
 
 export function isStaff(user: Pick<AppUser, 'role'> | null): boolean {
   return user?.role === 'ADMIN' || user?.role === 'EDITOR';
@@ -55,9 +61,7 @@ export async function requireStaff(): Promise<AppUser> {
   return user;
 }
 
-async function loadOrCreateUser(): Promise<AppUser | null> {
-  const identity = await getIdentity();
-  if (!identity) return null;
+async function loadOrCreateUser(identity: Identity): Promise<AppUser | null> {
   const prisma = getPrisma();
 
   const existing = await prisma.user.findUnique({

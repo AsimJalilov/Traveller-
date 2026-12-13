@@ -1545,5 +1545,44 @@
       "booked": "Rezervasyon onaylandı."
     },
     "cta": "Rezervasyon yap"
+  },
+  "mobile": {
+    "tabs": {
+      "explore": "Keşfet",
+      "profile": "Profil"
+    },
+    "common": {
+      "loading": "Yükleniyor…",
+      "retry": "Tekrar dene",
+      "networkError": "Sunucuya bağlanılamadı. İnternetinizi kontrol edip tekrar deneyin.",
+      "rateLimited": "Çok fazla istek. Lütfen biraz sonra tekrar deneyin."
+    },
+    "explore": {
+      "title": "Pasaportunuzla nereye gidebilirsiniz",
+      "passport": "{flag} {country} pasaportu",
+      "count": {
+        "one": "{count} ülke",
+        "other": "{count} ülke"
+      }
+    },
+    "signIn": {
+      "title": "Giriş yap",
+      "subtitle": "Şifre gerekmez: e-postanıza 6 haneli bir kod göndeririz.",
+      "sendCode": "Kod gönder",
+      "codeSent": "{email} adresine kod gönderdik.",
+      "codeLabel": "E-postadaki kod",
+      "verify": "Doğrula",
+      "invalidCode": "Kod yanlış veya süresi dolmuş.",
+      "devNotice": "Yerel test modu: kod gönderilmez, hemen giriş yaparsınız.",
+      "devSignIn": "Giriş yap (test)",
+      "notConfigured": "Giriş henüz ayarlanmadı."
+    },
+    "profile": {
+      "signInPrompt": "Pasaportunuzu kaydetmek için giriş yapın.",
+      "signIn": "Giriş yap",
+      "signOut": "Çıkış",
+      "premium": "Premium aktif",
+      "invalid": "Bazı alanlar hatalı, lütfen kontrol edin."
+    }
   }
 }

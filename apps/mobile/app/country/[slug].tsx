@@ -1,0 +1,125 @@
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Linking, ScrollView, Text, View } from 'react-native';
+import { errorMessageKey, type CountryDetail } from '@/api-core';
+import { useI18n } from '@/i18n';
+import { countryName, format, formatDate, plural } from '@/i18n-core';
+import { useSession } from '@/session';
+import { colors } from '@/theme';
+import { Button, Card, ErrorState, Loading, Notice, VisaBadge, styles } from '@/ui';
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={{ flexBasis: '47%', flexGrow: 1, gap: 2 }}>
+      <Text style={{ color: colors.muted, fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{value}</Text>
+    </View>
+  );
+}
+
+export default function CountryScreen() {
+  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const { t, locale } = useI18n();
+  const session = useSession();
+  const [data, setData] = useState<CountryDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setError(null);
+    try {
+      setData(await session.api.country(slug, session.passport, locale));
+    } catch (e) {
+      setError(t.mobile.common[errorMessageKey(e) ?? 'networkError']);
+    }
+  }, [session.api, session.passport, slug, locale, t]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (error) return <ErrorState message={error} onRetry={() => void load()} />;
+  if (!data) return <Loading />;
+
+  const passportName = countryName(locale, data.passport);
+  const rule = data.rule;
+  const guide = data.guide;
+  const tc = t.country;
+
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
+      <Stack.Screen options={{ title: data.name }} />
+      <Text style={styles.h1} accessibilityRole="header">
+        {`${data.flag} ${data.name}`}
+      </Text>
+
+      <Card style={{ gap: 12 }}>
+        <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
+          {format(tc.visaTitle, { passport: passportName })}
+        </Text>
+        {rule ? (
+          <>
+            {rule.stale ? <Notice text={tc.staleWarning} /> : null}
+            <VisaBadge type={rule.type} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+              <Fact
+                label={tc.maxStay}
+                value={
+                  rule.maxStayDays
+                    ? plural(locale, t.destinations.maxStay, rule.maxStayDays)
+                    : tc.unknown
+                }
+              />
+              <Fact label={tc.yourPassport} value={passportName} />
+            </View>
+            {rule.notes ? <Text style={styles.muted}>{rule.notes}</Text> : null}
+            {rule.evisaUrl ? (
+              <Button
+                label={tc.evisaButton}
+                onPress={() => void Linking.openURL(rule.evisaUrl ?? '')}
+              />
+            ) : null}
+            <Button
+              label={tc.sourceButton}
+              kind="secondary"
+              onPress={() => void Linking.openURL(rule.sourceUrl)}
+            />
+            <Text style={{ color: colors.muted, fontSize: 13 }}>
+              {format(tc.lastVerified, { date: formatDate(locale, rule.lastVerifiedAt) })}
+            </Text>
+          </>
+        ) : (
+          <Notice text={format(tc.noRule, { passport: passportName })} />
+        )}
+      </Card>
+
+      <Card style={{ gap: 12 }}>
+        <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>{tc.guideTitle}</Text>
+        {guide ? (
+          <>
+            {guide.stale ? <Notice text={tc.staleWarning} /> : null}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+              <Fact
+                label={tc.dailyBudget}
+                value={format(tc.perDay, { amount: `$${guide.avgDailyBudget}` })}
+              />
+              <Fact label={tc.currency} value={guide.currency} />
+              <Fact label={tc.safety} value={format(tc.safetyValue, { value: guide.safety })} />
+              <Fact label={tc.plug} value={guide.plugType} />
+              <Fact label={tc.language} value={guide.language} />
+            </View>
+            {guide.tips.length ? (
+              <View style={{ gap: 6 }}>
+                <Text style={styles.label}>{tc.tips}</Text>
+                {guide.tips.map((tip) => (
+                  <Text key={tip} style={styles.muted}>{`• ${tip}`}</Text>
+                ))}
+              </View>
+            ) : null}
+          </>
+        ) : (
+          <Text style={styles.muted}>{tc.noGuide}</Text>
+        )}
+      </Card>
+    </ScrollView>
+  );
+}

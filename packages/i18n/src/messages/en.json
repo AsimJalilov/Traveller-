@@ -1545,5 +1545,44 @@
       "booked": "Booking confirmed."
     },
     "cta": "Book"
+  },
+  "mobile": {
+    "tabs": {
+      "explore": "Explore",
+      "profile": "Profile"
+    },
+    "common": {
+      "loading": "Loading…",
+      "retry": "Try again",
+      "networkError": "Could not reach the server. Check your connection and try again.",
+      "rateLimited": "Too many requests. Please try again in a moment."
+    },
+    "explore": {
+      "title": "Where your passport can take you",
+      "passport": "{flag} {country} passport",
+      "count": {
+        "one": "{count} country",
+        "other": "{count} countries"
+      }
+    },
+    "signIn": {
+      "title": "Sign in",
+      "subtitle": "No password needed: we email you a 6-digit code.",
+      "sendCode": "Send code",
+      "codeSent": "We sent a code to {email}.",
+      "codeLabel": "Code from the email",
+      "verify": "Verify",
+      "invalidCode": "The code is wrong or has expired.",
+      "devNotice": "Local test mode: no code is sent, you are signed in immediately.",
+      "devSignIn": "Sign in (test)",
+      "notConfigured": "Sign-in is not set up yet."
+    },
+    "profile": {
+      "signInPrompt": "Sign in to save your passport.",
+      "signIn": "Sign in",
+      "signOut": "Sign out",
+      "premium": "Premium is active",
+      "invalid": "Some fields are invalid, please check."
+    }
   }
 }

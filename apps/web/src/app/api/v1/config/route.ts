@@ -1,0 +1,16 @@
+import { SUPPORTED_PASSPORTS } from '@travelapp/core';
+import { LOCALES } from '@travelapp/i18n';
+import { apiJson } from '@/lib/api';
+import { getAuthMode, getSupabaseEnv } from '@/lib/auth/config';
+
+/** Public settings the app needs before sign-in. The Supabase key here is the public one. */
+export async function GET() {
+  const mode = getAuthMode();
+  const sb = getSupabaseEnv();
+  return apiJson({
+    apiVersion: 1,
+    auth: mode === 'supabase' && sb ? { mode, url: sb.url, publishableKey: sb.key } : { mode },
+    locales: LOCALES,
+    passports: SUPPORTED_PASSPORTS,
+  });
+}

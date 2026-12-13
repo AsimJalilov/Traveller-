@@ -1,0 +1,53 @@
+import { NextResponse } from 'next/server';
+import { parseProfileInput } from '@travelapp/core';
+import { billingRepo, getPrisma } from '@travelapp/db';
+import { apiError, apiJson, apiUser } from '@/lib/api';
+import { userInclude, type AppUser } from '@/lib/auth/session';
+
+async function view(user: AppUser) {
+  const plan = await billingRepo.entitlements(getPrisma(), user.id);
+  return {
+    id: user.id,
+    email: user.email,
+    displayName: user.displayName,
+    passportCountryCode: user.passports[0]?.countryCode ?? 'AZ',
+    homeAirport: user.homeAirport,
+    locale: user.locale,
+    premium: plan.premium,
+  };
+}
+
+export async function GET(req: Request) {
+  const user = await apiUser(req);
+  if (user instanceof NextResponse) return user;
+  return apiJson(await view(user));
+}
+
+/** Same rules as the web profile form. */
+export async function PATCH(req: Request) {
+  const user = await apiUser(req);
+  if (user instanceof NextResponse) return user;
+  const raw = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!raw || typeof raw !== 'object') return apiError('invalid_body', 400);
+  const parsed = parseProfileInput({
+    passportCountryCode: raw.passportCountryCode ?? user.passports[0]?.countryCode ?? 'AZ',
+    homeAirport: raw.homeAirport ?? user.homeAirport ?? '',
+    locale: raw.locale ?? user.locale ?? 'az',
+    displayName: raw.displayName ?? user.displayName ?? '',
+  });
+  if (!parsed.ok) return apiJson({ error: 'invalid', fields: parsed.fields }, { status: 400 });
+  const { passportCountryCode, homeAirport, locale, displayName } = parsed.data;
+  const prisma = getPrisma();
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: user.id }, data: { homeAirport, locale, displayName } }),
+    prisma.passport.deleteMany({ where: { userId: user.id } }),
+    prisma.passport.create({
+      data: { userId: user.id, countryCode: passportCountryCode, isPrimary: true },
+    }),
+  ]);
+  const fresh = await prisma.user.findUniqueOrThrow({
+    where: { id: user.id },
+    include: userInclude,
+  });
+  return apiJson(await view(fresh));
+}

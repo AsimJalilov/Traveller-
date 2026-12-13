@@ -27,6 +27,8 @@ export const REQUEST_LIMITS = {
   checkout: { name: 'checkout', max: 10, windowSeconds: 3600 },
   bookingSearch: { name: 'booking-search', max: 20, windowSeconds: 600 },
   bookingCreate: { name: 'booking-create', max: 5, windowSeconds: 3600 },
+  api: { name: 'api', max: 120, windowSeconds: 60 },
+  apiDevLogin: { name: 'api-dev-login', max: 10, windowSeconds: 600 },
 } as const satisfies Record<string, LimitRule>;
 
 export interface CounterStore {

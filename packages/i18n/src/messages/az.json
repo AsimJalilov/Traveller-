@@ -1545,5 +1545,44 @@
       "booked": "Bron təsdiqləndi."
     },
     "cta": "Bron et"
+  },
+  "mobile": {
+    "tabs": {
+      "explore": "Kəşf et",
+      "profile": "Profil"
+    },
+    "common": {
+      "loading": "Yüklənir…",
+      "retry": "Yenidən cəhd et",
+      "networkError": "Serverə qoşulmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.",
+      "rateLimited": "Çox sorğu göndərildi. Bir az sonra yenidən cəhd edin."
+    },
+    "explore": {
+      "title": "Pasportunuzla hara gedə bilərsiniz",
+      "passport": "{flag} {country} pasportu",
+      "count": {
+        "one": "{count} ölkə",
+        "other": "{count} ölkə"
+      }
+    },
+    "signIn": {
+      "title": "Daxil olun",
+      "subtitle": "Parol lazım deyil: e-poçtunuza 6 rəqəmli kod göndəririk.",
+      "sendCode": "Kod göndər",
+      "codeSent": "{email} ünvanına kod göndərdik.",
+      "codeLabel": "E-poçtdakı kod",
+      "verify": "Təsdiqlə",
+      "invalidCode": "Kod səhvdir və ya vaxtı keçib.",
+      "devNotice": "Lokal test rejimi: kod göndərilmir, dərhal daxil olursunuz.",
+      "devSignIn": "Daxil ol (test)",
+      "notConfigured": "Giriş hələ quraşdırılmayıb."
+    },
+    "profile": {
+      "signInPrompt": "Pasportunuzu yadda saxlamaq üçün daxil olun.",
+      "signIn": "Daxil ol",
+      "signOut": "Çıxış",
+      "premium": "Premium aktivdir",
+      "invalid": "Bəzi sahələr səhvdir, yoxlayın."
+    }
   }
 }

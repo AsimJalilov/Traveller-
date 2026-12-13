@@ -1,0 +1,157 @@
+import type { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import type { VisaType } from './api-core';
+import { useI18n } from './i18n';
+import { colors, radius, visaColors } from './theme';
+
+export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  return <View style={[styles.card, style]}>{children}</View>;
+}
+
+export function VisaBadge({ type }: { type: VisaType }) {
+  const { t } = useI18n();
+  const c = visaColors[type];
+  return (
+    <View style={[styles.badge, { backgroundColor: c.bg }]}>
+      <Text style={[styles.badgeText, { color: c.text }]}>{t.visaType[type]}</Text>
+    </View>
+  );
+}
+
+export function Button({
+  label,
+  onPress,
+  kind = 'primary',
+  disabled,
+  busy,
+}: {
+  label: string;
+  onPress: () => void;
+  kind?: 'primary' | 'secondary';
+  disabled?: boolean;
+  busy?: boolean;
+}) {
+  const primary = kind === 'primary';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: disabled || busy, busy }}
+      disabled={disabled || busy}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        primary ? styles.buttonPrimary : styles.buttonSecondary,
+        (pressed || disabled) && { opacity: 0.7 },
+      ]}
+    >
+      {busy ? (
+        <ActivityIndicator color={primary ? '#fff' : colors.brand} />
+      ) : (
+        <Text style={[styles.buttonText, { color: primary ? '#fff' : colors.brand }]}>{label}</Text>
+      )}
+    </Pressable>
+  );
+}
+
+export function Chip({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[styles.chip, selected && styles.chipSelected]}
+      hitSlop={6}
+    >
+      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Notice({ text, tone = 'warn' }: { text: string; tone?: 'warn' | 'error' }) {
+  return (
+    <View
+      accessibilityRole="alert"
+      style={[styles.notice, tone === 'error' && { backgroundColor: '#fdecec' }]}
+    >
+      <Text style={{ color: tone === 'error' ? colors.danger : colors.warnText, lineHeight: 20 }}>
+        {text}
+      </Text>
+    </View>
+  );
+}
+
+export function Loading() {
+  const { t } = useI18n();
+  return (
+    <View style={styles.center} accessibilityLabel={t.mobile.common.loading}>
+      <ActivityIndicator size="large" color={colors.brand} />
+    </View>
+  );
+}
+
+export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const { t } = useI18n();
+  return (
+    <View style={[styles.center, { padding: 24, gap: 16 }]}>
+      <Text style={{ color: colors.muted, textAlign: 'center', lineHeight: 22 }}>{message}</Text>
+      <Button label={t.mobile.common.retry} onPress={onRetry} kind="secondary" />
+    </View>
+  );
+}
+
+export const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: radius,
+    padding: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
+  badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  badgeText: { fontSize: 13, fontWeight: '600' },
+  button: {
+    minHeight: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+  },
+  buttonPrimary: { backgroundColor: colors.brand },
+  buttonSecondary: { backgroundColor: colors.brandSoft },
+  buttonText: { fontSize: 16, fontWeight: '600' },
+  chip: {
+    minHeight: 40,
+    justifyContent: 'center',
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  chipSelected: { backgroundColor: colors.brand, borderColor: colors.brand },
+  chipText: { color: colors.text, fontWeight: '500' },
+  chipTextSelected: { color: '#fff' },
+  notice: { backgroundColor: colors.warnBg, borderRadius: 12, padding: 12 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  input: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    fontSize: 16,
+    color: colors.text,
+    backgroundColor: colors.card,
+  },
+  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: 6 },
+  h1: { fontSize: 24, fontWeight: '700', color: colors.text },
+  muted: { color: colors.muted, lineHeight: 20 },
+});

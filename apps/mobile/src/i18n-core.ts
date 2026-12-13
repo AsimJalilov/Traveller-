@@ -1,0 +1,71 @@
+import az from '@travelapp/i18n/messages/az';
+import en from '@travelapp/i18n/messages/en';
+import ru from '@travelapp/i18n/messages/ru';
+import tr from '@travelapp/i18n/messages/tr';
+
+export const LOCALES = ['az', 'en', 'ru', 'tr'] as const;
+export type Locale = (typeof LOCALES)[number];
+export type Messages = typeof az;
+export const MESSAGES: Record<Locale, Messages> = { az, en, ru, tr };
+
+export interface PluralMessage {
+  one?: string;
+  few?: string;
+  many?: string;
+  other: string;
+}
+
+export function isLocale(v: unknown): v is Locale {
+  return typeof v === 'string' && (LOCALES as readonly string[]).includes(v);
+}
+
+/** Device language → supported locale; Azerbaijani by default. */
+export function pickLocale(deviceTags: readonly (string | null | undefined)[]): Locale {
+  for (const tag of deviceTags) {
+    const base = tag?.toLowerCase().split(/[-_]/)[0];
+    if (isLocale(base)) return base;
+  }
+  return 'az';
+}
+
+export function format(template: string, vars: Record<string, string | number> = {}): string {
+  return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+}
+
+/**
+ * CLDR plural category. Hermes may lack Intl.PluralRules, so the rules for our four
+ * languages are written out (az/tr/en: one/other; ru: one/few/many).
+ */
+export function pluralCategory(locale: Locale, n: number): 'one' | 'few' | 'many' | 'other' {
+  if (!Number.isInteger(n)) return 'other';
+  if (locale !== 'ru') return n === 1 ? 'one' : 'other';
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'one';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'few';
+  return 'many';
+}
+
+export function plural(locale: Locale, msg: PluralMessage, count: number, vars = {}): string {
+  const template = msg[pluralCategory(locale, count)] ?? msg.other;
+  return format(template, { count, ...vars });
+}
+
+/** Country name in the UI language; falls back to the code where Intl is missing. */
+export function countryName(locale: Locale, code: string): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+export function formatDate(locale: Locale, iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  try {
+    return d.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
+  } catch {
+    return d.toISOString().slice(0, 10);
+  }
+}

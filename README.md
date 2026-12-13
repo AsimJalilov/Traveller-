@@ -163,6 +163,7 @@ flowchart LR
   subgraph apps
     web[apps/web<br/>Next.js App Router · Tailwind · PWA]
     worker[apps/worker<br/>BullMQ]
+    mobile[apps/mobile<br/>Expo · React Native]
   end
   subgraph packages
     core[packages/core<br/>domain logic · adapters]
@@ -170,6 +171,8 @@ flowchart LR
     i18n[packages/i18n<br/>az · en · ru · tr]
   end
   web --> core & db & i18n
+  mobile -->|/api/v1 · bearer token| web
+  mobile --> i18n
   worker --> core
   db --> core
   db --> PG[(PostgreSQL)]
@@ -313,6 +316,38 @@ stateDiagram-v2
 - **Test mode only.** A Duffel order is paid from the business's Duffel balance and there is no step yet that charges the traveller, so `DuffelBookingProvider` refuses `duffel_live_` tokens. Going live needs a decision: charge the traveller first (e.g. Duffel Payments or Stripe) and only then create the order.
 - Limits: 20 searches / 10 min, 5 booking attempts / h per user.
 
+## Mobile app (10a)
+
+`apps/mobile` is an Expo (SDK 58, expo-router) app for iOS and Android. It talks to the web app's JSON API and shares the same translations (`packages/i18n`, `mobile.*` keys plus existing ones).
+
+Screens: **Explore** (visa rules for your passport, filters visa-free / visa-free + eVisa / all, pull to refresh, "needs review" warning), **Country** (visa rule, max stay, official eVisa and source links, last verified date, guide and tips), **Profile** (name, passport, home airport, language, sign out) and **Sign in**. Guests pick a passport on the Explore screen; it is kept on the device.
+
+Run it on a phone with Expo Go (same Wi-Fi as your computer):
+
+```bash
+pnpm dev
+```
+
+```bash
+pnpm --filter @travelapp/mobile start
+```
+
+Scan the QR code. In development the app calls `http://<your computer>:3000`; set `EXPO_PUBLIC_API_URL` (see `apps/mobile/.env.example`) for a deployed server.
+
+**Sign-in:** with Supabase the app sends a 6-digit email code (`signInWithOtp` + `verifyOtp`). The Supabase "Magic Link" email template must contain `{{ .Token }}` for the code to appear. The session is stored in the device keychain/keystore (expo-secure-store). In local test mode (`AUTH_PROVIDER=dev`) the app signs in at once, like the web test login.
+
+**API** (`apps/web/src/app/api/v1`, `Cache-Control: no-store`, errors as `{ "error": code }`):
+
+| Endpoint                                   | Auth   | Purpose                                                                |
+| ------------------------------------------ | ------ | ---------------------------------------------------------------------- |
+| `GET /config`                              | –      | auth mode, public Supabase URL + publishable key, languages, passports |
+| `POST /auth/dev`                           | –      | test token for an email; 404 unless `AUTH_PROVIDER=dev`                |
+| `GET /destinations?passport&locale&filter` | –      | visa rules with freshness                                              |
+| `GET /countries/{slug}?passport&locale`    | –      | rule + guide with `stale` flags                                        |
+| `GET`/`PATCH /me`                          | Bearer | profile; same validation as the web form (`fields` lists invalid ones) |
+
+Checked here with typecheck, lint, unit tests, a live test against the API and an Android bundle (`pnpm --filter @travelapp/mobile bundle:check`). Not yet run on a real device or simulator.
+
 ## eSIM offers
 
 Country pages show up to three data-only eSIM plans (`EsimProvider`: `MockEsimProvider` by default, `TravelpayoutsEsimProvider` stub). Plans that cover the trip are listed cheapest first; the best price per GB is highlighted. "View" goes through `/go` (kind `esim`), so the click is logged and the affiliate marker added. Results are cached for 6 h.
@@ -340,6 +375,8 @@ Fixed-window limits in `packages/core/src/cache/request-limit.ts`, counted in Re
 | Buddy chat messages              | 60 / 10 min per user             | form error                        |
 | Premium checkout                 | 10 / h per user                  | error on Premium page             |
 | Flight search, booking           | 20 / 10 min, 5 / h per user      | error message                     |
+| Mobile API (`/api/v1`)           | 120 / min per IP                 | `429 rate_limited`                |
+| Mobile test sign-in              | 10 / 10 min per IP               | `429 rate_limited`                |
 
 The client IP is the first `X-Forwarded-For` address, so run behind a proxy that sets it. `RATE_LIMITS=off` disables all limits (load tests only).
 
