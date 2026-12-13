@@ -32,7 +32,8 @@ import { VisaBadge } from '@/components/visa-badge';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { hasChecklist } from '@/lib/checklist';
 import { getCountryBySlug, getGuide } from '@/lib/country';
-import { pageMetadata } from '@/lib/seo';
+import { pageMetadata, siteUrl } from '@/lib/seo';
+import { JsonLd } from '@/components/json-ld';
 import { getVisaRule } from '@/lib/visa';
 
 export const dynamic = 'force-dynamic';
@@ -80,6 +81,21 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: t.nav.map, item: `${siteUrl()}/${locale}` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name,
+              item: `${siteUrl()}/${locale}/country/${country.slug}`,
+            },
+          ],
+        }}
+      />
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <Link

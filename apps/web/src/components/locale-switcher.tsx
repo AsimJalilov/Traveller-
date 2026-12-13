@@ -10,11 +10,9 @@ export function LocaleSwitcher({ current, label }: { current: Locale; label: str
   const pathname = usePathname() ?? `/${current}`;
   return (
     <details className="group relative">
-      <summary
-        aria-label={label}
-        className="flex cursor-pointer list-none items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-100 [&::-webkit-details-marker]:hidden"
-      >
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-ink-100 [&::-webkit-details-marker]:hidden">
         <Globe className="size-4" aria-hidden />
+        <span className="sr-only">{label}: </span>
         <span className="uppercase">{current}</span>
       </summary>
       <ul className="absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-2xl bg-white p-1.5 shadow-lift ring-1 ring-ink-100">

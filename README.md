@@ -184,6 +184,12 @@ flowchart LR
   TG -.->|webhook mode| web
 ```
 
+## SEO & sharing
+
+- Every page has hreflang alternates, a canonical URL, Open Graph + Twitter tags and a localized share image (`app/[locale]/opengraph-image.tsx`, 1200×630, generated at build).
+- schema.org JSON-LD: `WebSite` on the home page, `BreadcrumbList` on country pages.
+- Lighthouse (mobile, local production build): performance 93–98, accessibility/best practices/SEO 100 on home, country, search and checklist pages.
+
 ## Request limits (abuse protection)
 
 Fixed-window limits in `packages/core/src/cache/request-limit.ts`, counted in Redis (in-memory without `REDIS_URL`). They fail open, so a Redis outage never blocks users.

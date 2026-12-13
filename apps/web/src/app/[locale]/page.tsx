@@ -3,10 +3,12 @@ import { getMessages, isLocale, regionName } from '@travelapp/i18n';
 import { DestinationGrid } from '@/components/destination-grid';
 import { Features } from '@/components/features';
 import { Hero } from '@/components/hero';
+import { JsonLd } from '@/components/json-ld';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { getCurrentUser } from '@/lib/auth/session';
 import { MapSection } from '@/components/map-section';
+import { siteUrl } from '@/lib/seo';
 import { filterDestinations, getDestinations, parseVisaFilter } from '@/lib/visa';
 
 export const dynamic = 'force-dynamic';
@@ -29,6 +31,16 @@ export default async function HomePage({ params, searchParams }: PageProps<'/[lo
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'TravelApp',
+          url: `${siteUrl()}/${locale}`,
+          inLanguage: locale,
+          description: t.meta.description,
+        }}
+      />
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main">
         <Hero

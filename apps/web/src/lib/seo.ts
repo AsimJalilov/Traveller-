@@ -36,7 +36,10 @@ export function pageMetadata(
       alternateLocale: LOCALES.filter((l) => l !== locale).map((l) => LOCALE_OG[l]),
       siteName: 'TravelApp',
       type: 'website',
+      // Child pages replace the openGraph object, so the shared preview image is set here.
+      images: [{ url: `/${locale}/opengraph-image`, width: 1200, height: 630, alt: title }],
     },
+    twitter: { card: 'summary_large_image', title, description },
     robots: index ? undefined : { index: false, follow: false },
   };
 }
