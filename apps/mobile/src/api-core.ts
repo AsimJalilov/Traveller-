@@ -132,6 +132,8 @@ export function createApi(opts: {
     updateMe: (
       patch: Partial<Pick<Me, 'displayName' | 'passportCountryCode' | 'homeAirport' | 'locale'>>,
     ) => call<Me>('/me', { method: 'PATCH', body: JSON.stringify(patch), auth: true }),
+    deleteMe: (confirm: string) =>
+      call<null>('/me', { method: 'DELETE', body: JSON.stringify({ confirm }), auth: true }),
   };
 }
 

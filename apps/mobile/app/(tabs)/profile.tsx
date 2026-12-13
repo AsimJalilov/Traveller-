@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert as NativeAlert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { ApiError, errorMessageKey } from '@/api-core';
 import { useI18n } from '@/i18n';
-import { LOCALES, countryName, isLocale } from '@/i18n-core';
+import { LOCALES, countryName, format, isLocale } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { Button, Card, Chip, Notice, styles } from '@/ui';
@@ -137,7 +137,66 @@ export default function Profile() {
         kind="secondary"
         onPress={() => void session.signOut()}
       />
+      <DeleteAccount />
     </ScrollView>
+  );
+}
+
+/** The word users type to confirm deletion; the same as on the website. */
+const CONFIRM_WORD = 'DELETE';
+
+function DeleteAccount() {
+  const { t } = useI18n();
+  const session = useSession();
+  const p = t.profile;
+  const [word, setWord] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const confirmed = word.trim().toUpperCase() === CONFIRM_WORD;
+
+  const run = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await session.deleteAccount(word);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'billing') setError(p.deleteBillingError);
+      else if (e instanceof ApiError && e.code === 'confirm') setError(p.deleteError);
+      else setError(t.mobile.common[errorMessageKey(e) ?? 'networkError']);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card style={{ gap: 10, borderColor: colors.danger, borderWidth: 1 }}>
+      <Text style={[styles.label, { color: colors.danger }]} accessibilityRole="header">
+        {p.dangerTitle}
+      </Text>
+      <Text style={styles.muted}>{p.dangerText}</Text>
+      <Text style={styles.label}>{format(p.deleteConfirmLabel, { word: CONFIRM_WORD })}</Text>
+      <TextInput
+        value={word}
+        onChangeText={setWord}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        style={styles.input}
+        accessibilityLabel={format(p.deleteConfirmLabel, { word: CONFIRM_WORD })}
+      />
+      {error ? <Notice text={error} tone="error" /> : null}
+      <Button
+        label={p.deleteButton}
+        kind="danger"
+        busy={busy}
+        disabled={!confirmed}
+        onPress={() =>
+          NativeAlert.alert(p.dangerTitle, p.dangerText, [
+            { text: t.mobile.common.cancel, style: 'cancel' },
+            { text: p.deleteButton, style: 'destructive', onPress: () => void run() },
+          ])
+        }
+      />
+    </Card>
   );
 }
 

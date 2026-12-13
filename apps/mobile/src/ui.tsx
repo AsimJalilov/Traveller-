@@ -28,11 +28,11 @@ export function Button({
 }: {
   label: string;
   onPress: () => void;
-  kind?: 'primary' | 'secondary';
+  kind?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
   busy?: boolean;
 }) {
-  const primary = kind === 'primary';
+  const primary = kind !== 'secondary';
   return (
     <Pressable
       accessibilityRole="button"
@@ -42,6 +42,7 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         primary ? styles.buttonPrimary : styles.buttonSecondary,
+        kind === 'danger' && { backgroundColor: colors.danger },
         (pressed || disabled) && { opacity: 0.7 },
       ]}
     >

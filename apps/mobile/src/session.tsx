@@ -49,6 +49,8 @@ interface Session {
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Deletes the account on the server, then clears the session on this phone. */
+  deleteAccount: (confirm: string) => Promise<void>;
   setMe: (me: Me) => void;
 }
 
@@ -186,6 +188,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       signOut: async () => {
         if (pushToken) await features.unregisterDevice(pushToken).catch(() => undefined);
+        setPushToken(null);
+        await supabase.current?.auth.signOut().catch(() => undefined);
+        await SecureStore.deleteItemAsync(DEV_TOKEN_KEY).catch(() => undefined);
+        setMe(null);
+      },
+      deleteAccount: async (confirm) => {
+        await api.deleteMe(confirm);
+        // The server removed this phone's push registration together with the account.
         setPushToken(null);
         await supabase.current?.auth.signOut().catch(() => undefined);
         await SecureStore.deleteItemAsync(DEV_TOKEN_KEY).catch(() => undefined);

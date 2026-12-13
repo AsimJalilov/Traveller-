@@ -34,9 +34,7 @@ export async function enablePush(): Promise<PushResult> {
     let { status } = await Notifications.getPermissionsAsync();
     if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status;
     if (status !== 'granted') return { status: 'denied' };
-    const projectId =
-      (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas
-        ?.projectId ?? Constants.easConfig?.projectId;
+    const projectId = easProjectId();
     const { data } = await Notifications.getExpoPushTokenAsync(
       projectId ? { projectId } : undefined,
     );
@@ -55,9 +53,15 @@ export async function existingPushToken(): Promise<string | null> {
   try {
     const { status } = await Notifications.getPermissionsAsync();
     if (status !== 'granted') return null;
-    const projectId = Constants.easConfig?.projectId;
+    const projectId = easProjectId();
     return (await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined)).data;
   } catch {
     return null;
   }
+}
+
+/** The expo.dev project id from app.config.ts (EAS_PROJECT_ID) or the EAS build. */
+function easProjectId(): string | undefined {
+  const extra = Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined;
+  return extra?.eas?.projectId ?? Constants.easConfig?.projectId;
 }

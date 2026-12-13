@@ -1,12 +1,11 @@
 'use server';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { createClient } from '@supabase/supabase-js';
 import { isDeleteConfirmed, parseProfileInput, type ProfileFieldError } from '@travelapp/core';
-import { createPaymentProvider, type PaymentProviderName } from '@travelapp/core/billing';
-import { billingRepo, getPrisma } from '@travelapp/db';
+import { getPrisma } from '@travelapp/db';
 import { isLocale } from '@travelapp/i18n';
-import { getAuthMode, getSupabaseEnv } from '@/lib/auth/config';
+import { getAuthMode } from '@/lib/auth/config';
+import { deleteUserEverywhere } from '@/lib/auth/delete-account';
 import { DEV_SESSION_COOKIE } from '@/lib/auth/dev-session';
 import { getCurrentUser } from '@/lib/auth/session';
 import { createSupabaseServerClient } from '@/lib/auth/supabase-server';
@@ -52,38 +51,10 @@ export async function deleteAccount(
   const locale = isLocale(localeRaw) ? localeRaw : 'az';
   if (!user) redirect(`/${locale}`);
 
-  // 0) A renewing Premium subscription is stopped first, so a deleted account is never charged.
-  const sub = await billingRepo.renewingSubscription(getPrisma(), user.id);
-  if (sub) {
-    try {
-      await createPaymentProvider(sub.provider as PaymentProviderName).cancelNow(sub.externalId);
-      await billingRepo.markExpired(getPrisma(), user.id);
-    } catch (e) {
-      console.error('[deleteAccount] could not cancel subscription', (e as Error).message);
-      return { billing: true };
-    }
-  }
+  if ((await deleteUserEverywhere(user)) === 'billing') return { billing: true };
 
-  // 1) Our data: cascades to passports, searches, alerts, snapshots, reminders, trips.
-  await getPrisma().user.delete({ where: { id: user.id } });
-
-  // 2) Auth provider record + session.
-  const store = await cookies();
-  if (getAuthMode() === 'dev') {
-    store.delete(DEV_SESSION_COOKIE);
-  } else {
-    const env = getSupabaseEnv()!;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (serviceKey && user.authId) {
-      const admin = createClient(env.url, serviceKey, { auth: { persistSession: false } });
-      const { error } = await admin.auth.admin.deleteUser(user.authId);
-      if (error) console.error('[deleteAccount] Supabase auth user deletion failed', error.message);
-    } else {
-      console.warn(
-        '[deleteAccount] SUPABASE_SERVICE_ROLE_KEY missing — app data deleted, auth record kept',
-      );
-    }
-    await (await createSupabaseServerClient()).auth.signOut();
-  }
+  // Session.
+  if (getAuthMode() === 'dev') (await cookies()).delete(DEV_SESSION_COOKIE);
+  else await (await createSupabaseServerClient()).auth.signOut();
   redirect(`/${locale}`);
 }

@@ -374,6 +374,8 @@ New claims are still started and signed on the website (the app links there); id
 
 Plan detail also returns `rateable` and each member's rating. The app's chat refreshes every 8 seconds while open; message text is never put in notifications.
 
+**Store builds:** EAS profiles (`development`, `preview`, `production`) are in `apps/mobile/eas.json` and the app config in `apps/mobile/app.config.ts` (`EAS_PROJECT_ID`, `EXPO_PUBLIC_API_URL`, `APP_VARIANT`). Profile → "Delete account" deletes everything, like the website (`DELETE /api/v1/me` with `{ "confirm": "DELETE" }`). Step-by-step release and the store privacy answers: [docs/mobile-release.md](docs/mobile-release.md).
+
 Checked here with typecheck, lint, unit tests, a live test against the API and an Android bundle (`pnpm --filter @travelapp/mobile bundle:check`). Not yet run on a real device or simulator.
 
 ## eSIM offers

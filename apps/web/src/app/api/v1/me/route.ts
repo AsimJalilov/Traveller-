@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import { parseProfileInput } from '@travelapp/core';
+import { isDeleteConfirmed, parseProfileInput } from '@travelapp/core';
 import { billingRepo, getPrisma } from '@travelapp/db';
 import { apiError, apiJson, apiUser } from '@/lib/api';
+import { deleteUserEverywhere } from '@/lib/auth/delete-account';
 import { userInclude, type AppUser } from '@/lib/auth/session';
 
 async function view(user: AppUser) {
@@ -50,4 +51,18 @@ export async function PATCH(req: Request) {
     include: userInclude,
   });
   return apiJson(await view(fresh));
+}
+
+/**
+ * Deletes the account and all its data (same as the website): `{ "confirm": "DELETE" }`.
+ * 400 `confirm` when the word is wrong; 409 `billing` when a Premium subscription could not be
+ * stopped (nothing is deleted then). The app signs out afterwards.
+ */
+export async function DELETE(req: Request) {
+  const user = await apiUser(req);
+  if (user instanceof NextResponse) return user;
+  const raw = (await req.json().catch(() => null)) as { confirm?: unknown } | null;
+  if (!isDeleteConfirmed(raw?.confirm)) return apiError('confirm', 400);
+  if ((await deleteUserEverywhere(user)) === 'billing') return apiError('billing', 409);
+  return new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 }
