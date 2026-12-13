@@ -1,5 +1,5 @@
 import { ProviderNotConfiguredError } from '../providers/errors';
-import { feeSplit, SUCCESS_FEE_RATE } from './engine';
+import { feeSplit } from './engine';
 import { authorizationText } from './letter';
 
 export type ClaimStatus =
@@ -46,11 +46,13 @@ export const NOTIFY_STATUSES: readonly ClaimStatus[] = [
   'escalated',
 ];
 
-/** Money received from the airline → 20% fee, 80% to the passenger (minor units). */
-export function settle(receivedMinor: number) {
+/** Money received from the airline → the agreed fee, the rest to the passenger (minor units). */
+export function settle(receivedMinor: number, feePercent: number) {
   if (!Number.isInteger(receivedMinor) || receivedMinor <= 0)
     throw new RangeError('receivedMinor must be a positive integer');
-  const { fee, payout } = feeSplit(receivedMinor);
+  if (!Number.isInteger(feePercent) || feePercent < 0 || feePercent > 50)
+    throw new RangeError('feePercent must be an integer between 0 and 50');
+  const { fee, payout } = feeSplit(receivedMinor, feePercent / 100);
   return { receivedMinor, feeMinor: fee, payoutMinor: payout };
 }
 
@@ -77,6 +79,8 @@ export interface SubmissionFacts {
   signatureName: string;
   signedAt: Date;
   signatureHash: string;
+  /** The fee in the authorisation the passenger signed. */
+  feePercent: number;
 }
 
 export interface ClaimEmail {
@@ -96,7 +100,7 @@ export function buildSubmissionEmail(
   /** The platform's account for the airline's payment (CLAIMS_PAYMENT_DETAILS). */
   paymentDetails: string | null = null,
 ): ClaimEmail {
-  const auth = authorizationText(f, Math.round(SUCCESS_FEE_RATE * 100));
+  const auth = authorizationText(f, f.feePercent);
   const text = [
     f.letter.trim(),
     '',

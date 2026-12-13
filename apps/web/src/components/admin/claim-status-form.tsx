@@ -13,6 +13,7 @@ export function ClaimStatusForm({
   from,
   options,
   currency,
+  feePercent,
   airlineRef,
   t,
   statusLabels,
@@ -22,6 +23,7 @@ export function ClaimStatusForm({
   from: string;
   options: readonly string[];
   currency: string;
+  feePercent: number;
   airlineRef: string;
   t: Messages['admin']['claims']['update'];
   statusLabels: Messages['claim']['status'];
@@ -70,7 +72,7 @@ export function ClaimStatusForm({
       {to === 'paid' && (
         <Field
           label={format(t.received, { currency })}
-          hint={t.receivedHint}
+          hint={format(t.receivedHint, { fee: feePercent, payout: 100 - feePercent })}
           error={state?.errors?.received ? t.amount : undefined}
         >
           <input

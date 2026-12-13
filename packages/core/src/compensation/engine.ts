@@ -207,7 +207,9 @@ export function assessClaim(f: ClaimFacts): Assessment {
 }
 
 /** Platform success fee on compensation actually received. */
-export const SUCCESS_FEE_RATE = 0.2;
+/** Fee for new claims. Each claim stores the percent it was signed with (Claim.feePercent). */
+export const SUCCESS_FEE_PERCENT = 25;
+export const SUCCESS_FEE_RATE = SUCCESS_FEE_PERCENT / 100;
 
 export function feeSplit(receivedMinor: number, rate = SUCCESS_FEE_RATE) {
   const fee = Math.round(receivedMinor * rate);

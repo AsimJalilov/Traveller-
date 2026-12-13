@@ -75,11 +75,17 @@ export async function updateClaimStatus(
   if (!parsed.ok) return { errors: parsed.errors };
   const { status, note, airlineRef, received } = parsed.data;
   if (!canAdminTransition(from, status)) return { errors: { status: 'invalid' } };
+  const db = getPrisma();
+  const claim = await claimRepo.adminGetClaim(db, id);
+  if (!claim) return { errors: { status: 'conflict' } };
   try {
-    await claimRepo.adminSetStatus(getPrisma(), id, from, status, {
+    await claimRepo.adminSetStatus(db, id, from, status, {
       note,
       airlineRef,
-      ...(status === 'paid' && received !== null ? { settlement: settle(received) } : {}),
+      // The fee the passenger signed for (older claims 20%, new ones 25%).
+      ...(status === 'paid' && received !== null
+        ? { settlement: settle(received, claim.feePercent) }
+        : {}),
     });
   } catch (e) {
     if (e instanceof ClaimTransitionError) return { errors: { status: 'conflict' } };

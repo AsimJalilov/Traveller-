@@ -8,7 +8,7 @@ import {
   type ClaimStatus,
 } from '@travelapp/core/compensation';
 import { airlineRepo, claimRepo, getPrisma } from '@travelapp/db';
-import { formatDate, formatMoney, getMessages, type Locale } from '@travelapp/i18n';
+import { format, formatDate, formatMoney, getMessages, type Locale } from '@travelapp/i18n';
 import { ClaimStatusForm } from '@/components/admin/claim-status-form';
 import { PageTitle, Toast } from '@/components/admin/ui';
 import { ClaimStatusBadge } from '@/components/claims/status-badge';
@@ -127,7 +127,9 @@ export default async function AdminClaimPage({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-ink-500">{t.detail.fee}</dt>
+                  <dt className="text-xs text-ink-500">
+                    {format(t.detail.fee, { fee: claim.feePercent })}
+                  </dt>
                   <dd className="mt-0.5 text-lg font-bold tabular-nums">
                     {money(claim.feeMinor ?? 0)}
                   </dd>
@@ -158,6 +160,7 @@ export default async function AdminClaimPage({
               from={claim.status}
               options={options}
               currency={claim.currency}
+              feePercent={claim.feePercent}
               airlineRef={claim.airlineRef ?? ''}
               t={t.update}
               statusLabels={m.claim.status}

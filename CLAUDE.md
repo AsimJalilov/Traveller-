@@ -67,7 +67,7 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 
 ## Later phases (do NOT build until I ask)
 
-- Flight delay compensation module (flight status tracking, EU261/UK261/Türkiye SHY eligibility engine, claim workflow, e-signature power of attorney, 20% fee, partner law firm handoff).
+- Flight delay compensation module (flight status tracking, EU261/UK261/Türkiye SHY eligibility engine, claim workflow, e-signature power of attorney, 25% fee (was 20%), partner law firm handoff).
 - eSIM / insurance / tours affiliate offers in trip page.
 - Travel buddy matching (KYC, ratings, reporting, safe chat).
 - Premium subscription (Stripe + local AZN provider).

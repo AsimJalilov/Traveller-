@@ -24,6 +24,8 @@ export interface NewClaim {
   noticeDays: number | null;
   distanceKm: number;
   amountClaimed: number;
+  /** Success fee in the authorisation the passenger will sign. */
+  feePercent: number;
   currency: string;
   passengerName: string;
   bookingRef: string;

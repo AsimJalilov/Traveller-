@@ -448,6 +448,8 @@ model Claim {
   noticeDays     Int?
   distanceKm     Int
   amountClaimed  Int // whole currency units per passenger
+  /// Success fee the passenger agreed to when the claim was created (percent).
+  feePercent     Int         @default(20)
   currency       String      @db.VarChar(3)
   passengerName  String      @db.Text /// encrypted
   bookingRef     String      @db.Text /// encrypted

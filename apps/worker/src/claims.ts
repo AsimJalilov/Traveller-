@@ -77,6 +77,7 @@ export async function runClaimSubmissions(deps: ClaimJobDeps): Promise<Submissio
           signatureName: c.signatureName ?? '',
           signedAt: raw.signedAt,
           signatureHash: raw.signatureHash,
+          feePercent: raw.feePercent,
         },
         contact.claimsEmail,
         deps.replyTo,

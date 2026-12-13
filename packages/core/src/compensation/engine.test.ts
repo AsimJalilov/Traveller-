@@ -126,8 +126,9 @@ describe('assessClaim', () => {
     expect(assessClaim(f({ from: 'XXX' })).outcome).toBe('invalid');
   });
 
-  it('splits the 20% success fee', () => {
-    expect(feeSplit(40000)).toEqual({ fee: 8000, payout: 32000 });
+  it('splits the 25% success fee', () => {
+    expect(feeSplit(40000)).toEqual({ fee: 10000, payout: 30000 });
+    expect(feeSplit(40000, 0.2)).toEqual({ fee: 8000, payout: 32000 });
   });
 });
 

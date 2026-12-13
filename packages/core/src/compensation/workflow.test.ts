@@ -21,6 +21,7 @@ const facts = {
   signatureName: 'Aysel Mammadova',
   signedAt: new Date('2026-11-10T10:00:00Z'),
   signatureHash: 'a'.repeat(64),
+  feePercent: 25,
 };
 
 describe('claim workflow', () => {
@@ -33,11 +34,25 @@ describe('claim workflow', () => {
     expect(canAdminTransition('withdrawn', 'paid')).toBe(false);
   });
 
-  it('keeps 20% and pays out 80%', () => {
-    expect(settle(40_000)).toEqual({ receivedMinor: 40_000, feeMinor: 8_000, payoutMinor: 32_000 });
-    expect(settle(33_333)).toEqual({ receivedMinor: 33_333, feeMinor: 6_667, payoutMinor: 26_666 });
-    expect(() => settle(0)).toThrow(RangeError);
-    expect(() => settle(10.5)).toThrow(RangeError);
+  it('keeps the agreed fee (25% now, 20% for older claims) and pays out the rest', () => {
+    expect(settle(40_000, 25)).toEqual({
+      receivedMinor: 40_000,
+      feeMinor: 10_000,
+      payoutMinor: 30_000,
+    });
+    expect(settle(40_000, 20)).toEqual({
+      receivedMinor: 40_000,
+      feeMinor: 8_000,
+      payoutMinor: 32_000,
+    });
+    expect(() => settle(40_000, 80)).toThrow(RangeError);
+    expect(settle(33_333, 20)).toEqual({
+      receivedMinor: 33_333,
+      feeMinor: 6_667,
+      payoutMinor: 26_666,
+    });
+    expect(() => settle(0, 25)).toThrow(RangeError);
+    expect(() => settle(10.5, 25)).toThrow(RangeError);
   });
 
   it('uses only verified, fresh airline contacts', () => {
@@ -58,7 +73,7 @@ describe('claim workflow', () => {
     expect(m.subject).toContain('ABC123');
     expect(m.text).toContain('I claim EUR 400.');
     expect(m.text).toContain('authorise TravelApp');
-    expect(m.text).toContain('success fee of 20%');
+    expect(m.text).toContain('success fee of 25%');
     expect(m.text).toContain(`Document fingerprint (SHA-256): ${'a'.repeat(64)}`);
     expect(m.text).toContain('Please reply to: claims@app.test');
     expect(m.idempotencyKey).toBe('claim-c1');

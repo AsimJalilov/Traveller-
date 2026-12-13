@@ -1,7 +1,7 @@
 'use client';
 import { useActionState } from 'react';
 import { Lock } from 'lucide-react';
-import type { Messages } from '@travelapp/i18n';
+import { format, type Messages } from '@travelapp/i18n';
 import { startClaimAction } from '@/app/[locale]/compensation/claim/actions';
 import { submitKeepingValues } from '@/lib/use-submit-keep-values';
 
@@ -9,9 +9,11 @@ export function ClaimForm({
   t,
   locale,
   check,
+  feePercent,
 }: {
   t: Messages['claim'];
   locale: string;
+  feePercent: number;
   check: Record<string, string>;
 }) {
   const [state, dispatch, pending] = useActionState(startClaimAction, null);
@@ -61,7 +63,12 @@ export function ClaimForm({
           aria-describedby="bookingRef-hint bookingRef-error"
         />
       </Field>
-      <Field id="iban" label={t.form.iban} hint={t.form.ibanHint} error={msg('iban')}>
+      <Field
+        id="iban"
+        label={t.form.iban}
+        hint={format(t.form.ibanHint, { payout: 100 - feePercent })}
+        error={msg('iban')}
+      >
         <input
           id="iban"
           name="iban"

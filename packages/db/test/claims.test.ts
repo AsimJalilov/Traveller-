@@ -25,6 +25,7 @@ describe.skipIf(!hasDb)('claims repository (integration)', () => {
     noticeDays: null,
     distanceKm: 3194,
     amountClaimed: 400,
+    feePercent: 25,
     currency: 'EUR',
     passengerName: 'Aysel Mammadova',
     bookingRef: 'X7K2PL',
@@ -90,7 +91,7 @@ describe.skipIf(!hasDb)('claims repository (integration)', () => {
     await claims.adminSetStatus(db, id, 'submitted', 'paid', {
       note: 'Paid by bank transfer',
       airlineRef: 'LH-REF-9',
-      settlement: { receivedMinor: 40_000, feeMinor: 8_000, payoutMinor: 32_000 },
+      settlement: { receivedMinor: 40_000, feeMinor: 10_000, payoutMinor: 30_000 },
     });
     // A stale form (still thinks "submitted") must not overwrite the newer state.
     await expect(
@@ -101,8 +102,8 @@ describe.skipIf(!hasDb)('claims repository (integration)', () => {
     expect(c).toMatchObject({
       status: 'paid',
       airlineRef: 'LH-REF-9',
-      feeMinor: 8_000,
-      payoutMinor: 32_000,
+      feeMinor: 10_000,
+      payoutMinor: 30_000,
       submissionId: 'msg-1',
     });
     expect(c?.passengerName).toBe('Aysel Mammadova');

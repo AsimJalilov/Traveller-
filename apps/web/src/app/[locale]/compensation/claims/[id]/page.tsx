@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { authorizationText, maskIban, SUCCESS_FEE_RATE } from '@travelapp/core/compensation';
+import { authorizationText, maskIban } from '@travelapp/core/compensation';
 import { claimRepo, getPrisma } from '@travelapp/db';
 import { format, getMessages, isLocale } from '@travelapp/i18n';
 import { Toast } from '@/components/admin/ui';
@@ -44,7 +44,7 @@ export default async function ClaimPage({
   const t = getMessages(locale);
   const c = t.claim;
   const d = c.detail;
-  const fee = SUCCESS_FEE_RATE * 100;
+  const fee = claim.feePercent;
   const flightDate = claim.flightDate.toISOString().slice(0, 10);
   const money = (n: number) =>
     new Intl.NumberFormat(locale, {

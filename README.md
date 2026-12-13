@@ -217,14 +217,14 @@ stateDiagram-v2
   submitted --> rejected
   rejected --> escalated: admin · enforcement body
   escalated --> paid
-  paid --> payout_sent: admin transfers 80%
+  paid --> payout_sent: admin transfers the passenger's share
   draft --> withdrawn
   signed --> withdrawn
 ```
 
 - **Sending (worker, every minute):** a signed claim is emailed (`ClaimMailer`: `ConsoleClaimMailer` mock, `ResendClaimMailer`) to the airline's claims address with the letter, the signed English authorisation, the signature time and fingerprint, and optionally the platform's payment details. Sending takes the claim with a conditional update, so it is never sent twice; Resend gets an idempotency key; a failed send goes back to `signed` and is retried.
 - **Airline addresses are never guessed.** Admins add them under _Admin → Airlines_ with the official source URL and verification date. Addresses older than 30 days are flagged and not used until re-verified; claims wait in `needs_contact`, and the admin claim page links straight to "Add address".
-- **Admin (_Admin → Claims_):** filter by status, see the decrypted claim (the IBAN is shown in full only once the claim is `paid`), and move it forward only along allowed transitions. "Compensation received" requires the amount; the 20% fee and 80% payout are stored (`receivedMinor`, `feeMinor`, `payoutMinor`). A stale form cannot overwrite a newer status.
+- **Admin (_Admin → Claims_):** filter by status, see the decrypted claim (the IBAN is shown in full only once the claim is `paid`), and move it forward only along allowed transitions. "Compensation received" requires the amount; the success fee (25% for new claims; each claim keeps the percent the passenger signed, so older claims stay at 20%) and the payout are stored (`receivedMinor`, `feeMinor`, `payoutMinor`). A stale form cannot overwrite a newer status.
 - **Passenger notifications:** each new step (and the admin's note) is sent on Telegram → web push → email, once, by the worker. The passenger's own actions (sign, withdraw) are not echoed back.
 - Settings: `CLAIMS_MAILER`, `CLAIMS_FROM`, `CLAIMS_REPLY_TO`, `CLAIMS_PAYMENT_DETAILS` (see `.env.example`).
 - **Before launch:** holding passengers' money needs a company, a separate client-money account and, in some countries, a licence; a lawyer should review the letter, the authorisation and the rule set. Payouts are made by hand from the admin page; nothing moves money automatically.

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Plane } from 'lucide-react';
 import { format, getMessages, isLocale } from '@travelapp/i18n';
+import { SUCCESS_FEE_PERCENT } from '@travelapp/core/compensation';
 import { ClaimForm } from '@/components/claims/claim-form';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -82,6 +83,7 @@ export default async function StartClaimPage({
             <ClaimForm
               t={c}
               locale={locale}
+              feePercent={SUCCESS_FEE_PERCENT}
               check={Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ''))}
             />
           </section>

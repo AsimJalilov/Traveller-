@@ -6,7 +6,7 @@ import {
   createLetterWriter,
   normalizeIban,
   signatureHash,
-  SUCCESS_FEE_RATE,
+  SUCCESS_FEE_PERCENT,
   type Disruption,
   type Reason,
 } from '@travelapp/core/compensation';
@@ -124,6 +124,7 @@ export async function startClaimAction(
       distanceKm: facts.distanceKm,
       amountClaimed: facts.amount,
       currency: facts.currency,
+      feePercent: SUCCESS_FEE_PERCENT,
       passengerName: name,
       bookingRef,
       payoutIban: iban,
@@ -165,7 +166,7 @@ export async function signClaimAction(
       flightNumber: claim.flightNumber,
       flightDate: claim.flightDate.toISOString().slice(0, 10),
     },
-    SUCCESS_FEE_RATE * 100,
+    claim.feePercent,
   );
   const hash = signatureHash({ letter: claim.letter, authorization, name: typed, signedAt });
   await claimRepo.signClaim(db, user.id, id, { name: typed, signedAt, hash });

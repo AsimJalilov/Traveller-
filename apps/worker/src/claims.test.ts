@@ -52,6 +52,7 @@ describe.skipIf(!hasDb)('claim worker jobs (integration)', () => {
       noticeDays: null,
       distanceKm: 1870,
       amountClaimed: 400,
+      feePercent: 25,
       currency: 'EUR',
       passengerName: 'Test Passenger',
       bookingRef: 'ABC123',
