@@ -2,6 +2,7 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path="../types/web-push.d.ts" />
 import { generateRequestDetails } from 'web-push';
+import { isExpoTarget } from './expo-push';
 import type { NotificationMessage, Notifier, PushTarget, Recipient } from './notify';
 
 type FetchLike = (
@@ -38,14 +39,14 @@ export class WebPushNotifier implements Notifier {
   ) {}
 
   canReach(r: Recipient) {
-    return r.pushSubscriptions.length > 0;
+    return r.pushSubscriptions.some((t) => !isExpoTarget(t));
   }
 
   async send(r: Recipient, m: NotificationMessage) {
     const payload: PushPayload = { title: m.subject, body: m.text, url: m.url };
     let delivered = 0;
     const errors: string[] = [];
-    for (const sub of r.pushSubscriptions) {
+    for (const sub of r.pushSubscriptions.filter((t) => !isExpoTarget(t))) {
       try {
         if (await this.sendOne(sub, payload)) delivered++;
       } catch (e) {

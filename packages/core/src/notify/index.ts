@@ -4,3 +4,4 @@ export * from './notify';
 export * from './telegram';
 export * from './web-push';
 export * from './factory';
+export * from './expo-push';

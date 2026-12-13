@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import type { VisaType } from './api-core';
@@ -155,3 +156,52 @@ export const styles = StyleSheet.create({
   h1: { fontSize: 24, fontWeight: '700', color: colors.text },
   muted: { color: colors.muted, lineHeight: 20 },
 });
+
+/** Shown on screens that need an account. */
+export function SignInPrompt() {
+  const { t } = useI18n();
+  const router = useRouter();
+  return (
+    <View style={{ padding: 16 }}>
+      <Card style={{ gap: 14 }}>
+        <Text style={styles.muted}>{t.mobile.common.signInNeeded}</Text>
+        <Button label={t.mobile.profile.signIn} onPress={() => router.push('/sign-in')} />
+      </Card>
+    </View>
+  );
+}
+
+export function Toggle({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: value }}
+      onPress={() => onChange(!value)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}
+    >
+      <View
+        style={{
+          width: 24,
+          height: 24,
+          borderRadius: 6,
+          borderWidth: 2,
+          borderColor: value ? colors.brand : colors.border,
+          backgroundColor: value ? colors.brand : colors.card,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {value ? <Text style={{ color: '#fff', fontWeight: '700' }}>{'✓'}</Text> : null}
+      </View>
+      <Text style={{ flex: 1, color: colors.text, fontSize: 16 }}>{label}</Text>
+    </Pressable>
+  );
+}

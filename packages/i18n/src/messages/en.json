@@ -785,7 +785,15 @@
       "text": "Time to check the official site for new dates. You set this reminder yourself; TravelApp does not check the site.",
       "link": "Open official site"
     },
-    "dayShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    "dayShort": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ]
   },
   "slots": {
     "title": "Free slot reports",
@@ -1549,13 +1557,19 @@
   "mobile": {
     "tabs": {
       "explore": "Explore",
-      "profile": "Profile"
+      "profile": "Profile",
+      "visa": "Visa",
+      "alerts": "Prices"
     },
     "common": {
       "loading": "Loading…",
       "retry": "Try again",
       "networkError": "Could not reach the server. Check your connection and try again.",
-      "rateLimited": "Too many requests. Please try again in a moment."
+      "rateLimited": "Too many requests. Please try again in a moment.",
+      "signInNeeded": "Sign in to use this section.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "add": "Add"
     },
     "explore": {
       "title": "Where your passport can take you",
@@ -1583,6 +1597,23 @@
       "signOut": "Sign out",
       "premium": "Premium is active",
       "invalid": "Some fields are invalid, please check."
+    },
+    "push": {
+      "title": "Phone notifications",
+      "on": "On for this phone",
+      "enable": "Turn on notifications",
+      "denied": "Notifications are not allowed. Allow them in your phone settings.",
+      "unsupported": "This device cannot receive notifications (simulator or Expo Go). It works in the installed app.",
+      "error": "That didn’t work, please try again.",
+      "channelPush": "Phone notification"
+    },
+    "alerts": {
+      "datesHint": "Date format: YYYY-MM-DD",
+      "priceUsd": "Target price (USD)"
+    },
+    "reminders": {
+      "myReminders": "My reminders",
+      "timeHint": "HH:MM, for example 08:55"
     }
   }
 }

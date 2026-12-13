@@ -1,12 +1,32 @@
-import { Stack } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { Stack, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { appRouteForUrl } from '@/api-core';
 import { I18nProvider, useI18n } from '@/i18n';
 import { SessionProvider } from '@/session';
 import { colors } from '@/theme';
 
+/** Tapping a notification opens the matching screen (alerts, reminders, checklists). */
+function useNotificationLinks() {
+  const router = useRouter();
+  useEffect(() => {
+    const open = (r: Notifications.NotificationResponse | null) => {
+      const route = appRouteForUrl(r?.notification.request.content.data?.url);
+      if (route) router.push(route as never);
+    };
+    void Notifications.getLastNotificationResponseAsync()
+      .then(open)
+      .catch(() => undefined);
+    const sub = Notifications.addNotificationResponseReceivedListener(open);
+    return () => sub.remove();
+  }, [router]);
+}
+
 function Screens() {
   const { t } = useI18n();
+  useNotificationLinks();
   return (
     <Stack
       screenOptions={{

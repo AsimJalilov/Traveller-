@@ -80,7 +80,8 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
     passports: strip(user.passports),
     notifications: {
       telegramChatId: decryptChatId(user.telegramChatId),
-      browserPushSubscriptions: user.pushSubscriptions.map((p) => ({ createdAt: p.createdAt })),
+      // Browsers and phone app devices (only the date; endpoints and tokens are left out).
+      pushDevices: user.pushSubscriptions.map((p) => ({ createdAt: p.createdAt })),
     },
     savedSearches: strip(user.savedSearches),
     priceAlerts: strip(user.priceAlerts).map(({ snapshots, ...a }) => ({

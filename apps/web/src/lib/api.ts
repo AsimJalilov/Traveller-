@@ -26,6 +26,26 @@ export async function apiThrottle() {
     : apiError('rate_limited', 429);
 }
 
+/** The user when a valid bearer token is sent; null for guests (public endpoints). */
+export async function apiOptionalUser(req: Request): Promise<AppUser | null> {
+  if (!req.headers.get('authorization')) return null;
+  try {
+    return await userFromBearer(req);
+  } catch {
+    return null;
+  }
+}
+
+export const passportOf = (user: AppUser | null, req: Request) => {
+  const q = new URL(req.url).searchParams.get('passport')?.toUpperCase();
+  return user?.passports[0]?.countryCode ?? (q && /^[A-Z]{2}$/.test(q) ? q : 'AZ');
+};
+
+export async function apiBody(req: Request): Promise<Record<string, unknown> | null> {
+  const b = (await req.json().catch(() => null)) as unknown;
+  return b && typeof b === 'object' && !Array.isArray(b) ? (b as Record<string, unknown>) : null;
+}
+
 /** Signed-in user from the bearer token, or a 401 response. */
 export async function apiUser(req: Request): Promise<AppUser | NextResponse> {
   const limited = await apiThrottle();

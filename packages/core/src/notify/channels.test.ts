@@ -219,7 +219,8 @@ describe('WebPushNotifier', () => {
 
 describe('createNotifiers', () => {
   it('adds real channels when configured, console mock for email otherwise', () => {
-    expect(createNotifiers({}).map((n) => n.name)).toEqual(['console']);
+    expect(createNotifiers({}).map((n) => n.name)).toEqual(['expo', 'console']);
+    expect(createNotifiers({ EXPO_PUSH: 'off' }).map((n) => n.name)).toEqual(['console']);
     const { publicKey, privateKey } = generateVAPIDKeys();
     const names = createNotifiers({
       TELEGRAM_BOT_TOKEN: 't',
@@ -227,6 +228,6 @@ describe('createNotifiers', () => {
       VAPID_PRIVATE_KEY: privateKey,
       VAPID_SUBJECT: 'mailto:a@b.c',
     }).map((n) => n.name);
-    expect(names).toEqual(['telegram', 'webpush', 'console']);
+    expect(names).toEqual(['telegram', 'webpush', 'expo', 'console']);
   });
 });

@@ -320,7 +320,7 @@ stateDiagram-v2
 
 `apps/mobile` is an Expo (SDK 58, expo-router) app for iOS and Android. It talks to the web app's JSON API and shares the same translations (`packages/i18n`, `mobile.*` keys plus existing ones).
 
-Screens: **Explore** (visa rules for your passport, filters visa-free / visa-free + eVisa / all, pull to refresh, "needs review" warning), **Country** (visa rule, max stay, official eVisa and source links, last verified date, guide and tips), **Profile** (name, passport, home airport, language, sign out) and **Sign in**. Guests pick a passport on the Explore screen; it is kept on the device.
+Tabs: **Explore** (visa rules for your passport, filters, pull to refresh, "needs review" warning), **Visa** (document checklists with ticks saved to your account, official appointment link, waiting-list info, "set a reminder"), **Prices** (price alerts: list, new alert, detail with price history bars and the last checks, pause/resume, delete) and **Profile** (name, passport, home airport, language, phone notifications, sign out). **Reminders** open from the Visa tab. Guests can browse Explore and checklists (ticks are not saved); alerts and reminders need an account.
 
 Run it on a phone with Expo Go (same Wi-Fi as your computer):
 
@@ -345,6 +345,8 @@ Scan the QR code. In development the app calls `http://<your computer>:3000`; se
 | `GET /destinations?passport&locale&filter` | –      | visa rules with freshness                                              |
 | `GET /countries/{slug}?passport&locale`    | –      | rule + guide with `stale` flags                                        |
 | `GET`/`PATCH /me`                          | Bearer | profile; same validation as the web form (`fields` lists invalid ones) |
+
+**Phone notifications (10b):** the Profile tab asks for permission only when the user taps "Turn on notifications". The Expo push token is stored encrypted next to browser subscriptions, so the existing **push** channel (Telegram → push → email) reaches the phone; the worker's `ExpoPushNotifier` sends through Expo's push service (`EXPO_ACCESS_TOKEN` only if you enable "enhanced security" in Expo; `EXPO_PUSH=off` disables it). Unregistered devices are removed automatically, and signing out removes the device. Tapping a notification opens the matching screen (alert, reminders, checklist). Remote notifications need a real device and an installed build (EAS development or store build) with an EAS `projectId`; Expo Go and simulators cannot receive them, and the app says so.
 
 Checked here with typecheck, lint, unit tests, a live test against the API and an Android bundle (`pnpm --filter @travelapp/mobile bundle:check`). Not yet run on a real device or simulator.
 

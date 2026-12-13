@@ -71,6 +71,8 @@ export class ApiError extends Error {
     readonly code: string,
     readonly status: number,
     readonly fields?: string[],
+    /** Field → error code, for the alert and reminder forms. */
+    readonly errors?: Record<string, string>,
   ) {
     super(code);
     this.name = 'ApiError';
@@ -87,13 +89,16 @@ export function createApi(opts: {
   const doFetch: Fetch = opts.fetch ?? ((u, i) => fetch(u, i));
   const base = opts.baseUrl.replace(/\/+$/, '');
 
-  async function call<T>(path: string, init: RequestInit & { auth?: boolean } = {}): Promise<T> {
+  async function call<T>(
+    path: string,
+    init: RequestInit & { auth?: boolean; optionalAuth?: boolean } = {},
+  ): Promise<T> {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (init.body) headers['Content-Type'] = 'application/json';
     if (init.auth) {
       const token = await opts.getToken();
-      if (!token) throw new ApiError('unauthorized', 401);
-      headers.Authorization = `Bearer ${token}`;
+      if (token) headers.Authorization = `Bearer ${token}`;
+      else if (!init.optionalAuth) throw new ApiError('unauthorized', 401);
     }
     let res: Response;
     try {
@@ -102,9 +107,10 @@ export function createApi(opts: {
       throw new ApiError('network', 0);
     }
     const body = (await res.json().catch(() => null)) as
-      (T & { error?: string; fields?: string[] }) | null;
+      (T & { error?: string; fields?: string[]; errors?: Record<string, string> }) | null;
+    if (res.status === 204) return null as T;
     if (!res.ok || body === null) {
-      throw new ApiError(body?.error ?? 'http_error', res.status, body?.fields);
+      throw new ApiError(body?.error ?? 'http_error', res.status, body?.fields, body?.errors);
     }
     return body;
   }
@@ -112,6 +118,7 @@ export function createApi(opts: {
   const q = (p: Record<string, string>) => new URLSearchParams(p).toString();
 
   return {
+    raw: call,
     config: () => call<ApiConfig>('/config'),
     devSignIn: (email: string) =>
       call<{ token: string }>('/auth/dev', { method: 'POST', body: JSON.stringify({ email }) }),
@@ -129,6 +136,178 @@ export function createApi(opts: {
 }
 
 export type Api = ReturnType<typeof createApi>;
+
+export type Channel = 'telegram' | 'push' | 'email';
+export type Reach = Record<Channel, boolean>;
+
+export interface ChecklistSummary {
+  destinationCode: string;
+  slug: string;
+  name: string;
+  itemCount: number;
+  progress: { requiredTotal: number; requiredDone: number; total: number; done: number } | null;
+  freshness: Freshness;
+}
+
+export interface Checklist {
+  id: string;
+  destinationCode: string;
+  slug: string;
+  name: string;
+  flag: string;
+  intro: string | null;
+  sourceUrl: string;
+  appointmentUrl: string | null;
+  appointmentProvider: string | null;
+  waitlistInfo: string | null;
+  lastVerifiedAt: string;
+  freshness: Freshness;
+  items: { id: string; label: string; description: string | null; required: boolean }[];
+  checked: string[];
+}
+
+export interface Alert {
+  id: string;
+  origin: string;
+  destination: string;
+  countryCode: string | null;
+  departFrom: string;
+  departTo: string;
+  nights: number;
+  maxPriceCents: number;
+  currency: string;
+  dropPercent: number | null;
+  channels: Channel[];
+  active: boolean;
+  lastCheckedAt: string | null;
+  lastPriceCents: number | null;
+  lowestPriceCents: number | null;
+  lastNotifiedAt: string | null;
+}
+
+export interface AlertDetail extends Alert {
+  history: {
+    priceCents: number | null;
+    capturedAt: string;
+    departDate: string | null;
+    returnDate: string | null;
+  }[];
+}
+
+export interface AlertOptions {
+  origin: string;
+  destinations: { code: string; airport: string; name: string; flag: string }[];
+  channels: Reach;
+  dropPercentOptions: number[];
+  maxActiveAlerts: number;
+}
+
+export interface NewAlert {
+  origin: string;
+  destination: string;
+  departFrom: string;
+  departTo: string;
+  nights: number;
+  maxPrice: number;
+  dropPercent: number | null;
+  channels: Channel[];
+}
+
+export interface Reminder {
+  id: string;
+  destinationCode: string;
+  daysOfWeek: number[];
+  timeOfDay: string;
+  timezone: string;
+  channels: Channel[];
+  active: boolean;
+  nextRunAt: string | null;
+  lastSentAt: string | null;
+}
+
+export interface NewReminder {
+  destinationCode: string;
+  daysOfWeek: number[];
+  timeOfDay: string;
+  timezone: string;
+  channels: Channel[];
+}
+
+/** Endpoints added in 10b; split out to keep createApi readable. */
+export function createFeatureApi(base: Api['raw']) {
+  const json = (method: string, body: unknown) => ({
+    method,
+    body: JSON.stringify(body),
+    auth: true,
+  });
+  return {
+    checklists: (passport: string, locale: string) =>
+      base<{ passport: string; items: ChecklistSummary[] }>(
+        `/visa?${new URLSearchParams({ passport, locale })}`,
+        { auth: true, optionalAuth: true },
+      ),
+    checklist: (slug: string, passport: string, locale: string) =>
+      base<Checklist>(
+        `/visa/${encodeURIComponent(slug)}?${new URLSearchParams({ passport, locale })}`,
+        {
+          auth: true,
+          optionalAuth: true,
+        },
+      ),
+    tick: (itemId: string, checked: boolean) =>
+      base<{ checked: boolean }>(
+        `/visa/items/${encodeURIComponent(itemId)}`,
+        json('PUT', { checked }),
+      ),
+    alerts: () => base<{ items: Alert[] }>('/alerts', { auth: true }),
+    alert: (id: string) => base<AlertDetail>(`/alerts/${encodeURIComponent(id)}`, { auth: true }),
+    alertOptions: (locale: string) =>
+      base<AlertOptions>(`/alerts/options?${new URLSearchParams({ locale })}`, { auth: true }),
+    createAlert: (a: NewAlert) => base<Alert>('/alerts', json('POST', a)),
+    setAlertActive: (id: string, active: boolean) =>
+      base<Alert>(`/alerts/${encodeURIComponent(id)}`, json('PATCH', { active })),
+    deleteAlert: (id: string) =>
+      base<null>(`/alerts/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
+    reminders: () =>
+      base<{ items: Reminder[]; channels: Reach; timezones: string[]; maxReminders: number }>(
+        '/reminders',
+        {
+          auth: true,
+        },
+      ),
+    createReminder: (r: NewReminder) => base<Reminder>('/reminders', json('POST', r)),
+    setReminderActive: (id: string, active: boolean) =>
+      base<Reminder>(`/reminders/${encodeURIComponent(id)}`, json('PATCH', { active })),
+    deleteReminder: (id: string) =>
+      base<null>(`/reminders/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
+    registerDevice: (token: string) =>
+      base<{ registered: boolean }>('/devices', json('POST', { token })),
+    unregisterDevice: (token: string) => base<null>('/devices', json('DELETE', { token })),
+  };
+}
+
+/**
+ * Where a notification should open in the app. Notifications carry web links
+ * (`https://site/az/alerts/123`); only known sections are mapped, anything else is ignored.
+ */
+export function appRouteForUrl(url: unknown): string | null {
+  if (typeof url !== 'string') return null;
+  let path: string;
+  try {
+    path = new URL(url, 'https://app.invalid').pathname;
+  } catch {
+    return null;
+  }
+  const parts = path.split('/').filter(Boolean);
+  if (/^(az|en|ru|tr)$/.test(parts[0] ?? '')) parts.shift();
+  const safe = (s: string | undefined) => (s && /^[A-Za-z0-9_-]{1,64}$/.test(s) ? s : null);
+  const [section, id] = parts;
+  if (section === 'alerts') return safe(id) ? `/alerts/${id}` : '/alerts';
+  if (section === 'reminders') return '/reminders';
+  if (section === 'visa') return safe(id) ? `/visa/${id}` : '/visa';
+  if (section === 'country' && safe(id)) return `/country/${id}`;
+  return null;
+}
 
 /** Message key under `mobile.common` for an error the user should see. */
 export function errorMessageKey(e: unknown): 'networkError' | 'rateLimited' | null {

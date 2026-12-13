@@ -6,9 +6,26 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "plugins": ["expo-router", "expo-secure-store", "expo-localization"],
-    "experiments": { "typedRoutes": false },
-    "ios": { "bundleIdentifier": "com.travelapp.mobile", "supportsTablet": true },
-    "android": { "package": "com.travelapp.mobile" }
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-localization",
+      [
+        "expo-notifications",
+        {
+          "color": "#0866d4"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "ios": {
+      "bundleIdentifier": "com.travelapp.mobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.travelapp.mobile"
+    }
   }
 }

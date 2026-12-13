@@ -40,7 +40,7 @@ describe.skipIf(!hasDb)('user data export (integration)', () => {
     const data = await exportUserData(db, u.id);
     expect(data?.profile).toMatchObject({ id: u.id, email: u.email, homeAirport: 'GYD' });
     expect(data?.notifications.telegramChatId).toBe(chat);
-    expect(data?.notifications.browserPushSubscriptions).toHaveLength(1);
+    expect(data?.notifications.pushDevices).toHaveLength(1);
     expect(data?.reminders).toHaveLength(1);
     const json = JSON.stringify(data);
     expect(json).not.toContain('push.example.test');

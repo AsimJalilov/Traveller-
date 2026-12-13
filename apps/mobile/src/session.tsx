@@ -10,8 +10,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { createApi, type Api, type ApiConfig, type Me } from './api-core';
+import { createApi, createFeatureApi, type Api, type ApiConfig, type Me } from './api-core';
 import { apiBaseUrl } from './config';
+import { enablePush, existingPushToken, type PushResult } from './push';
 import { secureStorage } from './secure-storage';
 
 const DEV_TOKEN_KEY = 'devToken';
@@ -21,6 +22,10 @@ type AuthMode = 'dev' | 'supabase' | 'none';
 
 interface Session {
   api: Api;
+  features: ReturnType<typeof createFeatureApi>;
+  /** This phone's push token once registered with the server. */
+  pushToken: string | null;
+  turnOnPush: () => Promise<PushResult['status']>;
   config: ApiConfig | null;
   configError: unknown;
   authMode: AuthMode;
@@ -47,6 +52,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [guestPassport, setGuestPassportState] = useState('AZ');
   const [attempt, setAttempt] = useState(0);
+  const [pushToken, setPushToken] = useState<string | null>(null);
 
   const api = useMemo(
     () =>
@@ -63,13 +69,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const features = useMemo(() => createFeatureApi(api.raw), [api]);
+
   const loadMe = useCallback(async () => {
     try {
       setMe(await api.me());
+      // Re-register a token granted earlier, so a reinstall or new account keeps notifications.
+      const token = await existingPushToken();
+      if (token) {
+        await features.registerDevice(token);
+        setPushToken(token);
+      }
     } catch {
       setMe(null);
     }
-  }, [api]);
+  }, [api, features]);
 
   useEffect(() => {
     let cancelled = false;
@@ -110,6 +124,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Session>(
     () => ({
       api,
+      features,
+      pushToken,
+      turnOnPush: async () => {
+        const r = await enablePush();
+        if (r.status !== 'granted') return r.status;
+        try {
+          await features.registerDevice(r.token);
+          setPushToken(r.token);
+          return 'granted';
+        } catch {
+          return 'error';
+        }
+      },
       config,
       configError,
       authMode,
@@ -145,13 +172,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await loadMe();
       },
       signOut: async () => {
+        if (pushToken) await features.unregisterDevice(pushToken).catch(() => undefined);
+        setPushToken(null);
         await supabase.current?.auth.signOut().catch(() => undefined);
         await SecureStore.deleteItemAsync(DEV_TOKEN_KEY).catch(() => undefined);
         setMe(null);
       },
       setMe,
     }),
-    [api, config, configError, authMode, me, ready, guestPassport, loadMe],
+    [api, features, pushToken, config, configError, authMode, me, ready, guestPassport, loadMe],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

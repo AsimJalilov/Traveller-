@@ -785,7 +785,15 @@
       "text": "Rəsmi saytda yeni tarixləri yoxlamaq vaxtıdır. Bu xatırlatmanı özünüz qurmusunuz; TravelApp saytı özü yoxlamır.",
       "link": "Rəsmi sayta keç"
     },
-    "dayShort": ["Baz", "B.e", "Ç.a", "Çər", "C.a", "Cüm", "Şən"]
+    "dayShort": [
+      "Baz",
+      "B.e",
+      "Ç.a",
+      "Çər",
+      "C.a",
+      "Cüm",
+      "Şən"
+    ]
   },
   "slots": {
     "title": "Boş vaxt xəbərləri",
@@ -1549,13 +1557,19 @@
   "mobile": {
     "tabs": {
       "explore": "Kəşf et",
-      "profile": "Profil"
+      "profile": "Profil",
+      "visa": "Viza",
+      "alerts": "Qiymətlər"
     },
     "common": {
       "loading": "Yüklənir…",
       "retry": "Yenidən cəhd et",
       "networkError": "Serverə qoşulmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.",
-      "rateLimited": "Çox sorğu göndərildi. Bir az sonra yenidən cəhd edin."
+      "rateLimited": "Çox sorğu göndərildi. Bir az sonra yenidən cəhd edin.",
+      "signInNeeded": "Bu bölmə üçün daxil olun.",
+      "save": "Yadda saxla",
+      "cancel": "Ləğv et",
+      "add": "Əlavə et"
     },
     "explore": {
       "title": "Pasportunuzla hara gedə bilərsiniz",
@@ -1583,6 +1597,23 @@
       "signOut": "Çıxış",
       "premium": "Premium aktivdir",
       "invalid": "Bəzi sahələr səhvdir, yoxlayın."
+    },
+    "push": {
+      "title": "Telefon bildirişləri",
+      "on": "Bu telefonda aktivdir",
+      "enable": "Bildirişləri aç",
+      "denied": "Bildirişlərə icazə verilməyib. Telefonun ayarlarından icazə verin.",
+      "unsupported": "Bu cihaz bildiriş dəstəkləmir (simulyator və ya Expo Go). Tətbiqin quraşdırılmış versiyasında işləyəcək.",
+      "error": "Alınmadı, yenidən cəhd edin.",
+      "channelPush": "Telefon bildirişi"
+    },
+    "alerts": {
+      "datesHint": "Tarix formatı: İİİİ-AA-GG",
+      "priceUsd": "Hədəf qiymət (USD)"
+    },
+    "reminders": {
+      "myReminders": "Xatırlatmalarım",
+      "timeHint": "SS:DD formatında, məsələn 08:55"
     }
   }
 }

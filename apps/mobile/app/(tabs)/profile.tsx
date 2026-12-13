@@ -129,6 +129,7 @@ export default function Profile() {
         <Button label={t.profile.save} onPress={() => void save()} busy={busy} />
       </Card>
 
+      <PushCard />
       <LanguagePicker />
       <Button
         label={t.mobile.profile.signOut}
@@ -154,6 +155,34 @@ function LanguagePicker() {
           />
         ))}
       </View>
+    </Card>
+  );
+}
+
+function PushCard() {
+  const { t } = useI18n();
+  const session = useSession();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const tp = t.mobile.push;
+  const turnOn = async () => {
+    setBusy(true);
+    setNote(null);
+    const status = await session.turnOnPush();
+    setBusy(false);
+    if (status === 'denied') setNote(tp.denied);
+    else if (status === 'unsupported') setNote(tp.unsupported);
+    else if (status === 'error') setNote(tp.error);
+  };
+  return (
+    <Card style={{ gap: 10 }}>
+      <Text style={styles.label}>{tp.title}</Text>
+      {session.pushToken ? (
+        <Text style={{ color: '#11643a', fontWeight: '600' }}>{tp.on}</Text>
+      ) : (
+        <Button label={tp.enable} kind="secondary" busy={busy} onPress={() => void turnOn()} />
+      )}
+      {note ? <Notice text={note} /> : null}
     </Card>
   );
 }

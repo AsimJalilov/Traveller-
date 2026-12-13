@@ -785,7 +785,15 @@
       "text": "Resmi sitede yeni tarihleri kontrol etme zamanı. Bu hatırlatıcıyı siz kurdunuz; TravelApp siteyi kontrol etmez.",
       "link": "Resmi siteye git"
     },
-    "dayShort": ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
+    "dayShort": [
+      "Paz",
+      "Pzt",
+      "Sal",
+      "Çar",
+      "Per",
+      "Cum",
+      "Cmt"
+    ]
   },
   "slots": {
     "title": "Boş randevu bildirimleri",
@@ -1549,13 +1557,19 @@
   "mobile": {
     "tabs": {
       "explore": "Keşfet",
-      "profile": "Profil"
+      "profile": "Profil",
+      "visa": "Vize",
+      "alerts": "Fiyatlar"
     },
     "common": {
       "loading": "Yükleniyor…",
       "retry": "Tekrar dene",
       "networkError": "Sunucuya bağlanılamadı. İnternetinizi kontrol edip tekrar deneyin.",
-      "rateLimited": "Çok fazla istek. Lütfen biraz sonra tekrar deneyin."
+      "rateLimited": "Çok fazla istek. Lütfen biraz sonra tekrar deneyin.",
+      "signInNeeded": "Bu bölümü kullanmak için giriş yapın.",
+      "save": "Kaydet",
+      "cancel": "İptal",
+      "add": "Ekle"
     },
     "explore": {
       "title": "Pasaportunuzla nereye gidebilirsiniz",
@@ -1583,6 +1597,23 @@
       "signOut": "Çıkış",
       "premium": "Premium aktif",
       "invalid": "Bazı alanlar hatalı, lütfen kontrol edin."
+    },
+    "push": {
+      "title": "Telefon bildirimleri",
+      "on": "Bu telefonda açık",
+      "enable": "Bildirimleri aç",
+      "denied": "Bildirimlere izin verilmedi. Telefon ayarlarından izin verin.",
+      "unsupported": "Bu cihaz bildirim alamıyor (simülatör veya Expo Go). Yüklü uygulamada çalışır.",
+      "error": "Olmadı, lütfen tekrar deneyin.",
+      "channelPush": "Telefon bildirimi"
+    },
+    "alerts": {
+      "datesHint": "Tarih biçimi: YYYY-AA-GG",
+      "priceUsd": "Hedef fiyat (USD)"
+    },
+    "reminders": {
+      "myReminders": "Hatırlatıcılarım",
+      "timeHint": "SS:DD biçiminde, örneğin 08:55"
     }
   }
 }

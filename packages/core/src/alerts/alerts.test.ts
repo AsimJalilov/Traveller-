@@ -168,9 +168,11 @@ describe('notifiers', () => {
     expect(() => new ResendEmailNotifier('', 'x@y.z')).toThrow(ProviderNotConfiguredError);
   });
   it('uses the console mock without keys', () => {
-    expect(createNotifiers({}).map((n) => n.name)).toEqual(['console']);
+    expect(createNotifiers({ EXPO_PUSH: 'off' }).map((n) => n.name)).toEqual(['console']);
     expect(
-      createNotifiers({ RESEND_API_KEY: 'k', EMAIL_FROM: 'a@b.c' }).map((n) => n.name),
+      createNotifiers({ RESEND_API_KEY: 'k', EMAIL_FROM: 'a@b.c', EXPO_PUSH: 'off' }).map(
+        (n) => n.name,
+      ),
     ).toEqual(['resend']);
   });
   it('escapes html', () => {

@@ -11,7 +11,7 @@ export default [
       // Every user-facing string lives in packages/i18n (same rule as the web app).
       'react/jsx-no-literals': [
         'error',
-        { noStrings: false, ignoreProps: true, allowedStrings: ['TravelApp'] },
+        { noStrings: false, ignoreProps: true, allowedStrings: ['TravelApp', '✓', '→', '•'] },
       ],
     },
   },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, createApi, errorMessageKey } from './api-core';
+import { ApiError, appRouteForUrl, createApi, createFeatureApi, errorMessageKey } from './api-core';
 import { MESSAGES, LOCALES, format, pickLocale, plural, pluralCategory } from './i18n-core';
 
 const json = (status: number, body: unknown) =>
@@ -84,5 +84,78 @@ describe('api client', () => {
     await expect(api.updateMe({ homeAirport: 'X' })).rejects.toMatchObject({
       fields: ['homeAirport'],
     });
+  });
+});
+
+describe('10b endpoints', () => {
+  it('sends ticks and guest checklist requests correctly', async () => {
+    const seen: { url: string; method?: string; auth?: string; body?: string }[] = [];
+    let token: string | null = null;
+    const api = createApi({
+      baseUrl: 'https://x.test',
+      getToken: async () => token,
+      fetch: async (url, init) => {
+        seen.push({
+          url,
+          method: init?.method,
+          auth: (init?.headers as Record<string, string>).Authorization,
+          body: init?.body as string | undefined,
+        });
+        return init?.method === 'DELETE'
+          ? new Response(null, { status: 204 })
+          : json(200, { items: [] });
+      },
+    });
+    const f = createFeatureApi(api.raw);
+    await f.checklists('AZ', 'az');
+    expect(seen[0]).toMatchObject({
+      url: 'https://x.test/api/v1/visa?passport=AZ&locale=az',
+      auth: undefined,
+    });
+    await expect(f.tick('i1', true)).rejects.toMatchObject({ status: 401 });
+    token = 't';
+    await f.tick('i1', true);
+    expect(seen.at(-1)).toMatchObject({
+      method: 'PUT',
+      auth: 'Bearer t',
+      body: '{"checked":true}',
+    });
+    await expect(f.deleteAlert('a1')).resolves.toBeNull();
+  });
+  it('keeps form errors', async () => {
+    const api = createApi({
+      baseUrl: 'https://x.test',
+      getToken: async () => 't',
+      fetch: async () => json(400, { error: 'invalid', errors: { departTo: 'window_invalid' } }),
+    });
+    const e = await createFeatureApi(api.raw)
+      .createReminder({
+        destinationCode: 'DE',
+        daysOfWeek: [],
+        timeOfDay: '',
+        timezone: '',
+        channels: [],
+      })
+      .catch((x: unknown) => x);
+    expect((e as ApiError).errors).toEqual({ departTo: 'window_invalid' });
+  });
+  it('maps notification links to app screens only for known sections', () => {
+    expect(appRouteForUrl('https://travel.az/az/alerts/ck123')).toBe('/alerts/ck123');
+    expect(appRouteForUrl('https://travel.az/ru/visa/germany')).toBe('/visa/germany');
+    expect(appRouteForUrl('https://travel.az/en/reminders')).toBe('/reminders');
+    expect(appRouteForUrl('https://travel.az/az/buddy/chat/1')).toBeNull();
+    expect(appRouteForUrl('https://travel.az/az/alerts/..%2F..')).toBe('/alerts');
+    expect(appRouteForUrl(42)).toBeNull();
+  });
+});
+
+describe('reminder days', async () => {
+  const { daysLabel, isTime } = await import('./reminder-days');
+  it('names common sets and lists the rest Monday first', () => {
+    expect(daysLabel(MESSAGES.en, [0, 1, 2, 3, 4, 5, 6])).toBe('Every day');
+    expect(daysLabel(MESSAGES.en, [5, 1, 2, 3, 4])).toBe('Weekdays');
+    expect(daysLabel(MESSAGES.en, [0, 1])).toBe('Mon, Sun');
+    expect(isTime('08:55')).toBe(true);
+    expect(isTime('8:55')).toBe(false);
   });
 });
