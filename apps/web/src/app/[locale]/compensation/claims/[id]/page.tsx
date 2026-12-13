@@ -21,6 +21,8 @@ import { SiteHeader } from '@/components/site-header';
 import { requireUser } from '@/lib/auth/session';
 import { withdrawClaimAction } from '../../claim/actions';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/compensation/claims/[id]'>): Promise<Metadata> {

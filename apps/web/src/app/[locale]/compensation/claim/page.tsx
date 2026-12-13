@@ -10,6 +10,8 @@ import { requireUser } from '@/lib/auth/session';
 import { readCheckValues, runCheck } from '@/lib/compensation';
 import { todayUtc } from '@/lib/search/search';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/compensation/claim'>): Promise<Metadata> {
