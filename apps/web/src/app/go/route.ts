@@ -10,7 +10,8 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
   const provider = sp.get('p') ?? '';
-  const kind = sp.get('k') === 'hotel' ? 'hotel' : 'flight';
+  const k = sp.get('k');
+  const kind = k === 'hotel' || k === 'esim' ? k : 'flight';
   const raw = sp.get('u') ?? '';
   const destination = (sp.get('d') ?? '').toUpperCase().slice(0, 2);
   const target = buildAffiliateUrl(provider, raw);

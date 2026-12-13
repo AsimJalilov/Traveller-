@@ -34,6 +34,8 @@ import { hasChecklist } from '@/lib/checklist';
 import { getCountryBySlug, getGuide } from '@/lib/country';
 import { pageMetadata, siteUrl } from '@/lib/seo';
 import { JsonLd } from '@/components/json-ld';
+import { EsimSection } from '@/components/esim-section';
+import { getEsimOffers } from '@/lib/esim';
 import { getVisaRule } from '@/lib/visa';
 
 export const dynamic = 'force-dynamic';
@@ -73,7 +75,10 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
   const { locale: l, slug } = await params;
   const { locale, country, passport, rule, guide, checklist } = await load(l, slug);
   const t = getMessages(locale);
-  const user = await getCurrentUser().catch(() => null);
+  const [user, esim] = await Promise.all([
+    getCurrentUser().catch(() => null),
+    getEsimOffers(country.code),
+  ]);
   const name = regionName(locale, country.code);
   const passportName = regionName(locale, passport);
   const freshness = rule ? getFreshness(rule.lastVerifiedAt) : null;
@@ -302,6 +307,14 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
               </p>
             )}
           </section>
+
+          <EsimSection
+            t={t}
+            locale={locale}
+            countryCode={country.code}
+            offers={esim}
+            className="lg:col-span-5"
+          />
         </div>
       </main>
       <SiteFooter t={t} />

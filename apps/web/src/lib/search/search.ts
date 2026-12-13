@@ -138,7 +138,7 @@ export async function runBudgetSearch(
 /** Link through our redirect so the click is logged and the affiliate marker added. */
 export function partnerHref(
   provider: string,
-  kind: 'flight' | 'hotel',
+  kind: 'flight' | 'hotel' | 'esim',
   destination: string,
   url: string,
 ): string {

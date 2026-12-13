@@ -740,5 +740,22 @@
     "text": "There is nothing at this address. The link may be outdated or mistyped.",
     "home": "Home",
     "search": "Search trips"
+  },
+  "esim": {
+    "title": "Mobile data (eSIM)",
+    "subtitle": "Data from the moment you land, without hunting for a local SIM. Install the eSIM before you fly.",
+    "data": "{gb} GB",
+    "unlimited": "Unlimited",
+    "validity": {
+      "one": "{count} day",
+      "other": "{count} days"
+    },
+    "buy": "View",
+    "bestValue": "Best value",
+    "note": "Your phone must support eSIM. Final prices are shown on the partner site.",
+    "demo": "Demo prices — partner not connected yet.",
+    "unavailable": "eSIM offers could not be loaded right now.",
+    "from": "eSIM from {price}",
+    "sponsored": "Partner link"
   }
 }

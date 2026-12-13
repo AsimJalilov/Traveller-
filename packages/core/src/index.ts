@@ -23,3 +23,4 @@ export * from './slots/slots';
 export * from './assistant/assistant';
 export * from './monitoring/scrub';
 export * from './cache/request-limit';
+export * from './travel/esim';

@@ -101,3 +101,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Hardening — request limits (Redis fixed window, fail-open) on search, /go, assistant, test notification, Telegram link, push subscribe, data export
 - [x] Hardening — accessibility pass (axe: contrast tokens, dl markup, map role), localized 404 page
 - [x] SEO — localized Open Graph share image, Twitter cards, JSON-LD (WebSite, BreadcrumbList); Lighthouse 93–100
+- [x] Later — eSIM offers on country pages (EsimProvider: mock + Travelpayouts stub, ranking, /go kind esim)

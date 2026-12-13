@@ -740,5 +740,22 @@
     "text": "Bu ünvanda heç nə yoxdur. Link köhnə ola bilər və ya səhv yazılıb.",
     "home": "Ana səhifə",
     "search": "Səyahət axtar"
+  },
+  "esim": {
+    "title": "Mobil internet (eSIM)",
+    "subtitle": "Yerli SIM kart axtarmadan, enişdən dərhal internet. eSIM-i səfərdən əvvəl telefonunuza yükləyin.",
+    "data": "{gb} GB",
+    "unlimited": "Limitsiz",
+    "validity": {
+      "one": "{count} gün",
+      "other": "{count} gün"
+    },
+    "buy": "Bax",
+    "bestValue": "Ən sərfəli",
+    "note": "Telefonunuz eSIM dəstəkləməlidir. Qiymətlər partnyorun saytında dəqiqləşir.",
+    "demo": "Demo qiymətlər — partnyor hələ qoşulmayıb.",
+    "unavailable": "eSIM təklifləri hazırda yüklənmədi.",
+    "from": "eSIM: ən ucuzu {price}",
+    "sponsored": "Partnyor linki"
   }
 }

@@ -4,7 +4,7 @@ export const AFFILIATE_HOSTS: Readonly<Record<string, readonly string[]>> = {
   mock: ['example.com'],
 };
 
-export type AffiliateKind = 'flight' | 'hotel';
+export type AffiliateKind = 'flight' | 'hotel' | 'esim';
 
 /** Returns the partner URL with the affiliate marker, or null if the URL is not allowed. */
 export function buildAffiliateUrl(

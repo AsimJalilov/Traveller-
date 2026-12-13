@@ -740,5 +740,22 @@
     "text": "Bu adreste bir şey yok. Bağlantı eski olabilir veya yanlış yazılmış olabilir.",
     "home": "Ana sayfa",
     "search": "Seyahat ara"
+  },
+  "esim": {
+    "title": "Mobil internet (eSIM)",
+    "subtitle": "Yerel SIM aramadan, iner inmez internet. eSIM’i yolculuktan önce telefonunuza yükleyin.",
+    "data": "{gb} GB",
+    "unlimited": "Sınırsız",
+    "validity": {
+      "one": "{count} gün",
+      "other": "{count} gün"
+    },
+    "buy": "İncele",
+    "bestValue": "En avantajlı",
+    "note": "Telefonunuz eSIM desteklemelidir. Kesin fiyat partner sitesinde gösterilir.",
+    "demo": "Demo fiyatlar — partner henüz bağlanmadı.",
+    "unavailable": "eSIM teklifleri şu anda yüklenemedi.",
+    "from": "eSIM: en ucuzu {price}",
+    "sponsored": "Partner bağlantısı"
   }
 }

@@ -184,6 +184,10 @@ flowchart LR
   TG -.->|webhook mode| web
 ```
 
+## eSIM offers
+
+Country pages show up to three data-only eSIM plans (`EsimProvider`: `MockEsimProvider` by default, `TravelpayoutsEsimProvider` stub). Plans that cover the trip are listed cheapest first; the best price per GB is highlighted. "View" goes through `/go` (kind `esim`), so the click is logged and the affiliate marker added. Results are cached for 6 h.
+
 ## SEO & sharing
 
 - Every page has hreflang alternates, a canonical URL, Open Graph + Twitter tags and a localized share image (`app/[locale]/opengraph-image.tsx`, 1200×630, generated at build).
