@@ -169,9 +169,9 @@ describe.skipIf(!hasDb)('visa worker jobs (integration)', () => {
     });
     const rec = new Recorder();
     await runSlotFanout({ db, notifiers: [rec], siteUrl: 'http://site', log: () => {} });
-    expect(rec.sent.length).toBeGreaterThan(0);
-    expect(rec.sent.every((x) => x.m.text.startsWith('According to the official source'))).toBe(
-      true,
-    );
+    // Other suites share the database: look only at this suite's destination.
+    const mine = rec.sent.filter((x) => x.m.subject.startsWith('Italy'));
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every((x) => x.m.text.startsWith('According to the official source'))).toBe(true);
   });
 });
