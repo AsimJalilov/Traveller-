@@ -306,6 +306,14 @@ export function appRouteForUrl(url: unknown): string | null {
   if (section === 'reminders') return '/reminders';
   if (section === 'visa') return safe(id) ? `/visa/${id}` : '/visa';
   if (section === 'country' && safe(id)) return `/country/${id}`;
+  if (section === 'compensation' && id === 'claims') {
+    const claimId = safe(parts[2]);
+    return claimId ? `/claims/${claimId}` : '/claims';
+  }
+  if (section === 'buddy') {
+    if (id === 'plans' && safe(parts[2])) return `/buddy/plans/${parts[2]}`;
+    return '/buddy';
+  }
   return null;
 }
 
@@ -316,3 +324,220 @@ export function errorMessageKey(e: unknown): 'networkError' | 'rateLimited' | nu
   if (e.status === 0 || e.status >= 500) return 'networkError';
   return null;
 }
+
+// ---------- 10c: search, claims, travel buddy ----------
+
+export interface SearchQuery {
+  origin: string;
+  departDate: string;
+  returnDate: string;
+  flexDays: string;
+  budget: string;
+  travelers: string;
+  visa: VisaFilter;
+}
+
+export interface TripResult {
+  destinationCode: string;
+  name: string;
+  flag: string;
+  slug: string | null;
+  stale: boolean;
+  visaType: VisaType;
+  maxStayDays: number | null;
+  departDate: string;
+  returnDate: string;
+  nights: number;
+  transfers: number;
+  flightTotalCents: number;
+  hotelTotalCents: number;
+  totalCents: number;
+  perPersonCents: number;
+  withinBudget: boolean;
+  exceedsMaxStay: boolean;
+  flightUrl: string;
+  hotelUrl: string;
+}
+
+export interface SearchResult {
+  passport: string;
+  currency: string;
+  budgetCents: number;
+  travelers: number;
+  isMock: boolean;
+  partial: boolean;
+  checked: number;
+  options: TripResult[];
+}
+
+export type ClaimStatus =
+  | 'draft'
+  | 'signed'
+  | 'needs_contact'
+  | 'submitted'
+  | 'airline_replied'
+  | 'paid'
+  | 'payout_sent'
+  | 'rejected'
+  | 'escalated'
+  | 'withdrawn';
+
+export interface ClaimSummary {
+  id: string;
+  status: ClaimStatus;
+  flightNumber: string;
+  flightDate: string;
+  fromIata: string;
+  toIata: string;
+  amountClaimed: number;
+  currency: string;
+  payoutMinor: number | null;
+}
+
+export interface ClaimDetail extends ClaimSummary {
+  regime: string;
+  feePercent: number;
+  receivedMinor: number | null;
+  feeMinor: number | null;
+  passengerName: string;
+  bookingRef: string | null;
+  payoutIban: string | null;
+  signedAt: string | null;
+  submittedAt: string | null;
+  events: { status: ClaimStatus; note: string | null; createdAt: string }[];
+}
+
+export type JoinStatus = 'pending' | 'accepted' | 'declined' | 'cancelled';
+export type PlanStatus = 'open' | 'full' | 'closed' | 'cancelled';
+export interface Member {
+  id: string;
+  displayName: string | null;
+  memberSince?: string;
+}
+export interface Contact {
+  displayName: string | null;
+  email: string | null;
+  phone: string | null;
+}
+
+export interface PlanCard {
+  id: string;
+  destinationCode: string;
+  city: string | null;
+  startDate: string;
+  endDate: string;
+  spots: number;
+  spotsLeft: number;
+  budgetUsd: number | null;
+  status: PlanStatus;
+  owner: Member;
+}
+
+export interface PlanDetail extends PlanCard {
+  description: string;
+  hidden: boolean;
+  isOwner: boolean;
+  myRequest: { id: string; status: JoinStatus; message: string } | null;
+  joinVerdict: 'ok' | 'own' | 'closed' | 'past' | 'already';
+  ownerContact: Contact | null;
+  requests: {
+    id: string;
+    status: JoinStatus;
+    message: string;
+    createdAt: string;
+    requester: Member;
+    contact: Contact | null;
+  }[];
+}
+
+export interface BuddyStatus {
+  verified: boolean;
+  missing: ('email' | 'phone' | 'identity' | 'age')[];
+  suspended: boolean;
+  hasName: boolean;
+}
+
+export interface NewPlan {
+  destinationCode: string;
+  city: string;
+  startDate: string;
+  endDate: string;
+  spots: number;
+  budgetUsd: string;
+  description: string;
+}
+
+export interface MinePlans {
+  plans: {
+    id: string;
+    destinationCode: string;
+    city: string | null;
+    startDate: string;
+    endDate: string;
+    status: PlanStatus;
+    pending: number;
+  }[];
+  requests: {
+    id: string;
+    status: JoinStatus;
+    planId: string;
+    destinationCode: string;
+    city: string | null;
+    startDate: string;
+    endDate: string;
+    owner: Member;
+  }[];
+}
+
+export function createMoreApi(base: Api['raw']) {
+  const json = (method: string, body: unknown) => ({
+    method,
+    body: JSON.stringify(body),
+    auth: true,
+  });
+  const id = encodeURIComponent;
+  return {
+    search: (q: SearchQuery, locale: string, passport: string) =>
+      base<SearchResult>(`/search?${new URLSearchParams({ ...q, locale, passport })}`, {
+        auth: true,
+        optionalAuth: true,
+      }),
+    claims: () => base<{ items: ClaimSummary[] }>('/claims', { auth: true }),
+    claim: (claimId: string) => base<ClaimDetail>(`/claims/${id(claimId)}`, { auth: true }),
+    buddyStatus: () => base<BuddyStatus>('/buddy/status', { auth: true }),
+    plans: (filter: { destination?: string; page?: number } = {}) =>
+      base<{
+        items: PlanCard[];
+        page: number;
+        pages: number;
+        total: number;
+        destinations: { code: string; count: number }[];
+      }>(
+        `/buddy/plans?${new URLSearchParams({
+          ...(filter.destination ? { destination: filter.destination } : {}),
+          page: String(filter.page ?? 1),
+        })}`,
+        { auth: true },
+      ),
+    plan: (planId: string) => base<PlanDetail>(`/buddy/plans/${id(planId)}`, { auth: true }),
+    createPlan: (p: NewPlan) => base<{ id: string }>('/buddy/plans', json('POST', p)),
+    closePlan: (planId: string) =>
+      base<{ status: string }>(`/buddy/plans/${id(planId)}/close`, json('POST', {})),
+    join: (planId: string, message: string) =>
+      base<{ id: string; status: JoinStatus }>(
+        `/buddy/plans/${id(planId)}/requests`,
+        json('POST', { message }),
+      ),
+    decide: (requestId: string, accept: boolean) =>
+      base<{ planId: string; status: JoinStatus }>(
+        `/buddy/requests/${id(requestId)}/decision`,
+        json('POST', { accept }),
+      ),
+    cancelRequest: (requestId: string) =>
+      base<null>(`/buddy/requests/${id(requestId)}`, { method: 'DELETE', auth: true }),
+    mine: () => base<MinePlans>('/buddy/mine', { auth: true }),
+  };
+}
+
+/** Claim amounts: whole units for the claimed sum, minor units (cents) for money moved. */
+export const minorToMajor = (minor: number) => Math.round(minor) / 100;

@@ -1559,7 +1559,8 @@
       "explore": "Explore",
       "profile": "Profile",
       "visa": "Visa",
-      "alerts": "Prices"
+      "alerts": "Prices",
+      "search": "Search"
     },
     "common": {
       "loading": "Loading…",
@@ -1614,6 +1615,32 @@
     "reminders": {
       "myReminders": "My reminders",
       "timeHint": "HH:MM, for example 08:55"
+    },
+    "menu": {
+      "title": "More",
+      "buddy": "Travel buddy",
+      "claims": "My compensation claims",
+      "reminders": "My reminders"
+    },
+    "buddy": {
+      "verifyText": "To see plans and join, verify your email, phone and identity. Verification is done on the website.",
+      "verifyButton": "Verify on the website",
+      "nameText": "Add your name in your profile so other members know who you are.",
+      "browse": "Open plans",
+      "mine": "My plans and requests",
+      "newPlan": "Share a plan",
+      "requestSent": "Request sent. You’ll get a notification when there is an answer.",
+      "datesHint": "YYYY-MM-DD",
+      "joined": "You’re in"
+    },
+    "claims": {
+      "startOnWeb": "New claims are created and signed on the website. Here you can follow their status.",
+      "openWeb": "Open on the website",
+      "flight": "{flight} · {date}"
+    },
+    "search": {
+      "newSearch": "New search",
+      "openPartner": "Opens on the partner site"
     }
   }
 }

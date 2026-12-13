@@ -1559,7 +1559,8 @@
       "explore": "Kəşf et",
       "profile": "Profil",
       "visa": "Viza",
-      "alerts": "Qiymətlər"
+      "alerts": "Qiymətlər",
+      "search": "Axtarış"
     },
     "common": {
       "loading": "Yüklənir…",
@@ -1614,6 +1615,32 @@
     "reminders": {
       "myReminders": "Xatırlatmalarım",
       "timeHint": "SS:DD formatında, məsələn 08:55"
+    },
+    "menu": {
+      "title": "Daha çox",
+      "buddy": "Səyahət yoldaşı",
+      "claims": "Kompensasiya iddialarım",
+      "reminders": "Xatırlatmalarım"
+    },
+    "buddy": {
+      "verifyText": "Planları görmək və qoşulmaq üçün e-poçt, telefon və şəxsiyyət təsdiqi lazımdır. Təsdiqləmə saytda edilir.",
+      "verifyButton": "Saytda təsdiqlə",
+      "nameText": "Digər üzvlər sizi tanısın deyə profildə adınızı yazın.",
+      "browse": "Açıq planlar",
+      "mine": "Planlarım və sorğularım",
+      "newPlan": "Plan paylaş",
+      "requestSent": "Sorğu göndərildi. Cavab gələndə bildiriş alacaqsınız.",
+      "datesHint": "İİİİ-AA-GG",
+      "joined": "Qəbul olundunuz"
+    },
+    "claims": {
+      "startOnWeb": "Yeni iddia saytda yaradılır və imzalanır. Burada iddialarınızın vəziyyətini izləyə bilərsiniz.",
+      "openWeb": "Saytda aç",
+      "flight": "{flight} · {date}"
+    },
+    "search": {
+      "newSearch": "Yeni axtarış",
+      "openPartner": "Partnyor saytında açılır"
     }
   }
 }

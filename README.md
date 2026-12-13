@@ -320,7 +320,7 @@ stateDiagram-v2
 
 `apps/mobile` is an Expo (SDK 58, expo-router) app for iOS and Android. It talks to the web app's JSON API and shares the same translations (`packages/i18n`, `mobile.*` keys plus existing ones).
 
-Tabs: **Explore** (visa rules for your passport, filters, pull to refresh, "needs review" warning), **Visa** (document checklists with ticks saved to your account, official appointment link, waiting-list info, "set a reminder"), **Prices** (price alerts: list, new alert, detail with price history bars and the last checks, pause/resume, delete) and **Profile** (name, passport, home airport, language, phone notifications, sign out). **Reminders** open from the Visa tab. Guests can browse Explore and checklists (ticks are not saved); alerts and reminders need an account.
+Tabs: **Explore** (visa rules for your passport, filters, pull to refresh, "needs review" warning), **Search** (budget search: origin, dates, flexibility, budget, travelers, visa filter; ranked flight + hotel totals with partner links through `/go`), **Visa** (document checklists with ticks saved to your account, official appointment link, waiting-list info, "set a reminder"), **Prices** (price alerts: list, new alert, detail with price history bars and the last checks, pause/resume, delete) and **Profile** (name, passport, home airport, language, phone notifications, sign out, and a menu to Travel buddy, My claims and Reminders). **Reminders** also open from the Visa tab. Guests can browse Explore and checklists (ticks are not saved); alerts and reminders need an account.
 
 Run it on a phone with Expo Go (same Wi-Fi as your computer):
 
@@ -347,6 +347,21 @@ Scan the QR code. In development the app calls `http://<your computer>:3000`; se
 | `GET`/`PATCH /me`                          | Bearer | profile; same validation as the web form (`fields` lists invalid ones) |
 
 **Phone notifications (10b):** the Profile tab asks for permission only when the user taps "Turn on notifications". The Expo push token is stored encrypted next to browser subscriptions, so the existing **push** channel (Telegram → push → email) reaches the phone; the worker's `ExpoPushNotifier` sends through Expo's push service (`EXPO_ACCESS_TOKEN` only if you enable "enhanced security" in Expo; `EXPO_PUSH=off` disables it). Unregistered devices are removed automatically, and signing out removes the device. Tapping a notification opens the matching screen (alert, reminders, checklist). Remote notifications need a real device and an installed build (EAS development or store build) with an EAS `projectId`; Expo Go and simulators cannot receive them, and the app says so.
+
+**Search, claims and travel buddy (10c):**
+
+| Endpoint                                                                  | Auth     | Purpose                                                                                                |
+| ------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------ |
+| `GET /search?origin&departDate&returnDate&flexDays&budget&travelers&visa` | optional | budget search, same validation and limits as the web; 400 with `errors` per field                      |
+| `GET /claims`, `GET /claims/{id}`                                         | Bearer   | own compensation claims and their timeline; IBAN and booking reference masked to the last 4 characters |
+| `GET /buddy/status`                                                       | Bearer   | verification state (email, phone, identity, 18+), name, suspension                                     |
+| `GET`/`POST /buddy/plans`                                                 | Bearer   | open plans (blocked members hidden); share a plan (verified members with a name, 5 open plans)         |
+| `GET /buddy/plans/{id}`                                                   | Bearer   | plan detail with the same visibility rules as the web; contacts only after acceptance                  |
+| `POST /buddy/plans/{id}/requests`, `POST /buddy/plans/{id}/close`         | Bearer   | send a join request; close own plan                                                                    |
+| `POST /buddy/requests/{id}/decision`, `DELETE /buddy/requests/{id}`       | Bearer   | owner accepts/declines; requester withdraws                                                            |
+| `GET /buddy/mine`                                                         | Bearer   | own plans (with new-request counts) and sent requests                                                  |
+
+New claims are still started and signed on the website (the app links there); identity verification also happens on the website. Buddy chat and ratings come to the app in 10d.
 
 Checked here with typecheck, lint, unit tests, a live test against the API and an Android bundle (`pnpm --filter @travelapp/mobile bundle:check`). Not yet run on a real device or simulator.
 

@@ -23,6 +23,10 @@ export default function TabsLayout() {
         name="index"
         options={{ title: t.mobile.tabs.explore, tabBarIcon: icon('🧭') }}
       />
+      <Tabs.Screen
+        name="search"
+        options={{ title: t.mobile.tabs.search, tabBarIcon: icon('🔎') }}
+      />
       <Tabs.Screen name="visa" options={{ title: t.mobile.tabs.visa, tabBarIcon: icon('📋') }} />
       <Tabs.Screen
         name="alerts"

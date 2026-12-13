@@ -1,0 +1,296 @@
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Linking, ScrollView, Text, TextInput, View } from 'react-native';
+import {
+  ApiError,
+  VISA_FILTERS,
+  errorMessageKey,
+  type SearchQuery,
+  type SearchResult,
+  type TripResult,
+} from '@/api-core';
+import { useI18n } from '@/i18n';
+import { format, formatDate, formatUsd, isoDayFromToday, plural } from '@/i18n-core';
+import { useSession } from '@/session';
+import { colors } from '@/theme';
+import { Button, Card, Chip, Notice, VisaBadge, styles } from '@/ui';
+
+const FLEX = [0, 1, 2, 3];
+const TRAVELERS = [1, 2, 3, 4];
+
+function TripCard({ trip, travelers }: { trip: TripResult; travelers: number }) {
+  const { t, locale } = useI18n();
+  const router = useRouter();
+  const r = t.search.results;
+  const money = (c: number) => formatUsd(locale, c);
+  return (
+    <Card style={{ gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
+          {trip.flag}
+        </Text>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>{trip.name}</Text>
+          <Text style={styles.muted}>
+            {`${formatDate(locale, trip.departDate)} – ${formatDate(locale, trip.returnDate)} · ${plural(locale, r.nights, trip.nights)}`}
+          </Text>
+        </View>
+        <View style={{ alignItems: 'flex-end' }}>
+          <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
+            {money(trip.totalCents)}
+          </Text>
+          {travelers > 1 ? (
+            <Text style={{ color: colors.muted, fontSize: 12 }}>
+              {format(r.perPerson, { amount: money(trip.perPersonCents) })}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+      <VisaBadge type={trip.visaType} />
+      <View style={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Text style={styles.muted}>
+            {`${r.flight} · ${trip.transfers === 0 ? r.direct : plural(locale, r.transfers, trip.transfers)}`}
+          </Text>
+          <Text style={{ color: colors.text, fontWeight: '600' }}>
+            {money(trip.flightTotalCents)}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Text style={styles.muted}>{r.hotel}</Text>
+          <Text style={{ color: colors.text, fontWeight: '600' }}>
+            {money(trip.hotelTotalCents)}
+          </Text>
+        </View>
+      </View>
+      {trip.exceedsMaxStay && trip.maxStayDays ? (
+        <Notice text={format(r.exceedsMaxStay, { days: trip.maxStayDays })} />
+      ) : null}
+      {trip.stale ? <Notice text={t.freshness.needsReview} /> : null}
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <Button label={r.bookFlight} onPress={() => void Linking.openURL(trip.flightUrl)} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button
+            label={r.bookHotel}
+            kind="secondary"
+            onPress={() => void Linking.openURL(trip.hotelUrl)}
+          />
+        </View>
+      </View>
+      <Text
+        style={{ color: colors.muted, fontSize: 12 }}
+      >{`${r.sponsored} · ${t.mobile.search.openPartner}`}</Text>
+      {trip.slug ? (
+        <Button
+          label={r.countryPage}
+          kind="secondary"
+          onPress={() =>
+            router.push({ pathname: '/country/[slug]', params: { slug: trip.slug ?? '' } })
+          }
+        />
+      ) : null}
+    </Card>
+  );
+}
+
+export default function SearchTab() {
+  const { t, locale } = useI18n();
+  const session = useSession();
+  const ts = t.search;
+  const [q, setQ] = useState<SearchQuery>({
+    origin: session.me?.homeAirport ?? 'GYD',
+    departDate: isoDayFromToday(30),
+    returnDate: isoDayFromToday(35),
+    flexDays: '0',
+    budget: '',
+    travelers: '1',
+    visa: 'easy',
+  });
+  const [result, setResult] = useState<SearchResult | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (k: keyof SearchQuery, v: string) => setQ({ ...q, [k]: v });
+
+  const err = (field: string) => {
+    const code = errors[field];
+    if (!code) return null;
+    return (
+      <Text style={{ color: colors.danger, marginTop: 4 }}>
+        {(ts.errors as Record<string, string>)[code] ?? ts.errors.generic}
+      </Text>
+    );
+  };
+
+  const submit = async () => {
+    setBusy(true);
+    setErrors({});
+    setFormError(null);
+    try {
+      setResult(await session.more.search(q, locale, session.passport));
+    } catch (e) {
+      if (e instanceof ApiError && e.errors) setErrors(e.errors);
+      else setFormError(t.mobile.common[errorMessageKey(e) ?? 'networkError']);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (result) {
+    const within = result.options.filter((o) => o.withinBudget);
+    const over = result.options.filter((o) => !o.withinBudget);
+    return (
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+        <Button
+          label={t.mobile.search.newSearch}
+          kind="secondary"
+          onPress={() => setResult(null)}
+        />
+        {result.isMock ? <Notice text={ts.results.mockNotice} /> : null}
+        {result.partial ? <Notice text={ts.results.partial} /> : null}
+        {within.length ? (
+          <Text style={styles.h1} accessibilityRole="header">
+            {plural(locale, ts.results.within, within.length)}
+          </Text>
+        ) : (
+          <Card style={{ gap: 6 }}>
+            <Text style={{ fontWeight: '700', color: colors.text }}>
+              {format(ts.results.none, { budget: formatUsd(locale, result.budgetCents) })}
+            </Text>
+            <Text style={styles.muted}>
+              {result.options.length ? ts.results.noneHint : ts.results.noData}
+            </Text>
+          </Card>
+        )}
+        {within.map((o) => (
+          <TripCard key={o.destinationCode} trip={o} travelers={result.travelers} />
+        ))}
+        {over.length ? (
+          <Text style={[styles.label, { marginTop: 8 }]} accessibilityRole="header">
+            {ts.results.overTitle}
+          </Text>
+        ) : null}
+        {over.map((o) => (
+          <TripCard key={o.destinationCode} trip={o} travelers={result.travelers} />
+        ))}
+        <Text style={{ color: colors.muted, fontSize: 12 }}>{ts.results.priceNote}</Text>
+      </ScrollView>
+    );
+  }
+
+  return (
+    <ScrollView
+      contentContainerStyle={{ padding: 16, gap: 14 }}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Text style={styles.h1} accessibilityRole="header">
+        {ts.title}
+      </Text>
+      <Text style={styles.muted}>{ts.subtitle}</Text>
+      <Card style={{ gap: 16 }}>
+        <View>
+          <Text style={styles.label}>{ts.form.origin}</Text>
+          <TextInput
+            value={q.origin}
+            onChangeText={(v) => set('origin', v.toUpperCase())}
+            style={styles.input}
+            autoCapitalize="characters"
+            maxLength={3}
+            accessibilityLabel={ts.form.origin}
+            accessibilityHint={ts.form.originHint}
+          />
+          {err('origin')}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.label}>{ts.form.depart}</Text>
+            <TextInput
+              value={q.departDate}
+              onChangeText={(v) => set('departDate', v)}
+              style={styles.input}
+              maxLength={10}
+              accessibilityLabel={ts.form.depart}
+              accessibilityHint={t.mobile.alerts.datesHint}
+            />
+            {err('departDate')}
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.label}>{ts.form.return}</Text>
+            <TextInput
+              value={q.returnDate}
+              onChangeText={(v) => set('returnDate', v)}
+              style={styles.input}
+              maxLength={10}
+              accessibilityLabel={ts.form.return}
+              accessibilityHint={t.mobile.alerts.datesHint}
+            />
+            {err('returnDate')}
+          </View>
+        </View>
+        <Text style={[styles.muted, { fontSize: 13, marginTop: -8 }]}>
+          {t.mobile.alerts.datesHint}
+        </Text>
+        <View>
+          <Text style={styles.label}>{ts.form.flex}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {FLEX.map((n) => (
+              <Chip
+                key={n}
+                label={n === 0 ? ts.form.flexExact : plural(locale, ts.form.flexDays, n)}
+                selected={q.flexDays === String(n)}
+                onPress={() => set('flexDays', String(n))}
+              />
+            ))}
+          </View>
+        </View>
+        <View>
+          <Text style={styles.label}>{`${ts.form.budget} (USD)`}</Text>
+          <TextInput
+            value={q.budget}
+            onChangeText={(v) => set('budget', v.replace(/[^\d]/g, ''))}
+            style={styles.input}
+            keyboardType="number-pad"
+            accessibilityLabel={ts.form.budget}
+            accessibilityHint={ts.form.budgetHint}
+          />
+          <Text style={[styles.muted, { fontSize: 13, marginTop: 4 }]}>{ts.form.budgetHint}</Text>
+          {err('budget')}
+        </View>
+        <View>
+          <Text style={styles.label}>{ts.form.travelers}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {TRAVELERS.map((n) => (
+              <Chip
+                key={n}
+                label={plural(locale, ts.form.travelersCount, n)}
+                selected={q.travelers === String(n)}
+                onPress={() => set('travelers', String(n))}
+              />
+            ))}
+          </View>
+        </View>
+        <View>
+          <Text style={styles.label}>{ts.form.visa}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {VISA_FILTERS.map((f) => (
+              <Chip
+                key={f}
+                label={t.map.filters[f]}
+                selected={q.visa === f}
+                onPress={() => setQ({ ...q, visa: f })}
+              />
+            ))}
+          </View>
+        </View>
+        {formError ? <Notice text={formError} tone="error" /> : null}
+        <Button
+          label={busy ? ts.form.searching : ts.form.submit}
+          onPress={() => void submit()}
+          busy={busy}
+        />
+      </Card>
+    </ScrollView>
+  );
+}

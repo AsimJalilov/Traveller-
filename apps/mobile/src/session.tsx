@@ -10,7 +10,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { createApi, createFeatureApi, type Api, type ApiConfig, type Me } from './api-core';
+import {
+  createApi,
+  createFeatureApi,
+  createMoreApi,
+  type Api,
+  type ApiConfig,
+  type Me,
+} from './api-core';
 import { apiBaseUrl } from './config';
 import { enablePush, existingPushToken, type PushResult } from './push';
 import { secureStorage } from './secure-storage';
@@ -23,6 +30,9 @@ type AuthMode = 'dev' | 'supabase' | 'none';
 interface Session {
   api: Api;
   features: ReturnType<typeof createFeatureApi>;
+  more: ReturnType<typeof createMoreApi>;
+  /** Absolute link to a page of the website, e.g. webUrl('/buddy/verify'). */
+  webUrl: (path: string, locale: string) => string;
   /** This phone's push token once registered with the server. */
   pushToken: string | null;
   turnOnPush: () => Promise<PushResult['status']>;
@@ -70,6 +80,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   const features = useMemo(() => createFeatureApi(api.raw), [api]);
+  const more = useMemo(() => createMoreApi(api.raw), [api]);
 
   const loadMe = useCallback(async () => {
     try {
@@ -125,6 +136,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       api,
       features,
+      more,
+      webUrl: (path, locale) => `${apiBaseUrl()}/${locale}${path}`,
       pushToken,
       turnOnPush: async () => {
         const r = await enablePush();
@@ -180,7 +193,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       setMe,
     }),
-    [api, features, pushToken, config, configError, authMode, me, ready, guestPassport, loadMe],
+    [
+      api,
+      features,
+      more,
+      pushToken,
+      config,
+      configError,
+      authMode,
+      me,
+      ready,
+      guestPassport,
+      loadMe,
+    ],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

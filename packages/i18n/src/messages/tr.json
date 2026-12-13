@@ -1559,7 +1559,8 @@
       "explore": "Keşfet",
       "profile": "Profil",
       "visa": "Vize",
-      "alerts": "Fiyatlar"
+      "alerts": "Fiyatlar",
+      "search": "Arama"
     },
     "common": {
       "loading": "Yükleniyor…",
@@ -1614,6 +1615,32 @@
     "reminders": {
       "myReminders": "Hatırlatıcılarım",
       "timeHint": "SS:DD biçiminde, örneğin 08:55"
+    },
+    "menu": {
+      "title": "Daha fazla",
+      "buddy": "Seyahat arkadaşı",
+      "claims": "Tazminat taleplerim",
+      "reminders": "Hatırlatıcılarım"
+    },
+    "buddy": {
+      "verifyText": "Planları görmek ve katılmak için e-posta, telefon ve kimliğinizi doğrulayın. Doğrulama web sitesinde yapılır.",
+      "verifyButton": "Web sitesinde doğrula",
+      "nameText": "Diğer üyeler sizi tanısın diye profilinize adınızı yazın.",
+      "browse": "Açık planlar",
+      "mine": "Planlarım ve isteklerim",
+      "newPlan": "Plan paylaş",
+      "requestSent": "İstek gönderildi. Yanıt gelince bildirim alacaksınız.",
+      "datesHint": "YYYY-AA-GG",
+      "joined": "Kabul edildiniz"
+    },
+    "claims": {
+      "startOnWeb": "Yeni talepler web sitesinde oluşturulur ve imzalanır. Buradan durumlarını takip edebilirsiniz.",
+      "openWeb": "Web sitesinde aç",
+      "flight": "{flight} · {date}"
+    },
+    "search": {
+      "newSearch": "Yeni arama",
+      "openPartner": "Partner sitesinde açılır"
     }
   }
 }

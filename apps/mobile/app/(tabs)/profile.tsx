@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { ApiError, errorMessageKey } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { LOCALES, countryName, isLocale } from '@/i18n-core';
@@ -129,6 +129,7 @@ export default function Profile() {
         <Button label={t.profile.save} onPress={() => void save()} busy={busy} />
       </Card>
 
+      <MoreMenu />
       <PushCard />
       <LanguagePicker />
       <Button
@@ -137,6 +138,35 @@ export default function Profile() {
         onPress={() => void session.signOut()}
       />
     </ScrollView>
+  );
+}
+
+function MoreMenu() {
+  const { t } = useI18n();
+  const router = useRouter();
+  const m = t.mobile.menu;
+  const items = [
+    { label: m.buddy, go: () => router.push('/buddy') },
+    { label: m.claims, go: () => router.push('/claims') },
+    { label: m.reminders, go: () => router.push('/reminders') },
+  ];
+  return (
+    <Card style={{ gap: 4 }}>
+      <Text style={styles.label} accessibilityRole="header">
+        {m.title}
+      </Text>
+      {items.map((i) => (
+        <Pressable
+          key={i.label}
+          accessibilityRole="button"
+          onPress={i.go}
+          style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12 }}
+        >
+          <Text style={{ color: colors.text, fontSize: 16 }}>{i.label}</Text>
+          <Text style={{ color: colors.muted }}>→</Text>
+        </Pressable>
+      ))}
+    </Card>
   );
 }
 
