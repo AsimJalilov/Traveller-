@@ -26,7 +26,7 @@ memberships are separate.
    ```bash
    npx eas-cli@latest init
    ```
-   Copy the project id it prints and set `EAS_PROJECT_ID` (it is not a secret; you can also send it to me and I'll add it).
+   The project id is already in `app.config.ts` (`75dcaf91-…`); `eas init` should find it. Use `EAS_PROJECT_ID` only to point at a different project.
 2. Set the server address for test and store builds (use your real domain):
    ```bash
    npx eas-cli@latest env:create --name EXPO_PUBLIC_API_URL --value https://YOUR-DOMAIN --environment preview --environment production --visibility plaintext

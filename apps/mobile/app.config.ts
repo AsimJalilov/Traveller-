@@ -3,7 +3,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 /**
  * App config. Values that differ per machine or release come from the environment, never from
  * this file:
- * - EAS_PROJECT_ID: the expo.dev project id (needed for push notifications and EAS builds).
+ * - EAS_PROJECT_ID: optional override of the expo.dev project id below.
  * - EXPO_PUBLIC_API_URL: the web app's https address; required for preview and store builds.
  * - APP_VARIANT: "development" | "preview" | "production" (set by eas.json profiles) so test
  *   builds can sit next to the store app on one phone.
@@ -21,7 +21,8 @@ if (variant !== 'development' && !/^https:\/\//.test(apiUrl)) {
 const baseId = 'com.travelapp.mobile';
 const appId = isStoreBuild ? baseId : `${baseId}.${variant}`;
 const name = isStoreBuild ? 'TravelApp' : `TravelApp (${variant})`;
-const projectId = process.env.EAS_PROJECT_ID;
+/** expo.dev project (not a secret); EAS_PROJECT_ID can point a fork at another project. */
+const projectId = process.env.EAS_PROJECT_ID || '75dcaf91-9212-44e8-bf37-b5e212771fa6';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
