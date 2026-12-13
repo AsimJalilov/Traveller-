@@ -232,7 +232,8 @@ export function pendingClaimEvents(db: Db, take = 100) {
 }
 
 export function markEventNotified(db: Db, id: string, now = new Date()) {
-  return db.claimEvent.update({ where: { id }, data: { notifiedAt: now } });
+  // updateMany: the claim may have been deleted with its account meanwhile.
+  return db.claimEvent.updateMany({ where: { id }, data: { notifiedAt: now } });
 }
 
 // ---------- Admin ----------

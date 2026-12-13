@@ -262,10 +262,11 @@ export function decisionsToAnnounce(db: Db, take = 100) {
   });
 }
 
+// updateMany: the request may be gone by now (account deleted) — that's fine, not an error.
 export function markOwnerNotified(db: Db, id: string, now = new Date()) {
-  return db.joinRequest.update({ where: { id }, data: { ownerNotifiedAt: now } });
+  return db.joinRequest.updateMany({ where: { id }, data: { ownerNotifiedAt: now } });
 }
 
 export function markRequesterNotified(db: Db, id: string, now = new Date()) {
-  return db.joinRequest.update({ where: { id }, data: { requesterNotifiedAt: now } });
+  return db.joinRequest.updateMany({ where: { id }, data: { requesterNotifiedAt: now } });
 }
