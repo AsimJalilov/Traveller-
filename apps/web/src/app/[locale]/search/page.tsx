@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AlertTriangle, Compass, Info, SearchX } from 'lucide-react';
-import { flagEmoji } from '@travelapp/core';
+import { flagEmoji, REQUEST_LIMITS } from '@travelapp/core';
 import {
   format,
   formatMoney,
@@ -23,6 +23,7 @@ import {
   searchDefaults,
   todayUtc,
 } from '@/lib/search/search';
+import { clientIp, withinLimit } from '@/lib/rate-limit';
 import { pageMetadata } from '@/lib/seo';
 import { getDestinations } from '@/lib/visa';
 
@@ -110,6 +111,15 @@ async function Results({
   params: Parameters<typeof runBudgetSearch>[1];
 }) {
   const r = t.search.results;
+  if (!(await withinLimit(REQUEST_LIMITS.search, await clientIp()))) {
+    return (
+      <section aria-live="polite" className="mt-10">
+        <Notice tone="warn" icon={<AlertTriangle className="size-4" />}>
+          {t.rateLimit.message}
+        </Notice>
+      </section>
+    );
+  }
   const [result, destinations] = await Promise.all([
     runBudgetSearch(passport, params).catch((error: unknown) => {
       console.error('[search] failed:', error);

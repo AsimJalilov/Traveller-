@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Download } from 'lucide-react';
+import { AlertTriangle, Download } from 'lucide-react';
 import { pageMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { SUPPORTED_PASSPORTS, flagEmoji } from '@travelapp/core';
@@ -60,6 +60,15 @@ export default async function ProfilePage({
           {t.profile.signedInAs}{' '}
           <strong className="font-semibold">{user.email ?? user.phone}</strong>
         </p>
+        {sp.n === 'rate-limited' && (
+          <p
+            role="alert"
+            className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 ring-1 ring-amber-200"
+          >
+            <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {t.rateLimit.message}
+          </p>
+        )}
 
         <section className="mt-8 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8">
           <ProfileForm
@@ -92,7 +101,7 @@ export default async function ProfilePage({
             <p className="mt-1 text-sm text-ink-500">{t.profile.exportText}</p>
           </div>
           <a
-            href="/api/me/export"
+            href={`/api/me/export?l=${locale}`}
             download
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
           >

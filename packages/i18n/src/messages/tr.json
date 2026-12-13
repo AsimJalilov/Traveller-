@@ -722,7 +722,8 @@
       "limit": "Bugünkü soru limitiniz doldu. Yarın tekrar deneyin.",
       "unavailable": "Asistan şu anda cevap veremiyor. Biraz sonra tekrar deneyin.",
       "invalid": "Geçersiz istek.",
-      "signIn": "Soru sormak için giriş yapın."
+      "signIn": "Soru sormak için giriş yapın.",
+      "tooFast": "Kısa sürede çok fazla istek gönderildi. Lütfen biraz sonra tekrar deneyin."
     }
   },
   "offline": {
@@ -730,5 +731,8 @@
     "text": "Bu sayfa henüz çevrimdışı kullanılamıyor. Bağlantı geri geldiğinde tekrar deneyin.",
     "retry": "Tekrar dene",
     "home": "Ana sayfa"
+  },
+  "rateLimit": {
+    "message": "Kısa sürede çok fazla istek gönderildi. Lütfen biraz sonra tekrar deneyin."
   }
 }

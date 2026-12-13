@@ -4,8 +4,8 @@ import { RedisCache, type Cache } from '@travelapp/core';
 
 const globalForRedis = globalThis as unknown as { travelRedis?: Redis | null };
 
-/** Shared Redis cache; undefined when REDIS_URL is not set. Failures never block a search. */
-export function getSearchCache(): Cache | undefined {
+/** Shared ioredis client, or null when REDIS_URL is not set. */
+export function getRedis(): Redis | null {
   if (globalForRedis.travelRedis === undefined) {
     const url = process.env.REDIS_URL;
     globalForRedis.travelRedis = url
@@ -21,5 +21,11 @@ export function getSearchCache(): Cache | undefined {
     });
     void globalForRedis.travelRedis?.connect().catch(() => undefined);
   }
-  return globalForRedis.travelRedis ? new RedisCache(globalForRedis.travelRedis) : undefined;
+  return globalForRedis.travelRedis;
+}
+
+/** Shared Redis cache; undefined when REDIS_URL is not set. Failures never block a search. */
+export function getSearchCache(): Cache | undefined {
+  const redis = getRedis();
+  return redis ? new RedisCache(redis) : undefined;
 }

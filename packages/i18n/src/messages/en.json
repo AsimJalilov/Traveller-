@@ -722,7 +722,8 @@
       "limit": "You've reached today's question limit. Please try again tomorrow.",
       "unavailable": "The assistant can't answer right now. Please try again a bit later.",
       "invalid": "Invalid request.",
-      "signIn": "Sign in to ask a question."
+      "signIn": "Sign in to ask a question.",
+      "tooFast": "Too many requests in a short time. Please try again in a moment."
     }
   },
   "offline": {
@@ -730,5 +731,8 @@
     "text": "This page isn't available offline yet. Try again when you're back online.",
     "retry": "Try again",
     "home": "Home"
+  },
+  "rateLimit": {
+    "message": "Too many requests in a short time. Please try again in a moment."
   }
 }

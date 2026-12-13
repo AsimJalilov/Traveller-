@@ -722,7 +722,8 @@
       "limit": "Bugünkü sual limitiniz bitdi. Sabah yenidən cəhd edin.",
       "unavailable": "Köməkçi hazırda cavab verə bilmir. Bir az sonra yenidən cəhd edin.",
       "invalid": "Yanlış sorğu.",
-      "signIn": "Sual vermək üçün daxil olun."
+      "signIn": "Sual vermək üçün daxil olun.",
+      "tooFast": "Qısa müddətdə çox sorğu göndərildi. Bir azdan yenidən cəhd edin."
     }
   },
   "offline": {
@@ -730,5 +731,8 @@
     "text": "Bu səhifə hələ yadda saxlanılmayıb. Bağlantı bərpa olunanda yenidən cəhd edin.",
     "retry": "Yenidən cəhd et",
     "home": "Ana səhifə"
+  },
+  "rateLimit": {
+    "message": "Qısa müddətdə çox sorğu göndərildi. Bir azdan yenidən cəhd edin."
   }
 }

@@ -1,0 +1,96 @@
+/**
+ * Fixed-window request limits ("at most N per window per key") for abuse protection.
+ * Fails open: if the counter store is down, requests are allowed.
+ */
+export interface LimitRule {
+  /** Stable name, part of the counter key. */
+  name: string;
+  max: number;
+  windowSeconds: number;
+}
+
+export const REQUEST_LIMITS = {
+  search: { name: 'search', max: 30, windowSeconds: 60 },
+  affiliateClick: { name: 'go', max: 60, windowSeconds: 60 },
+  assistantBurst: { name: 'assistant', max: 5, windowSeconds: 60 },
+  testNotification: { name: 'test-notify', max: 5, windowSeconds: 3600 },
+  telegramLink: { name: 'tg-link', max: 10, windowSeconds: 3600 },
+  pushSubscribe: { name: 'push-sub', max: 20, windowSeconds: 3600 },
+  dataExport: { name: 'export', max: 10, windowSeconds: 3600 },
+} as const satisfies Record<string, LimitRule>;
+
+export interface CounterStore {
+  /** Increments the counter and returns the new value; the counter expires after `ttlSeconds`. */
+  incr(key: string, ttlSeconds: number): Promise<number>;
+}
+
+/** The subset of an ioredis client we need. */
+export interface RedisCounterLike {
+  multi(): {
+    incr(key: string): unknown;
+    expire(key: string, seconds: number, mode: 'NX'): unknown;
+    exec(): Promise<Array<[Error | null, unknown]> | null>;
+  };
+}
+
+export class RedisCounterStore implements CounterStore {
+  constructor(
+    private readonly redis: RedisCounterLike,
+    private readonly prefix = 'travelapp:rl:',
+  ) {}
+
+  async incr(key: string, ttlSeconds: number) {
+    const tx = this.redis.multi();
+    tx.incr(this.prefix + key);
+    tx.expire(this.prefix + key, ttlSeconds, 'NX');
+    const res = await tx.exec();
+    const first = res?.[0];
+    if (!first || first[0]) throw first?.[0] ?? new Error('rate limit: empty transaction');
+    return Number(first[1]);
+  }
+}
+
+export class MemoryCounterStore implements CounterStore {
+  private readonly counters = new Map<string, { n: number; expires: number }>();
+  constructor(private readonly now: () => number = Date.now) {}
+
+  async incr(key: string, ttlSeconds: number) {
+    const t = this.now();
+    const hit = this.counters.get(key);
+    if (!hit || hit.expires <= t) {
+      if (this.counters.size > 10_000) this.sweep(t);
+      this.counters.set(key, { n: 1, expires: t + ttlSeconds * 1000 });
+      return 1;
+    }
+    hit.n += 1;
+    return hit.n;
+  }
+
+  private sweep(t: number) {
+    for (const [k, v] of this.counters) if (v.expires <= t) this.counters.delete(k);
+  }
+}
+
+export interface LimitResult {
+  allowed: boolean;
+  /** Seconds until the current window ends (upper bound), when blocked. */
+  retryAfter?: number;
+}
+
+export async function checkLimit(
+  store: CounterStore,
+  rule: LimitRule,
+  subject: string,
+  now: () => number = Date.now,
+): Promise<LimitResult> {
+  if (!subject) return { allowed: true };
+  const window = Math.floor(now() / 1000 / rule.windowSeconds);
+  try {
+    const n = await store.incr(`${rule.name}:${subject}:${window}`, rule.windowSeconds);
+    if (n <= rule.max) return { allowed: true };
+    const windowEnd = (window + 1) * rule.windowSeconds;
+    return { allowed: false, retryAfter: Math.max(1, Math.ceil(windowEnd - now() / 1000)) };
+  } catch {
+    return { allowed: true };
+  }
+}

@@ -184,9 +184,24 @@ flowchart LR
   TG -.->|webhook mode| web
 ```
 
+## Request limits (abuse protection)
+
+Fixed-window limits in `packages/core/src/cache/request-limit.ts`, counted in Redis (in-memory without `REDIS_URL`). They fail open, so a Redis outage never blocks users.
+
+| Where                            | Limit                            | Over the limit                    |
+| -------------------------------- | -------------------------------- | --------------------------------- |
+| Budget search                    | 30 / min per IP                  | warning instead of results        |
+| `/go` partner redirect           | 60 / min per IP                  | still redirects, click not logged |
+| AI assistant                     | 5 / min per user (plus 20 / day) | "too many requests" message       |
+| Test notification, Telegram link | 5 / h, 10 / h per user           | profile notice                    |
+| Push subscription                | 20 / h per user                  | ignored                           |
+| Data export                      | 10 / h per user                  | back to profile with notice       |
+
+The client IP is the first `X-Forwarded-For` address, so run behind a proxy that sets it. `RATE_LIMITS=off` disables all limits (load tests only).
+
 ## Data export & offline mode
 
-- **Data export:** signed-in users can download everything stored about them as JSON from *Profile → Your data* (`GET /api/me/export`, 401 for guests). Hashes and push endpoints are left out; the Telegram chat id is decrypted for the user.
+- **Data export:** signed-in users can download everything stored about them as JSON from _Profile → Your data_ (`GET /api/me/export`, 401 for guests). Hashes and push endpoints are left out; the Telegram chat id is decrypted for the user.
 - **Offline page:** in production a service worker (`apps/web/public/sw.js`) precaches `/{az,en,ru,tr}/offline` and shows it when a page navigation fails without network. API calls and other requests are never cached.
 
 ## Personal data & encryption

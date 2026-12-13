@@ -98,3 +98,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Hardening — CI on Node 24 actions; field-level encryption (Telegram chat id, push subscriptions) with blind index + backfill script
 - [x] Hardening — Sentry (web + worker) and PostHog behind env with PII scrubbing; security headers
 - [x] Hardening — personal data export (JSON download from profile), PWA offline fallback page
+- [x] Hardening — request limits (Redis fixed window, fail-open) on search, /go, assistant, test notification, Telegram link, push subscribe, data export

@@ -1,4 +1,6 @@
 'use server';
+import { REQUEST_LIMITS } from '@travelapp/core';
+import { withinLimit } from '@/lib/rate-limit';
 import {
   ASSISTANT_DAILY_LIMIT,
   AssistantUnavailableError,
@@ -16,7 +18,7 @@ import { getVisaRule } from '@/lib/visa';
 export type AssistantState =
   | null
   | {
-      error: 'signIn' | 'tooShort' | 'tooLong' | 'limit' | 'unavailable' | 'invalid';
+      error: 'signIn' | 'tooShort' | 'tooLong' | 'limit' | 'tooFast' | 'unavailable' | 'invalid';
       question?: string;
     }
   | {
@@ -49,6 +51,9 @@ export async function askAssistant(_prev: AssistantState, form: FormData): Promi
     return { error: code, question: String(form.get('question') ?? '').slice(0, 500) };
   }
   const question = parsed.data;
+
+  if (!(await withinLimit(REQUEST_LIMITS.assistantBurst, user.id)))
+    return { error: 'tooFast', question };
 
   const db = getPrisma();
   if ((await assistantRepo.questionsLastDay(db, user.id)) >= ASSISTANT_DAILY_LIMIT)

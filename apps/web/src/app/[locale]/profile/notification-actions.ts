@@ -1,4 +1,6 @@
 'use server';
+import { REQUEST_LIMITS } from '@travelapp/core';
+import { withinLimit } from '@/lib/rate-limit';
 import { redirect } from 'next/navigation';
 import { dispatchNotification, isValidPushEndpoint } from '@travelapp/core/notify';
 import { getPrisma, notificationRepo } from '@travelapp/db';
@@ -24,6 +26,8 @@ export async function connectTelegram(form: FormData) {
   const user = await userOrRedirect(locale);
   const bot = telegramBotUsername();
   if (!bot) redirect(`/${locale}/profile#notifications`);
+  if (!(await withinLimit(REQUEST_LIMITS.telegramLink, user.id)))
+    redirect(`/${locale}/profile?n=rate-limited#notifications`);
   const token = await notificationRepo.createTelegramLinkToken(getPrisma(), user.id);
   redirect(`https://t.me/${bot}?start=${token}`);
 }
@@ -42,6 +46,7 @@ export async function savePushSubscription(input: {
 }): Promise<{ ok: boolean }> {
   const user = await getCurrentUser();
   if (!user) return { ok: false };
+  if (!(await withinLimit(REQUEST_LIMITS.pushSubscribe, user.id))) return { ok: false };
   const clean = {
     endpoint: String(input.endpoint ?? ''),
     p256dh: String(input.p256dh ?? ''),
@@ -68,6 +73,8 @@ export async function removePushSubscription(endpoint: string): Promise<{ ok: bo
 export async function sendTestNotification(form: FormData) {
   const locale = localeOf(form);
   const user = await userOrRedirect(locale);
+  if (!(await withinLimit(REQUEST_LIMITS.testNotification, user.id)))
+    redirect(`/${locale}/profile?n=rate-limited#notifications`);
   const r = await notificationRepo.recipientFor(getPrisma(), user.id);
   const t = getMessages(locale).notifications.test;
   const result = r
