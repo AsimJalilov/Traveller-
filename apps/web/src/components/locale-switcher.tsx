@@ -28,7 +28,7 @@ export function LocaleSwitcher({ current, label }: { current: Locale; label: str
               className="flex items-center justify-between rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50 aria-[current]:bg-brand-50 aria-[current]:font-semibold aria-[current]:text-brand-700"
             >
               {LOCALE_LABELS[l]}
-              <span className="text-xs text-ink-400 uppercase">{l}</span>
+              <span className="text-xs text-ink-500 uppercase">{l}</span>
             </Link>
           </li>
         ))}

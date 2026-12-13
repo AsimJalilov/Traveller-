@@ -45,7 +45,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
               href={href}
               className="flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-50"
             >
-              <Icon className="size-4 text-ink-400" aria-hidden />
+              <Icon className="size-4 text-ink-500" aria-hidden />
               {label}
             </Link>
           ))}

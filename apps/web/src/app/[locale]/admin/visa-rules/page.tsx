@@ -172,7 +172,7 @@ export default async function VisaRulesPage({
                           rel="noopener noreferrer"
                           title={t.table.source}
                           aria-label={t.table.source}
-                          className="rounded-lg p-2 text-ink-400 hover:bg-ink-50 hover:text-brand-600"
+                          className="rounded-lg p-2 text-ink-500 hover:bg-ink-50 hover:text-brand-600"
                         >
                           <ExternalLink className="size-4" />
                         </a>
@@ -200,7 +200,7 @@ export default async function VisaRulesPage({
                           <input type="hidden" name="locale" value={locale} />
                           <ConfirmButton
                             message={t.table.confirmDelete}
-                            className="rounded-lg p-2 text-ink-400 hover:bg-rose-50 hover:text-rose-600"
+                            className="rounded-lg p-2 text-ink-500 hover:bg-rose-50 hover:text-rose-600"
                           >
                             <Trash2 className="size-4" aria-label={t.table.delete} />
                           </ConfirmButton>

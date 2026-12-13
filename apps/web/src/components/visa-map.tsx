@@ -68,7 +68,7 @@ export function VisaMap({
         width={900}
         height={440}
         className="h-auto w-full touch-pan-y"
-        role="img"
+        role="group"
         aria-label={t.title}
       >
         <ZoomableGroup
@@ -173,14 +173,14 @@ export function VisaMap({
               type="button"
               onClick={() => setSelected(null)}
               aria-label={t.close}
-              className="rounded-lg p-1.5 text-ink-400 hover:bg-ink-50"
+              className="rounded-lg p-1.5 text-ink-500 hover:bg-ink-50"
             >
               <X className="size-4" />
             </button>
           </div>
           {selected.maxStayLabel && (
             <p className="mt-3 flex items-center gap-1.5 text-sm text-ink-700">
-              <CalendarDays className="size-4 text-ink-400" aria-hidden /> {selected.maxStayLabel}
+              <CalendarDays className="size-4 text-ink-500" aria-hidden /> {selected.maxStayLabel}
             </p>
           )}
           <div className="mt-3 flex items-center justify-between border-t border-ink-100 pt-3 text-xs">
@@ -206,7 +206,7 @@ export function VisaMap({
               rel="noopener noreferrer"
               aria-label={selected.sourceLabel}
               title={selected.sourceLabel}
-              className="text-ink-400 hover:text-brand-600"
+              className="text-ink-500 hover:text-brand-600"
             >
               <ExternalLink className="size-4" />
             </a>

@@ -92,7 +92,7 @@ export function NotificationsSection({
                 <input type="hidden" name="locale" value={locale} />
                 <button
                   type="submit"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#229ED9] px-4 text-sm font-semibold text-white transition hover:brightness-95"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#1a74a8] px-4 text-sm font-semibold text-white transition hover:brightness-95"
                 >
                   <Send aria-hidden className="size-4" />
                   {t.telegram.connect}
@@ -158,7 +158,7 @@ function Row({
   return (
     <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
-        <span aria-hidden className={`mt-0.5 ${on ? 'text-emerald-600' : 'text-ink-400'}`}>
+        <span aria-hidden className={`mt-0.5 ${on ? 'text-emerald-600' : 'text-ink-500'}`}>
           {icon}
         </span>
         <div className="min-w-0">

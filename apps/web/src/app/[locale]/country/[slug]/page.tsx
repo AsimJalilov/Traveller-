@@ -305,16 +305,19 @@ function Fact({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex gap-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
-        <Icon className="size-5" />
-      </span>
-      <div>
-        <dt className="text-xs font-medium text-ink-500" title={hint}>
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-3">
+      <dt className="contents">
+        <span
+          aria-hidden
+          className="row-span-2 grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-600"
+        >
+          <Icon className="size-5" />
+        </span>
+        <span className="col-start-2 text-xs font-medium text-ink-500" title={hint}>
           {label}
-        </dt>
-        <dd className="mt-0.5 font-semibold">{children}</dd>
-      </div>
+        </span>
+      </dt>
+      <dd className="col-start-2 row-start-2 mt-0.5 font-semibold">{children}</dd>
     </div>
   );
 }

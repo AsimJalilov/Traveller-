@@ -91,7 +91,7 @@ export function DestinationGrid({
                   href={d.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="relative z-10 flex items-center gap-1 text-ink-400 hover:text-brand-600"
+                  className="relative z-10 flex items-center gap-1 text-ink-500 hover:text-brand-600"
                   aria-label={format(t.destinations.sourceLabel, { name: d.name })}
                   title={format(t.destinations.sourceLabel, { name: d.name })}
                 >

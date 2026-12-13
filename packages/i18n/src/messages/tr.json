@@ -734,5 +734,11 @@
   },
   "rateLimit": {
     "message": "Kısa sürede çok fazla istek gönderildi. Lütfen biraz sonra tekrar deneyin."
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "text": "Bu adreste bir şey yok. Bağlantı eski olabilir veya yanlış yazılmış olabilir.",
+    "home": "Ana sayfa",
+    "search": "Seyahat ara"
   }
 }

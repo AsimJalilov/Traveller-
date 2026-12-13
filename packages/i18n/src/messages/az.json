@@ -734,5 +734,11 @@
   },
   "rateLimit": {
     "message": "Qısa müddətdə çox sorğu göndərildi. Bir azdan yenidən cəhd edin."
+  },
+  "notFound": {
+    "title": "Səhifə tapılmadı",
+    "text": "Bu ünvanda heç nə yoxdur. Link köhnə ola bilər və ya səhv yazılıb.",
+    "home": "Ana səhifə",
+    "search": "Səyahət axtar"
   }
 }

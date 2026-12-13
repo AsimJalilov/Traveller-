@@ -166,7 +166,7 @@ export function ReminderForm({
           {(['telegram', 'push', 'email'] as const).map((c) => (
             <label
               key={c}
-              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ring-1 ring-ink-200 ${reachable[c] ? 'cursor-pointer bg-white' : 'bg-ink-50 text-ink-400'}`}
+              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ring-1 ring-ink-200 ${reachable[c] ? 'cursor-pointer bg-white' : 'bg-ink-50 text-ink-500'}`}
             >
               <input
                 type="checkbox"

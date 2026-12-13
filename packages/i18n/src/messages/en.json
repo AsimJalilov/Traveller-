@@ -734,5 +734,11 @@
   },
   "rateLimit": {
     "message": "Too many requests in a short time. Please try again in a moment."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "There is nothing at this address. The link may be outdated or mistyped.",
+    "home": "Home",
+    "search": "Search trips"
   }
 }

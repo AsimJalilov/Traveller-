@@ -53,7 +53,7 @@ export function ProfileForm({
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold">{p.name}</span>
-                {!p.hasData && <span className="block text-[11px] text-ink-400">{t.noData}</span>}
+                {!p.hasData && <span className="block text-[11px] text-ink-500">{t.noData}</span>}
               </span>
               <Check
                 className="absolute top-2 right-2 hidden size-4 text-brand-600 peer-checked:block"
@@ -72,7 +72,7 @@ export function ProfileForm({
           {t.homeAirportLabel}
           <div className="relative">
             <Plane
-              className="pointer-events-none absolute top-1/2 left-4 mt-0.75 size-4 -translate-y-1/2 text-ink-400"
+              className="pointer-events-none absolute top-1/2 left-4 mt-0.75 size-4 -translate-y-1/2 text-ink-500"
               aria-hidden
             />
             <input

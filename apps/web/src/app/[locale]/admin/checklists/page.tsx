@@ -65,7 +65,7 @@ export default async function ChecklistsPage({
                     <div>
                       <h2 className="flex items-center gap-1.5 font-semibold">
                         {flagEmoji(c.passportCountryCode)}
-                        <ArrowRight className="size-3.5 text-ink-400" aria-hidden />
+                        <ArrowRight className="size-3.5 text-ink-500" aria-hidden />
                         {regionName(locale, c.destinationCode)}
                       </h2>
                       <p className="text-sm text-ink-500">

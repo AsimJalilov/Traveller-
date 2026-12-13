@@ -68,7 +68,7 @@ export function Hero({
           </Field>
           <Field icon={<Wallet className="size-5" />} label={t.hero.budgetLabel}>
             <div className="flex items-center gap-1">
-              <span className="font-semibold text-ink-400">$</span>
+              <span className="font-semibold text-ink-500">$</span>
               <input
                 name="budget"
                 type="number"
@@ -76,7 +76,7 @@ export function Hero({
                 required
                 min={50}
                 placeholder={t.hero.budgetPlaceholder}
-                className="w-full bg-transparent text-base font-semibold outline-none placeholder:font-normal placeholder:text-ink-400"
+                className="w-full bg-transparent text-base font-semibold outline-none placeholder:font-normal placeholder:text-ink-500"
               />
             </div>
           </Field>

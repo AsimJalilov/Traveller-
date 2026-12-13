@@ -11,7 +11,7 @@ type T = Messages['auth'];
 type Status = { kind: 'idle' } | { kind: 'loading' } | { kind: 'error'; key: keyof T };
 
 const inputCls =
-  'mt-1.5 block w-full rounded-2xl border-0 bg-ink-50 px-4 py-3.5 text-base ring-1 ring-ink-200 transition placeholder:text-ink-400 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none';
+  'mt-1.5 block w-full rounded-2xl border-0 bg-ink-50 px-4 py-3.5 text-base ring-1 ring-ink-200 transition placeholder:text-ink-500 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none';
 const primaryBtn =
   'flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3.5 font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60';
 
@@ -35,7 +35,7 @@ export function SignInForm({
 
       {methods.google && <GoogleButton t={t} next={next} />}
       {methods.google && (methods.email || methods.phone) && (
-        <div className="flex items-center gap-3 text-xs font-medium tracking-wide text-ink-400 uppercase">
+        <div className="flex items-center gap-3 text-xs font-medium tracking-wide text-ink-500 uppercase">
           <span className="h-px flex-1 bg-ink-200" />
           {t.or}
           <span className="h-px flex-1 bg-ink-200" />
@@ -71,7 +71,7 @@ export function SignInForm({
         <PhoneForm t={t} next={next} />
       ) : null}
 
-      <p className="text-center text-xs leading-relaxed text-ink-400">{t.privacy}</p>
+      <p className="text-center text-xs leading-relaxed text-ink-500">{t.privacy}</p>
     </div>
   );
 }

@@ -197,15 +197,15 @@ function Row({
   sponsored: string;
 }) {
   return (
-    <div className="flex items-center gap-3 px-3.5 py-3">
-      <span aria-hidden className="text-brand-600">
-        {icon}
-      </span>
-      <div className="min-w-0 flex-1">
-        <dt className="font-medium">{label}</dt>
-        <dd className="truncate text-xs text-ink-500">{detail}</dd>
-      </div>
-      <dd className="text-right">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-3.5 py-3">
+      <dt className="contents">
+        <span aria-hidden className="row-span-2 text-brand-600">
+          {icon}
+        </span>
+        <span className="col-start-2 font-medium">{label}</span>
+      </dt>
+      <dd className="col-start-2 row-start-2 truncate text-xs text-ink-500">{detail}</dd>
+      <dd className="col-start-3 row-span-2 row-start-1 text-right">
         <span className="block font-bold">{amount}</span>
         <a
           href={href}

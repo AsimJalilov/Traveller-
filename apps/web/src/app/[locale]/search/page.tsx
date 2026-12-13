@@ -196,7 +196,7 @@ async function Results({
         </div>
       ) : (
         <div className="mt-6 flex flex-col items-center gap-2 rounded-[var(--radius-card)] bg-white px-6 py-10 text-center ring-1 ring-ink-100">
-          <SearchX aria-hidden className="size-10 text-ink-400" />
+          <SearchX aria-hidden className="size-10 text-ink-500" />
           <p className="max-w-md text-ink-500">
             {result.options.length === 0 ? r.noData : r.noneHint}
           </p>

@@ -78,7 +78,7 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
           </div>
           <Link
             href={`/${locale}/admin/visa-rules?stale=1`}
-            className="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700"
+            className="rounded-xl bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
           >
             {t.dashboard.reviewNow}
           </Link>

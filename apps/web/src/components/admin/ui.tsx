@@ -3,7 +3,7 @@ import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { Messages } from '@travelapp/i18n';
 
 export const inputCls =
-  'mt-1.5 block w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm ring-1 ring-ink-200 transition placeholder:text-ink-400 focus:ring-2 focus:ring-brand-500 focus:outline-none aria-[invalid=true]:ring-rose-400';
+  'mt-1.5 block w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm ring-1 ring-ink-200 transition placeholder:text-ink-500 focus:ring-2 focus:ring-brand-500 focus:outline-none aria-[invalid=true]:ring-rose-400';
 
 export function PageTitle({ title, action }: { title: string; action?: React.ReactNode }) {
   return (

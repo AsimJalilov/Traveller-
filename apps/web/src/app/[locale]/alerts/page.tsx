@@ -194,7 +194,7 @@ function AlertCard({
         )}
         <ChevronRight
           aria-hidden
-          className="size-5 text-ink-400 transition group-hover:translate-x-0.5"
+          className="size-5 text-ink-500 transition group-hover:translate-x-0.5"
         />
       </div>
     </Link>

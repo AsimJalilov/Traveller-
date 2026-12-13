@@ -138,7 +138,7 @@ export function AlertForm({
         <div className="relative">
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-semibold text-ink-400"
+            className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-semibold text-ink-500"
           >
             $
           </span>
