@@ -66,6 +66,7 @@ model User {
   slotReports        SlotReport[]
   slotVotes          SlotReportVote[]
   assistantQuestions AssistantQuestion[]
+  claims             Claim[]
   verifiedVisaRules  VisaRule[]          @relation("VisaRuleVerifier")
 }
 
@@ -415,4 +416,82 @@ model AssistantQuestion {
   createdAt       DateTime         @default(now())
 
   @@index([userId, createdAt])
+}
+
+enum ClaimStatus {
+  draft // created, letter generated, not signed
+  signed // user signed the authorization; queued for sending
+  needs_contact // no verified airline claims address yet (admin must add one)
+  submitted // sent to the airline
+  airline_replied
+  paid // compensation received by the platform
+  payout_sent // user's share transferred
+  rejected
+  escalated // sent to the national enforcement body
+  withdrawn
+}
+
+/// Delay-compensation claim. Personal fields are AES-GCM encrypted (FIELD_ENCRYPTION_KEY).
+model Claim {
+  id              String      @id @default(cuid())
+  userId          String
+  status          ClaimStatus @default(draft)
+  regime          String      @db.VarChar(8)
+  flightNumber    String      @db.VarChar(8)
+  flightDate      DateTime    @db.Date
+  fromIata        String      @db.VarChar(3)
+  toIata          String      @db.VarChar(3)
+  carrier         String      @db.VarChar(2)
+  disruption      String      @db.VarChar(20)
+  reason          String      @db.VarChar(30)
+  delayMinutes    Int?
+  noticeDays      Int?
+  distanceKm      Int
+  amountClaimed   Int // whole currency units per passenger
+  currency        String      @db.VarChar(3)
+  passengerName   String      @db.Text /// encrypted
+  bookingRef      String      @db.Text /// encrypted
+  payoutIban      String?     @db.Text /// encrypted
+  letter          String      @db.Text
+  letterProvider  String      @db.VarChar(16)
+  signatureName   String?     @db.Text /// encrypted
+  signedAt        DateTime?
+  signatureHash   String?     @db.VarChar(64) // sha256(letter + authorization + name + time)
+  submittedTo     String?     @db.VarChar(200)
+  submittedAt     DateTime?
+  receivedMinor   Int? // compensation received, minor units
+  feeMinor        Int?
+  payoutMinor     Int?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events ClaimEvent[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model ClaimEvent {
+  id        String      @id @default(cuid())
+  claimId   String
+  status    ClaimStatus
+  note      String?     @db.VarChar(500)
+  createdAt DateTime    @default(now())
+
+  claim Claim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+
+  @@index([claimId, createdAt])
+}
+
+/// Official claims channel of an airline. Admin-maintained, like visa rules (source + verification).
+model AirlineContact {
+  carrier        String   @id @db.VarChar(2)
+  name           String   @db.VarChar(80)
+  claimsEmail    String?  @db.VarChar(200)
+  claimsUrl      String?  @db.VarChar(500)
+  sourceUrl      String   @db.VarChar(500)
+  lastVerifiedAt DateTime
+  verifiedBy     String   @db.VarChar(120)
+  updatedAt      DateTime @updatedAt
 }

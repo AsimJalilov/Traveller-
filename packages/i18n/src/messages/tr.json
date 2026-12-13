@@ -14,7 +14,8 @@
     "signOut": "Çıkış yap",
     "skipToContent": "Ana içeriğe geç",
     "reminders": "Hatırlatıcılar",
-    "compensation": "Tazminat"
+    "compensation": "Tazminat",
+    "claims": "Taleplerim"
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -852,6 +853,81 @@
       "refundOrReroute": "Bilet ücretinin iadesi veya alternatif uçuş",
       "refund": "5 saatten uzun rötarda bilet ücretinin iadesi",
       "agreedBenefits": "Havayoluyla anlaştığınız haklar"
+    }
+  },
+  "claim": {
+    "navMine": "Taleplerim",
+    "metaTitle": "Tazminat talebi",
+    "title": "Talebinizi başlatın",
+    "subtitle": "Bilgileri doldurun, mektubu kontrol edin ve imzalayın. Havayoluna biz gönderir, süreci takip ederiz.",
+    "summary": "{flight} · {date} · {from} → {to}",
+    "amount": "Talep edilen tutar",
+    "form": {
+      "name": "Yolcunun tam adı (bilette yazdığı gibi)",
+      "bookingRef": "Rezervasyon kodu (PNR)",
+      "bookingHint": "5–8 karakter, örn. X7K2PL",
+      "iban": "Ödeme için IBAN",
+      "ibanHint": "Tazminatın %80’i bu hesaba aktarılır.",
+      "consent": "Verilerimin bu talep için işlenmesini ve havayoluna gönderilmesini kabul ediyorum.",
+      "submit": "Mektubu hazırla"
+    },
+    "errors": {
+      "name": "Adı bilette yazdığı gibi girin (2–100 karakter).",
+      "bookingRef": "Geçerli bir rezervasyon kodu girin (5–8 harf ve rakam).",
+      "iban": "IBAN geçerli değil.",
+      "consent": "Devam etmek için onay gerekli.",
+      "notEligible": "Bu uçuş için talep açılamaz.",
+      "limit": "Çok fazla açık talebiniz var.",
+      "duplicate": "Bu uçuş için zaten bir talebiniz var.",
+      "signName": "Ad, yolcu adıyla aynı olmalı.",
+      "signConsent": "İmzalamak için onaylayın.",
+      "generic": "Bir hata oluştu. Tekrar deneyin."
+    },
+    "list": {
+      "title": "Taleplerim",
+      "empty": "Henüz talebiniz yok.",
+      "check": "Uçuş kontrol et",
+      "open": "Aç"
+    },
+    "status": {
+      "draft": "İmza bekliyor",
+      "signed": "Gönderime hazır",
+      "needs_contact": "Havayolu adresi kontrol ediliyor",
+      "submitted": "Havayoluna gönderildi",
+      "airline_replied": "Havayolu yanıt verdi",
+      "paid": "Tazminat alındı",
+      "payout_sent": "Size aktarıldı",
+      "rejected": "Reddedildi",
+      "escalated": "Resmî kuruma iletildi",
+      "withdrawn": "Geri çekildi"
+    },
+    "detail": {
+      "letterTitle": "Havayoluna gidecek mektup",
+      "letterNote": "Mektup İngilizcedir: havayollarının talep birimleri bu dilde çalışır. Yalnızca verdiğiniz bilgiler kullanılır.",
+      "letterAi": "Metin yapay zekâ ile düzenlendi; bilgiler kontrol edildi.",
+      "authTitle": "Yetki belgesi",
+      "authSummary": "TravelApp’e sizin adınıza tazminat talep etme, havayolu ve kurumlarla yazışma ve ödemeyi alma yetkisi veriyorsunuz. Alınan tutardan %{fee} başarı ücreti düşülür, kalanı IBAN’ınıza gönderilir. Hiçbir şey alınmazsa hiçbir şey ödemezsiniz.",
+      "authEnglish": "Havayoluna gönderilecek İngilizce metin",
+      "signTitle": "Elektronik imza",
+      "signName": "Tam adınızı yazın",
+      "signConsent": "Mektubu ve yetki belgesini okudum, bilgilerin doğru olduğunu onaylıyorum.",
+      "sign": "İmzala ve gönder",
+      "signed": "{date} tarihinde imzalandı.",
+      "fingerprint": "İmza izi (SHA-256)",
+      "timeline": "Süreç",
+      "withdraw": "Talebi geri çek",
+      "withdrawConfirm": "Talep geri çekilsin mi? Bu işlem geri alınamaz.",
+      "payout": "Size aktarılacak: {amount}",
+      "fee": "Başarı ücreti (%{fee}): {amount}",
+      "iban": "IBAN",
+      "bookingRef": "Rezervasyon kodu",
+      "passenger": "Yolcu",
+      "nextSigned": "Sıradaki adım: talep havayolunun resmî talep adresine gönderilecek. Yanıt genellikle 2–8 hafta sürer."
+    },
+    "toast": {
+      "created": "Mektubunuz hazır. Kontrol edip imzalayın.",
+      "signed": "İmzalandı. Talebiniz gönderim sırasında.",
+      "withdrawn": "Talep geri çekildi."
     }
   }
 }

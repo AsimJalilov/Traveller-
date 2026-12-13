@@ -14,7 +14,8 @@
     "signOut": "Sign out",
     "skipToContent": "Skip to main content",
     "reminders": "Reminders",
-    "compensation": "Compensation"
+    "compensation": "Compensation",
+    "claims": "My claims"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -852,6 +853,81 @@
       "refundOrReroute": "A refund or a replacement flight",
       "refund": "A refund for delays over 5 hours",
       "agreedBenefits": "The benefits you agreed with the airline"
+    }
+  },
+  "claim": {
+    "navMine": "My claims",
+    "metaTitle": "Compensation claim",
+    "title": "Start your claim",
+    "subtitle": "Fill in the details, review the letter and sign. We send it to the airline and follow it up.",
+    "summary": "{flight} · {date} · {from} → {to}",
+    "amount": "Amount claimed",
+    "form": {
+      "name": "Passenger full name (as on the ticket)",
+      "bookingRef": "Booking reference (PNR)",
+      "bookingHint": "5–8 characters, e.g. X7K2PL",
+      "iban": "IBAN for the payout",
+      "ibanHint": "80% of the compensation is transferred to this account.",
+      "consent": "I agree that my data is processed for this claim and sent to the airline.",
+      "submit": "Prepare the letter"
+    },
+    "errors": {
+      "name": "Enter the name as on the ticket (2–100 characters).",
+      "bookingRef": "Enter a valid booking reference (5–8 letters and digits).",
+      "iban": "This IBAN is not valid.",
+      "consent": "Please agree to continue.",
+      "notEligible": "A claim cannot be opened for this flight.",
+      "limit": "You have too many open claims.",
+      "duplicate": "You already have a claim for this flight.",
+      "signName": "The name must match the passenger name.",
+      "signConsent": "Please confirm to sign.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "list": {
+      "title": "My claims",
+      "empty": "No claims yet.",
+      "check": "Check a flight",
+      "open": "Open"
+    },
+    "status": {
+      "draft": "Waiting for signature",
+      "signed": "Ready to send",
+      "needs_contact": "Checking the airline address",
+      "submitted": "Sent to the airline",
+      "airline_replied": "Airline replied",
+      "paid": "Compensation received",
+      "payout_sent": "Transferred to you",
+      "rejected": "Rejected",
+      "escalated": "Sent to the authority",
+      "withdrawn": "Withdrawn"
+    },
+    "detail": {
+      "letterTitle": "Letter to the airline",
+      "letterNote": "The letter is in English, the language airline claims desks work in. It uses only the facts you gave.",
+      "letterAi": "Wording polished by AI; facts checked.",
+      "authTitle": "Authorisation",
+      "authSummary": "You authorise TravelApp to claim compensation on your behalf, to correspond with the airline and authorities and to receive the payment. A {fee}% success fee is deducted from the amount received and the rest is sent to your IBAN. If nothing is received, you pay nothing.",
+      "authEnglish": "English text sent to the airline",
+      "signTitle": "Electronic signature",
+      "signName": "Type your full name",
+      "signConsent": "I have read the letter and the authorisation and confirm the information is true.",
+      "sign": "Sign and send",
+      "signed": "Signed on {date}.",
+      "fingerprint": "Signature fingerprint (SHA-256)",
+      "timeline": "Progress",
+      "withdraw": "Withdraw claim",
+      "withdrawConfirm": "Withdraw this claim? This cannot be undone.",
+      "payout": "Your payout: {amount}",
+      "fee": "Success fee ({fee}%): {amount}",
+      "iban": "IBAN",
+      "bookingRef": "Booking reference",
+      "passenger": "Passenger",
+      "nextSigned": "Next: the claim is sent to the airline’s official claims address. Replies usually take 2–8 weeks."
+    },
+    "toast": {
+      "created": "Your letter is ready. Review and sign it.",
+      "signed": "Signed. Your claim is queued for sending.",
+      "withdrawn": "Claim withdrawn."
     }
   }
 }

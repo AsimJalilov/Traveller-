@@ -14,3 +14,5 @@ export * as reminderRepo from './repositories/reminders';
 export * as assistantRepo from './repositories/assistant';
 export { exportUserData } from './repositories/export';
 export { ReminderLimitError, WatchLimitError } from './repositories/reminders';
+export * as claimRepo from './repositories/claims';
+export { ClaimLimitError, MAX_OPEN_CLAIMS } from './repositories/claims';

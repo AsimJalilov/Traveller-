@@ -1,5 +1,5 @@
 import type { PrismaClient } from '../generated/prisma/client';
-import { decryptChatId } from '../crypto';
+import { decryptChatId, fieldCipher } from '../crypto';
 
 /**
  * Everything we hold about one user, as plain JSON (right of access / portability).
@@ -24,6 +24,7 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       slotReports: true,
       slotVotes: true,
       assistantQuestions: true,
+      claims: { include: { events: true } },
     },
   });
   if (!user) return null;
@@ -63,5 +64,13 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
     assistantQuestions: strip(user.assistantQuestions),
     trips: strip(user.trips),
     affiliateClicks: user.affiliateClicks,
+    claims: strip(user.claims).map(({ events, ...c }) => ({
+      ...c,
+      passengerName: fieldCipher().decrypt(c.passengerName),
+      bookingRef: fieldCipher().decrypt(c.bookingRef),
+      payoutIban: fieldCipher().decryptNullable(c.payoutIban),
+      signatureName: fieldCipher().decryptNullable(c.signatureName),
+      events: events.map(({ claimId: _c, ...e }) => e),
+    })),
   };
 }

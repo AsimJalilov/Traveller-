@@ -15,6 +15,8 @@ export default function robots(): MetadataRoute.Robots {
         '/*/alerts',
         '/*/reminders',
         '/*/offline',
+        '/*/compensation/claim',
+        '/*/compensation/claims',
         '/api/',
       ],
     },

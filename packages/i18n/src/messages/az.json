@@ -14,7 +14,8 @@
     "signOut": "Çıxış",
     "skipToContent": "Əsas məzmuna keç",
     "reminders": "Xatırlatmalar",
-    "compensation": "Kompensasiya"
+    "compensation": "Kompensasiya",
+    "claims": "İddialarım"
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -852,6 +853,81 @@
       "refundOrReroute": "Bilet pulunun qaytarılması və ya alternativ uçuş",
       "refund": "5 saatdan çox gecikmədə bilet pulunun qaytarılması",
       "agreedBenefits": "Aviaşirkətlə razılaşdığınız güzəştlər"
+    }
+  },
+  "claim": {
+    "navMine": "İddialarım",
+    "metaTitle": "Kompensasiya iddiası",
+    "title": "İddianı başlat",
+    "subtitle": "Məlumatları doldurun, məktubu yoxlayın və imzalayın. Aviaşirkətə biz göndəririk və prosesi izləyirik.",
+    "summary": "{flight} · {date} · {from} → {to}",
+    "amount": "Tələb olunan məbləğ",
+    "form": {
+      "name": "Sərnişinin tam adı (biletdəki kimi)",
+      "bookingRef": "Bron kodu (PNR)",
+      "bookingHint": "5–8 simvol, məs. X7K2PL",
+      "iban": "Ödəniş üçün IBAN",
+      "ibanHint": "Kompensasiyanın 80%-i bu hesaba köçürülür.",
+      "consent": "Məlumatlarımın bu iddia üçün emalına və aviaşirkətə göndərilməsinə razıyam.",
+      "submit": "Məktubu hazırla"
+    },
+    "errors": {
+      "name": "Adı biletdəki kimi yazın (2–100 simvol).",
+      "bookingRef": "Bron kodunu düzgün yazın (5–8 hərf və rəqəm).",
+      "iban": "IBAN düzgün deyil.",
+      "consent": "Davam etmək üçün razılıq lazımdır.",
+      "notEligible": "Bu uçuş üzrə iddia açmaq mümkün deyil.",
+      "limit": "Çox sayda açıq iddianız var.",
+      "duplicate": "Bu uçuş üzrə artıq iddianız var.",
+      "signName": "Ad sərnişinin adı ilə eyni olmalıdır.",
+      "signConsent": "İmzalamaq üçün təsdiq lazımdır.",
+      "generic": "Xəta baş verdi. Yenidən cəhd edin."
+    },
+    "list": {
+      "title": "İddialarım",
+      "empty": "Hələ iddianız yoxdur.",
+      "check": "Uçuşu yoxla",
+      "open": "Aç"
+    },
+    "status": {
+      "draft": "İmza gözləyir",
+      "signed": "Göndərilməyə hazırdır",
+      "needs_contact": "Aviaşirkət ünvanı yoxlanılır",
+      "submitted": "Aviaşirkətə göndərildi",
+      "airline_replied": "Aviaşirkət cavab verdi",
+      "paid": "Kompensasiya alındı",
+      "payout_sent": "Sizə köçürüldü",
+      "rejected": "Rədd edildi",
+      "escalated": "Rəsmi quruma göndərildi",
+      "withdrawn": "Geri götürüldü"
+    },
+    "detail": {
+      "letterTitle": "Aviaşirkətə gedəcək məktub",
+      "letterNote": "Məktub ingiliscədir: aviaşirkətlərin iddia xidmətləri bu dildə işləyir. Yalnız sizin verdiyiniz faktlar istifadə olunur.",
+      "letterAi": "Mətni AI redaktə edib; faktlar yoxlanılıb.",
+      "authTitle": "Səlahiyyət (etibarnamə)",
+      "authSummary": "TravelApp-a sizin adınızdan kompensasiya tələb etmək, aviaşirkət və qurumlarla yazışmaq və ödənişi qəbul etmək səlahiyyəti verirsiniz. Alınan məbləğdən {fee}% uğur haqqı tutulur, qalanı IBAN-ınıza köçürülür. Heç nə alınmasa, heç nə ödəmirsiniz.",
+      "authEnglish": "Aviaşirkətə gedəcək ingiliscə mətn",
+      "signTitle": "Elektron imza",
+      "signName": "Tam adınızı yazın",
+      "signConsent": "Məktubu və səlahiyyəti oxudum, məlumatların doğru olduğunu təsdiq edirəm.",
+      "sign": "İmzala və göndər",
+      "signed": "{date} tarixində imzalandı.",
+      "fingerprint": "İmza izi (SHA-256)",
+      "timeline": "Gedişat",
+      "withdraw": "İddianı geri götür",
+      "withdrawConfirm": "İddia geri götürülsün? Bu, geri qaytarıla bilməz.",
+      "payout": "Sizə köçürüləcək: {amount}",
+      "fee": "Uğur haqqı ({fee}%): {amount}",
+      "iban": "IBAN",
+      "bookingRef": "Bron kodu",
+      "passenger": "Sərnişin",
+      "nextSigned": "Növbəti addım: iddia aviaşirkətin rəsmi iddia ünvanına göndəriləcək. Cavab adətən 2–8 həftə çəkir."
+    },
+    "toast": {
+      "created": "Məktub hazırdır. Yoxlayın və imzalayın.",
+      "signed": "İmzalandı. İddia göndərilmə növbəsindədir.",
+      "withdrawn": "İddia geri götürüldü."
     }
   }
 }

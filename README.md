@@ -195,6 +195,12 @@ flowchart LR
 - Airport coordinates come from [mwgg/Airports](https://github.com/mwgg/Airports) (MIT), trimmed to IATA code, coordinates and country.
 - **The rule set must be reviewed by a lawyer before launch**, especially the Türkiye amounts and scope.
 
+### Claim workflow (6b1)
+
+Eligible results link to `/[locale]/compensation/claim` (sign-in required). The passenger enters the full name, booking reference and payout IBAN (mod-97 checked); eligibility is re-checked on the server. A `ClaimLetterWriter` drafts the English letter: `TemplateLetterWriter` by default, `ClaudeLetterWriter` when `ANTHROPIC_API_KEY` is set. Claude only rewords the template, gets the facts as data, and its letter is rejected (template used instead) unless it repeats the flight number, booking reference, date and amount verbatim.
+
+The user signs by typing the passenger name and confirming; the server stores the time and a SHA-256 fingerprint of letter + English authorisation + name + time. Name, booking reference, IBAN and signature are encrypted at field level; claims are included in the data export and deleted with the account. Claims can be withdrawn until the airline has been contacted. Sending to airlines, the admin side and the 80/20 payout follow in 6b2.
+
 ## eSIM offers
 
 Country pages show up to three data-only eSIM plans (`EsimProvider`: `MockEsimProvider` by default, `TravelpayoutsEsimProvider` stub). Plans that cover the trip are listed cheapest first; the best price per GB is highlighted. "View" goes through `/go` (kind `esim`), so the click is logged and the affiliate marker added. Results are cached for 6 h.

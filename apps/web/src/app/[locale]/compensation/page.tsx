@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Form from 'next/form';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   AlertTriangle,
@@ -90,7 +91,16 @@ export default async function CompensationPage({
             {t.rateLimit.message}
           </p>
         )}
-        {result && <ResultCard t={t} locale={locale} result={result} />}
+        {result && (
+          <ResultCard
+            t={t}
+            locale={locale}
+            result={result}
+            query={new URLSearchParams(
+              Object.entries(values).filter(([, v]) => v !== ''),
+            ).toString()}
+          />
+        )}
       </main>
       <SiteFooter t={t} />
     </>
@@ -324,7 +334,17 @@ function Field({
   );
 }
 
-function ResultCard({ t, locale, result }: { t: Messages; locale: Locale; result: CheckResult }) {
+function ResultCard({
+  t,
+  locale,
+  result,
+  query,
+}: {
+  t: Messages;
+  locale: Locale;
+  result: CheckResult;
+  query: string;
+}) {
   const c = t.compensation;
   const r = c.result;
   const a = result.assessment;
@@ -428,13 +448,12 @@ function ResultCard({ t, locale, result }: { t: Messages; locale: Locale; result
               <BadgeEuro className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden />
               {r.fee}
             </p>
-            <span
-              aria-disabled="true"
-              title={r.startClaimSoon}
-              className="inline-flex shrink-0 cursor-not-allowed items-center justify-center rounded-xl bg-ink-100 px-4 py-2.5 text-sm font-semibold text-ink-500"
+            <Link
+              href={`/${locale}/compensation/claim?${query}`}
+              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
             >
               {r.startClaim}
-            </span>
+            </Link>
           </div>
         )}
       </div>

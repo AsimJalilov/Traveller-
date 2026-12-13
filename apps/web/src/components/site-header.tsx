@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BellRing, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
+import { BellRing, FileText, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
 import type { Locale, Messages } from '@travelapp/i18n';
 import { isStaff, type AppUser } from '@/lib/auth/session';
 import { LocaleSwitcher } from './locale-switcher';
@@ -81,6 +81,12 @@ export function SiteHeader({
                   className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50"
                 >
                   <BellRing className="size-4" aria-hidden /> {t.nav.reminders}
+                </Link>
+                <Link
+                  href={`/${locale}/compensation/claims`}
+                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50"
+                >
+                  <FileText className="size-4" aria-hidden /> {t.nav.claims}
                 </Link>
                 {isStaff(user) && (
                   <Link
