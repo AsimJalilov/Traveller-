@@ -3,12 +3,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Compass, Users } from 'lucide-react';
 import { isBuddyVerified } from '@travelapp/core/buddy';
-import { buddyRepo, getPrisma, moderationRepo, planRepo } from '@travelapp/db';
+import { buddyRepo, chatRepo, getPrisma, moderationRepo, planRepo } from '@travelapp/db';
 import {
   format,
   formatDate,
+  formatNumber,
   getMessages,
   isLocale,
+  plural,
   regionName,
   type Locale,
 } from '@travelapp/i18n';
@@ -81,6 +83,18 @@ export default async function BuddyBrowsePage({
     return `/${locale}/buddy${s ? `?${s}` : ''}`;
   };
 
+  const summaries = await chatRepo.ratingSummaries(
+    getPrisma(),
+    list.items.map((p) => p.ownerId),
+  );
+  const ratingText = (id: string) => {
+    const r = summaries.get(id);
+    return r
+      ? plural(locale, b.rating.summary, r.count, {
+          average: formatNumber(locale, r.average, { minimumFractionDigits: 1 }),
+        })
+      : null;
+  };
   return (
     <>
       <SiteHeader locale={locale} t={t} user={user} />
@@ -155,7 +169,7 @@ export default async function BuddyBrowsePage({
         ) : (
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {list.items.map((p) => (
-              <PlanCard key={p.id} plan={p} locale={locale} t={b} />
+              <PlanCard key={p.id} plan={p} locale={locale} t={b} rating={ratingText(p.ownerId)} />
             ))}
           </ul>
         )}

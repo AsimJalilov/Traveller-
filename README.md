@@ -276,6 +276,14 @@ stateDiagram-v2
 - **Suspension** (`BuddySuspension`): the member counts as unverified for buddy features, their plans drop out of lists and their waiting requests are withdrawn. They see why on the buddy pages.
 - Hidden plans, plans of suspended members and blocked members return 404 to everyone outside the plan. Reports made, blocks and suspension date are in the data export; reports about a member are not.
 
+## Travel buddy — chat and ratings (7d)
+
+- **Chat** (`/[locale]/buddy/chat/[requestId]`): opens between a planner and a member once the join request is accepted; nobody else can read it (404). Messages are encrypted at field level (`FIELD_ENCRYPTION_KEY`), 1–2000 characters, 60 per 10 minutes per member. The page refreshes every 8 s while visible.
+- **Safety in chat**: a fixed safety banner, plus a warning under any message that mentions money/IBAN/card, passport photos or numbers, or short/messenger links (`chatRisks` in `packages/core/src/buddy/chat.ts`, az/en/ru/tr). Every chat has a report link. A withdrawn request, a block either way or a suspension makes the chat read-only.
+- **Notifications**: the worker sends one notice per conversation for unread messages after a 2-minute quiet period (Telegram → push → email). The notice never contains the message text.
+- **Ratings**: from the day after the trip ends until 60 days later, the planner and each accepted member can rate each other once (1–5 stars, optional public comment up to 500 characters). Averages show on plan cards, on the plan page and on the member profile (`/[locale]/buddy/members/[id]`, hidden for suspended or blocked members).
+- "Mine" lists chats with unread counts. Your own messages and the ratings you gave and received (without who gave them) are in the data export.
+
 ## eSIM offers
 
 Country pages show up to three data-only eSIM plans (`EsimProvider`: `MockEsimProvider` by default, `TravelpayoutsEsimProvider` stub). Plans that cover the trip are listed cheapest first; the best price per GB is highlighted. "View" goes through `/go` (kind `esim`), so the click is logged and the affiliate marker added. Results are cached for 6 h.
@@ -300,6 +308,7 @@ Fixed-window limits in `packages/core/src/cache/request-limit.ts`, counted in Re
 | Data export                      | 10 / h per user                  | back to profile with notice       |
 | Trip plans, join requests        | 10 / day, 20 / h per user        | form error                        |
 | Member reports                   | 10 / day per user                | form error                        |
+| Buddy chat messages              | 60 / 10 min per user             | form error                        |
 
 The client IP is the first `X-Forwarded-For` address, so run behind a proxy that sets it. `RATE_LIMITS=off` disables all limits (load tests only).
 

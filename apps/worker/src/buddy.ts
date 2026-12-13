@@ -1,5 +1,5 @@
 import { CHANNEL_PRIORITY, dispatchNotification, type Notifier } from '@travelapp/core';
-import { planRepo, reminderRepo, type PrismaClient } from '@travelapp/db';
+import { chatRepo, planRepo, reminderRepo, type PrismaClient } from '@travelapp/db';
 import { DEFAULT_LOCALE, buildBuddyMessage, isLocale } from '@travelapp/i18n';
 
 export interface BuddyJobDeps {
@@ -13,6 +13,7 @@ export interface BuddyJobDeps {
 export interface BuddyNotifySummary {
   requests: number;
   decisions: number;
+  chats: number;
   notified: number;
   skipped: number;
   failed: number;
@@ -27,7 +28,7 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export async function runBuddyNotifications(deps: BuddyJobDeps): Promise<BuddyNotifySummary> {
   const now = deps.now ?? new Date();
   const log = deps.log ?? console.log;
-  const s = { requests: 0, decisions: 0, notified: 0, skipped: 0, failed: 0 };
+  const s = { requests: 0, decisions: 0, chats: 0, notified: 0, skipped: 0, failed: 0 };
 
   const send = async (
     id: string,
@@ -80,6 +81,26 @@ export async function runBuddyNotifications(deps: BuddyJobDeps): Promise<BuddyNo
       }),
     );
     await planRepo.markRequesterNotified(deps.db, req.id, now);
+  }
+
+  // New chat messages: one notice per conversation until the recipient reads it.
+  for (const c of await chatRepo.chatsToNotify(deps.db, now)) {
+    s.chats++;
+    const recipient = await deps.db.user.findUnique({
+      where: { id: c.recipientId },
+      include: { pushSubscriptions: true },
+    });
+    if (recipient)
+      await send(c.requestId, recipient, (locale) =>
+        buildBuddyMessage(locale, {
+          kind: 'chat',
+          name: c.senderName,
+          destinationCode: c.destinationCode,
+          url: `${deps.siteUrl}/${locale}/buddy/chat/${c.requestId}`,
+        }),
+      );
+    else s.skipped++;
+    await chatRepo.markChatNotified(deps.db, c.requestId, c.recipientId, now);
   }
   return s;
 }

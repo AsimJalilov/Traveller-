@@ -782,15 +782,7 @@
       "text": "Resmi sitede yeni tarihleri kontrol etme zamanı. Bu hatırlatıcıyı siz kurdunuz; TravelApp siteyi kontrol etmez.",
       "link": "Resmi siteye git"
     },
-    "dayShort": [
-      "Paz",
-      "Pzt",
-      "Sal",
-      "Çar",
-      "Per",
-      "Cum",
-      "Cmt"
-    ]
+    "dayShort": ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
   },
   "slots": {
     "title": "Boş randevu bildirimleri",
@@ -1149,7 +1141,7 @@
       "pastDate": "Tarih geçmişte olamaz.",
       "tooFar": "En fazla bir yıl sonrası için plan yapılabilir.",
       "endBeforeStart": "Bitiş başlangıçtan önce olamaz.",
-      "tooLong": "Seyahat 60 günden uzun olamaz.",
+      "tooLong": "Mesaj çok uzun (en fazla 2000 karakter).",
       "spots": "1 ile 10 arasında bir sayı girin.",
       "budget": "10 ile 100000 arasında tam sayı girin.",
       "description": "20–1000 karakter yazın.",
@@ -1168,7 +1160,19 @@
       "reason": "Bir neden seçin.",
       "details": "Ayrıntı yazın (10–1000 karakter).",
       "self": "Kendinizi şikâyet edemezsiniz.",
-      "reportLimit": "Çok fazla şikâyet gönderdiniz, biraz sonra tekrar deneyin."
+      "reportLimit": "Çok fazla şikâyet gönderdiniz, biraz sonra tekrar deneyin.",
+      "empty": "Mesaj boş.",
+      "closed": "Bu sohbet kapandı.",
+      "chatLimit": "Çok fazla mesaj gönderdiniz, biraz bekleyin.",
+      "stars": "1–5 yıldız seçin.",
+      "comment": "Yorum 500 karakterden uzun olamaz.",
+      "rating": {
+        "notMember": "Yalnızca birlikte seyahat eden üyeler birbirini değerlendirebilir.",
+        "tooEarly": "Puan, seyahat bittikten sonra verilir.",
+        "tooLate": "Puan verme süresi (60 gün) doldu.",
+        "already": "Zaten puan verdiniz.",
+        "notFound": "Plan bulunamadı."
+      }
     },
     "toast": {
       "phone": "Telefon doğrulandı",
@@ -1279,7 +1283,8 @@
       "closed": "Plan kapatıldı",
       "reported": "Şikâyet gönderildi. Moderatörler inceleyecek.",
       "blocked": "Üye engellendi",
-      "unblocked": "Engel kaldırıldı"
+      "unblocked": "Engel kaldırıldı",
+      "rated": "Puanınız kaydedildi. Teşekkürler!"
     },
     "notify": {
       "link": "Planı aç",
@@ -1294,6 +1299,11 @@
       "declined": {
         "subject": "{destination} seyahati: isteğiniz kabul edilmedi",
         "text": "Diğer açık planlara göz atabilirsiniz."
+      },
+      "chat": {
+        "subject": "{name} size mesaj yazdı ({destination} seyahati)",
+        "text": "Yanıtlamak için sohbeti açın.",
+        "link": "Sohbeti aç"
       }
     },
     "report": {
@@ -1324,6 +1334,58 @@
       "empty": "Kimseyi engellemediniz.",
       "unblock": "Engeli kaldır"
     },
-    "suspended": "Seyahat arkadaşı erişiminiz bir moderatör tarafından askıya alındı. Bunun bir hata olduğunu düşünüyorsanız destekle iletişime geçin."
+    "suspended": "Seyahat arkadaşı erişiminiz bir moderatör tarafından askıya alındı. Bunun bir hata olduğunu düşünüyorsanız destekle iletişime geçin.",
+    "chat": {
+      "title": "Sohbet",
+      "with": "{name} ile sohbet",
+      "open": "Sohbeti aç",
+      "conversations": "Sohbetler",
+      "noConversations": "Henüz sohbet yok. İstek kabul edilince sohbet açılır.",
+      "empty": "Henüz mesaj yok. Merhaba deyin!",
+      "label": "Mesaj",
+      "placeholder": "Bir mesaj yazın…",
+      "send": "Gönder",
+      "readOnly": "Bu sohbet kapandı: yeni mesaj gönderilemez.",
+      "safety": "Güvenlik: sohbette kart numarası, IBAN veya pasaport bilgisi paylaşmayın. Kimseye önceden para ödemeyin.",
+      "risk": {
+        "money": "Dikkat: bu mesajda para veya ödemeden söz ediliyor. Tanımadığınız birine önceden para göndermeyin.",
+        "documents": "Dikkat: pasaportunuzun fotoğrafını veya numarasını kimseye göndermeyin.",
+        "offPlatform": "Dikkat: tanımadığınız bağlantıları açmayın, sohbeti aceleyle başka bir uygulamaya taşımayın."
+      },
+      "unread": {
+        "one": "{count} yeni",
+        "other": "{count} yeni"
+      },
+      "you": "Siz",
+      "report": "Şikâyet et"
+    },
+    "rating": {
+      "title": "Yol arkadaşınızı değerlendirin",
+      "about": "{name} ile seyahatiniz nasıldı?",
+      "stars": "Puan",
+      "star": {
+        "one": "{count} yıldız",
+        "other": "{count} yıldız"
+      },
+      "comment": "Yorum",
+      "commentHint": "İsteğe bağlı, en fazla 500 karakter. Yorumunuz üyenin profilinde görünür.",
+      "submit": "Puan ver",
+      "done": "{name} için puan verdiniz.",
+      "summary": {
+        "one": "{average} · {count} puan",
+        "other": "{average} · {count} puan"
+      },
+      "none": "Henüz puan yok"
+    },
+    "member": {
+      "back": "Geri",
+      "plans": {
+        "one": "{count} plan paylaştı",
+        "other": "{count} plan paylaştı"
+      },
+      "reviews": "Yorumlar",
+      "noReviews": "Henüz yorum yok.",
+      "trip": "{destination} seyahati"
+    }
   }
 }

@@ -76,6 +76,10 @@ model User {
   blocksMade         MemberBlock[]         @relation("BlockBlocker")
   blockedBy          MemberBlock[]         @relation("BlockBlocked")
   buddySuspension    BuddySuspension?      @relation("SuspendedUser")
+  chatMessages       ChatMessage[]
+  chatReads          ChatRead[]
+  ratingsGiven       MemberRating[]        @relation("RatingRater")
+  ratingsReceived    MemberRating[]        @relation("RatingRatee")
   verifiedVisaRules  VisaRule[]            @relation("VisaRuleVerifier")
 }
 
@@ -574,6 +578,7 @@ model TripPlan {
   owner    User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   requests JoinRequest[]
   reports  MemberReport[]
+  ratings  MemberRating[]
 
   @@index([status, startDate])
   @@index([destinationCode, startDate])
@@ -600,8 +605,10 @@ model JoinRequest {
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
 
-  plan      TripPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
-  requester User     @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  plan      TripPlan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+  requester User          @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  messages  ChatMessage[]
+  reads     ChatRead[]
 
   @@unique([planId, requesterId])
   @@index([requesterId, status])
@@ -666,4 +673,49 @@ model BuddySuspension {
   createdAt DateTime @default(now())
 
   user User @relation("SuspendedUser", fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// In-app chat between a planner and an accepted member. The body is encrypted (FIELD_ENCRYPTION_KEY).
+model ChatMessage {
+  id        String   @id @default(cuid())
+  requestId String
+  senderId  String
+  body      String /// AES-GCM encrypted
+  createdAt DateTime @default(now())
+
+  request JoinRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  sender  User        @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+}
+
+/// Per person and conversation: what they have read, and when we last told them about new messages.
+model ChatRead {
+  requestId  String
+  userId     String
+  readAt     DateTime?
+  notifiedAt DateTime?
+
+  request JoinRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([requestId, userId])
+}
+
+/// After a trip: the planner and an accepted member rate each other once (1–5, optional comment).
+model MemberRating {
+  id        String   @id @default(cuid())
+  planId    String
+  raterId   String
+  rateeId   String
+  stars     Int
+  comment   String?  @db.VarChar(500)
+  createdAt DateTime @default(now())
+
+  plan  TripPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  rater User     @relation("RatingRater", fields: [raterId], references: [id], onDelete: Cascade)
+  ratee User     @relation("RatingRatee", fields: [rateeId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, raterId, rateeId])
+  @@index([rateeId, createdAt])
 }

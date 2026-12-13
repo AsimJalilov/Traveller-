@@ -9,18 +9,20 @@ import {
   EyeOff,
   Flag,
   Mail,
+  MessageCircle,
   Phone,
   Users,
   Wallet,
   X,
 } from 'lucide-react';
 import { flagEmoji } from '@travelapp/core';
-import { canRequestJoin, canSeeContacts, isBuddyVerified } from '@travelapp/core/buddy';
-import { buddyRepo, getPrisma, moderationRepo, planRepo } from '@travelapp/db';
+import { canRate, canRequestJoin, canSeeContacts, isBuddyVerified } from '@travelapp/core/buddy';
+import { buddyRepo, chatRepo, getPrisma, moderationRepo, planRepo } from '@travelapp/db';
 import {
   format,
   formatDate,
   formatMoney,
+  formatNumber,
   getMessages,
   isLocale,
   plural,
@@ -31,6 +33,7 @@ import {
 import { ConfirmButton } from '@/components/admin/confirm-button';
 import { Toast } from '@/components/admin/ui';
 import { JoinForm } from '@/components/buddy/join-form';
+import { RatingBadge, RatingForm } from '@/components/buddy/rating-form';
 import { SafetyNote, tripDates } from '@/components/buddy/plan-ui';
 import { ReadinessBanner } from '@/components/buddy/readiness';
 import { SiteFooter } from '@/components/site-footer';
@@ -85,9 +88,11 @@ function Avatar({ name }: { name: string | null }) {
 function ContactCard({
   t,
   contact,
+  chatHref,
 }: {
   t: B;
   contact: { email: string | null; phone: string | null };
+  chatHref: string;
 }) {
   return (
     <div className="mt-3 rounded-xl bg-emerald-50 p-4 text-sm ring-1 ring-emerald-200">
@@ -117,6 +122,12 @@ function ContactCard({
         )}
       </dl>
       <p className="mt-2 text-xs text-emerald-800">{t.detail.contactsHint}</p>
+      <Link
+        href={chatHref}
+        className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+      >
+        <MessageCircle className="size-4" aria-hidden /> {t.chat.open}
+      </Link>
     </div>
   );
 }
@@ -196,6 +207,43 @@ export default async function PlanPage({
         ),
       )
     : new Map();
+  // Ratings: badges next to names, and who the viewer can rate now that the trip is over.
+  const summaries = await chatRepo.ratingSummaries(db, [
+    plan.ownerId,
+    ...plan.requests.map((r) => r.requesterId),
+  ]);
+  const badge = (userId: string) => {
+    const s = summaries.get(userId);
+    return s
+      ? plural(locale, b.rating.summary, s.count, {
+          average: formatNumber(locale, s.average, { minimumFractionDigits: 1 }),
+        })
+      : null;
+  };
+  const rated = new Set(
+    (await chatRepo.ratingsGivenOnPlan(db, plan.id, user.id)).map((r) => r.rateeId),
+  );
+  const rateable = (
+    isOwner
+      ? plan.requests.map((r) => ({ id: r.requesterId, name: r.requester.displayName, req: r }))
+      : mine
+        ? [{ id: plan.ownerId, name: plan.owner.displayName, req: mine }]
+        : []
+  ).filter(
+    (x) =>
+      canRate(
+        {
+          raterId: user.id,
+          rateeId: x.id,
+          ownerId: plan.ownerId,
+          requesterId: x.req.requesterId,
+          status: x.req.status,
+          endDate: plan.endDate,
+        },
+        now,
+      ) === 'ok',
+  );
+  const starLabels = [1, 2, 3, 4, 5].map((n) => plural(locale, b.rating.star, n));
   // The owner reviews pending requests first.
   const order = { pending: 0, accepted: 1, declined: 2, cancelled: 3 } as const;
   const requests = [...plan.requests].sort((a, c) => order[a.status] - order[c.status]);
@@ -265,9 +313,12 @@ export default async function PlanPage({
             <div className="text-sm">
               <p className="text-xs text-ink-500">{b.detail.owner}</p>
               <p className="flex items-center gap-1.5 font-semibold">
-                {plan.owner.displayName}
+                <Link href={`/${locale}/buddy/members/${plan.ownerId}`} className="hover:underline">
+                  {plan.owner.displayName}
+                </Link>
                 <BadgeCheck className="size-4 text-emerald-600" aria-label={b.plans.verified} />
               </p>
+              {badge(plan.ownerId) && <RatingBadge text={badge(plan.ownerId) ?? ''} />}
               <p className="text-xs text-ink-500">
                 {format(b.plans.memberSince, {
                   date: formatDate(locale, plan.owner.createdAt, {
@@ -278,7 +329,13 @@ export default async function PlanPage({
               </p>
             </div>
           </div>
-          {ownerContact && <ContactCard t={b} contact={ownerContact} />}
+          {ownerContact && mine && (
+            <ContactCard
+              t={b}
+              contact={ownerContact}
+              chatHref={`/${locale}/buddy/chat/${mine.id}`}
+            />
+          )}
           {!isOwner && (
             <ReportLink
               locale={locale}
@@ -292,6 +349,34 @@ export default async function PlanPage({
         <div className="mt-5">
           <SafetyNote t={b} />
         </div>
+
+        {rateable.length > 0 && (
+          <section className="mt-8 space-y-3" aria-labelledby="rate-title">
+            <h2 id="rate-title" className="text-lg font-semibold">
+              {b.rating.title}
+            </h2>
+            {rateable.map((x) =>
+              rated.has(x.id) ? (
+                <p
+                  key={x.id}
+                  className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-200"
+                >
+                  {format(b.rating.done, { name: x.name ?? '' })}
+                </p>
+              ) : (
+                <RatingForm
+                  key={x.id}
+                  locale={locale}
+                  planId={plan.id}
+                  rateeId={x.id}
+                  name={x.name ?? ''}
+                  t={b}
+                  starLabels={starLabels}
+                />
+              ),
+            )}
+          </section>
+        )}
 
         {isOwner ? (
           <section className="mt-8" aria-labelledby="requests-title">
@@ -329,7 +414,19 @@ export default async function PlanPage({
                         <Avatar name={r.requester.displayName} />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="font-semibold">{r.requester.displayName}</p>
+                            <p className="font-semibold">
+                              <Link
+                                href={`/${locale}/buddy/members/${r.requesterId}`}
+                                className="hover:underline"
+                              >
+                                {r.requester.displayName}
+                              </Link>
+                              {badge(r.requesterId) && (
+                                <span className="ml-2">
+                                  <RatingBadge text={badge(r.requesterId) ?? ''} />
+                                </span>
+                              )}
+                            </p>
                             <Pill tone={r.status}>{b.detail.requestStatus[r.status]}</Pill>
                           </div>
                           <p className="text-xs text-ink-500">
@@ -343,7 +440,13 @@ export default async function PlanPage({
                           <p className="mt-2 text-sm break-words whitespace-pre-line text-ink-700">
                             {r.message}
                           </p>
-                          {contact && <ContactCard t={b} contact={contact} />}
+                          {contact && (
+                            <ContactCard
+                              t={b}
+                              contact={contact}
+                              chatHref={`/${locale}/buddy/chat/${r.id}`}
+                            />
+                          )}
                           <ReportLink
                             locale={locale}
                             planId={plan.id}

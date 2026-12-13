@@ -45,9 +45,22 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       },
       blocksMade: { select: { createdAt: true, blocked: { select: { displayName: true } } } },
       buddySuspension: { select: { createdAt: true } },
+      chatMessages: { select: { requestId: true, body: true, createdAt: true } },
+      ratingsGiven: {
+        select: {
+          planId: true,
+          stars: true,
+          comment: true,
+          createdAt: true,
+          ratee: { select: { displayName: true } },
+        },
+      },
+      // Ratings about you, without who gave them (as shown on your public profile).
+      ratingsReceived: { select: { planId: true, stars: true, comment: true, createdAt: true } },
     },
   });
   if (!user) return null;
+  const chatCipher = fieldCipher();
   const strip = <T extends { userId?: string }>(rows: T[]) => rows.map(({ userId: _u, ...r }) => r);
   return {
     exportedAt: now.toISOString(),
@@ -120,6 +133,17 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
         blockedAt: b.createdAt,
       })),
       suspendedSince: user.buddySuspension?.createdAt ?? null,
+      // Only your own messages; the other person's side of a chat is theirs.
+      chatMessagesSent: user.chatMessages.map((m) => ({
+        requestId: m.requestId,
+        body: chatCipher.decrypt(m.body),
+        createdAt: m.createdAt,
+      })),
+      ratingsGiven: user.ratingsGiven.map(({ ratee, ...r }) => ({
+        ...r,
+        member: ratee.displayName,
+      })),
+      ratingsReceived: user.ratingsReceived,
     },
   };
 }

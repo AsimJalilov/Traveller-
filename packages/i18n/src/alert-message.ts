@@ -122,7 +122,7 @@ export function buildClaimStatusMessage(
   };
 }
 
-export type BuddyNotifyKind = 'request' | 'accepted' | 'declined';
+export type BuddyNotifyKind = 'request' | 'accepted' | 'declined' | 'chat';
 
 /** Travel buddy: a new join request (to the planner) or the planner's answer (to the requester). */
 export function buildBuddyMessage(
@@ -135,6 +135,6 @@ export function buildBuddyMessage(
     subject: format(m[i.kind].subject, { name: i.name, destination }),
     text: m[i.kind].text,
     url: i.url,
-    linkLabel: m.link,
+    linkLabel: i.kind === 'chat' ? m.chat.link : m.link,
   };
 }

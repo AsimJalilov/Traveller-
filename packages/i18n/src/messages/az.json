@@ -782,15 +782,7 @@
       "text": "Rəsmi saytda yeni tarixləri yoxlamaq vaxtıdır. Bu xatırlatmanı özünüz qurmusunuz; TravelApp saytı özü yoxlamır.",
       "link": "Rəsmi sayta keç"
     },
-    "dayShort": [
-      "Baz",
-      "B.e",
-      "Ç.a",
-      "Çər",
-      "C.a",
-      "Cüm",
-      "Şən"
-    ]
+    "dayShort": ["Baz", "B.e", "Ç.a", "Çər", "C.a", "Cüm", "Şən"]
   },
   "slots": {
     "title": "Boş vaxt xəbərləri",
@@ -1149,7 +1141,7 @@
       "pastDate": "Tarix keçmişdə ola bilməz.",
       "tooFar": "Ən çox bir il qabağa plan qurmaq olar.",
       "endBeforeStart": "Son tarix başlanğıcdan əvvəl ola bilməz.",
-      "tooLong": "Səfər 60 gündən uzun ola bilməz.",
+      "tooLong": "Mesaj çox uzundur (2000 simvola qədər).",
       "spots": "1 ilə 10 arasında rəqəm yazın.",
       "budget": "10 ilə 100000 arasında tam rəqəm yazın.",
       "description": "20–1000 simvol yazın.",
@@ -1168,7 +1160,19 @@
       "reason": "Səbəb seçin.",
       "details": "Ətraflı yazın (10–1000 simvol).",
       "self": "Özünüzdən şikayət edə bilməzsiniz.",
-      "reportLimit": "Çox şikayət göndərmisiniz, bir az sonra cəhd edin."
+      "reportLimit": "Çox şikayət göndərmisiniz, bir az sonra cəhd edin.",
+      "empty": "Mesaj boşdur.",
+      "closed": "Bu çat bağlanıb.",
+      "chatLimit": "Çox mesaj göndərdiniz, bir az gözləyin.",
+      "stars": "1–5 ulduz seçin.",
+      "comment": "Rəy 500 simvoldan uzun ola bilməz.",
+      "rating": {
+        "notMember": "Yalnız birlikdə səyahət edən üzvlər bir-birini qiymətləndirə bilər.",
+        "tooEarly": "Qiymət səfər bitəndən sonra verilir.",
+        "tooLate": "Qiymət vermə müddəti (60 gün) bitib.",
+        "already": "Artıq qiymət vermisiniz.",
+        "notFound": "Plan tapılmadı."
+      }
     },
     "toast": {
       "phone": "Telefon təsdiqləndi",
@@ -1279,7 +1283,8 @@
       "closed": "Plan bağlandı",
       "reported": "Şikayət göndərildi. Moderatorlar baxacaq.",
       "blocked": "Üzv bloklandı",
-      "unblocked": "Üzv blokdan çıxarıldı"
+      "unblocked": "Üzv blokdan çıxarıldı",
+      "rated": "Qiymətiniz saxlanıldı. Təşəkkürlər!"
     },
     "notify": {
       "link": "Planı aç",
@@ -1294,6 +1299,11 @@
       "declined": {
         "subject": "{destination} səfəri: sorğunuz qəbul edilmədi",
         "text": "Başqa açıq planlara baxa bilərsiniz."
+      },
+      "chat": {
+        "subject": "{name} sizə mesaj yazdı ({destination} səfəri)",
+        "text": "Cavab vermək üçün çatı açın.",
+        "link": "Çatı aç"
       }
     },
     "report": {
@@ -1324,6 +1334,58 @@
       "empty": "Heç kimi bloklamamısınız.",
       "unblock": "Blokdan çıxar"
     },
-    "suspended": "Səyahət yoldaşı imkanlarınız moderasiya qərarı ilə dayandırılıb. Səhv olduğunu düşünürsünüzsə, dəstək xidmətinə yazın."
+    "suspended": "Səyahət yoldaşı imkanlarınız moderasiya qərarı ilə dayandırılıb. Səhv olduğunu düşünürsünüzsə, dəstək xidmətinə yazın.",
+    "chat": {
+      "title": "Çat",
+      "with": "{name} ilə çat",
+      "open": "Çata keç",
+      "conversations": "Çatlar",
+      "noConversations": "Hələ çat yoxdur. Sorğu qəbul olunanda çat açılır.",
+      "empty": "Hələ mesaj yoxdur. Salam verin!",
+      "label": "Mesaj",
+      "placeholder": "Mesaj yazın…",
+      "send": "Göndər",
+      "readOnly": "Bu çat bağlanıb: yeni mesaj göndərmək olmur.",
+      "safety": "Təhlükəsizlik: çatda kart nömrəsi, IBAN və ya pasport məlumatı paylaşmayın. Heç kimə əvvəlcədən pul köçürməyin.",
+      "risk": {
+        "money": "Diqqət: bu mesajda pul və ya ödəniş haqqında danışılır. Tanımadığınız adama əvvəlcədən pul köçürməyin.",
+        "documents": "Diqqət: pasport şəkli və ya nömrəsini heç kimə göndərməyin.",
+        "offPlatform": "Diqqət: tanımadığınız linkləri açmayın və söhbəti tələsik başqa tətbiqə keçirməyin."
+      },
+      "unread": {
+        "one": "{count} yeni",
+        "other": "{count} yeni"
+      },
+      "you": "Siz",
+      "report": "Şikayət et"
+    },
+    "rating": {
+      "title": "Qiymətləndirin",
+      "about": "{name} ilə səfəriniz necə keçdi?",
+      "stars": "Qiymət",
+      "star": {
+        "one": "{count} ulduz",
+        "other": "{count} ulduz"
+      },
+      "comment": "Rəy",
+      "commentHint": "İstəyə görə, 500 simvola qədər. Rəyiniz üzvün profilində görünəcək.",
+      "submit": "Qiymət ver",
+      "done": "{name} üçün qiymət verdiniz.",
+      "summary": {
+        "one": "{average} · {count} qiymət",
+        "other": "{average} · {count} qiymət"
+      },
+      "none": "Hələ qiymət yoxdur"
+    },
+    "member": {
+      "back": "Geri",
+      "plans": {
+        "one": "{count} plan paylaşıb",
+        "other": "{count} plan paylaşıb"
+      },
+      "reviews": "Rəylər",
+      "noReviews": "Hələ rəy yoxdur.",
+      "trip": "{destination} səfəri"
+    }
   }
 }

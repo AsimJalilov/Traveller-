@@ -23,6 +23,7 @@ export const REQUEST_LIMITS = {
   planCreate: { name: 'plan-create', max: 10, windowSeconds: 86_400 },
   joinRequest: { name: 'join-request', max: 20, windowSeconds: 3600 },
   memberReport: { name: 'member-report', max: 10, windowSeconds: 86_400 },
+  chatMessage: { name: 'chat-message', max: 60, windowSeconds: 600 },
 } as const satisfies Record<string, LimitRule>;
 
 export interface CounterStore {

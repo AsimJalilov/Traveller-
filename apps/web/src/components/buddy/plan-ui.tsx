@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BadgeCheck, CalendarDays, Plus, Users, Wallet } from 'lucide-react';
+import { BadgeCheck, CalendarDays, Plus, Users, Wallet, Star } from 'lucide-react';
 import { flagEmoji } from '@travelapp/core';
 import {
   format,
@@ -80,7 +80,17 @@ export interface PlanCardData {
   _count: { requests: number };
 }
 
-export function PlanCard({ plan, locale, t }: { plan: PlanCardData; locale: Locale; t: B }) {
+export function PlanCard({
+  plan,
+  locale,
+  t,
+  rating,
+}: {
+  plan: PlanCardData;
+  locale: Locale;
+  t: B;
+  rating?: string | null;
+}) {
   const left = Math.max(0, plan.spots - plan._count.requests);
   const place = plan.city
     ? `${plan.city}, ${regionName(locale, plan.destinationCode)}`
@@ -119,6 +129,12 @@ export function PlanCard({ plan, locale, t }: { plan: PlanCardData; locale: Loca
           </span>
           <span className="font-medium">{plan.owner.displayName}</span>
           <BadgeCheck className="size-4 text-emerald-600" aria-label={t.plans.verified} />
+          {rating && (
+            <span className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-amber-700">
+              <Star className="size-3.5 fill-amber-400 text-amber-500" aria-hidden />
+              {rating}
+            </span>
+          )}
         </p>
       </Link>
     </li>

@@ -23,3 +23,5 @@ export * as planRepo from './repositories/plans';
 export { JoinError, PlanLimitError } from './repositories/plans';
 export * as moderationRepo from './repositories/moderation';
 export { ModerationError } from './repositories/moderation';
+export * as chatRepo from './repositories/chat';
+export { ChatError } from './repositories/chat';

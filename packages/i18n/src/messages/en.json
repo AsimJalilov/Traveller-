@@ -782,15 +782,7 @@
       "text": "Time to check the official site for new dates. You set this reminder yourself; TravelApp does not check the site.",
       "link": "Open official site"
     },
-    "dayShort": [
-      "Sun",
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat"
-    ]
+    "dayShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
   },
   "slots": {
     "title": "Free slot reports",
@@ -1149,7 +1141,7 @@
       "pastDate": "The date can’t be in the past.",
       "tooFar": "Plans can be at most a year ahead.",
       "endBeforeStart": "The end can’t be before the start.",
-      "tooLong": "A trip can’t be longer than 60 days.",
+      "tooLong": "The message is too long (up to 2000 characters).",
       "spots": "Enter a number from 1 to 10.",
       "budget": "Enter a whole number from 10 to 100000.",
       "description": "Write 20–1000 characters.",
@@ -1168,7 +1160,19 @@
       "reason": "Choose a reason.",
       "details": "Add details (10–1000 characters).",
       "self": "You can’t report yourself.",
-      "reportLimit": "You’ve sent many reports; please try again later."
+      "reportLimit": "You’ve sent many reports; please try again later.",
+      "empty": "The message is empty.",
+      "closed": "This chat is closed.",
+      "chatLimit": "You’re sending a lot of messages; wait a moment.",
+      "stars": "Choose 1–5 stars.",
+      "comment": "The review can’t be longer than 500 characters.",
+      "rating": {
+        "notMember": "Only members who travelled together can rate each other.",
+        "tooEarly": "Ratings open after the trip ends.",
+        "tooLate": "The 60-day rating window has closed.",
+        "already": "You’ve already rated.",
+        "notFound": "Plan not found."
+      }
     },
     "toast": {
       "phone": "Phone confirmed",
@@ -1279,7 +1283,8 @@
       "closed": "Plan closed",
       "reported": "Report sent. Moderators will review it.",
       "blocked": "Member blocked",
-      "unblocked": "Member unblocked"
+      "unblocked": "Member unblocked",
+      "rated": "Your rating was saved. Thank you!"
     },
     "notify": {
       "link": "Open plan",
@@ -1294,6 +1299,11 @@
       "declined": {
         "subject": "{destination} trip: your request was not accepted",
         "text": "Have a look at other open plans."
+      },
+      "chat": {
+        "subject": "{name} sent you a message ({destination} trip)",
+        "text": "Open the chat to reply.",
+        "link": "Open chat"
       }
     },
     "report": {
@@ -1324,6 +1334,58 @@
       "empty": "You haven’t blocked anyone.",
       "unblock": "Unblock"
     },
-    "suspended": "Your travel buddy access has been suspended by a moderator. If you think this is a mistake, contact support."
+    "suspended": "Your travel buddy access has been suspended by a moderator. If you think this is a mistake, contact support.",
+    "chat": {
+      "title": "Chat",
+      "with": "Chat with {name}",
+      "open": "Open chat",
+      "conversations": "Chats",
+      "noConversations": "No chats yet. A chat opens once a request is accepted.",
+      "empty": "No messages yet. Say hello!",
+      "label": "Message",
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "readOnly": "This chat is closed: new messages can’t be sent.",
+      "safety": "Safety: don’t share card numbers, IBANs or passport details in chat. Never pay anyone in advance.",
+      "risk": {
+        "money": "Careful: this message talks about money or payment. Don’t send money in advance to someone you don’t know.",
+        "documents": "Careful: never send anyone a photo or the number of your passport.",
+        "offPlatform": "Careful: don’t open unknown links or rush to move the conversation to another app."
+      },
+      "unread": {
+        "one": "{count} new",
+        "other": "{count} new"
+      },
+      "you": "You",
+      "report": "Report"
+    },
+    "rating": {
+      "title": "Rate your companion",
+      "about": "How was your trip with {name}?",
+      "stars": "Rating",
+      "star": {
+        "one": "{count} star",
+        "other": "{count} stars"
+      },
+      "comment": "Review",
+      "commentHint": "Optional, up to 500 characters. Your review appears on the member’s profile.",
+      "submit": "Submit rating",
+      "done": "You rated {name}.",
+      "summary": {
+        "one": "{average} · {count} rating",
+        "other": "{average} · {count} ratings"
+      },
+      "none": "No ratings yet"
+    },
+    "member": {
+      "back": "Back",
+      "plans": {
+        "one": "Shared {count} plan",
+        "other": "Shared {count} plans"
+      },
+      "reviews": "Reviews",
+      "noReviews": "No reviews yet.",
+      "trip": "Trip to {destination}"
+    }
   }
 }

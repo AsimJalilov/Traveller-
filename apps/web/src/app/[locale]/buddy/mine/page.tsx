@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight, Inbox } from 'lucide-react';
 import { flagEmoji } from '@travelapp/core';
-import { getPrisma, moderationRepo, planRepo } from '@travelapp/db';
+import { chatRepo, getPrisma, moderationRepo, planRepo } from '@travelapp/db';
 import {
+  format,
   getMessages,
   isLocale,
   plural,
@@ -95,10 +96,11 @@ export default async function MinePage({
   const t = getMessages(locale);
   const b: Messages['buddy'] = t.buddy;
   const db = getPrisma();
-  const [plans, requests, blocks] = await Promise.all([
+  const [plans, requests, blocks, chats] = await Promise.all([
     planRepo.myPlans(db, user.id),
     planRepo.myRequests(db, user.id),
     moderationRepo.myBlocks(db, user.id),
+    chatRepo.myConversations(db, user.id),
   ]);
   const place = (code: string, city: string | null) =>
     city ? `${city}, ${regionName(locale, code)}` : regionName(locale, code);
@@ -167,6 +169,40 @@ export default async function MinePage({
                         : 'muted'
                   }
                 />
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="mt-10" aria-labelledby="my-chats">
+          <h2 id="my-chats" className="text-lg font-semibold">
+            {b.chat.conversations}
+          </h2>
+          {chats.length === 0 ? (
+            <Empty text={b.chat.noConversations} />
+          ) : (
+            <ul className="mt-3 divide-y divide-ink-100 rounded-2xl bg-white shadow-soft ring-1 ring-ink-100">
+              {chats.map((c) => (
+                <li key={c.requestId}>
+                  <Link
+                    href={`/${locale}/buddy/chat/${c.requestId}`}
+                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-ink-50"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-medium">
+                        {format(b.chat.with, { name: c.other.displayName ?? '' })}
+                      </span>
+                      <span className="block truncate text-sm text-ink-500">
+                        {place(c.plan.destinationCode, c.plan.city)}
+                      </span>
+                    </span>
+                    {c.unread > 0 && (
+                      <span className="shrink-0 rounded-full bg-brand-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+                        {plural(locale, b.chat.unread, c.unread)}
+                      </span>
+                    )}
+                  </Link>
+                </li>
               ))}
             </ul>
           )}

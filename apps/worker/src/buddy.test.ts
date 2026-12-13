@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { NotificationMessage, Notifier, Recipient } from '@travelapp/core';
-import { createPrismaClient, planRepo } from '@travelapp/db';
+import { chatRepo, createPrismaClient, planRepo } from '@travelapp/db';
 import { runBuddyNotifications } from './buddy';
 
 const hasDb = !!process.env.DATABASE_URL;
@@ -83,5 +83,40 @@ describe.skipIf(!hasDb)('buddy notifications (integration)', () => {
     const third = new Recorder();
     await runBuddyNotifications({ ...deps, notifiers: [third] });
     expect(mineOnly(third)).toHaveLength(0);
+
+    // Chat: Ana writes twice; the owner hears once, after the quiet period, and not again.
+    const t0 = new Date();
+    await chatRepo.sendMessage(db, ana.id, users.ana, 'Hi Olga!', t0);
+    await chatRepo.sendMessage(
+      db,
+      ana.id,
+      users.ana,
+      'Which hostel?',
+      new Date(t0.getTime() + 1000),
+    );
+    const early = new Recorder();
+    await runBuddyNotifications({
+      ...deps,
+      notifiers: [early],
+      now: new Date(t0.getTime() + 30_000),
+    });
+    expect(mineOnly(early)).toHaveLength(0);
+
+    const later = new Date(t0.getTime() + 5 * 60_000);
+    const chat = new Recorder();
+    await runBuddyNotifications({ ...deps, notifiers: [chat], now: later });
+    const sentChat = mineOnly(chat);
+    expect(sentChat).toHaveLength(1);
+    expect(sentChat[0]?.to).toBe(email('owner'));
+    expect(sentChat[0]?.m.url).toBe(`https://app.example/en/buddy/chat/${ana.id}`);
+    expect(JSON.stringify(sentChat[0]?.m)).not.toContain('hostel');
+
+    const again = new Recorder();
+    await runBuddyNotifications({
+      ...deps,
+      notifiers: [again],
+      now: new Date(later.getTime() + 60_000),
+    });
+    expect(mineOnly(again)).toHaveLength(0);
   });
 });
