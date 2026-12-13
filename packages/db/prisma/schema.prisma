@@ -71,6 +71,11 @@ model User {
   verifiedPhone      VerifiedPhone?
   tripPlans          TripPlan[]
   joinRequests       JoinRequest[]
+  reportsMade        MemberReport[]        @relation("ReportReporter")
+  reportsAbout       MemberReport[]        @relation("ReportTarget")
+  blocksMade         MemberBlock[]         @relation("BlockBlocker")
+  blockedBy          MemberBlock[]         @relation("BlockBlocked")
+  buddySuspension    BuddySuspension?      @relation("SuspendedUser")
   verifiedVisaRules  VisaRule[]            @relation("VisaRuleVerifier")
 }
 
@@ -560,11 +565,15 @@ model TripPlan {
   budgetUsd       Int? // per person, whole dollars
   description     String         @db.VarChar(1000)
   status          TripPlanStatus @default(open)
+  /// Hidden by moderation (admin, or automatically after several reports): out of lists, closed to new requests.
+  hiddenAt        DateTime?
+  hiddenReason    String?        @db.VarChar(20) // auto | admin
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
-  owner    User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner    User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   requests JoinRequest[]
+  reports  MemberReport[]
 
   @@index([status, startDate])
   @@index([destinationCode, startDate])
@@ -598,4 +607,63 @@ model JoinRequest {
   @@index([requesterId, status])
   @@index([ownerNotifiedAt])
   @@index([requesterNotifiedAt])
+}
+
+enum ReportReason {
+  harassment
+  scam
+  fake_profile
+  inappropriate
+  safety
+  other
+}
+
+enum ReportStatus {
+  open
+  dismissed
+  actioned
+}
+
+/// A member reports another member (optionally about one plan). Only admins see reports.
+model MemberReport {
+  id             String       @id @default(cuid())
+  reporterId     String
+  targetUserId   String
+  planId         String?
+  reason         ReportReason
+  details        String?      @db.VarChar(1000)
+  status         ReportStatus @default(open)
+  resolvedAt     DateTime?
+  resolutionNote String?      @db.VarChar(500)
+  createdAt      DateTime     @default(now())
+
+  reporter User      @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  target   User      @relation("ReportTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+  plan     TripPlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([targetUserId])
+  @@index([planId])
+}
+
+/// A member blocks another: they stop seeing each other's plans and can't send requests either way.
+model MemberBlock {
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("BlockBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlockBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+/// Admin decision: the member can't use travel buddy; their plans are hidden.
+model BuddySuspension {
+  userId    String   @id
+  reason    String   @db.VarChar(500)
+  createdAt DateTime @default(now())
+
+  user User @relation("SuspendedUser", fields: [userId], references: [id], onDelete: Cascade)
 }

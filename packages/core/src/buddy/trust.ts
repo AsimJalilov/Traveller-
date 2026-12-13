@@ -4,10 +4,18 @@ export interface TrustFacts {
   phoneVerified: boolean;
   identity: 'none' | 'started' | 'approved' | 'declined' | 'resubmission' | 'review' | 'expired';
   over18: boolean | null;
+  /** Suspended by an admin after reports. */
+  suspended?: boolean;
 }
 
 export function isBuddyVerified(f: TrustFacts): boolean {
-  return f.emailVerified && f.phoneVerified && f.identity === 'approved' && f.over18 === true;
+  return (
+    !f.suspended &&
+    f.emailVerified &&
+    f.phoneVerified &&
+    f.identity === 'approved' &&
+    f.over18 === true
+  );
 }
 
 /** Steps still to do, in the order the UI shows them. */

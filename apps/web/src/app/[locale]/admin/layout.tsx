@@ -6,6 +6,7 @@ import {
   BookOpen,
   FileCheck2,
   LayoutDashboard,
+  Flag,
   Plane,
   Scale,
   ShieldCheck,
@@ -33,6 +34,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
     { href: `/${locale}/admin/checklists`, label: t.checklists, icon: FileCheck2 },
     { href: `/${locale}/admin/claims`, label: admin.claims.nav, icon: Scale },
     { href: `/${locale}/admin/airlines`, label: admin.claims.airlinesNav, icon: Plane },
+    { href: `/${locale}/admin/reports`, label: admin.reports.nav, icon: Flag },
   ];
 
   return (

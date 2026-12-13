@@ -353,6 +353,63 @@
         "newTitle": "Yeni aviaşirkət ünvanı",
         "deleteConfirm": "Bu ünvan silinsin?"
       }
+    },
+    "reports": {
+      "nav": "Şikayətlər",
+      "title": "Üzv şikayətləri",
+      "tabs": {
+        "open": "Açıq",
+        "dismissed": "Rədd edilib",
+        "actioned": "Tədbir görülüb"
+      },
+      "cols": {
+        "date": "Tarix",
+        "reason": "Səbəb",
+        "reporter": "Şikayət edən",
+        "target": "Haqqında",
+        "plan": "Plan"
+      },
+      "empty": "Şikayət yoxdur.",
+      "card": "Açıq şikayətlər",
+      "detail": {
+        "back": "Şikayətlərə qayıt",
+        "reporter": "Şikayət edən",
+        "target": "Haqqında şikayət olunan",
+        "plan": "Plan",
+        "details": "Ətraflı",
+        "noDetails": "Ətraflı yazılmayıb.",
+        "reportsAbout": "Bu üzv haqqında şikayətlər: {count}",
+        "suspended": "Dayandırılıb",
+        "hidden": "Gizlədilib",
+        "autoHidden": "Avtomatik gizlədilib (3 şikayət)",
+        "resolution": "Qərar",
+        "memberSince": "Üzv: {date}"
+      },
+      "resolve": {
+        "title": "Qərar ver",
+        "action": "Tədbir",
+        "actions": {
+          "dismiss": "Rədd et (qayda pozuntusu yoxdur)",
+          "hide_plan": "Planı gizlət",
+          "suspend": "Üzvü dayandır"
+        },
+        "note": "Qeyd",
+        "noteHint": "Daxili qeyd, üzvə göstərilmir (3–500 simvol).",
+        "submit": "Təsdiqlə"
+      },
+      "unhide": "Planı yenidən göstər",
+      "unsuspend": "Dayandırmanı ləğv et",
+      "errors": {
+        "note": "Qeyd yazın (3–500 simvol).",
+        "noPlan": "Bu şikayət plana aid deyil.",
+        "resolved": "Bu şikayətə artıq qərar verilib.",
+        "action": "Tədbir seçin."
+      },
+      "toast": {
+        "resolved": "Qərar saxlanıldı",
+        "unhidden": "Plan yenidən görünür",
+        "unsuspended": "Dayandırma ləğv edildi"
+      }
     }
   },
   "map": {
@@ -1107,7 +1164,11 @@
         "limit": "Cavab gözləyən sorğunuz çoxdur.",
         "notFound": "Plan tapılmadı.",
         "full": "Bütün yerlər tutulub."
-      }
+      },
+      "reason": "Səbəb seçin.",
+      "details": "Ətraflı yazın (10–1000 simvol).",
+      "self": "Özünüzdən şikayət edə bilməzsiniz.",
+      "reportLimit": "Çox şikayət göndərmisiniz, bir az sonra cəhd edin."
     },
     "toast": {
       "phone": "Telefon təsdiqləndi",
@@ -1195,7 +1256,8 @@
         "full": "Yerlər tutulub",
         "closed": "Bağlanıb",
         "cancelled": "Ləğv edilib"
-      }
+      },
+      "hidden": "Bu plan moderasiya tərəfindən gizlədilib: siyahıda görünmür və yeni sorğu qəbul etmir."
     },
     "mine": {
       "title": "Planlarım və sorğularım",
@@ -1214,7 +1276,10 @@
       "accepted": "Sorğu qəbul edildi. Əlaqə məlumatları açıldı.",
       "declined": "Sorğu rədd edildi",
       "cancelled": "Sorğu geri götürüldü",
-      "closed": "Plan bağlandı"
+      "closed": "Plan bağlandı",
+      "reported": "Şikayət göndərildi. Moderatorlar baxacaq.",
+      "blocked": "Üzv bloklandı",
+      "unblocked": "Üzv blokdan çıxarıldı"
     },
     "notify": {
       "link": "Planı aç",
@@ -1230,6 +1295,35 @@
         "subject": "{destination} səfəri: sorğunuz qəbul edilmədi",
         "text": "Başqa açıq planlara baxa bilərsiniz."
       }
-    }
+    },
+    "report": {
+      "link": "Şikayət et",
+      "title": "Şikayət et",
+      "about": "Üzv: {name}",
+      "privacy": "Şikayətiniz yalnız moderatorlara görünür. Üzvə bildirilmir.",
+      "reason": "Səbəb",
+      "reasons": {
+        "harassment": "Təhqir və ya narahat etmə",
+        "scam": "Fırıldaqçılıq, pul istəmə",
+        "fake_profile": "Saxta profil",
+        "inappropriate": "Uyğunsuz məzmun",
+        "safety": "Təhlükəsizlik narahatlığı",
+        "other": "Başqa səbəb"
+      },
+      "details": "Ətraflı",
+      "detailsHint": "Nə baş verdiyini qısa yazın (məcburi deyil, “Başqa səbəb” üçün ən azı 10 simvol).",
+      "block": "Bu üzvü həm də blokla",
+      "blockHint": "Bir-birinizin planlarını görməyəcəksiniz və sorğu göndərə bilməyəcəksiniz.",
+      "submit": "Şikayəti göndər",
+      "blockOnly": "Yalnız blokla",
+      "blockConfirm": "Bu üzv bloklansın?",
+      "danger": "Təcili təhlükə varsa, dərhal yerli polisə (112) zəng edin."
+    },
+    "blocked": {
+      "title": "Bloklanmış üzvlər",
+      "empty": "Heç kimi bloklamamısınız.",
+      "unblock": "Blokdan çıxar"
+    },
+    "suspended": "Səyahət yoldaşı imkanlarınız moderasiya qərarı ilə dayandırılıb. Səhv olduğunu düşünürsünüzsə, dəstək xidmətinə yazın."
   }
 }

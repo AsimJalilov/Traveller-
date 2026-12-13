@@ -33,6 +33,18 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
           plan: { select: { destinationCode: true, city: true, startDate: true, endDate: true } },
         },
       },
+      // Reports you made and members you blocked; reports about you stay with moderators.
+      reportsMade: {
+        select: {
+          reason: true,
+          details: true,
+          status: true,
+          createdAt: true,
+          planId: true,
+        },
+      },
+      blocksMade: { select: { createdAt: true, blocked: { select: { displayName: true } } } },
+      buddySuspension: { select: { createdAt: true } },
     },
   });
   if (!user) return null;
@@ -102,6 +114,12 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
         requests: requests.map((r) => ({ status: r.status, createdAt: r.createdAt })),
       })),
       joinRequests: user.joinRequests.map(({ requesterId: _r, ...r }) => r),
+      reportsMade: user.reportsMade,
+      blockedMembers: user.blocksMade.map((b) => ({
+        displayName: b.blocked.displayName,
+        blockedAt: b.createdAt,
+      })),
+      suspendedSince: user.buddySuspension?.createdAt ?? null,
     },
   };
 }

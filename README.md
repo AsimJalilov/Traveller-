@@ -267,6 +267,15 @@ stateDiagram-v2
 - The worker tells the planner about each new request and the member about the answer (Telegram → push → email), once per side.
 - Limits: 5 open plans and 20 waiting requests per member; 10 new plans / day and 20 requests / h. Plans and requests are in the data export and deleted with the account.
 
+## Travel buddy — safety and moderation (7c)
+
+- **Report** (`/[locale]/buddy/report?plan=…&user=…`): any signed-in member can report a plan's owner, or (as planner) someone who asked to join. Reasons: harassment, scam, fake profile, inappropriate content, safety, other (with details). The reported member is not told; the page shows the local emergency number. 10 reports / day per member.
+- **Block** (with a report or on its own): the two members stop seeing each other's plans and can't send requests either way; open requests between them are closed silently (no notification reveals the block). Unblock from "Mine".
+- **Automatic hiding**: a plan reported by 3 different members is hidden (`hiddenReason = auto`) until an admin looks at it.
+- **Admin** (`/[locale]/admin/reports`): open / actioned / dismissed tabs, reporter and member details with report counts, and a decision with an internal note: dismiss, hide the plan, or suspend the member. Hidden plans can be shown again and suspensions lifted.
+- **Suspension** (`BuddySuspension`): the member counts as unverified for buddy features, their plans drop out of lists and their waiting requests are withdrawn. They see why on the buddy pages.
+- Hidden plans, plans of suspended members and blocked members return 404 to everyone outside the plan. Reports made, blocks and suspension date are in the data export; reports about a member are not.
+
 ## eSIM offers
 
 Country pages show up to three data-only eSIM plans (`EsimProvider`: `MockEsimProvider` by default, `TravelpayoutsEsimProvider` stub). Plans that cover the trip are listed cheapest first; the best price per GB is highlighted. "View" goes through `/go` (kind `esim`), so the click is logged and the affiliate marker added. Results are cached for 6 h.
@@ -290,6 +299,7 @@ Fixed-window limits in `packages/core/src/cache/request-limit.ts`, counted in Re
 | Push subscription                | 20 / h per user                  | ignored                           |
 | Data export                      | 10 / h per user                  | back to profile with notice       |
 | Trip plans, join requests        | 10 / day, 20 / h per user        | form error                        |
+| Member reports                   | 10 / day per user                | form error                        |
 
 The client IP is the first `X-Forwarded-For` address, so run behind a proxy that sets it. `RATE_LIMITS=off` disables all limits (load tests only).
 

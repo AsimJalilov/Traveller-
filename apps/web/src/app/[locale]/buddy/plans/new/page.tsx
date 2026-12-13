@@ -32,7 +32,8 @@ export default async function NewPlanPage({ params }: PageProps<'/[locale]/buddy
   const user = await requireUser(locale, '/buddy/plans/new');
   const t = getMessages(locale);
   const b = t.buddy;
-  const verified = isBuddyVerified(await buddyRepo.trustFacts(getPrisma(), user.id));
+  const facts = await buddyRepo.trustFacts(getPrisma(), user.id);
+  const verified = isBuddyVerified(facts);
   const hasName = !!user.displayName?.trim();
 
   return (
@@ -47,7 +48,13 @@ export default async function NewPlanPage({ params }: PageProps<'/[locale]/buddy
         </Link>
         <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">{b.form.title}</h1>
         <div className="mt-5 space-y-4">
-          <ReadinessBanner locale={locale} t={b} verified={verified} hasName={hasName} />
+          <ReadinessBanner
+            locale={locale}
+            t={b}
+            verified={verified}
+            hasName={hasName}
+            suspended={facts.suspended}
+          />
           <SafetyNote t={b} />
         </div>
         {verified && hasName && (

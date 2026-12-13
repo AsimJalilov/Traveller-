@@ -353,6 +353,63 @@
         "newTitle": "New airline address",
         "deleteConfirm": "Delete this address?"
       }
+    },
+    "reports": {
+      "nav": "Reports",
+      "title": "Member reports",
+      "tabs": {
+        "open": "Open",
+        "dismissed": "Dismissed",
+        "actioned": "Actioned"
+      },
+      "cols": {
+        "date": "Date",
+        "reason": "Reason",
+        "reporter": "Reporter",
+        "target": "About",
+        "plan": "Plan"
+      },
+      "empty": "No reports.",
+      "card": "Open reports",
+      "detail": {
+        "back": "Back to reports",
+        "reporter": "Reported by",
+        "target": "Reported member",
+        "plan": "Plan",
+        "details": "Details",
+        "noDetails": "No details given.",
+        "reportsAbout": "Reports about this member: {count}",
+        "suspended": "Suspended",
+        "hidden": "Hidden",
+        "autoHidden": "Hidden automatically (3 reports)",
+        "resolution": "Decision",
+        "memberSince": "Member since {date}"
+      },
+      "resolve": {
+        "title": "Decide",
+        "action": "Action",
+        "actions": {
+          "dismiss": "Dismiss (no rule broken)",
+          "hide_plan": "Hide the plan",
+          "suspend": "Suspend the member"
+        },
+        "note": "Note",
+        "noteHint": "Internal note, not shown to the member (3–500 characters).",
+        "submit": "Confirm"
+      },
+      "unhide": "Show plan again",
+      "unsuspend": "Lift suspension",
+      "errors": {
+        "note": "Add a note (3–500 characters).",
+        "noPlan": "This report isn’t about a plan.",
+        "resolved": "This report was already decided.",
+        "action": "Choose an action."
+      },
+      "toast": {
+        "resolved": "Decision saved",
+        "unhidden": "Plan visible again",
+        "unsuspended": "Suspension lifted"
+      }
     }
   },
   "map": {
@@ -1107,7 +1164,11 @@
         "limit": "You have too many requests waiting for an answer.",
         "notFound": "Plan not found.",
         "full": "All spots are taken."
-      }
+      },
+      "reason": "Choose a reason.",
+      "details": "Add details (10–1000 characters).",
+      "self": "You can’t report yourself.",
+      "reportLimit": "You’ve sent many reports; please try again later."
     },
     "toast": {
       "phone": "Phone confirmed",
@@ -1195,7 +1256,8 @@
         "full": "All spots taken",
         "closed": "Closed",
         "cancelled": "Cancelled"
-      }
+      },
+      "hidden": "This plan was hidden by moderation: it isn’t listed and doesn’t accept new requests."
     },
     "mine": {
       "title": "My plans and requests",
@@ -1214,7 +1276,10 @@
       "accepted": "Request accepted. Contact details are now visible.",
       "declined": "Request declined",
       "cancelled": "Request withdrawn",
-      "closed": "Plan closed"
+      "closed": "Plan closed",
+      "reported": "Report sent. Moderators will review it.",
+      "blocked": "Member blocked",
+      "unblocked": "Member unblocked"
     },
     "notify": {
       "link": "Open plan",
@@ -1230,6 +1295,35 @@
         "subject": "{destination} trip: your request was not accepted",
         "text": "Have a look at other open plans."
       }
-    }
+    },
+    "report": {
+      "link": "Report",
+      "title": "Report",
+      "about": "Member: {name}",
+      "privacy": "Only moderators see your report. The member isn’t told.",
+      "reason": "Reason",
+      "reasons": {
+        "harassment": "Harassment or unwanted contact",
+        "scam": "Scam or asking for money",
+        "fake_profile": "Fake profile",
+        "inappropriate": "Inappropriate content",
+        "safety": "Safety concern",
+        "other": "Something else"
+      },
+      "details": "Details",
+      "detailsHint": "Briefly describe what happened (optional; at least 10 characters for “Something else”).",
+      "block": "Also block this member",
+      "blockHint": "You won’t see each other’s plans or be able to send requests.",
+      "submit": "Send report",
+      "blockOnly": "Just block",
+      "blockConfirm": "Block this member?",
+      "danger": "If you are in immediate danger, call local emergency services (112) now."
+    },
+    "blocked": {
+      "title": "Blocked members",
+      "empty": "You haven’t blocked anyone.",
+      "unblock": "Unblock"
+    },
+    "suspended": "Your travel buddy access has been suspended by a moderator. If you think this is a mistake, contact support."
   }
 }

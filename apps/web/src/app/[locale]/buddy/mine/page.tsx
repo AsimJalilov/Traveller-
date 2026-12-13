@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight, Inbox } from 'lucide-react';
 import { flagEmoji } from '@travelapp/core';
-import { getPrisma, planRepo } from '@travelapp/db';
+import { getPrisma, moderationRepo, planRepo } from '@travelapp/db';
 import {
   getMessages,
   isLocale,
@@ -12,11 +12,13 @@ import {
   type Locale,
   type Messages,
 } from '@travelapp/i18n';
+import { Toast } from '@/components/admin/ui';
 import { BuddyTabs, tripDates } from '@/components/buddy/plan-ui';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { requireUser } from '@/lib/auth/session';
 import { pageMetadata } from '@/lib/seo';
+import { unblockAction } from '../moderation-actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -81,17 +83,22 @@ function Empty({ text }: { text: string }) {
   );
 }
 
-export default async function MinePage({ params }: PageProps<'/[locale]/buddy/mine'>) {
+export default async function MinePage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/buddy/mine'>) {
   const { locale: l } = await params;
   if (!isLocale(l)) notFound();
   const locale = l as Locale;
+  const sp = await searchParams;
   const user = await requireUser(locale, '/buddy/mine');
   const t = getMessages(locale);
   const b: Messages['buddy'] = t.buddy;
   const db = getPrisma();
-  const [plans, requests] = await Promise.all([
+  const [plans, requests, blocks] = await Promise.all([
     planRepo.myPlans(db, user.id),
     planRepo.myRequests(db, user.id),
+    moderationRepo.myBlocks(db, user.id),
   ]);
   const place = (code: string, city: string | null) =>
     city ? `${city}, ${regionName(locale, code)}` : regionName(locale, code);
@@ -102,6 +109,7 @@ export default async function MinePage({ params }: PageProps<'/[locale]/buddy/mi
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{b.mine.title}</h1>
         <div className="mt-6">
+          <Toast kind={typeof sp.toast === 'string' ? sp.toast : undefined} t={b.toastPlans} />
           <BuddyTabs locale={locale} t={b} current="mine" />
         </div>
 
@@ -159,6 +167,30 @@ export default async function MinePage({ params }: PageProps<'/[locale]/buddy/mi
                         : 'muted'
                   }
                 />
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="mt-10" aria-labelledby="my-blocks">
+          <h2 id="my-blocks" className="text-lg font-semibold">
+            {b.blocked.title}
+          </h2>
+          {blocks.length === 0 ? (
+            <Empty text={b.blocked.empty} />
+          ) : (
+            <ul className="mt-3 divide-y divide-ink-100 rounded-2xl bg-white shadow-soft ring-1 ring-ink-100">
+              {blocks.map((x) => (
+                <li key={x.blockedId} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <span className="font-medium">{x.blocked.displayName}</span>
+                  <form action={unblockAction}>
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="userId" value={x.blockedId} />
+                    <button className="rounded-xl px-3 py-1.5 text-sm font-medium text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50">
+                      {b.blocked.unblock}
+                    </button>
+                  </form>
+                </li>
               ))}
             </ul>
           )}

@@ -353,6 +353,63 @@
         "newTitle": "Yeni havayolu adresi",
         "deleteConfirm": "Bu adres silinsin mi?"
       }
+    },
+    "reports": {
+      "nav": "Şikâyetler",
+      "title": "Üye şikâyetleri",
+      "tabs": {
+        "open": "Açık",
+        "dismissed": "Reddedildi",
+        "actioned": "İşlem yapıldı"
+      },
+      "cols": {
+        "date": "Tarih",
+        "reason": "Neden",
+        "reporter": "Şikâyet eden",
+        "target": "Hakkında",
+        "plan": "Plan"
+      },
+      "empty": "Şikâyet yok.",
+      "card": "Açık şikâyetler",
+      "detail": {
+        "back": "Şikâyetlere dön",
+        "reporter": "Şikâyet eden",
+        "target": "Şikâyet edilen üye",
+        "plan": "Plan",
+        "details": "Ayrıntılar",
+        "noDetails": "Ayrıntı yazılmamış.",
+        "reportsAbout": "Bu üye hakkındaki şikâyetler: {count}",
+        "suspended": "Askıda",
+        "hidden": "Gizli",
+        "autoHidden": "Otomatik gizlendi (3 şikâyet)",
+        "resolution": "Karar",
+        "memberSince": "Üyelik: {date}"
+      },
+      "resolve": {
+        "title": "Karar ver",
+        "action": "İşlem",
+        "actions": {
+          "dismiss": "Reddet (kural ihlali yok)",
+          "hide_plan": "Planı gizle",
+          "suspend": "Üyeyi askıya al"
+        },
+        "note": "Not",
+        "noteHint": "Dahili not, üyeye gösterilmez (3–500 karakter).",
+        "submit": "Onayla"
+      },
+      "unhide": "Planı tekrar göster",
+      "unsuspend": "Askıyı kaldır",
+      "errors": {
+        "note": "Not yazın (3–500 karakter).",
+        "noPlan": "Bu şikâyet bir plana ait değil.",
+        "resolved": "Bu şikâyet için zaten karar verildi.",
+        "action": "Bir işlem seçin."
+      },
+      "toast": {
+        "resolved": "Karar kaydedildi",
+        "unhidden": "Plan tekrar görünür",
+        "unsuspended": "Askı kaldırıldı"
+      }
     }
   },
   "map": {
@@ -1107,7 +1164,11 @@
         "limit": "Yanıt bekleyen çok fazla isteğiniz var.",
         "notFound": "Plan bulunamadı.",
         "full": "Tüm yerler doldu."
-      }
+      },
+      "reason": "Bir neden seçin.",
+      "details": "Ayrıntı yazın (10–1000 karakter).",
+      "self": "Kendinizi şikâyet edemezsiniz.",
+      "reportLimit": "Çok fazla şikâyet gönderdiniz, biraz sonra tekrar deneyin."
     },
     "toast": {
       "phone": "Telefon doğrulandı",
@@ -1195,7 +1256,8 @@
         "full": "Yerler doldu",
         "closed": "Kapandı",
         "cancelled": "İptal edildi"
-      }
+      },
+      "hidden": "Bu plan moderasyon tarafından gizlendi: listede görünmez ve yeni istek kabul etmez."
     },
     "mine": {
       "title": "Planlarım ve isteklerim",
@@ -1214,7 +1276,10 @@
       "accepted": "İstek kabul edildi. İletişim bilgileri açıldı.",
       "declined": "İstek reddedildi",
       "cancelled": "İstek geri çekildi",
-      "closed": "Plan kapatıldı"
+      "closed": "Plan kapatıldı",
+      "reported": "Şikâyet gönderildi. Moderatörler inceleyecek.",
+      "blocked": "Üye engellendi",
+      "unblocked": "Engel kaldırıldı"
     },
     "notify": {
       "link": "Planı aç",
@@ -1230,6 +1295,35 @@
         "subject": "{destination} seyahati: isteğiniz kabul edilmedi",
         "text": "Diğer açık planlara göz atabilirsiniz."
       }
-    }
+    },
+    "report": {
+      "link": "Şikâyet et",
+      "title": "Şikâyet et",
+      "about": "Üye: {name}",
+      "privacy": "Şikâyetinizi yalnızca moderatörler görür. Üyeye bildirilmez.",
+      "reason": "Neden",
+      "reasons": {
+        "harassment": "Taciz veya rahatsız etme",
+        "scam": "Dolandırıcılık, para isteme",
+        "fake_profile": "Sahte profil",
+        "inappropriate": "Uygunsuz içerik",
+        "safety": "Güvenlik endişesi",
+        "other": "Başka bir neden"
+      },
+      "details": "Ayrıntılar",
+      "detailsHint": "Ne olduğunu kısaca yazın (isteğe bağlı; “Başka bir neden” için en az 10 karakter).",
+      "block": "Bu üyeyi ayrıca engelle",
+      "blockHint": "Birbirinizin planlarını görmeyecek ve istek gönderemeyeceksiniz.",
+      "submit": "Şikâyeti gönder",
+      "blockOnly": "Sadece engelle",
+      "blockConfirm": "Bu üye engellensin mi?",
+      "danger": "Acil bir tehlike varsa hemen 112’yi arayın."
+    },
+    "blocked": {
+      "title": "Engellenen üyeler",
+      "empty": "Kimseyi engellemediniz.",
+      "unblock": "Engeli kaldır"
+    },
+    "suspended": "Seyahat arkadaşı erişiminiz bir moderatör tarafından askıya alındı. Bunun bir hata olduğunu düşünüyorsanız destekle iletişime geçin."
   }
 }

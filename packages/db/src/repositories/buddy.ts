@@ -18,7 +18,7 @@ export async function trustFacts(
 ): Promise<TrustFacts & { phone: string | null }> {
   const u = await db.user.findUniqueOrThrow({
     where: { id: userId },
-    select: { email: true, verifiedPhone: true, identity: true },
+    select: { email: true, verifiedPhone: true, identity: true, buddySuspension: true },
   });
   return {
     // Sign-in by magic link or Google proves the address.
@@ -27,6 +27,7 @@ export async function trustFacts(
     phone: u.verifiedPhone ? fieldCipher().decrypt(u.verifiedPhone.phone) : null,
     identity: u.identity?.status ?? 'none',
     over18: u.identity?.over18 ?? null,
+    suspended: !!u.buddySuspension,
   };
 }
 

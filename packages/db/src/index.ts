@@ -21,3 +21,5 @@ export * as buddyRepo from './repositories/buddy';
 export { PhoneTakenError } from './repositories/buddy';
 export * as planRepo from './repositories/plans';
 export { JoinError, PlanLimitError } from './repositories/plans';
+export * as moderationRepo from './repositories/moderation';
+export { ModerationError } from './repositories/moderation';

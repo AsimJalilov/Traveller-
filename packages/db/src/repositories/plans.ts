@@ -25,6 +25,14 @@ export class JoinError extends Error {
 const dayStart = (d: Date) =>
   new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 
+/** Open, not over, not hidden by moderation, owner not suspended. */
+const listable = (now: Date): Prisma.TripPlanWhereInput => ({
+  status: 'open',
+  endDate: { gte: dayStart(now) },
+  hiddenAt: null,
+  owner: { buddySuspension: null },
+});
+
 /** Public face of a member on plans: chosen name and how long they've been here. Nothing else. */
 const publicUser = { select: { id: true, displayName: true, createdAt: true } } as const;
 
@@ -37,6 +45,8 @@ export async function createPlan(db: Db, ownerId: string, input: TripPlanInput, 
 }
 
 export interface PlanFilter {
+  /** Members this viewer blocked or was blocked by: their plans are left out. */
+  hideOwners?: Iterable<string>;
   destination?: string;
   /** YYYY-MM: plans overlapping that month. */
   month?: string;
@@ -46,9 +56,10 @@ export interface PlanFilter {
 export const PLAN_PAGE_SIZE = 20;
 
 export async function listPlans(db: Db, f: PlanFilter = {}, now = new Date()) {
+  const hide = [...(f.hideOwners ?? [])];
   const where: Prisma.TripPlanWhereInput = {
-    status: 'open',
-    endDate: { gte: dayStart(now) },
+    ...listable(now),
+    ...(hide.length ? { ownerId: { notIn: hide } } : {}),
     ...(f.destination ? { destinationCode: f.destination } : {}),
   };
   if (f.month && /^\d{4}-\d{2}$/.test(f.month)) {
@@ -77,7 +88,7 @@ export async function listPlans(db: Db, f: PlanFilter = {}, now = new Date()) {
 export async function planDestinations(db: Db, now = new Date()) {
   const rows = await db.tripPlan.groupBy({
     by: ['destinationCode'],
-    where: { status: 'open', endDate: { gte: dayStart(now) } },
+    where: listable(now),
     _count: { _all: true },
   });
   return rows.map((r) => ({ code: r.destinationCode, count: r._count._all }));
@@ -87,7 +98,7 @@ export function getPlan(db: Db, id: string) {
   return db.tripPlan.findUnique({
     where: { id },
     include: {
-      owner: publicUser,
+      owner: { select: { ...publicUser.select, buddySuspension: { select: { userId: true } } } },
       requests: { orderBy: { createdAt: 'asc' }, include: { requester: publicUser } },
     },
   });
@@ -122,6 +133,20 @@ export async function requestToJoin(
     const existing = await tx.joinRequest.findUnique({
       where: { planId_requesterId: { planId, requesterId } },
     });
+    // Hidden, suspended or blocked: answer as if the plan weren't there.
+    if (
+      plan.hiddenAt ||
+      (await tx.buddySuspension.count({ where: { userId: plan.ownerId } })) > 0 ||
+      (await tx.memberBlock.count({
+        where: {
+          OR: [
+            { blockerId: requesterId, blockedId: plan.ownerId },
+            { blockerId: plan.ownerId, blockedId: requesterId },
+          ],
+        },
+      })) > 0
+    )
+      throw new JoinError('notFound');
     const verdict = canRequestJoin(plan, requesterId, existing?.status ?? null, now);
     if (verdict !== 'ok') throw new JoinError(verdict);
     const pending = await tx.joinRequest.count({ where: { requesterId, status: 'pending' } });
@@ -145,6 +170,8 @@ export async function decideRequest(
     });
     if (!req || req.plan.ownerId !== ownerId) throw new JoinError('notFound');
     if (req.status !== 'pending') throw new JoinError('already');
+    if (accept && (await tx.buddySuspension.count({ where: { userId: req.requesterId } })) > 0)
+      throw new JoinError('notFound');
     if (accept) {
       if (req.plan.status !== 'open') throw new JoinError('closed');
       const accepted = await tx.joinRequest.count({

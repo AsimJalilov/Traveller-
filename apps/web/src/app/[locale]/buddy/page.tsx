@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Compass, Users } from 'lucide-react';
 import { isBuddyVerified } from '@travelapp/core/buddy';
-import { buddyRepo, getPrisma, planRepo } from '@travelapp/db';
+import { buddyRepo, getPrisma, moderationRepo, planRepo } from '@travelapp/db';
 import {
   format,
   formatDate,
@@ -12,6 +12,7 @@ import {
   regionName,
   type Locale,
 } from '@travelapp/i18n';
+import { Toast } from '@/components/admin/ui';
 import { BuddyTabs, PlanCard, SafetyNote } from '@/components/buddy/plan-ui';
 import { ReadinessBanner } from '@/components/buddy/readiness';
 import { SiteFooter } from '@/components/site-footer';
@@ -61,9 +62,10 @@ export default async function BuddyBrowsePage({
   const month = typeof sp.month === 'string' && /^\d{4}-\d{2}$/.test(sp.month) ? sp.month : '';
   const page = Math.max(1, Number(sp.page) || 1);
 
+  const hideOwners = await moderationRepo.blockedEitherWay(db, user.id);
   const [facts, list, destinations] = await Promise.all([
     buddyRepo.trustFacts(db, user.id),
-    planRepo.listPlans(db, { destination, month, page }),
+    planRepo.listPlans(db, { destination, month, page, hideOwners }),
     planRepo.planDestinations(db),
   ]);
   const verified = isBuddyVerified(facts);
@@ -94,12 +96,14 @@ export default async function BuddyBrowsePage({
         </div>
 
         <div className="mt-6 space-y-4">
+          <Toast kind={typeof sp.toast === 'string' ? sp.toast : undefined} t={b.toastPlans} />
           <BuddyTabs locale={locale} t={b} current="browse" />
           <ReadinessBanner
             locale={locale}
             t={b}
             verified={verified}
             hasName={!!user.displayName?.trim()}
+            suspended={facts.suspended}
           />
           <SafetyNote t={b} />
         </div>

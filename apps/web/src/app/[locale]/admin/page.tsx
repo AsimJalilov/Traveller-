@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { adminRepo, checklistRepo, claimRepo, getPrisma } from '@travelapp/db';
+import { adminRepo, checklistRepo, claimRepo, getPrisma, moderationRepo } from '@travelapp/db';
 import { formatNumber, getMessages, type Locale } from '@travelapp/i18n';
 import { PageTitle } from '@/components/admin/ui';
 
@@ -10,10 +10,11 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
   const locale = (await params).locale as Locale;
   const m = getMessages(locale);
   const t = m.admin;
-  const [s, cl, claims] = await Promise.all([
+  const [s, cl, claims, reports] = await Promise.all([
     adminRepo.adminStats(getPrisma()),
     checklistRepo.checklistStats(getPrisma()),
     claimRepo.adminClaimCounts(getPrisma()),
+    moderationRepo.adminReportCounts(getPrisma()),
   ]);
   const openClaims =
     (claims.submitted ?? 0) +
@@ -48,6 +49,12 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
       value: claims.needs_contact ?? 0,
       href: `/${locale}/admin/claims?status=needs_contact`,
       warn: (claims.needs_contact ?? 0) > 0,
+    },
+    {
+      label: t.reports.card,
+      value: reports.open,
+      href: `/${locale}/admin/reports`,
+      warn: reports.open > 0,
     },
     { label: t.dashboard.users, value: s.users },
   ];

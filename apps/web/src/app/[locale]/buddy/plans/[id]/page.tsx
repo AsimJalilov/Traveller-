@@ -6,6 +6,8 @@ import {
   BadgeCheck,
   CalendarDays,
   Check,
+  EyeOff,
+  Flag,
   Mail,
   Phone,
   Users,
@@ -14,7 +16,7 @@ import {
 } from 'lucide-react';
 import { flagEmoji } from '@travelapp/core';
 import { canRequestJoin, canSeeContacts, isBuddyVerified } from '@travelapp/core/buddy';
-import { buddyRepo, getPrisma, planRepo } from '@travelapp/db';
+import { buddyRepo, getPrisma, moderationRepo, planRepo } from '@travelapp/db';
 import {
   format,
   formatDate,
@@ -119,6 +121,27 @@ function ContactCard({
   );
 }
 
+function ReportLink({
+  locale,
+  planId,
+  userId,
+  label,
+}: {
+  locale: string;
+  planId: string;
+  userId: string;
+  label: string;
+}) {
+  return (
+    <Link
+      href={`/${locale}/buddy/report?plan=${planId}&user=${userId}`}
+      className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-rose-700"
+    >
+      <Flag className="size-3.5" aria-hidden /> {label}
+    </Link>
+  );
+}
+
 export default async function PlanPage({
   params,
   searchParams,
@@ -136,15 +159,24 @@ export default async function PlanPage({
 
   const isOwner = plan.ownerId === user.id;
   const mine = plan.requests.find((r) => r.requesterId === user.id) ?? null;
-  // Closed or cancelled plans are only visible to the people involved.
-  if (!isOwner && !mine && plan.status !== 'open' && plan.status !== 'full') notFound();
+  // Closed, cancelled or hidden plans are only visible to the people involved; blocked
+  // members and plans of suspended members don't exist for anyone else.
+  const listed =
+    (plan.status === 'open' || plan.status === 'full') &&
+    !plan.hiddenAt &&
+    !plan.owner.buddySuspension;
+  if (!isOwner && !mine && !listed) notFound();
+  if (!isOwner && (await moderationRepo.isBlockedEitherWay(db, user.id, plan.ownerId))) notFound();
 
-  const verified = isBuddyVerified(await buddyRepo.trustFacts(db, user.id));
+  const facts = await buddyRepo.trustFacts(db, user.id);
+  const verified = isBuddyVerified(facts);
   const hasName = !!user.displayName?.trim();
   const accepted = plan.requests.filter((r) => r.status === 'accepted').length;
   const left = Math.max(0, plan.spots - accepted);
   const now = new Date();
-  const joinVerdict = canRequestJoin(plan, user.id, mine?.status ?? null, now);
+  const joinVerdict = plan.hiddenAt
+    ? ('closed' as const)
+    : canRequestJoin(plan, user.id, mine?.status ?? null, now);
   const place = plan.city
     ? `${plan.city}, ${regionName(locale, plan.destinationCode)}`
     : regionName(locale, plan.destinationCode);
@@ -191,6 +223,14 @@ export default async function PlanPage({
           )}
         </div>
 
+        {plan.hiddenAt && (
+          <p
+            role="status"
+            className="mb-5 flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200"
+          >
+            <EyeOff className="mt-0.5 size-4 shrink-0" aria-hidden /> {b.detail.hidden}
+          </p>
+        )}
         <article className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
@@ -239,6 +279,14 @@ export default async function PlanPage({
             </div>
           </div>
           {ownerContact && <ContactCard t={b} contact={ownerContact} />}
+          {!isOwner && (
+            <ReportLink
+              locale={locale}
+              planId={plan.id}
+              userId={plan.ownerId}
+              label={b.report.link}
+            />
+          )}
         </article>
 
         <div className="mt-5">
@@ -296,6 +344,12 @@ export default async function PlanPage({
                             {r.message}
                           </p>
                           {contact && <ContactCard t={b} contact={contact} />}
+                          <ReportLink
+                            locale={locale}
+                            planId={plan.id}
+                            userId={r.requesterId}
+                            label={b.report.link}
+                          />
                           {r.status === 'pending' && (
                             <form action={decideRequestAction} className="mt-3 flex gap-2">
                               <input type="hidden" name="locale" value={locale} />
@@ -357,7 +411,13 @@ export default async function PlanPage({
               <JoinForm locale={locale} planId={plan.id} t={b} />
             ) : (
               <div className="mt-4">
-                <ReadinessBanner locale={locale} t={b} verified={verified} hasName={hasName} />
+                <ReadinessBanner
+                  locale={locale}
+                  t={b}
+                  verified={verified}
+                  hasName={hasName}
+                  suspended={facts.suspended}
+                />
               </div>
             )}
           </section>

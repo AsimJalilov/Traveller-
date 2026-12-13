@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BadgeCheck, UserRound } from 'lucide-react';
+import { BadgeCheck, ShieldOff, UserRound } from 'lucide-react';
 import type { Locale, Messages } from '@travelapp/i18n';
 
 /** Tells a member what's missing before they can share plans or ask to join. */
@@ -8,12 +8,24 @@ export function ReadinessBanner({
   t,
   verified,
   hasName,
+  suspended = false,
 }: {
   locale: Locale;
   t: Messages['buddy'];
   verified: boolean;
   hasName: boolean;
+  suspended?: boolean;
 }) {
+  if (suspended)
+    return (
+      <p
+        role="status"
+        className="flex items-start gap-3 rounded-2xl bg-rose-50 p-4 text-sm text-rose-900 ring-1 ring-rose-200"
+      >
+        <ShieldOff className="size-5 shrink-0" aria-hidden />
+        {t.suspended}
+      </p>
+    );
   if (verified && hasName) return null;
   const [Icon, text, cta, href] = !verified
     ? [BadgeCheck, t.plans.needVerify, t.plans.verifyCta, `/${locale}/buddy/verify`]
