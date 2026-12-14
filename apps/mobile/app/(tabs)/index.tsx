@@ -185,11 +185,6 @@ export default function Explore() {
                 {format(t.visaList.stay, { count: item.maxStayDays })}
               </Text>
             ) : null}
-            {item.freshness.status === 'needs_review' ? (
-              <Text style={{ color: colors.warnText, fontSize: 13 }}>
-                {t.freshness.needsReview}
-              </Text>
-            ) : null}
           </View>
           <Text style={{ color: colors.muted }}>→</Text>
         </Pressable>

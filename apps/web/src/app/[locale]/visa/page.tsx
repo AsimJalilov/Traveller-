@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { AlertTriangle, ArrowRight, CheckCircle2, FileCheck2 } from 'lucide-react';
-import { flagEmoji, getFreshness } from '@travelapp/core';
+import { ArrowRight, CheckCircle2, FileCheck2 } from 'lucide-react';
+import { flagEmoji } from '@travelapp/core';
 import { format, getMessages, isLocale, plural, regionName, type Locale } from '@travelapp/i18n';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -72,7 +72,6 @@ export default async function VisaIndexPage({ params }: PageProps<'/[locale]/vis
         ) : (
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {sorted.map((c) => {
-              const stale = getFreshness(c.lastVerifiedAt).status === 'needs_review';
               const p = c.progress;
               return (
                 <li key={c.destinationCode}>
@@ -116,13 +115,7 @@ export default async function VisaIndexPage({ params }: PageProps<'/[locale]/vis
                     )}
 
                     <div className="mt-auto flex items-center justify-between gap-2">
-                      {stale ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
-                          <AlertTriangle className="size-3" aria-hidden /> {t.admin.status.stale}
-                        </span>
-                      ) : (
-                        <span />
-                      )}
+                      <span />
                       <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
                         {v.open}
                         <ArrowRight

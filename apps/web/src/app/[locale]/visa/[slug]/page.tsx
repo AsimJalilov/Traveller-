@@ -1,24 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  BellRing,
-  CalendarClock,
-  ExternalLink,
-  Info,
-  ShieldCheck,
-} from 'lucide-react';
-import { flagEmoji, getFreshness } from '@travelapp/core';
-import {
-  format,
-  formatDate,
-  getMessages,
-  isLocale,
-  regionName,
-  type Locale,
-} from '@travelapp/i18n';
+import { ArrowLeft, BellRing, CalendarClock, ExternalLink, Info } from 'lucide-react';
+import { flagEmoji } from '@travelapp/core';
+import { format, getMessages, isLocale, regionName, type Locale } from '@travelapp/i18n';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { VisaBadge } from '@/components/visa-badge';
@@ -82,9 +67,6 @@ export default async function VisaChecklistPage({
   const v = t.visa;
   const name = regionName(locale, country.code);
   const passportName = regionName(locale, passport);
-  const stale = checklist
-    ? getFreshness(checklist.lastVerifiedAt).status === 'needs_review'
-    : false;
 
   return (
     <>
@@ -129,16 +111,6 @@ export default async function VisaChecklistPage({
           </p>
         ) : (
           <>
-            {stale && (
-              <p
-                role="alert"
-                className="mt-4 flex items-start gap-2.5 rounded-2xl bg-amber-50 px-5 py-4 text-sm text-amber-900 ring-1 ring-amber-200"
-              >
-                <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden />
-                {v.staleWarning}
-              </p>
-            )}
-
             <div className="mt-6 grid gap-6 lg:grid-cols-5">
               <div className="space-y-6 lg:col-span-3">
                 <section
@@ -236,20 +208,6 @@ export default async function VisaChecklistPage({
                   >
                     {v.source} <ExternalLink className="size-4" aria-hidden />
                   </a>
-                  <p
-                    className={`mt-4 flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${
-                      stale
-                        ? 'bg-amber-50 text-amber-700 ring-amber-200'
-                        : 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-                    }`}
-                  >
-                    {stale ? (
-                      <AlertTriangle className="size-3.5" aria-hidden />
-                    ) : (
-                      <ShieldCheck className="size-3.5" aria-hidden />
-                    )}
-                    {format(v.lastVerified, { date: formatDate(locale, checklist.lastVerifiedAt) })}
-                  </p>
                   <p className="mt-4 flex gap-2 text-xs leading-relaxed text-ink-500">
                     <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
                     {v.disclaimer}

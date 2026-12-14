@@ -66,7 +66,6 @@ function TripCard({ trip, travelers }: { trip: TripResult; travelers: number }) 
       {trip.exceedsMaxStay && trip.maxStayDays ? (
         <Notice text={format(r.exceedsMaxStay, { days: trip.maxStayDays })} />
       ) : null}
-      {trip.stale ? <Notice text={t.freshness.needsReview} /> : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}>
           <Button label={r.bookFlight} onPress={() => void Linking.openURL(trip.flightUrl)} />

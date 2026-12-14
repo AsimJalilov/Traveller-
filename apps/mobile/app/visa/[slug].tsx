@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 import { errorMessageKey, type Checklist } from '@/api-core';
 import { useI18n } from '@/i18n';
-import { format, formatDate, plural } from '@/i18n-core';
+import { format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { Button, Card, ErrorState, Loading, Notice, Toggle, styles } from '@/ui';
@@ -59,7 +59,6 @@ export default function ChecklistScreen() {
       <Text style={styles.h1} accessibilityRole="header">
         {`${data.flag} ${data.name}`}
       </Text>
-      {data.freshness.status === 'needs_review' ? <Notice text={t.visa.staleWarning} /> : null}
       {data.intro ? <Text style={styles.muted}>{data.intro}</Text> : null}
 
       <Card style={{ gap: 8 }}>
@@ -143,9 +142,6 @@ export default function ChecklistScreen() {
         kind="secondary"
         onPress={() => void Linking.openURL(data.sourceUrl)}
       />
-      <Text style={{ color: colors.muted, fontSize: 13 }}>
-        {format(t.visa.lastVerified, { date: formatDate(locale, data.lastVerifiedAt) })}
-      </Text>
       <Text style={{ color: colors.muted, fontSize: 13 }}>{t.visa.disclaimer}</Text>
     </ScrollView>
   );

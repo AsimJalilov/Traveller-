@@ -4,7 +4,6 @@ import { ChevronDown, ExternalLink, FileText } from 'lucide-react';
 import { VISA_TYPES, type VisaType } from '@travelapp/core';
 import { format, formatDate, plural, type Locale, type Messages } from '@travelapp/i18n';
 import type { Destination } from '@/lib/visa';
-import { VisaBadge } from './visa-badge';
 
 /** Category order on the page: easiest entry first. */
 const ORDER: VisaType[] = ['visa_free', 'visa_on_arrival', 'evisa', 'eta', 'visa_required'];
@@ -72,7 +71,7 @@ export function VisaCategoryList({
               {list.length > 0 && (
                 <ul className="grid gap-x-6 border-t border-ink-100 px-5 py-4 sm:grid-cols-2 lg:grid-cols-3">
                   {list.map((d) => (
-                    <CountryLink key={d.code} d={d} locale={locale} t={t}>
+                    <CountryLink key={d.code} d={d} locale={locale}>
                       {d.maxStayDays ? format(v.stay, { count: d.maxStayDays }) : null}
                     </CountryLink>
                   ))}
@@ -91,7 +90,7 @@ export function VisaCategoryList({
             >
               <ul className="grid gap-x-6 border-t border-ink-100 px-5 py-4 sm:grid-cols-2">
                 {thirdCountry.map((d) => (
-                  <CountryLink key={d.code} d={d} locale={locale} t={t}>
+                  <CountryLink key={d.code} d={d} locale={locale}>
                     {format(v.third.visas, { visas: visaNames(d) })}
                     {d.altEntry?.maxStayDays
                       ? ` · ${format(v.stay, { count: d.altEntry.maxStayDays })}`
@@ -172,12 +171,10 @@ function Group({
 function CountryLink({
   d,
   locale,
-  t,
   children,
 }: {
   d: Destination;
   locale: Locale;
-  t: Messages;
   children: ReactNode;
 }) {
   return (
@@ -193,9 +190,6 @@ function CountryLink({
           <span className="block truncate font-medium">{d.name}</span>
           {children ? <span className="block text-xs text-ink-500">{children}</span> : null}
         </span>
-        {d.freshness.status !== 'fresh' && (
-          <VisaBadge type="evisa" label={t.freshness.needsReview} />
-        )}
       </Link>
     </li>
   );

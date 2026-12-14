@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
-  AlertTriangle,
   ArrowLeft,
   Banknote,
   CalendarDays,
@@ -15,10 +14,9 @@ import {
   ShieldCheck,
   Wallet,
 } from 'lucide-react';
-import { altConditions, getFreshness, flagEmoji } from '@travelapp/core';
+import { altConditions, flagEmoji } from '@travelapp/core';
 import {
   format,
-  formatDate,
   formatMoney,
   getMessages,
   isLocale,
@@ -81,8 +79,6 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
   ]);
   const name = regionName(locale, country.code);
   const passportName = regionName(locale, passport);
-  const freshness = rule ? getFreshness(rule.lastVerifiedAt) : null;
-  const stale = freshness?.status === 'needs_review';
 
   return (
     <>
@@ -134,16 +130,6 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
             </div>
           </div>
         </header>
-
-        {stale && (
-          <p
-            role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-2xl bg-amber-50 px-5 py-4 text-sm text-amber-900 ring-1 ring-amber-200"
-          >
-            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden />
-            {t.country.staleWarning}
-          </p>
-        )}
 
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
           {/* Visa */}
@@ -224,23 +210,6 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
                     {t.country.sourceButton} <ExternalLink className="size-4" aria-hidden />
                   </a>
                 </div>
-
-                <p
-                  className={`mt-5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${
-                    stale
-                      ? 'bg-amber-50 text-amber-700 ring-amber-200'
-                      : 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-                  }`}
-                >
-                  {stale ? (
-                    <AlertTriangle className="size-3.5" aria-hidden />
-                  ) : (
-                    <ShieldCheck className="size-3.5" aria-hidden />
-                  )}
-                  {format(t.country.lastVerified, {
-                    date: formatDate(locale, rule.lastVerifiedAt),
-                  })}
-                </p>
               </>
             ) : (
               <p className="mt-4 rounded-2xl border border-dashed border-ink-200 p-6 text-sm text-ink-500">

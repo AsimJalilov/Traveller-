@@ -14,7 +14,7 @@ Core promise: "Where can I go without a visa, how do I get there cheapest, and h
 - Secrets only via environment variables. Provide .env.example. Never commit keys.
 - Passport numbers, ticket data and personal data: encrypt at field level, collect the minimum, support account + data deletion.
 - UI languages: Azerbaijani (default), English, Russian, Turkish via i18n files. All user-facing strings in i18n, none hard-coded.
-- Every visa record stores: source URL, last verified date, verified_by. Records older than 30 days are flagged as "needs review" in the admin panel and shown to users with a warning.
+- Every visa record stores: source URL, last verified date, verified_by. Records older than 30 days are flagged as "needs review" in the admin panel only. Users see no verification dates or staleness warnings (owner decision, Dec 2026): data is refreshed automatically from the partner API and admins correct it by hand.
 - TypeScript strict mode. Write unit tests for business logic and integration tests for adapters (with mocks).
 - Design: modern, clean and user-friendly (mobile-first, accessible, clear visual hierarchy).
 
@@ -124,3 +124,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Automatic visa refresh every VISA_REFRESH_DAYS (15) from Wikipedia tables: auto rules updated, admin-entered rules never overwritten, conflicts/missing/source failures go to Admin → Visa review with admin notices
 - [x] Visa refresh source switched to the evisas.io Partner API (EvisasVisaRuleSource; Wikipedia source removed); Tunisia and Turkmenistan set to visa required (owner)
 - [x] Sherpa visa refresh source (SherpaVisaRuleSource, Trips v3, x-api-key, sandbox URL) is the default; VISA_REFRESH_SOURCE=sherpa|evisas
+- [x] Public verification dates and staleness warnings removed from web and mobile (admin panel keeps the 30-day review flag)

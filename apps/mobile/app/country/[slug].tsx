@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 import { errorMessageKey, type CountryDetail } from '@/api-core';
 import { useI18n } from '@/i18n';
-import { countryName, format, formatDate, plural } from '@/i18n-core';
+import { countryName, format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { Button, Card, ErrorState, Loading, Notice, VisaBadge, styles } from '@/ui';
@@ -58,7 +58,6 @@ export default function CountryScreen() {
         </Text>
         {rule ? (
           <>
-            {rule.stale ? <Notice text={tc.staleWarning} /> : null}
             <VisaBadge type={rule.type} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
               <Fact
@@ -107,9 +106,6 @@ export default function CountryScreen() {
               kind="secondary"
               onPress={() => void Linking.openURL(rule.sourceUrl)}
             />
-            <Text style={{ color: colors.muted, fontSize: 13 }}>
-              {format(tc.lastVerified, { date: formatDate(locale, rule.lastVerifiedAt) })}
-            </Text>
           </>
         ) : (
           <Notice text={format(tc.noRule, { passport: passportName })} />
@@ -120,7 +116,6 @@ export default function CountryScreen() {
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>{tc.guideTitle}</Text>
         {guide ? (
           <>
-            {guide.stale ? <Notice text={tc.staleWarning} /> : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
               <Fact
                 label={tc.dailyBudget}

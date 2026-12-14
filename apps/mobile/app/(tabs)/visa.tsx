@@ -70,11 +70,6 @@ export default function VisaTab() {
                 ? format(t.visa.progress, { done: item.progress.done, total: item.progress.total })
                 : plural(locale, t.visa.items, item.itemCount)}
             </Text>
-            {item.freshness.status === 'needs_review' ? (
-              <Text style={{ color: colors.warnText, fontSize: 13 }}>
-                {t.freshness.needsReview}
-              </Text>
-            ) : null}
           </Card>
         </Pressable>
       )}

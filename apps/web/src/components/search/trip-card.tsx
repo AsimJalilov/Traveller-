@@ -5,7 +5,6 @@ import {
   BedDouble,
   BellPlus,
   ExternalLink,
-  Info,
   Plane,
   Ticket,
 } from 'lucide-react';
@@ -133,20 +132,12 @@ export function TripCard({
         />
       </dl>
 
-      {(o.exceedsMaxStay || country.stale) && (
+      {o.exceedsMaxStay && o.visa.maxStayDays !== null && (
         <ul className="space-y-1.5 text-sm">
-          {o.exceedsMaxStay && o.visa.maxStayDays !== null && (
-            <li className="flex gap-2 rounded-xl bg-rose-50 px-3 py-2 text-rose-700">
-              <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
-              {format(r.exceedsMaxStay, { days: o.visa.maxStayDays })}
-            </li>
-          )}
-          {country.stale && (
-            <li className="flex gap-2 rounded-xl bg-amber-50 px-3 py-2 text-amber-800">
-              <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-              {t.freshness.needsReview}
-            </li>
-          )}
+          <li className="flex gap-2 rounded-xl bg-rose-50 px-3 py-2 text-rose-700">
+            <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {format(r.exceedsMaxStay, { days: o.visa.maxStayDays })}
+          </li>
         </ul>
       )}
 
