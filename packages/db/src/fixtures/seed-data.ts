@@ -258,6 +258,238 @@ const schengenWaitlist = {
 
 /** SAMPLE DATA ONLY — links and documents must be checked by an admin before real use. */
 export const azPassportChecklists: SeedChecklist[] = [
+  // Visa-free destinations: border documents (secondary sources — confirm officially).
+  {
+    destination: 'TR',
+    sourceUrl: 'https://vizam.az/en/blog/auto-2026-visa-free-countries-for-azerbaijani-citizens',
+    appointmentUrl: null,
+    appointmentProvider: null,
+    intro: {
+      az: 'Türkiyəyə viza lazım deyil (90 günə qədər). Xarici pasport və ya şəxsiyyət vəsiqəsi ilə girmək olar. İşləmək və təhsil üçün ayrıca icazə lazımdır.',
+      en: 'No visa needed for Türkiye (up to 90 days). You can enter with a passport or an ID card. Work and study need a separate permit.',
+      ru: 'Для Турции виза не нужна (до 90 дней). Можно въехать по загранпаспорту или удостоверению личности. Для работы и учёбы нужно отдельное разрешение.',
+      tr: 'Türkiye için vize gerekmez (90 güne kadar). Pasaport veya kimlik kartı ile girilebilir. Çalışma ve eğitim için ayrı izin gerekir.',
+    },
+    waitlistInfo: null,
+    items: [
+      {
+        label: {
+          az: 'Xarici pasport və ya şəxsiyyət vəsiqəsi (ID kart)',
+          en: 'Passport or ID card',
+          ru: 'Загранпаспорт или удостоверение личности (ID-карта)',
+          tr: 'Pasaport veya kimlik kartı',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'Gediş-dönüş bileti',
+          en: 'Return ticket',
+          ru: 'Билет туда и обратно',
+          tr: 'Gidiş-dönüş bileti',
+        },
+        description: {
+          az: 'Sərhəddə soruşula bilər.',
+          en: 'May be asked at the border.',
+          ru: 'Могут спросить на границе.',
+          tr: 'Sınırda sorulabilir.',
+        },
+        required: false,
+      },
+      {
+        label: {
+          az: 'Otel rezervasiyası və ya ünvan',
+          en: 'Hotel booking or address',
+          ru: 'Бронь отеля или адрес проживания',
+          tr: 'Otel rezervasyonu veya adres',
+        },
+        description: {
+          az: 'Sərhəddə soruşula bilər.',
+          en: 'May be asked at the border.',
+          ru: 'Могут спросить на границе.',
+          tr: 'Sınırda sorulabilir.',
+        },
+        required: false,
+      },
+    ],
+  },
+  {
+    destination: 'GE',
+    sourceUrl: 'https://vizam.az/en/blog/auto-2026-visa-free-countries-for-azerbaijani-citizens',
+    appointmentUrl: null,
+    appointmentProvider: null,
+    intro: {
+      az: 'Gürcüstana viza lazım deyil (1 ilə qədər). Xarici pasport və ya şəxsiyyət vəsiqəsi ilə girmək olar. Abxaziya və ya Cənubi Osetiyaya Rusiya tərəfdən giriş etmisinizsə, sərhəddə buraxılmaya bilərsiniz.',
+      en: 'No visa needed for Georgia (up to 1 year). You can enter with a passport or an ID card. If you entered Abkhazia or South Ossetia from Russia, you may be refused at the border.',
+      ru: 'Для Грузии виза не нужна (до 1 года). Можно въехать по загранпаспорту или удостоверению личности. Если вы въезжали в Абхазию или Южную Осетию со стороны России, на границе могут отказать.',
+      tr: "Gürcistan için vize gerekmez (1 yıla kadar). Pasaport veya kimlik kartı ile girilebilir. Abhazya veya Güney Osetya'ya Rusya tarafından girdiyseniz sınırda geri çevrilebilirsiniz.",
+    },
+    waitlistInfo: null,
+    items: [
+      {
+        label: {
+          az: 'Xarici pasport və ya şəxsiyyət vəsiqəsi (ID kart)',
+          en: 'Passport or ID card',
+          ru: 'Загранпаспорт или удостоверение личности (ID-карта)',
+          tr: 'Pasaport veya kimlik kartı',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'Səyahət sığortası',
+          en: 'Travel insurance',
+          ru: 'Туристическая страховка',
+          tr: 'Seyahat sigortası',
+        },
+        description: {
+          az: 'Məcburi deyil, amma tövsiyə olunur.',
+          en: 'Not mandatory, but recommended.',
+          ru: 'Не обязательна, но рекомендуется.',
+          tr: 'Zorunlu değil ama önerilir.',
+        },
+        required: false,
+      },
+    ],
+  },
+  {
+    destination: 'AE',
+    sourceUrl: 'https://en.wikipedia.org/wiki/Visa_requirements_for_Azerbaijani_citizens',
+    appointmentUrl: null,
+    appointmentProvider: null,
+    intro: {
+      az: 'BƏƏ-yə viza lazım deyil (180 gün ərzində 90 günə qədər). Giriş icazəsi hava limanında verilir.',
+      en: 'No visa needed for the UAE (up to 90 days within 180 days). The entry permit is issued at the airport.',
+      ru: 'Для ОАЭ виза не нужна (до 90 дней в течение 180 дней). Разрешение на въезд выдают в аэропорту.',
+      tr: 'BAE için vize gerekmez (180 gün içinde 90 güne kadar). Giriş izni havalimanında verilir.',
+    },
+    waitlistInfo: null,
+    items: [
+      {
+        label: {
+          az: 'Pasport (ən azı 6 ay etibarlı)',
+          en: 'Passport (valid for at least 6 months)',
+          ru: 'Паспорт (действителен не менее 6 месяцев)',
+          tr: 'Pasaport (en az 6 ay geçerli)',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'Gediş-dönüş bileti',
+          en: 'Return ticket',
+          ru: 'Билет туда и обратно',
+          tr: 'Gidiş-dönüş bileti',
+        },
+        description: {
+          az: 'Sərhəddə soruşula bilər.',
+          en: 'May be asked at the border.',
+          ru: 'Могут спросить на границе.',
+          tr: 'Sınırda sorulabilir.',
+        },
+        required: false,
+      },
+      {
+        label: {
+          az: 'Otel rezervasiyası və ya ünvan',
+          en: 'Hotel booking or address',
+          ru: 'Бронь отеля или адрес проживания',
+          tr: 'Otel rezervasyonu veya adres',
+        },
+        description: {
+          az: 'Sərhəddə soruşula bilər.',
+          en: 'May be asked at the border.',
+          ru: 'Могут спросить на границе.',
+          tr: 'Sınırda sorulabilir.',
+        },
+        required: false,
+      },
+      {
+        label: {
+          az: 'Səyahət sığortası',
+          en: 'Travel insurance',
+          ru: 'Туристическая страховка',
+          tr: 'Seyahat sigortası',
+        },
+        description: {
+          az: 'Məcburi deyil, amma tövsiyə olunur.',
+          en: 'Not mandatory, but recommended.',
+          ru: 'Не обязательна, но рекомендуется.',
+          tr: 'Zorunlu değil ama önerilir.',
+        },
+        required: false,
+      },
+    ],
+  },
+  {
+    destination: 'CN',
+    sourceUrl: 'https://en.wikipedia.org/wiki/Visa_requirements_for_Azerbaijani_citizens',
+    appointmentUrl: null,
+    appointmentProvider: null,
+    intro: {
+      az: 'Çinə viza lazım deyil: hər səfər 30 günə qədər, 180 gün ərzində cəmi 90 gün. Turizm, ailə ziyarəti və işgüzar səfər üçündür; işləmək və təhsil üçün viza lazımdır. Honkonq və Makao bu rejimə daxil deyil.',
+      en: 'No visa needed for China: up to 30 days per trip, 90 days in total within 180 days. For tourism, family visits and business trips; work and study need a visa. Hong Kong and Macao are not covered.',
+      ru: 'Для Китая виза не нужна: до 30 дней за поездку, всего 90 дней в течение 180 дней. Для туризма, визитов к родным и деловых поездок; для работы и учёбы нужна виза. Гонконг и Макао не входят.',
+      tr: 'Çin için vize gerekmez: her seyahatte 30 güne kadar, 180 gün içinde toplam 90 gün. Turizm, aile ziyareti ve iş seyahati için; çalışma ve eğitim için vize gerekir. Hong Kong ve Makao dahil değildir.',
+    },
+    waitlistInfo: null,
+    items: [
+      {
+        label: {
+          az: 'Pasport (ən azı 6 ay etibarlı)',
+          en: 'Passport (valid for at least 6 months)',
+          ru: 'Паспорт (действителен не менее 6 месяцев)',
+          tr: 'Pasaport (en az 6 ay geçerli)',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'Gediş-dönüş bileti',
+          en: 'Return ticket',
+          ru: 'Билет туда и обратно',
+          tr: 'Gidiş-dönüş bileti',
+        },
+        description: {
+          az: 'Sərhəddə soruşula bilər.',
+          en: 'May be asked at the border.',
+          ru: 'Могут спросить на границе.',
+          tr: 'Sınırda sorulabilir.',
+        },
+        required: false,
+      },
+      {
+        label: {
+          az: 'Otel rezervasiyası və ya ünvan',
+          en: 'Hotel booking or address',
+          ru: 'Бронь отеля или адрес проживания',
+          tr: 'Otel rezervasyonu veya adres',
+        },
+        description: {
+          az: 'Sərhəddə soruşula bilər.',
+          en: 'May be asked at the border.',
+          ru: 'Могут спросить на границе.',
+          tr: 'Sınırda sorulabilir.',
+        },
+        required: false,
+      },
+      {
+        label: {
+          az: 'Səyahət sığortası',
+          en: 'Travel insurance',
+          ru: 'Туристическая страховка',
+          tr: 'Seyahat sigortası',
+        },
+        description: {
+          az: 'Məcburi deyil, amma tövsiyə olunur.',
+          en: 'Not mandatory, but recommended.',
+          ru: 'Не обязательна, но рекомендуется.',
+          tr: 'Zorunlu değil ama önerilir.',
+        },
+        required: false,
+      },
+    ],
+  },
   {
     // Visa-free entry: documents checked at the border. Source: vizam.az travel guide — confirm officially.
     destination: 'EC',
