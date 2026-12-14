@@ -738,7 +738,8 @@
     "countryCta": "Viza sənədləri siyahısı",
     "countryCtaText": "Lazım olan sənədlər, rəsmi növbə linki və irəliləyişiniz.",
     "backToList": "Bütün siyahılar",
-    "remindCta": "Xatırlatma qur"
+    "remindCta": "Xatırlatma qur",
+    "entryTitle": "{country}: giriş üçün sənədlər"
   },
   "reminders": {
     "title": "Xatırlatmalar",

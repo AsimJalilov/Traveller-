@@ -162,6 +162,8 @@ export interface Checklist {
   appointmentUrl: string | null;
   appointmentProvider: string | null;
   waitlistInfo: string | null;
+  /** Entry rule for this passport; null when none is stored. */
+  visaType: VisaType | null;
   lastVerifiedAt: string;
   freshness: Freshness;
   items: { id: string; label: string; description: string | null; required: boolean }[];

@@ -54,11 +54,11 @@ export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/visa/[slug]'>): Promise<Metadata> {
   const { locale: l, slug } = await params;
-  const { locale, country, passport, checklist } = await load(l, slug);
+  const { locale, country, passport, checklist, rule } = await load(l, slug);
   const t = getMessages(locale).visa;
   const name = regionName(locale, country.code);
   return pageMetadata(locale, {
-    title: format(t.metaTitle, { country: name }),
+    title: format(rule?.type === 'visa_free' ? t.entryTitle : t.metaTitle, { country: name }),
     description: format(t.metaDescription, {
       country: name,
       passport: regionName(locale, passport),
@@ -75,6 +75,8 @@ export default async function VisaChecklistPage({
   const { locale: l, slug } = await params;
   const sp = await searchParams;
   const { locale, country, passport, user, checklist, rule } = await load(l, slug);
+  // Visa-free: only the border documents matter; appointments and slot reports do not apply.
+  const noVisa = rule?.type === 'visa_free';
   const plan = user ? await billingRepo.entitlements(getPrisma(), user.id) : FREE;
   const t = getMessages(locale);
   const v = t.visa;
@@ -104,7 +106,7 @@ export default async function VisaChecklistPage({
           </span>
           <div className="flex-1">
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {format(v.metaTitle, { country: name })}
+              {format(noVisa ? v.entryTitle : v.metaTitle, { country: name })}
             </h1>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {rule && <VisaBadge type={rule.type} label={t.visaType[rule.type]} />}
@@ -172,56 +174,58 @@ export default async function VisaChecklistPage({
               </div>
 
               <div className="space-y-6 lg:col-span-2">
-                <section
-                  aria-labelledby="appt-title"
-                  className="rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-7"
-                >
-                  <h2 id="appt-title" className="flex items-center gap-2 text-lg font-bold">
-                    <CalendarClock className="size-5 text-brand-600" aria-hidden />
-                    {v.appointmentTitle}
-                  </h2>
-                  <p className="mt-2 text-sm text-ink-500">{v.appointmentText}</p>
-                  {checklist.appointmentUrl ? (
-                    <a
-                      href={checklist.appointmentUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-700"
-                    >
-                      {checklist.appointmentProvider
-                        ? format(v.appointmentButton, { provider: checklist.appointmentProvider })
-                        : v.appointmentButtonGeneric}
-                      <ExternalLink className="size-4" aria-hidden />
-                    </a>
-                  ) : (
-                    <p className="mt-4 rounded-xl bg-ink-50 p-3 text-sm text-ink-500">
-                      {v.appointmentNone}
-                    </p>
-                  )}
-
-                  {checklist.waitlistInfo && (
-                    <div className="mt-5 rounded-2xl bg-amber-50/60 p-4">
-                      <h3 className="text-sm font-semibold">{v.waitlistTitle}</h3>
-                      <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-ink-700">
-                        {checklist.waitlistInfo}
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="mt-5 flex gap-3 rounded-2xl bg-brand-50 p-4">
-                    <BellRing className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
-                    <div>
-                      <h3 className="text-sm font-semibold">{v.remindTitle}</h3>
-                      <p className="mt-1 text-sm text-ink-500">{v.remindText}</p>
-                      <Link
-                        href={`/${locale}/reminders?destination=${country.code}#new`}
-                        className="mt-3 inline-flex items-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
+                {!noVisa && (
+                  <section
+                    aria-labelledby="appt-title"
+                    className="rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-7"
+                  >
+                    <h2 id="appt-title" className="flex items-center gap-2 text-lg font-bold">
+                      <CalendarClock className="size-5 text-brand-600" aria-hidden />
+                      {v.appointmentTitle}
+                    </h2>
+                    <p className="mt-2 text-sm text-ink-500">{v.appointmentText}</p>
+                    {checklist.appointmentUrl ? (
+                      <a
+                        href={checklist.appointmentUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-700"
                       >
-                        {v.remindCta}
-                      </Link>
+                        {checklist.appointmentProvider
+                          ? format(v.appointmentButton, { provider: checklist.appointmentProvider })
+                          : v.appointmentButtonGeneric}
+                        <ExternalLink className="size-4" aria-hidden />
+                      </a>
+                    ) : (
+                      <p className="mt-4 rounded-xl bg-ink-50 p-3 text-sm text-ink-500">
+                        {v.appointmentNone}
+                      </p>
+                    )}
+
+                    {checklist.waitlistInfo && (
+                      <div className="mt-5 rounded-2xl bg-amber-50/60 p-4">
+                        <h3 className="text-sm font-semibold">{v.waitlistTitle}</h3>
+                        <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-ink-700">
+                          {checklist.waitlistInfo}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="mt-5 flex gap-3 rounded-2xl bg-brand-50 p-4">
+                      <BellRing className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
+                      <div>
+                        <h3 className="text-sm font-semibold">{v.remindTitle}</h3>
+                        <p className="mt-1 text-sm text-ink-500">{v.remindText}</p>
+                        <Link
+                          href={`/${locale}/reminders?destination=${country.code}#new`}
+                          className="mt-3 inline-flex items-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
+                        >
+                          {v.remindCta}
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </section>
+                  </section>
+                )}
 
                 <section className="rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-7">
                   <a
@@ -251,15 +255,17 @@ export default async function VisaChecklistPage({
                     {v.disclaimer}
                   </p>
                 </section>
-                <SlotsSection
-                  locale={locale}
-                  t={t}
-                  slug={country.slug}
-                  passport={passport}
-                  destination={country.code}
-                  userId={user?.id ?? null}
-                  status={typeof sp.slots === 'string' ? sp.slots : undefined}
-                />
+                {!noVisa && (
+                  <SlotsSection
+                    locale={locale}
+                    t={t}
+                    slug={country.slug}
+                    passport={passport}
+                    destination={country.code}
+                    userId={user?.id ?? null}
+                    status={typeof sp.slots === 'string' ? sp.slots : undefined}
+                  />
+                )}
               </div>
             </div>
           </>

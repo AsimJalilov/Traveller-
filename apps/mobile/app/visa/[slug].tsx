@@ -90,49 +90,53 @@ export default function ChecklistScreen() {
         ))}
       </Card>
 
-      <Card style={{ gap: 10 }}>
-        <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
-          {t.visa.appointmentTitle}
-        </Text>
-        <Text style={styles.muted}>{t.visa.appointmentText}</Text>
-        {data.appointmentUrl ? (
-          <Button
-            label={
-              data.appointmentProvider
-                ? format(t.visa.appointmentButton, { provider: data.appointmentProvider })
-                : t.visa.appointmentButtonGeneric
-            }
-            onPress={() => void Linking.openURL(data.appointmentUrl ?? '')}
-          />
-        ) : (
-          <Notice text={t.visa.appointmentNone} />
-        )}
-        {data.waitlistInfo ? (
-          <View style={{ gap: 4 }}>
-            <Text style={styles.label}>{t.visa.waitlistTitle}</Text>
-            <Text style={styles.muted}>{data.waitlistInfo}</Text>
-          </View>
-        ) : null}
-      </Card>
+      {data.visaType !== 'visa_free' ? (
+        <>
+          <Card style={{ gap: 10 }}>
+            <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
+              {t.visa.appointmentTitle}
+            </Text>
+            <Text style={styles.muted}>{t.visa.appointmentText}</Text>
+            {data.appointmentUrl ? (
+              <Button
+                label={
+                  data.appointmentProvider
+                    ? format(t.visa.appointmentButton, { provider: data.appointmentProvider })
+                    : t.visa.appointmentButtonGeneric
+                }
+                onPress={() => void Linking.openURL(data.appointmentUrl ?? '')}
+              />
+            ) : (
+              <Notice text={t.visa.appointmentNone} />
+            )}
+            {data.waitlistInfo ? (
+              <View style={{ gap: 4 }}>
+                <Text style={styles.label}>{t.visa.waitlistTitle}</Text>
+                <Text style={styles.muted}>{data.waitlistInfo}</Text>
+              </View>
+            ) : null}
+          </Card>
 
-      <Card style={{ gap: 10 }}>
-        <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
-          {t.visa.remindTitle}
-        </Text>
-        <Text style={styles.muted}>{t.visa.remindText}</Text>
-        <Button
-          label={t.visa.remindCta}
-          kind="secondary"
-          onPress={() =>
-            session.me
-              ? router.push({
-                  pathname: '/reminders/new',
-                  params: { destination: data.destinationCode },
-                })
-              : router.push('/sign-in')
-          }
-        />
-      </Card>
+          <Card style={{ gap: 10 }}>
+            <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
+              {t.visa.remindTitle}
+            </Text>
+            <Text style={styles.muted}>{t.visa.remindText}</Text>
+            <Button
+              label={t.visa.remindCta}
+              kind="secondary"
+              onPress={() =>
+                session.me
+                  ? router.push({
+                      pathname: '/reminders/new',
+                      params: { destination: data.destinationCode },
+                    })
+                  : router.push('/sign-in')
+              }
+            />
+          </Card>
+        </>
+      ) : null}
 
       <Button
         label={t.visa.source}

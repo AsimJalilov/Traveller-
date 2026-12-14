@@ -738,7 +738,8 @@
     "countryCta": "Visa document checklist",
     "countryCtaText": "Required documents, the official appointment link and your progress.",
     "backToList": "All checklists",
-    "remindCta": "Set a reminder"
+    "remindCta": "Set a reminder",
+    "entryTitle": "{country}: documents for entry"
   },
   "reminders": {
     "title": "Reminders",

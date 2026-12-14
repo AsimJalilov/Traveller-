@@ -738,7 +738,8 @@
     "countryCta": "Vize belge listesi",
     "countryCtaText": "Gerekli belgeler, resmi randevu bağlantısı ve ilerlemeniz.",
     "backToList": "Tüm listeler",
-    "remindCta": "Hatırlatıcı kur"
+    "remindCta": "Hatırlatıcı kur",
+    "entryTitle": "{country}: giriş için belgeler"
   },
   "reminders": {
     "title": "Hatırlatıcılar",

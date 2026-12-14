@@ -259,6 +259,79 @@ const schengenWaitlist = {
 /** SAMPLE DATA ONLY — links and documents must be checked by an admin before real use. */
 export const azPassportChecklists: SeedChecklist[] = [
   {
+    // Visa-free entry: documents checked at the border. Source: vizam.az travel guide — confirm officially.
+    destination: 'EC',
+    sourceUrl: 'https://vizam.az/en/blog/auto-2026-visa-free-countries-for-azerbaijani-citizens',
+    appointmentUrl: null,
+    appointmentProvider: null,
+    intro: {
+      az: 'Ekvadora viza lazım deyil (90 günə qədər). Sərhəddə bu sənədlər soruşula bilər.',
+      en: 'No visa needed for Ecuador (up to 90 days). Border officers may ask for these documents.',
+      ru: 'Для Эквадора виза не нужна (до 90 дней). На границе могут попросить эти документы.',
+      tr: 'Ekvador için vize gerekmez (90 güne kadar). Sınırda bu belgeler istenebilir.',
+    },
+    waitlistInfo: null,
+    items: [
+      {
+        label: {
+          az: 'Pasport (ən azı 6 ay etibarlı)',
+          en: 'Passport (valid for at least 6 months)',
+          ru: 'Паспорт (действителен не менее 6 месяцев)',
+          tr: 'Pasaport (en az 6 ay geçerli)',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'Gediş-dönüş bileti',
+          en: 'Return ticket',
+          ru: 'Билет туда и обратно',
+          tr: 'Gidiş-dönüş bileti',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'Otel rezervasiyası və ya dəvət məktubu',
+          en: 'Hotel booking or invitation letter',
+          ru: 'Бронь отеля или приглашение',
+          tr: 'Otel rezervasyonu veya davet mektubu',
+        },
+        required: true,
+      },
+      {
+        label: {
+          az: 'Maliyyə vəziyyətini sübut edən sənəd',
+          en: 'Proof of funds',
+          ru: 'Документ, подтверждающий финансовое положение',
+          tr: 'Mali durumu gösteren belge',
+        },
+        description: {
+          az: 'Tövsiyə olunur: bank çıxarışı, kart və ya nağd pul.',
+          en: 'Recommended: bank statement, card or cash.',
+          ru: 'Рекомендуется: выписка из банка, карта или наличные.',
+          tr: 'Önerilir: banka dökümü, kart veya nakit.',
+        },
+        required: false,
+      },
+      {
+        label: {
+          az: 'Səyahət sığortası',
+          en: 'Travel insurance',
+          ru: 'Туристическая страховка',
+          tr: 'Seyahat sigortası',
+        },
+        description: {
+          az: 'Məcburi deyil, amma tövsiyə olunur.',
+          en: 'Not mandatory, but recommended.',
+          ru: 'Не обязательна, но рекомендуется.',
+          tr: 'Zorunlu değil ama önerilir.',
+        },
+        required: false,
+      },
+    ],
+  },
+  {
     destination: 'DE',
     sourceUrl: 'https://baku.diplo.de/',
     appointmentUrl: 'https://baku.diplo.de/',
