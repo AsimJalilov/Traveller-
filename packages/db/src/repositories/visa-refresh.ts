@@ -128,8 +128,10 @@ export async function runVisaRefresh(
   const idOf = new Map(stored.map((r) => [r.destinationCode, r.id]));
 
   for (const u of plan.updates) {
+    const id = idOf.get(u.destinationCode);
+    if (!id) continue;
     await db.visaRule.update({
-      where: { id: idOf.get(u.destinationCode)! },
+      where: { id },
       data: {
         type: u.after.type,
         maxStayDays: u.after.maxStayDays,

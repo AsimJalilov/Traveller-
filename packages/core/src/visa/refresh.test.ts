@@ -200,8 +200,9 @@ describe('alt entry', () => {
       conditions: { az: 'Şərt', en: 'Condition' },
     });
     expect(e?.visas).toEqual(['SCHENGEN', 'US']);
-    expect(altConditions(e!, 'ru')).toBe('Condition');
-    expect(altConditions(e!, 'az')).toBe('Şərt');
+    if (!e) throw new Error('expected an entry');
+    expect(altConditions(e, 'ru')).toBe('Condition');
+    expect(altConditions(e, 'az')).toBe('Şərt');
     expect(parseAltEntry({ visas: [], maxStayDays: 1, conditions: {} })).toBeNull();
     expect(parseAltEntry(null)).toBeNull();
   });

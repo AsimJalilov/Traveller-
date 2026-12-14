@@ -124,7 +124,7 @@ export function parseWikipediaVisaTable(wikitext: string): SourceRule[] {
     const flagCell = cells.findIndex((c) => /^\{\{flag\|/i.test(c));
     if (flagCell < 0) continue;
     const req = cells[flagCell + 1] ?? '';
-    const name = /\{\{flag\|([^}|]+)/i.exec(cells[flagCell]!)?.[1]?.trim() ?? '';
+    const name = /\{\{flag\|([^}|]+)/i.exec(cells[flagCell] ?? '')?.[1]?.trim() ?? '';
     const code = /destination=([A-Z]{2})/.exec(req)?.[1] ?? NAME_TO_CODE[name];
     const label = /^\{\{\s*[\w/-]+\s*\|\s*([^}|]+)/.exec(req)?.[1];
     if (!code || !label) continue;
