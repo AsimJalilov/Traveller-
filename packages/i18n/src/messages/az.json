@@ -425,7 +425,7 @@
     "visaReview": {
       "nav": "Viza yoxlaması",
       "title": "Viza məlumatının avtomatik yoxlanması",
-      "subtitle": "Sistem viza qaydalarını hər {days} gündən bir evisas.io məlumatı ilə (Partner API) avtomatik yoxlayır. Avtomatik idxal olunan qaydalar özü yenilənir. Sizin və ya adminin əl ilə daxil etdiyi qaydalar heç vaxt dəyişdirilmir — fərq olanda burada görünür.",
+      "subtitle": "Sistem viza qaydalarını hər {days} gündən bir sherpa° API ilə avtomatik yoxlayır. Avtomatik idxal olunan qaydalar özü yenilənir. Sizin və ya adminin əl ilə daxil etdiyi qaydalar heç vaxt dəyişdirilmir — fərq olanda burada görünür.",
       "lastRun": "Son yoxlama",
       "never": "Hələ işləməyib",
       "nextRun": "Növbəti: {date}",

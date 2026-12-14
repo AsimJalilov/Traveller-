@@ -113,6 +113,8 @@ describe('planVisaRefresh', () => {
   });
 });
 
+const C = (...codes: string[]) => codes.map((code) => ({ code, iso3: `${code}X` }));
+
 describe('sources', () => {
   it('mock source can fail', async () => {
     await expect(new MockVisaRuleSource([], true).fetchRules()).rejects.toBeInstanceOf(
@@ -120,7 +122,7 @@ describe('sources', () => {
     );
   });
   it('evisas source needs the partner API settings', async () => {
-    await expect(new EvisasVisaRuleSource().fetchRules('AZ', ['TR'])).rejects.toThrow(
+    await expect(new EvisasVisaRuleSource().fetchRules('AZ', C('TR'))).rejects.toThrow(
       /not configured/,
     );
   });
@@ -140,7 +142,7 @@ describe('sources', () => {
       fetchImpl,
       now: () => new Date('2026-12-14T00:00:00Z'),
     });
-    const rules = await source.fetchRules('AZ', ['AZ', 'TR', 'IN', 'ZZ']);
+    const rules = await source.fetchRules('AZ', C('AZ', 'TR', 'IN', 'ZZ'));
     expect(rules.map((r) => [r.destinationCode, r.type])).toEqual([
       ['TR', 'visa_free'],
       ['IN', 'evisa'],
@@ -159,13 +161,13 @@ describe('sources', () => {
       apiKey: 'bad',
       fetchImpl: (async () => new Response('', { status: 401 })) as unknown as typeof fetch,
     });
-    await expect(denied.fetchRules('AZ', ['TR'])).rejects.toThrow(/rejected the API key/);
+    await expect(denied.fetchRules('AZ', C('TR'))).rejects.toThrow(/rejected the API key/);
     const down = new EvisasVisaRuleSource({
       baseUrl: 'https://p.example',
       apiKey: 'k',
       fetchImpl: (async () => new Response('', { status: 503 })) as unknown as typeof fetch,
     });
-    await expect(down.fetchRules('AZ', ['TR', 'GE'])).rejects.toBeInstanceOf(
+    await expect(down.fetchRules('AZ', C('TR', 'GE'))).rejects.toBeInstanceOf(
       VisaSourceUnavailableError,
     );
   });

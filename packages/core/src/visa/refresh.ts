@@ -13,8 +13,13 @@ export interface VisaRuleSource {
   readonly name: string;
   /** Page people can open to check the data. */
   sourceUrl(passportCountryCode: string): string | null;
-  /** destinations: country codes to ask about (sources that list everything may ignore it). */
-  fetchRules(passportCountryCode: string, destinations: string[]): Promise<SourceRule[]>;
+  /** countries: every country we know (ISO alpha-2 + alpha-3), to ask about one by one. */
+  fetchRules(passportCountryCode: string, countries: SourceCountry[]): Promise<SourceRule[]>;
+}
+
+export interface SourceCountry {
+  code: string;
+  iso3: string;
 }
 
 export class VisaSourceUnavailableError extends Error {
@@ -128,7 +133,8 @@ export class EvisasVisaRuleSource implements VisaRuleSource {
     return `https://evisas.io/visa-requirements/${passportCountryCode}`;
   }
 
-  async fetchRules(passportCountryCode: string, destinations: string[]): Promise<SourceRule[]> {
+  async fetchRules(passportCountryCode: string, countries: SourceCountry[]): Promise<SourceRule[]> {
+    const destinations = countries.map((c) => c.code);
     const { apiKey, baseUrl } = this.config;
     if (!apiKey || !baseUrl)
       throw new VisaSourceUnavailableError(

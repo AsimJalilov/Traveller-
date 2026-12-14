@@ -2,7 +2,7 @@ import { Queue, Worker } from 'bullmq';
 import Redis from 'ioredis';
 import {
   RateLimiter,
-  EvisasVisaRuleSource,
+  createVisaRuleSource,
   parseAdminEmails,
   RedisCache,
   createAvailabilityProvider,
@@ -46,12 +46,9 @@ const availabilityEveryMs =
 let lastAvailabilityRun = 0;
 const claimMailer = createClaimMailer();
 const claimsReplyTo = process.env.CLAIMS_REPLY_TO || null;
-// evisas.io Partner API only (its website terms forbid crawling). Owner/admin-entered rules are never overwritten.
-const visaSource = new EvisasVisaRuleSource({
-  baseUrl: process.env.EVISAS_API_URL,
-  apiKey: process.env.EVISAS_API_KEY,
-  delayMs: 250,
-});
+// VISA_REFRESH_SOURCE: sherpa (default, SHERPA_API_KEY) | evisas (EVISAS_API_URL, EVISAS_API_KEY).
+// Only official partner APIs are used; owner/admin-entered rules are never overwritten.
+const visaSource = createVisaRuleSource(process.env);
 const visaRefreshDays = parseRefreshDays(process.env.VISA_REFRESH_DAYS);
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 

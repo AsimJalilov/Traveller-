@@ -425,7 +425,7 @@
     "visaReview": {
       "nav": "Visa review",
       "title": "Automatic visa data check",
-      "subtitle": "Every {days} days the system checks visa rules against evisas.io data (Partner API). Imported rules update themselves. Rules entered by hand are never changed — differences show up here.",
+      "subtitle": "Every {days} days the system checks visa rules against the sherpa° API. Imported rules update themselves. Rules entered by hand are never changed — differences show up here.",
       "lastRun": "Last check",
       "never": "Not run yet",
       "nextRun": "Next: {date}",

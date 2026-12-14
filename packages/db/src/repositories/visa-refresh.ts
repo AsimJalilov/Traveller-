@@ -112,13 +112,13 @@ export async function runVisaRefresh(
       verifiedBy: true,
     },
   });
-  const countries = await db.country.findMany({ select: { code: true }, orderBy: { code: 'asc' } });
+  const countries = await db.country.findMany({
+    select: { code: true, iso3: true },
+    orderBy: { code: 'asc' },
+  });
   let rules: SourceRule[];
   try {
-    rules = await source.fetchRules(
-      passportCountryCode,
-      countries.map((c) => c.code),
-    );
+    rules = await source.fetchRules(passportCountryCode, countries);
   } catch (error) {
     return fail(error instanceof Error ? error.message : String(error));
   }
