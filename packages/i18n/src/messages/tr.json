@@ -425,7 +425,7 @@
     "visaReview": {
       "nav": "Vize kontrolü",
       "title": "Vize verilerinin otomatik kontrolü",
-      "subtitle": "Sistem vize kurallarını her {days} günde bir açık kaynakla (Wikipedia/Timatic) karşılaştırır. İçe aktarılan kurallar kendiliğinden güncellenir. Elle girilen kurallar asla değiştirilmez — farklar burada görünür.",
+      "subtitle": "Sistem vize kurallarını her {days} günde bir evisas.io verileriyle (Partner API) karşılaştırır. İçe aktarılan kurallar kendiliğinden güncellenir. Elle girilen kurallar asla değiştirilmez — farklar burada görünür.",
       "lastRun": "Son kontrol",
       "never": "Henüz çalışmadı",
       "nextRun": "Sonraki: {date}",

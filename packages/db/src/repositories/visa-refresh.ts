@@ -20,7 +20,7 @@ export interface RefreshSummary {
   missing: number;
 }
 
-/** "Auto: wikipedia 2026-12-14" — rules with this prefix are maintained by the job. */
+/** "Auto: evisas 2026-12-14" — rules with this prefix are maintained by the job. */
 export function autoVerifier(sourceName: string, now: Date): string {
   return `Auto: ${sourceName} ${now.toISOString().slice(0, 10)}`;
 }
@@ -101,13 +101,6 @@ export async function runVisaRefresh(
     };
   };
 
-  let rules: SourceRule[];
-  try {
-    rules = await source.fetchRules(passportCountryCode);
-  } catch (error) {
-    return fail(error instanceof Error ? error.message : String(error));
-  }
-
   const stored = await db.visaRule.findMany({
     where: { passportCountryCode },
     select: {
@@ -119,12 +112,23 @@ export async function runVisaRefresh(
       verifiedBy: true,
     },
   });
+  const countries = await db.country.findMany({ select: { code: true }, orderBy: { code: 'asc' } });
+  let rules: SourceRule[];
+  try {
+    rules = await source.fetchRules(
+      passportCountryCode,
+      countries.map((c) => c.code),
+    );
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : String(error));
+  }
+
   if (sourceLooksBroken(stored.length, rules.length))
     return fail(`source listed only ${rules.length} of ${stored.length} destinations`);
 
   const plan = planVisaRefresh(stored, rules);
   const verifiedBy = autoVerifier(source.name, now);
-  const sourceUrl = source.sourceUrl(passportCountryCode) ?? 'https://en.wikipedia.org';
+  const sourceUrl = source.sourceUrl(passportCountryCode) ?? 'https://evisas.io/visa-requirements';
   const idOf = new Map(stored.map((r) => [r.destinationCode, r.id]));
 
   for (const u of plan.updates) {

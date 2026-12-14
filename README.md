@@ -118,8 +118,11 @@ Visa data implementations pass the same contract test (`@travelapp/core/testing`
 
 ### Automatic visa refresh
 
-The worker re-checks every passport's visa rules every `VISA_REFRESH_DAYS` days (default 15) against the
-Wikipedia visa-requirement tables (based on IATA Timatic). It never reads VFS, TLScontact, BLS or consulate sites.
+The worker re-checks every passport's visa rules every `VISA_REFRESH_DAYS` days (default 15) through the
+evisas.io Partner API (`POST /v1/visa-options`, one request per destination; `EVISAS_API_URL`, `EVISAS_API_KEY`).
+The evisas.io website terms forbid crawling, so its web pages are never read; nor are VFS, TLScontact, BLS or
+consulate sites. Without partner access each run fails with "source not configured", admins are told, and no
+rule changes.
 
 - Rules imported automatically (`verifiedBy` starts with `Import:` / `Auto:`) are updated or re-confirmed.
 - Rules an admin entered are never overwritten: a difference opens a **conflict** item instead.

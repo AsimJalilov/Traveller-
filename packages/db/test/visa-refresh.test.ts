@@ -43,7 +43,7 @@ describe.skipIf(!hasDb)('visa refresh (integration)', () => {
   beforeAll(async () => {
     await cleanup();
     await rule('GE', 'Import: Wikipedia test'); // unchanged at source
-    await rule('TR', 'Auto: wikipedia 2026-12-01', 'visa_free', 30); // source says 90 days
+    await rule('TR', 'Auto: evisas 2026-12-01', 'visa_free', 30); // source says 90 days
     await rule('AE', 'Owner list 2026-12-14', 'visa_free', 90); // person-entered, source disagrees
     await rule('CN', 'Import: Wikipedia test', 'visa_required', null); // source dropped it
     await rule('AL', 'Import: Wikipedia test');

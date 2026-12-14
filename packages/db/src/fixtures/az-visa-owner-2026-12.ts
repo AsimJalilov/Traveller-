@@ -57,6 +57,11 @@ const eta = (destination: string, maxStayDays?: number | null): OwnerRule => ({
   type: 'eta',
   maxStayDays,
 });
+const required = (destination: string): OwnerRule => ({
+  destination,
+  type: 'visa_required',
+  maxStayDays: null,
+});
 const evisa = (destination: string, maxStayDays?: number | null): OwnerRule => ({
   destination,
   type: 'evisa',
@@ -65,12 +70,14 @@ const evisa = (destination: string, maxStayDays?: number | null): OwnerRule => (
 
 // prettier-ignore
 export const ownerRules: OwnerRule[] = [
+  // Owner correction 2026-12-14: visa required
+  required('TN'), required('TM'),
   // 1. Visa-free
   free('TR', 90), free('GE', 90), free('RU', 90), free('BY', 90), free('UA', 90), free('MD', 90),
   free('RS', 90), free('AL', 90), free('BA', 90),
   free('KZ', 90), free('UZ', 90), free('KG', 90), free('TJ', 90),
   free('AE', 90), free('QA', 30), free('JO', 90), free('MV', 90), free('CN', 30), free('MY', 30), free('IR', 15),
-  free('MA', 90), free('TN', null),
+  free('MA', 90),
   free('CO', 90), free('AG', 180), free('BS', 90), free('BB', 28), free('DM', 21), free('VC', 90), free('SR', 90),
   free('VU', 120), free('FM', 30),
   // 2. Visa on arrival
@@ -83,7 +90,7 @@ export const ownerRules: OwnerRule[] = [
   eta('LK', 30), eta('KE', 90), eta('SC', 90), eta('CI', 90),
   evisa('IN'), evisa('VN'), evisa('BH', null), evisa('OM', null), evisa('SG', null), evisa('HK', null),
   evisa('CU'), evisa('ET'), evisa('GA'), evisa('GH'), evisa('NG'), evisa('NZ', null), evisa('PG'),
-  evisa('IQ'), evisa('MR'), evisa('TM', null),
+  evisa('IQ'), evisa('MR'),
   // 4. Visa required, but a valid visa of another country is accepted
   {
     destination: 'ME', type: 'visa_required', maxStayDays: null,

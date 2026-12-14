@@ -122,3 +122,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Entry-document checklists for visa-free Türkiye, Georgia, UAE, China and Ecuador (secondary sources, flagged for review); visa-free checklist pages hide appointment/slot sections
 - [x] Owner 2026 visa list applied (owner rules override the import, HK/MO added), third-country visa entry (MX, ME, DO, PA, CR, MK) on home list, country pages, admin form and mobile, document guide (visa-free / VoA / online)
 - [x] Automatic visa refresh every VISA_REFRESH_DAYS (15) from Wikipedia tables: auto rules updated, admin-entered rules never overwritten, conflicts/missing/source failures go to Admin → Visa review with admin notices
+- [x] Visa refresh source switched to the evisas.io Partner API (EvisasVisaRuleSource; Wikipedia source removed); Tunisia and Turkmenistan set to visa required (owner)

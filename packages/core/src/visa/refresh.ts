@@ -13,7 +13,8 @@ export interface VisaRuleSource {
   readonly name: string;
   /** Page people can open to check the data. */
   sourceUrl(passportCountryCode: string): string | null;
-  fetchRules(passportCountryCode: string): Promise<SourceRule[]>;
+  /** destinations: country codes to ask about (sources that list everything may ignore it). */
+  fetchRules(passportCountryCode: string, destinations: string[]): Promise<SourceRule[]>;
 }
 
 export class VisaSourceUnavailableError extends Error {
@@ -39,67 +40,149 @@ export class MockVisaRuleSource implements VisaRuleSource {
   }
 }
 
-const WIKIPEDIA_PAGES: Record<string, string> = {
-  AZ: 'Visa_requirements_for_Azerbaijani_citizens',
-  UZ: 'Visa_requirements_for_Uzbek_citizens',
-  KZ: 'Visa_requirements_for_Kazakhstani_citizens',
-  KG: 'Visa_requirements_for_Kyrgyzstani_citizens',
-  GE: 'Visa_requirements_for_Georgian_citizens',
-  TR: 'Visa_requirements_for_Turkish_citizens',
-};
-
-/**
- * Reads the "Visa requirements for … citizens" table from Wikipedia (Timatic-based),
- * through its plain wikitext endpoint. This is an encyclopedia page, not a consulate or
- * visa-centre website, and it is read at most a few times a month.
- */
-export class WikipediaVisaRuleSource implements VisaRuleSource {
-  readonly name = 'wikipedia';
-  constructor(
-    private readonly fetchImpl: typeof fetch = fetch,
-    private readonly base = 'https://en.wikipedia.org',
-  ) {}
-
-  sourceUrl(passportCountryCode: string): string | null {
-    const page = WIKIPEDIA_PAGES[passportCountryCode];
-    return page ? `${this.base}/wiki/${page}` : null;
-  }
-
-  async fetchRules(passportCountryCode: string): Promise<SourceRule[]> {
-    const page = WIKIPEDIA_PAGES[passportCountryCode];
-    if (!page) throw new VisaSourceUnavailableError(`no page for passport ${passportCountryCode}`);
-    let res: Response;
-    try {
-      res = await this.fetchImpl(`${this.base}/w/index.php?title=${page}&action=raw`, {
-        headers: { 'User-Agent': 'TravelApp-visa-refresh/1.0' },
-        signal: AbortSignal.timeout(20_000),
-      });
-    } catch (error) {
-      throw new VisaSourceUnavailableError(`request failed: ${(error as Error).message}`);
-    }
-    if (!res.ok) throw new VisaSourceUnavailableError(`HTTP ${res.status}`);
-    return parseWikipediaVisaTable(await res.text());
-  }
+/** Options the evisas.io Partner API returns for one destination. */
+interface EvisasOption {
+  type?: string;
+  name?: string;
+  max_stay?: number | string;
+  max_stay_days?: number | string;
+  stay?: number | string;
+  duration?: number | string;
+  apply_url?: string;
+  url?: string;
 }
 
-/** Countries whose row has no Timatic reference to read the code from. */
-const NAME_TO_CODE: Record<string, string> = { Montenegro: 'ME' };
-
-/** Maps a requirement label from the table to our visa type; null when unknown. */
-export function labelToVisaType(label: string): VisaType | null {
+/** Maps an evisas.io option label to our visa type; null when unknown. */
+export function evisasOptionType(label: string): VisaType | null {
   const l = label.trim().toLowerCase();
-  if (l === 'visa not required') return 'visa_free';
-  if (/conditional|special permit|^visa required|online visa required/.test(l))
-    return /online visa required/.test(l) ? 'evisa' : 'visa_required';
-  if (
-    /^(electronic travel authori[sz]ation|eta|electronic border system|eta \/ visa on arrival)$/.test(
-      l,
-    )
-  )
-    return 'eta';
-  if (/on arrival|e-voa/.test(l)) return 'visa_on_arrival';
-  if (/evisa|online visa|pre-registration/.test(l)) return 'evisa';
+  if (/visa[\s-]*free|not required|no visa/.test(l)) return 'visa_free';
+  if (/\beta\b|travel authori[sz]ation|e-?ta\b/.test(l)) return 'eta';
+  if (/on[\s-]*arrival|\bvoa\b/.test(l)) return 'visa_on_arrival';
+  if (/e-?visa|online|electronic visa/.test(l)) return 'evisa';
+  if (/embassy|consular|sticker|visa required|regular visa|paper visa/.test(l))
+    return 'visa_required';
   return null;
+}
+
+/** The easiest option wins: visa-free, then ETA, visa on arrival, eVisa, embassy visa. */
+const EASE: VisaType[] = ['visa_free', 'eta', 'visa_on_arrival', 'evisa', 'visa_required'];
+
+function stayOf(o: EvisasOption): number | null {
+  for (const v of [o.max_stay_days, o.max_stay, o.stay, o.duration]) {
+    if (typeof v === 'number' && Number.isInteger(v) && v > 0) return v;
+    if (typeof v === 'string') {
+      const n = parseStay(v) ?? (/^\d+$/.test(v.trim()) ? Number(v) : null);
+      if (n) return n;
+    }
+  }
+  return null;
+}
+
+/** Turns one /v1/visa-options response into a rule; null when nothing usable is listed. */
+export function evisasOptionsToRule(destinationCode: string, body: unknown): SourceRule | null {
+  const options = (body as { options?: unknown } | null)?.options;
+  if (!Array.isArray(options)) return null;
+  let best: { type: VisaType; option: EvisasOption } | null = null;
+  for (const raw of options) {
+    if (!raw || typeof raw !== 'object') continue;
+    const option = raw as EvisasOption;
+    const type = evisasOptionType(String(option.type ?? option.name ?? ''));
+    if (type && (!best || EASE.indexOf(type) < EASE.indexOf(best.type))) best = { type, option };
+  }
+  if (!best) return null;
+  const url = best.option.apply_url ?? best.option.url ?? null;
+  return {
+    destinationCode,
+    type: best.type,
+    maxStayDays: best.type === 'visa_required' ? null : stayOf(best.option),
+    evisaUrl:
+      url && /^https:\/\//.test(url) && best.type !== 'visa_free' && best.type !== 'visa_required'
+        ? url
+        : null,
+  };
+}
+
+export interface EvisasConfig {
+  /** Partner API base URL from the evisas.io partner documentation (EVISAS_API_URL). */
+  baseUrl?: string;
+  /** Partner API key (EVISAS_API_KEY). Never logged. */
+  apiKey?: string;
+  fetchImpl?: typeof fetch;
+  /** Pause between requests, to stay well inside the partner rate limit. */
+  delayMs?: number;
+  now?: () => Date;
+}
+
+/**
+ * evisas.io Partner API (POST /v1/visa-options), one request per destination.
+ * Its website terms forbid crawling, so only the partner API is used, never the web pages.
+ */
+export class EvisasVisaRuleSource implements VisaRuleSource {
+  readonly name = 'evisas';
+  private readonly fetchImpl: typeof fetch;
+  constructor(private readonly config: EvisasConfig = {}) {
+    this.fetchImpl = config.fetchImpl ?? fetch;
+  }
+
+  sourceUrl(passportCountryCode: string): string {
+    return `https://evisas.io/visa-requirements/${passportCountryCode}`;
+  }
+
+  async fetchRules(passportCountryCode: string, destinations: string[]): Promise<SourceRule[]> {
+    const { apiKey, baseUrl } = this.config;
+    if (!apiKey || !baseUrl)
+      throw new VisaSourceUnavailableError(
+        'evisas.io Partner API is not configured (EVISAS_API_URL, EVISAS_API_KEY)',
+      );
+    const endpoint = `${baseUrl.replace(/\/$/, '')}/v1/visa-options`;
+    const travelDate = new Date((this.config.now?.() ?? new Date()).getTime() + 30 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const rules: SourceRule[] = [];
+    let failures = 0;
+    let lastError = '';
+    for (const destination of destinations) {
+      if (destination === passportCountryCode) continue;
+      try {
+        const res = await this.fetchImpl(endpoint, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'User-Agent': 'TravelApp-visa-refresh/1.0',
+          },
+          body: JSON.stringify({
+            destination,
+            nationality: passportCountryCode,
+            travel_date: travelDate,
+            purpose: 'tourism',
+            passengers: 1,
+          }),
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (res.status === 401 || res.status === 403)
+          throw new VisaSourceUnavailableError(
+            `evisas.io rejected the API key (HTTP ${res.status})`,
+          );
+        if (res.status === 404) continue; // destination not covered
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rule = evisasOptionsToRule(destination, await res.json());
+        if (rule) rules.push(rule);
+      } catch (error) {
+        if (error instanceof VisaSourceUnavailableError) throw error;
+        failures++;
+        lastError = (error as Error).message;
+      }
+      if (this.config.delayMs) await new Promise((r) => setTimeout(r, this.config.delayMs));
+    }
+    const asked = destinations.filter((d) => d !== passportCountryCode).length;
+    if (asked > 0 && failures / asked > 0.4)
+      throw new VisaSourceUnavailableError(
+        `evisas.io failed for ${failures} of ${asked} destinations (last: ${lastError})`,
+      );
+    return rules;
+  }
 }
 
 /** "90 days" → 90, "3 months" → 90, "1 year" → 365; anything else → null. */
@@ -111,37 +194,6 @@ export function parseStay(text: string): number | null {
   m = text.match(/(\d+)\s*years?/i);
   if (m) return Number(m[1]) * 365;
   return null;
-}
-
-/** Parses the wikitext table rows ({{flag|X}} | {{yes|label}} | stay | notes). */
-export function parseWikipediaVisaTable(wikitext: string): SourceRule[] {
-  const rules = new Map<string, SourceRule>();
-  for (const block of wikitext.split(/\n\|-/)) {
-    const cells = block
-      .split('\n')
-      .filter((l) => l.startsWith('|') && !l.startsWith('|-') && !l.startsWith('|}'))
-      .map((l) => l.slice(1).trim());
-    const flagCell = cells.findIndex((c) => /^\{\{flag\|/i.test(c));
-    if (flagCell < 0) continue;
-    const req = cells[flagCell + 1] ?? '';
-    const name = /\{\{flag\|([^}|]+)/i.exec(cells[flagCell] ?? '')?.[1]?.trim() ?? '';
-    const code = /destination=([A-Z]{2})/.exec(req)?.[1] ?? NAME_TO_CODE[name];
-    const label = /^\{\{\s*[\w/-]+\s*\|\s*([^}|]+)/.exec(req)?.[1];
-    if (!code || !label) continue;
-    const type = labelToVisaType(label);
-    if (!type) continue;
-    const url = /url=\s*(https?:\/\/[^\s|}]+)/.exec(req)?.[1] ?? null;
-    rules.set(code, {
-      destinationCode: code,
-      type,
-      maxStayDays: type === 'visa_required' ? null : parseStay(cells[flagCell + 2] ?? ''),
-      evisaUrl:
-        url && type !== 'visa_free' && type !== 'visa_required'
-          ? url.replace(/^http:/, 'https:')
-          : null,
-    });
-  }
-  return [...rules.values()];
 }
 
 /** Rules written by an import or this job; anything else was entered by a person. */

@@ -58,7 +58,8 @@ describe('seed data integrity', () => {
     }
     expect(rule('TH')).toMatchObject({ type: 'visa_on_arrival', maxStayDays: 15 });
     expect(rule('GE')).toMatchObject({ maxStayDays: 90, verifiedBy: 'Owner list 2026-12-14' });
-    expect(rule('TN')).toMatchObject({ type: 'visa_free', maxStayDays: null });
+    expect(rule('TN')).toMatchObject({ type: 'visa_required', maxStayDays: null });
+    expect(rule('TM')).toMatchObject({ type: 'visa_required', maxStayDays: null });
     expect(rule('HK')?.type).toBe('evisa');
     expect(countries.some((c) => c.code === 'HK')).toBe(true);
     expect(rule('ME')).toMatchObject({ type: 'visa_required', maxStayDays: null });
