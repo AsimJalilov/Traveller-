@@ -415,6 +415,10 @@ The client IP is the first `X-Forwarded-For` address, so run behind a proxy that
 - **Data export:** signed-in users can download everything stored about them as JSON from _Profile → Your data_ (`GET /api/me/export`, 401 for guests). Hashes and push endpoints are left out; the Telegram chat id is decrypted for the user.
 - **Offline page:** in production a service worker (`apps/web/public/sw.js`) precaches `/{az,en,ru,tr}/offline` and shows it when a page navigation fails without network. API calls and other requests are never cached.
 
+## Privacy policy
+
+`/[locale]/privacy` (4 languages, linked in the footer, the sitemap and the mobile Profile menu). The text lives in `packages/i18n` (`privacy.*`) and describes what the code actually collects. Company details come from env: `LEGAL_NAME`, `LEGAL_ADDRESS`, `SUPPORT_EMAIL` (shown as `[placeholders]` until set; `SUPPORT_EMAIL` also adds a contact link to the footer). Update `PRIVACY_UPDATED` in `apps/web/src/lib/legal.ts` when the text changes. **Draft — have a lawyer review it before launch.**
+
 ## Personal data & encryption
 
 - **Collected:** e-mail (sign-in), passport country (code only — no passport number), home airport, language, and what the user creates (alerts, reminders, slot watches/reports, checklist ticks). No documents, no ticket data, no AI question text.

@@ -1,6 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert as NativeAlert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import {
+  Alert as NativeAlert,
+  Linking,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { ApiError, errorMessageKey } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { LOCALES, countryName, format, isLocale } from '@/i18n-core';
@@ -201,13 +209,15 @@ function DeleteAccount() {
 }
 
 function MoreMenu() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
+  const session = useSession();
   const m = t.mobile.menu;
   const items = [
     { label: m.buddy, go: () => router.push('/buddy') },
     { label: m.claims, go: () => router.push('/claims') },
     { label: m.reminders, go: () => router.push('/reminders') },
+    { label: m.privacy, go: () => void Linking.openURL(session.webUrl('/privacy', locale)) },
   ];
   return (
     <Card style={{ gap: 4 }}>

@@ -536,7 +536,7 @@ export default async function PlanPage({
           )
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

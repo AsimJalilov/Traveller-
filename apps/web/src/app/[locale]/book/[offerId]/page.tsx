@@ -84,7 +84,7 @@ export default async function OfferPage({ params }: PageProps<'/[locale]/book/[o
           </div>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

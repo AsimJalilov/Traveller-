@@ -317,7 +317,7 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
           />
         </div>
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

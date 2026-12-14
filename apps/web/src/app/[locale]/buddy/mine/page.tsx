@@ -232,7 +232,7 @@ export default async function MinePage({
           )}
         </section>
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

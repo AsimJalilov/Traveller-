@@ -127,7 +127,7 @@ export default async function MemberPage({ params }: PageProps<'/[locale]/buddy/
           </ul>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

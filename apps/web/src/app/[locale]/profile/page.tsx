@@ -115,7 +115,7 @@ export default async function ProfilePage({
           <DeleteAccountForm t={t.profile} locale={locale} />
         </section>
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

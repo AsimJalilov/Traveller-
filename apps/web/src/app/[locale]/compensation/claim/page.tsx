@@ -89,7 +89,7 @@ export default async function StartClaimPage({
           </section>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

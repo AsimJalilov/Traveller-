@@ -123,7 +123,7 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
           />
         </section>
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

@@ -219,7 +219,7 @@ export default async function ClaimPage({
           </form>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

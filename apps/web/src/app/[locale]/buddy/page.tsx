@@ -201,7 +201,7 @@ export default async function BuddyBrowsePage({
           </nav>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

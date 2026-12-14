@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/search',
     '/compensation',
     '/visa',
+    '/privacy',
     ...(await listIndexableCountrySlugs()).map((slug) => `/country/${slug}`),
     ...(await listChecklistSlugs()).map((slug) => `/visa/${slug}`),
   ];

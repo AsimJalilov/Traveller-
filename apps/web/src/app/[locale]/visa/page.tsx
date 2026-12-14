@@ -138,7 +138,7 @@ export default async function VisaIndexPage({ params }: PageProps<'/[locale]/vis
           </ul>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

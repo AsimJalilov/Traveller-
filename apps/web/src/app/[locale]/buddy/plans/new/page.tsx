@@ -66,7 +66,7 @@ export default async function NewPlanPage({ params }: PageProps<'/[locale]/buddy
           />
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

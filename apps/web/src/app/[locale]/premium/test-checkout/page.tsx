@@ -87,7 +87,7 @@ export default async function TestCheckoutPage({
           )}
         </div>
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

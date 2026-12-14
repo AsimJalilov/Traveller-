@@ -80,7 +80,7 @@ export default async function BookingsPage({ params }: PageProps<'/[locale]/book
           </ul>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

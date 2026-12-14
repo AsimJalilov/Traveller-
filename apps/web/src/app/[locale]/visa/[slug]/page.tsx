@@ -265,7 +265,7 @@ export default async function VisaChecklistPage({
           </>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

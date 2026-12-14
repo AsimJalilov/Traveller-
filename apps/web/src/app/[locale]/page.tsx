@@ -70,7 +70,7 @@ export default async function HomePage({ params, searchParams }: PageProps<'/[lo
         />
         <Features t={t} />
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

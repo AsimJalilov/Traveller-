@@ -68,6 +68,8 @@ can delete the account in the app and export their data on the website.
 | Push token                                                                        | notifications                                                     | yes            |
 | Crash/diagnostic data (only if Sentry is configured; PII scrubbed)                | app stability                                                     | no             |
 
-**Still needed from you before submitting:** a privacy policy URL and support URL/email (both
-are mandatory in both stores), store screenshots, and a lawyer's review of the privacy policy and
+**Privacy policy URL** for both stores: `https://<your-domain>/az/privacy` (also in en/ru/tr).
+Set `LEGAL_NAME`, `LEGAL_ADDRESS` and `SUPPORT_EMAIL` on the server first, so no placeholders show.
+
+**Still needed from you before submitting:** a support URL/email (mandatory in both stores), store screenshots, and a lawyer's review of the privacy policy and
 the compensation documents.

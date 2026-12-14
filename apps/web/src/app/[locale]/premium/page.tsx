@@ -277,7 +277,7 @@ export default async function PremiumPage({
           </section>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

@@ -81,7 +81,7 @@ export default async function ClaimsPage({ params }: PageProps<'/[locale]/compen
           </ul>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

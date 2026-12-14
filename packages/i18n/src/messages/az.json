@@ -71,7 +71,9 @@
   },
   "footer": {
     "disclaimer": "Məlumat yalnız istiqamət üçündür. Səyahətdən əvvəl rəsmi mənbəni yoxlayın.",
-    "rights": "© {year} TravelApp"
+    "rights": "© {year} TravelApp",
+    "privacy": "Məxfilik siyasəti",
+    "contact": "Əlaqə"
   },
   "destinations": {
     "title": "Pasportunla gedə biləcəyin yerlər",
@@ -1620,7 +1622,8 @@
       "title": "Daha çox",
       "buddy": "Səyahət yoldaşı",
       "claims": "Kompensasiya iddialarım",
-      "reminders": "Xatırlatmalarım"
+      "reminders": "Xatırlatmalarım",
+      "privacy": "Məxfilik siyasəti"
     },
     "buddy": {
       "verifyText": "Planları görmək və qoşulmaq üçün e-poçt, telefon və şəxsiyyət təsdiqi lazımdır. Təsdiqləmə saytda edilir.",
@@ -1644,6 +1647,125 @@
     "search": {
       "newSearch": "Yeni axtarış",
       "openPartner": "Partnyor saytında açılır"
+    }
+  },
+  "privacy": {
+    "metaTitle": "Məxfilik siyasəti",
+    "title": "Məxfilik siyasəti",
+    "updated": "Son yenilənmə: {date}",
+    "intro": "Bu siyasət TravelApp saytı və mobil tətbiqi istifadə edərkən hansı şəxsi məlumatları topladığımızı, nə üçün istifadə etdiyimizi, kimlərlə paylaşdığımızı və hansı hüquqlarınız olduğunu izah edir. Prinsipimiz sadədir: yalnız xidmət üçün lazım olanı toplayırıq, həssas məlumatı şifrələyirik və məlumatlarınızı satmırıq.",
+    "contents": "Mündəricat",
+    "missing": {
+      "company": "[şirkətin hüquqi adı]",
+      "address": "[ünvan]",
+      "email": "[əlaqə e-poçtu]"
+    },
+    "sections": {
+      "s1": {
+        "h": "1. Kim cavabdehdir",
+        "p": {
+          "1": "Məlumatlarınızın emalına {company} ({address}) cavabdehdir. Məxfiliklə bağlı istənilən sual üçün bizə {email} ünvanına yazın."
+        }
+      },
+      "s2": {
+        "h": "2. Hansı məlumatları toplayırıq",
+        "p": {
+          "1": "Yalnız istifadə etdiyiniz funksiyalar üçün lazım olan məlumatları toplayırıq:"
+        },
+        "l": {
+          "1": "Hesab: e-poçt ünvanı, istəyə görə ad, pasportun ölkəsi (pasport nömrəsi yox), ev aeroportu və dil seçimi.",
+          "2": "İstifadə: saxlanmış axtarışlar, qiymət xəbərdarlıqları və qiymət tarixçəsi, xatırlatmalar, viza sənəd siyahısındakı işarələr.",
+          "3": "Bildirişlər: Telegram çat ID-si və telefon/brauzer bildiriş açarları (şifrələnmiş).",
+          "4": "AI köməkçi: sualınız cavab hazırlamaq üçün AI provayderinə göndərilir, lakin bizdə saxlanmır; yalnız gündəlik limit üçün sayğac qalır.",
+          "5": "Kompensasiya iddiaları: ad, bron kodu, IBAN, uçuş məlumatları, elektron imza və onun SHA-256 izi (şəxsi sahələr şifrələnmiş).",
+          "6": "Səyahət yoldaşı: təsdiqlənmiş telefon nömrəsi, şəxsiyyət yoxlamasının yalnız nəticəsi (təsdiq və 18+; sənəd və selfi yoxlama provayderində qalır), planlar, qoşulma sorğuları, çat mesajları (şifrələnmiş), reytinqlər, şikayətlər və bloklar.",
+          "7": "Premium: abunəliyin vəziyyəti. Kart məlumatları yalnız ödəniş provayderində saxlanır, bizə gəlmir.",
+          "8": "Bilet bronu: sərnişinlərin adı, doğum tarixi, əlaqə məlumatları və bron kodu (şifrələnmiş).",
+          "9": "Texniki: sui-istifadəyə qarşı sorğu limitləri üçün IP ünvanına bağlı qısamüddətli sayğaclar, partnyor keçidlərinin qeydi (IP-siz), şəxsi məlumatı təmizlənmiş xəta hesabatları və kukisiz anonim statistika (bunlar yalnız aktiv olduqda)."
+        }
+      },
+      "s3": {
+        "h": "3. Nə üçün istifadə edirik",
+        "l": {
+          "1": "Xidməti göstərmək (müqavilə): hesab, axtarış, xəbərdarlıqlar, iddialar, bronlar, səyahət yoldaşı funksiyaları.",
+          "2": "Razılığınız əsasında: bildirişlər, isteğe bağlı xidmətlər. Razılığı istənilən vaxt geri götürə bilərsiniz.",
+          "3": "Qanuni maraq: təhlükəsizlik, saxtakarlığın və sui-istifadənin qarşısının alınması, üzvlər arasında moderasiya.",
+          "4": "Qanuni öhdəlik: ödəniş və iddialarla bağlı qanunun tələb etdiyi qeydlər."
+        }
+      },
+      "s4": {
+        "h": "4. Kimlərlə paylaşırıq",
+        "p": {
+          "1": "Məlumatlarınızı satmırıq və reklam üçün istifadə etmirik. Yalnız xidməti göstərmək üçün lazım olan qədərini aşağıdakı tərəflərlə paylaşırıq:"
+        },
+        "l": {
+          "1": "Texniki xidmət göstərənlər: giriş (Supabase), hostinq və verilənlər bazası, e-poçt (Resend), Telegram, telefon və brauzer bildiriş xidmətləri (Expo, Apple, Google və s.), xəta izləmə (Sentry) və statistika (PostHog) — sonuncu ikisi yalnız aktiv olduqda.",
+          "2": "AI köməkçi və iddia məktubu üçün AI provayderi (Anthropic).",
+          "3": "Şəxsiyyət yoxlaması (Veriff) və SMS təsdiqi (Twilio).",
+          "4": "Ödənişlər (Stripe və yerli ödəniş provayderi) və bilet bronu (Duffel və aviaşirkətlər).",
+          "5": "Kompensasiya iddiaları: iddianın aid olduğu aviaşirkət, lazım gələrsə rəsmi qurumlar və tərəfdaş hüquq firması.",
+          "6": "Partnyor saytlar: bilet, otel və ya eSIM linkinə kliklədikdə partnyorun saytına keçirsiniz və orada onların siyasəti tətbiq olunur.",
+          "7": "Digər üzvlər: səyahət yoldaşı funksiyasında adınız, reytinqiniz və planlarınız görünür; telefon və e-poçt yalnız sorğu qəbul olunduqdan sonra açılır.",
+          "8": "Qanunun tələb etdiyi hallarda səlahiyyətli dövlət orqanları."
+        }
+      },
+      "s5": {
+        "h": "5. Məlumatın başqa ölkələrə ötürülməsi",
+        "p": {
+          "1": "Bəzi xidmət göstərənlər Azərbaycandan və Avropa İttifaqından kənarda yerləşir. Belə hallarda məlumatın qorunması üçün müqavilə təminatlarından (məsələn, standart müqavilə şərtlərindən) istifadə edirik."
+        }
+      },
+      "s6": {
+        "h": "6. Nə qədər saxlayırıq",
+        "l": {
+          "1": "Hesab məlumatları hesabınızı silənə qədər saxlanılır. Hesabı sildikdə məlumatlarınız dərhal bizim bazadan silinir; ehtiyat nüsxələr varsa, onlar adi dövrlə yenilənəndə silinir.",
+          "2": "Qanun tələb edən qeydlər (məsələn, ödənişlər və iddialar üzrə) qanunla müəyyən edilmiş müddət ərzində saxlanılır.",
+          "3": "Sorğu limitləri üçün sayğaclar bir neçə dəqiqədən bir neçə saata qədər saxlanılır."
+        }
+      },
+      "s7": {
+        "h": "7. Necə qoruyuruq",
+        "p": {
+          "1": "Bütün əlaqə HTTPS ilə şifrələnir. Telefon, IBAN, bron kodu, çat mesajları və bildiriş açarları kimi həssas sahələr bazada ayrıca şifrələnir. Məlumatlara giriş yalnız işi bunu tələb edən şəxslərlə məhdudlaşır."
+        }
+      },
+      "s8": {
+        "h": "8. Hüquqlarınız",
+        "p": {
+          "1": "Qanunvericiliyə uyğun olaraq aşağıdakı hüquqlarınız var:"
+        },
+        "l": {
+          "1": "Məlumatlarınıza giriş və surət almaq: profildə \"Məlumatlarınız\" bölməsindən hamısını bir faylla yükləyə bilərsiniz.",
+          "2": "Düzəliş etmək: profil səhifəsində.",
+          "3": "Silmək: saytda və ya tətbiqdə profil → \"Hesabı sil\".",
+          "4": "Razılığı geri götürmək və etiraz etmək: bildiriş parametrlərində və ya bizə yazmaqla.",
+          "5": "Şikayət etmək: ölkənizdəki fərdi məlumatların qorunması üzrə səlahiyyətli orqana."
+        }
+      },
+      "s9": {
+        "h": "9. Yaş həddi",
+        "p": {
+          "1": "Xidmət 16 yaşdan kiçiklər üçün nəzərdə tutulmayıb. Səyahət yoldaşı funksiyası yalnız 18 yaşdan yuxarı, şəxsiyyəti təsdiqlənmiş üzvlər üçündür."
+        }
+      },
+      "s10": {
+        "h": "10. Kukilər",
+        "p": {
+          "1": "Yalnız işləmək üçün zəruri kukilərdən istifadə edirik: giriş sessiyası və dil seçimi. Reklam kukiləri yoxdur; statistika aktiv olduqda belə kuki yazmır."
+        }
+      },
+      "s11": {
+        "h": "11. Dəyişikliklər",
+        "p": {
+          "1": "Bu siyasəti yeniləyə bilərik. Yuxarıdakı tarix son dəyişikliyi göstərir; əhəmiyyətli dəyişikliklər barədə əvvəlcədən xəbər verəcəyik."
+        }
+      },
+      "s12": {
+        "h": "12. Əlaqə",
+        "p": {
+          "1": "Suallarınız və müraciətləriniz üçün: {email}. Müraciətlərə qanunla müəyyən edilmiş müddətdə cavab veririk."
+        }
+      }
     }
   }
 }

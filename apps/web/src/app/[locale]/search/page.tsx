@@ -94,7 +94,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<'/[
           !submitted && <EmptyState t={t} />
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

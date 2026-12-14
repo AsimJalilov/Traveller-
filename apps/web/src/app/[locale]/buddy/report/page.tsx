@@ -99,7 +99,7 @@ export default async function ReportPage({
           </ConfirmButton>
         </form>
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

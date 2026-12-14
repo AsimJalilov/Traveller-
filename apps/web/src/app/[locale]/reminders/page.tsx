@@ -251,7 +251,7 @@ export default async function RemindersPage({
           </section>
         </div>
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

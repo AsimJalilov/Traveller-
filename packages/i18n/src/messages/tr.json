@@ -71,7 +71,9 @@
   },
   "footer": {
     "disclaimer": "Bilgiler yalnızca yol göstermek içindir. Seyahatten önce resmi kaynağı kontrol edin.",
-    "rights": "© {year} TravelApp"
+    "rights": "© {year} TravelApp",
+    "privacy": "Gizlilik politikası",
+    "contact": "İletişim"
   },
   "destinations": {
     "title": "Pasaportunla gidebileceğin yerler",
@@ -1620,7 +1622,8 @@
       "title": "Daha fazla",
       "buddy": "Seyahat arkadaşı",
       "claims": "Tazminat taleplerim",
-      "reminders": "Hatırlatıcılarım"
+      "reminders": "Hatırlatıcılarım",
+      "privacy": "Gizlilik politikası"
     },
     "buddy": {
       "verifyText": "Planları görmek ve katılmak için e-posta, telefon ve kimliğinizi doğrulayın. Doğrulama web sitesinde yapılır.",
@@ -1644,6 +1647,125 @@
     "search": {
       "newSearch": "Yeni arama",
       "openPartner": "Partner sitesinde açılır"
+    }
+  },
+  "privacy": {
+    "metaTitle": "Gizlilik politikası",
+    "title": "Gizlilik politikası",
+    "updated": "Son güncelleme: {date}",
+    "intro": "Bu politika, TravelApp web sitesini ve mobil uygulamasını kullandığınızda hangi kişisel verileri topladığımızı, bunları neden kullandığımızı, kimlerle paylaştığımızı ve hangi haklara sahip olduğunuzu açıklar. İlkemiz basittir: yalnızca hizmet için gerekeni toplarız, hassas verileri şifreleriz ve verilerinizi asla satmayız.",
+    "contents": "İçindekiler",
+    "missing": {
+      "company": "[şirketin yasal unvanı]",
+      "address": "[adres]",
+      "email": "[iletişim e-postası]"
+    },
+    "sections": {
+      "s1": {
+        "h": "1. Sorumlu kim",
+        "p": {
+          "1": "Verilerinizin işlenmesinden {company} ({address}) sorumludur. Gizlilikle ilgili her soru için bize {email} adresinden yazın."
+        }
+      },
+      "s2": {
+        "h": "2. Hangi verileri topluyoruz",
+        "p": {
+          "1": "Yalnızca kullandığınız özellikler için gereken verileri topluyoruz:"
+        },
+        "l": {
+          "1": "Hesap: e-posta adresi, isteğe bağlı ad, pasaport ülkesi (pasaport numarası asla), ana havalimanı ve dil.",
+          "2": "Kullanım: kayıtlı aramalar, fiyat alarmları ve fiyat geçmişi, hatırlatıcılar, vize belge listelerindeki işaretler.",
+          "3": "Bildirimler: Telegram sohbet kimliği ve telefon/tarayıcı bildirim anahtarları (şifreli).",
+          "4": "Yapay zekâ yardımcısı: sorunuz yanıt hazırlamak için bir yapay zekâ sağlayıcısına gönderilir ancak bizde saklanmaz; yalnızca günlük sınır için bir sayaç tutulur.",
+          "5": "Tazminat talepleri: ad, rezervasyon kodu, IBAN, uçuş bilgileri, elektronik imza ve SHA-256 izi (kişisel alanlar şifreli).",
+          "6": "Seyahat arkadaşı: doğrulanmış telefon numarası, kimlik kontrolünün yalnızca sonucu (onaylandı ve 18+; belge ve özçekim doğrulama sağlayıcısında kalır), planlar, katılma istekleri, sohbet mesajları (şifreli), puanlar, şikâyetler ve engellemeler.",
+          "7": "Premium: abonelik durumu. Kart bilgileri yalnızca ödeme sağlayıcısında kalır, bize ulaşmaz.",
+          "8": "Bilet rezervasyonu: yolcu adları, doğum tarihleri, iletişim bilgileri ve rezervasyon kodu (şifreli).",
+          "9": "Teknik: kötüye kullanıma karşı istek sınırları için IP adresine bağlı kısa ömürlü sayaçlar, iş ortağı bağlantı tıklamalarının kaydı (IP olmadan), kişisel verileri temizlenmiş hata raporları ve çerezsiz anonim istatistikler (son ikisi yalnızca etkinse)."
+        }
+      },
+      "s3": {
+        "h": "3. Neden kullanıyoruz",
+        "l": {
+          "1": "Hizmeti sunmak (sözleşme): hesap, arama, alarmlar, talepler, rezervasyonlar, seyahat arkadaşı özellikleri.",
+          "2": "Rızanıza dayanarak: bildirimler ve isteğe bağlı hizmetler. Rızanızı istediğiniz zaman geri alabilirsiniz.",
+          "3": "Meşru menfaat: güvenlik, dolandırıcılık ve kötüye kullanımın önlenmesi, üyeler arası moderasyon.",
+          "4": "Yasal yükümlülük: ödemeler ve talepler için kanunun gerektirdiği kayıtlar."
+        }
+      },
+      "s4": {
+        "h": "4. Kimlerle paylaşıyoruz",
+        "p": {
+          "1": "Verilerinizi satmıyor ve reklam için kullanmıyoruz. Hizmeti sunmak için yalnızca gerekenleri şu taraflarla paylaşıyoruz:"
+        },
+        "l": {
+          "1": "Teknik hizmet sağlayıcılar: giriş (Supabase), barındırma ve veritabanı, e-posta (Resend), Telegram, telefon ve tarayıcı bildirim hizmetleri (Expo, Apple, Google vb.), hata izleme (Sentry) ve istatistik (PostHog) — son ikisi yalnızca etkinse.",
+          "2": "Yapay zekâ yardımcısı ve talep mektupları için yapay zekâ sağlayıcısı (Anthropic).",
+          "3": "Kimlik doğrulama (Veriff) ve SMS doğrulama (Twilio).",
+          "4": "Ödemeler (Stripe ve yerel ödeme sağlayıcısı) ve bilet rezervasyonu (Duffel ve havayolları).",
+          "5": "Tazminat talepleri: ilgili havayolu ve gerekirse resmî kurumlar ile iş ortağı hukuk bürosu.",
+          "6": "İş ortağı siteler: bilet, otel veya eSIM bağlantısına tıkladığınızda iş ortağının sitesine geçersiniz ve orada onların politikası geçerlidir.",
+          "7": "Diğer üyeler: seyahat arkadaşında adınız, puanınız ve planlarınız görünür; telefon ve e-posta yalnızca istek kabul edildikten sonra açılır.",
+          "8": "Kanunun gerektirdiği hâllerde yetkili makamlar."
+        }
+      },
+      "s5": {
+        "h": "5. Yurt dışına aktarım",
+        "p": {
+          "1": "Bazı hizmet sağlayıcılar Azerbaycan ve Avrupa Birliği dışında bulunur. Bu durumlarda verilerinizi korumak için sözleşmesel güvencelere (ör. standart sözleşme maddeleri) dayanırız."
+        }
+      },
+      "s6": {
+        "h": "6. Ne kadar saklıyoruz",
+        "l": {
+          "1": "Hesap verileri hesabınızı silene kadar saklanır. Hesabı sildiğinizde verileriniz veritabanımızdan hemen silinir; varsa yedekler olağan döngüleriyle silinir.",
+          "2": "Kanunun gerektirdiği kayıtlar (ör. ödemeler ve talepler) kanunda belirtilen süre boyunca saklanır.",
+          "3": "İstek sınırı sayaçları birkaç dakikadan birkaç saate kadar tutulur."
+        }
+      },
+      "s7": {
+        "h": "7. Nasıl koruyoruz",
+        "p": {
+          "1": "Tüm bağlantılar HTTPS ile şifrelenir. Telefon numaraları, IBAN'lar, rezervasyon kodları, sohbet mesajları ve bildirim anahtarları gibi hassas alanlar veritabanında ayrıca şifrelenir. Erişim yalnızca işi gerektiren kişilerle sınırlıdır."
+        }
+      },
+      "s8": {
+        "h": "8. Haklarınız",
+        "p": {
+          "1": "Yürürlükteki mevzuata göre şu haklara sahipsiniz:"
+        },
+        "l": {
+          "1": "Verilerinize erişmek ve kopyasını almak: profildeki \"Verileriniz\" bölümünden hepsini tek dosya olarak indirin.",
+          "2": "Düzeltmek: profil sayfasında.",
+          "3": "Silmek: web sitesinde veya uygulamada profil → \"Hesabı sil\".",
+          "4": "Rızayı geri almak ve itiraz etmek: bildirim ayarlarından veya bize yazarak.",
+          "5": "Şikâyet etmek: ülkenizdeki kişisel verilerin korunması otoritesine."
+        }
+      },
+      "s9": {
+        "h": "9. Yaş sınırı",
+        "p": {
+          "1": "Hizmet 16 yaşından küçükler için tasarlanmamıştır. Seyahat arkadaşı yalnızca kimliği doğrulanmış 18 yaş üstü üyeler içindir."
+        }
+      },
+      "s10": {
+        "h": "10. Çerezler",
+        "p": {
+          "1": "Yalnızca sitenin çalışması için gerekli çerezleri kullanırız: oturum ve dil seçimi. Reklam çerezi yoktur; istatistik etkin olduğunda bile çerez yazmaz."
+        }
+      },
+      "s11": {
+        "h": "11. Değişiklikler",
+        "p": {
+          "1": "Bu politikayı güncelleyebiliriz. Yukarıdaki tarih son değişikliği gösterir; önemli değişiklikleri önceden bildiririz."
+        }
+      },
+      "s12": {
+        "h": "12. İletişim",
+        "p": {
+          "1": "Sorular ve talepler için: {email}. Taleplere kanunda belirtilen süre içinde yanıt veririz."
+        }
+      }
     }
   }
 }

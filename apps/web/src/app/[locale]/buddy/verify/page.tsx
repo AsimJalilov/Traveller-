@@ -209,7 +209,7 @@ export default async function BuddyPage({
           </Link>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

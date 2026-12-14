@@ -112,7 +112,7 @@ export default async function BookingPage({
           </div>
         </section>
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

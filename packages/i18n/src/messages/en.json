@@ -71,7 +71,9 @@
   },
   "footer": {
     "disclaimer": "Information is for guidance only. Always check the official source before you travel.",
-    "rights": "© {year} TravelApp"
+    "rights": "© {year} TravelApp",
+    "privacy": "Privacy policy",
+    "contact": "Contact"
   },
   "destinations": {
     "title": "Where your passport can take you",
@@ -1620,7 +1622,8 @@
       "title": "More",
       "buddy": "Travel buddy",
       "claims": "My compensation claims",
-      "reminders": "My reminders"
+      "reminders": "My reminders",
+      "privacy": "Privacy policy"
     },
     "buddy": {
       "verifyText": "To see plans and join, verify your email, phone and identity. Verification is done on the website.",
@@ -1644,6 +1647,125 @@
     "search": {
       "newSearch": "New search",
       "openPartner": "Opens on the partner site"
+    }
+  },
+  "privacy": {
+    "metaTitle": "Privacy policy",
+    "title": "Privacy policy",
+    "updated": "Last updated: {date}",
+    "intro": "This policy explains what personal data we collect when you use the TravelApp website and mobile app, why we use it, who we share it with and what rights you have. Our principle is simple: we collect only what the service needs, encrypt sensitive data and never sell your data.",
+    "contents": "Contents",
+    "missing": {
+      "company": "[company legal name]",
+      "address": "[address]",
+      "email": "[contact email]"
+    },
+    "sections": {
+      "s1": {
+        "h": "1. Who is responsible",
+        "p": {
+          "1": "{company} ({address}) is responsible for processing your data. For any privacy question, write to us at {email}."
+        }
+      },
+      "s2": {
+        "h": "2. What we collect",
+        "p": {
+          "1": "We collect only the data needed for the features you use:"
+        },
+        "l": {
+          "1": "Account: email address, optional name, passport country (never the passport number), home airport and language.",
+          "2": "Usage: saved searches, price alerts and price history, reminders, ticks on visa checklists.",
+          "3": "Notifications: Telegram chat ID and phone/browser notification keys (encrypted).",
+          "4": "AI helper: your question is sent to an AI provider to prepare the answer but is not stored by us; only a counter for the daily limit is kept.",
+          "5": "Compensation claims: name, booking reference, IBAN, flight details, electronic signature and its SHA-256 fingerprint (personal fields encrypted).",
+          "6": "Travel buddy: verified phone number, only the outcome of the identity check (approved and 18+; documents and selfie stay with the verification provider), plans, join requests, chat messages (encrypted), ratings, reports and blocks.",
+          "7": "Premium: subscription status. Card details stay with the payment provider and never reach us.",
+          "8": "Flight booking: passenger names, dates of birth, contact details and booking reference (encrypted).",
+          "9": "Technical: short-lived counters tied to IP address for anti-abuse request limits, a log of partner link clicks (without IP), error reports with personal data removed and cookieless anonymous statistics (the last two only when enabled)."
+        }
+      },
+      "s3": {
+        "h": "3. Why we use it",
+        "l": {
+          "1": "To provide the service (contract): account, search, alerts, claims, bookings, travel buddy features.",
+          "2": "With your consent: notifications and optional services. You can withdraw consent at any time.",
+          "3": "Legitimate interest: security, preventing fraud and abuse, moderation between members.",
+          "4": "Legal obligation: records the law requires for payments and claims."
+        }
+      },
+      "s4": {
+        "h": "4. Who we share it with",
+        "p": {
+          "1": "We do not sell your data or use it for advertising. We share only what is needed to provide the service with:"
+        },
+        "l": {
+          "1": "Technical service providers: sign-in (Supabase), hosting and database, email (Resend), Telegram, phone and browser notification services (Expo, Apple, Google and others), error tracking (Sentry) and statistics (PostHog) — the last two only when enabled.",
+          "2": "The AI provider (Anthropic) for the AI helper and claim letters.",
+          "3": "Identity verification (Veriff) and SMS verification (Twilio).",
+          "4": "Payments (Stripe and a local payment provider) and flight booking (Duffel and airlines).",
+          "5": "Compensation claims: the airline concerned and, where needed, public authorities and a partner law firm.",
+          "6": "Partner sites: when you click a flight, hotel or eSIM link you go to the partner's site, where their policy applies.",
+          "7": "Other members: in travel buddy your name, rating and plans are visible; phone and email are shown only after a request is accepted.",
+          "8": "Competent authorities where the law requires it."
+        }
+      },
+      "s5": {
+        "h": "5. International transfers",
+        "p": {
+          "1": "Some service providers are located outside Azerbaijan and the European Union. In those cases we rely on contractual safeguards (such as standard contractual clauses) to protect your data."
+        }
+      },
+      "s6": {
+        "h": "6. How long we keep it",
+        "l": {
+          "1": "Account data is kept until you delete your account. When you delete it, your data is removed from our database at once; any backups are erased on their regular cycle.",
+          "2": "Records the law requires (for example for payments and claims) are kept for the period set by law.",
+          "3": "Request-limit counters are kept from a few minutes to a few hours."
+        }
+      },
+      "s7": {
+        "h": "7. How we protect it",
+        "p": {
+          "1": "All connections are encrypted with HTTPS. Sensitive fields such as phone numbers, IBANs, booking references, chat messages and notification keys are additionally encrypted in the database. Access is limited to people whose work requires it."
+        }
+      },
+      "s8": {
+        "h": "8. Your rights",
+        "p": {
+          "1": "Under applicable law you have the right to:"
+        },
+        "l": {
+          "1": "Access and get a copy of your data: download everything as one file from \"Your data\" on your profile.",
+          "2": "Correct it: on your profile page.",
+          "3": "Delete it: profile → \"Delete account\" on the website or in the app.",
+          "4": "Withdraw consent and object: in notification settings or by writing to us.",
+          "5": "Complain: to the data protection authority in your country."
+        }
+      },
+      "s9": {
+        "h": "9. Age limit",
+        "p": {
+          "1": "The service is not intended for people under 16. Travel buddy is only for identity-verified members aged 18 or over."
+        }
+      },
+      "s10": {
+        "h": "10. Cookies",
+        "p": {
+          "1": "We use only cookies needed for the site to work: your sign-in session and language choice. There are no advertising cookies; statistics, when enabled, do not set cookies."
+        }
+      },
+      "s11": {
+        "h": "11. Changes",
+        "p": {
+          "1": "We may update this policy. The date above shows the latest change; we will tell you in advance about significant changes."
+        }
+      },
+      "s12": {
+        "h": "12. Contact",
+        "p": {
+          "1": "For questions and requests: {email}. We answer requests within the time set by law."
+        }
+      }
     }
   }
 }

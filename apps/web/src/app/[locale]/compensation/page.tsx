@@ -103,7 +103,7 @@ export default async function CompensationPage({
           />
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }

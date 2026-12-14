@@ -193,7 +193,7 @@ export default async function BookPage({ params, searchParams }: PageProps<'/[lo
           </section>
         )}
       </main>
-      <SiteFooter t={t} />
+      <SiteFooter t={t} locale={locale} />
     </>
   );
 }
