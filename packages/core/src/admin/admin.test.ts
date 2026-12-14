@@ -37,6 +37,32 @@ const validRule = {
 };
 
 describe('visaRuleInputSchema', () => {
+  it('builds the third-country entry from the form fields', () => {
+    const r = parseForm(visaRuleInputSchema, {
+      ...validRule,
+      type: 'visa_required',
+      maxStayDays: '',
+      altVisas: 'us,SCHENGEN',
+      altMaxStayDays: '30',
+      altConditionsAz: 'Viza çoxdəfəlik olmalıdır.',
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.data.altEntry).toEqual({
+        visas: ['SCHENGEN', 'US'],
+        maxStayDays: 30,
+        conditions: { az: 'Viza çoxdəfəlik olmalıdır.' },
+      });
+      expect(r.data).not.toHaveProperty('altVisas');
+    }
+    const none = parseForm(visaRuleInputSchema, validRule);
+    expect(none.ok && none.data.altEntry).toBeNull();
+    const bad = parseForm(visaRuleInputSchema, { ...validRule, altVisas: 'XX' });
+    expect(bad.ok ? null : bad.errors.altVisas).toBe('altVisas');
+    const stayOnly = parseForm(visaRuleInputSchema, { ...validRule, altMaxStayDays: '10' });
+    expect(stayOnly.ok ? null : stayOnly.errors.altVisas).toBe('altVisas');
+  });
+
   it('normalizes valid input', () => {
     const r = parseForm(visaRuleInputSchema, validRule);
     expect(r.ok).toBe(true);

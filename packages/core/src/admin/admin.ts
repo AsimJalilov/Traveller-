@@ -1,3 +1,9 @@
+import {
+  THIRD_COUNTRY_VISAS,
+  sortVisas,
+  type AltEntry,
+  type ThirdCountryVisa,
+} from '../visa/alt-entry';
 import { z } from 'zod';
 import { VISA_TYPES } from '../visa/types';
 import { isValidSourceUrl } from '../visa/source';
@@ -50,6 +56,23 @@ const optionalText = (max: number) =>
     .transform((v) => (v === '' ? null : v))
     .nullable();
 
+const altVisasText = z
+  .string()
+  .default('')
+  .transform((v) =>
+    v
+      .split(',')
+      .map((x) => x.trim().toUpperCase())
+      .filter(Boolean),
+  )
+  .refine(
+    (list) => list.every((x) => (THIRD_COUNTRY_VISAS as readonly string[]).includes(x)),
+    'altVisas',
+  )
+  .transform((list) => sortVisas(list as ThirdCountryVisa[]));
+
+const altText = z.string().trim().max(1000).default('');
+
 export const visaRuleInputSchema = z
   .object({
     passportCountryCode: countryCode,
@@ -65,11 +88,47 @@ export const visaRuleInputSchema = z
     sourceUrl,
     lastVerifiedAt: verifiedDate,
     verifiedBy: z.string().trim().min(2, 'verifiedBy').max(120),
+    /** Comma-separated THIRD_COUNTRY_VISAS (the form sends one value per ticked box, joined). */
+    altVisas: altVisasText,
+    altMaxStayDays: z
+      .string()
+      .trim()
+      .default('')
+      .transform((v) => (v === '' ? null : Number(v)))
+      .refine((v) => v === null || (Number.isInteger(v) && v > 0 && v <= 3650), 'altMaxStayDays'),
+    altConditionsAz: altText,
+    altConditionsEn: altText,
+    altConditionsRu: altText,
+    altConditionsTr: altText,
   })
   .refine((v) => v.passportCountryCode !== v.destinationCode, {
     message: 'sameCountry',
     path: ['destinationCode'],
-  });
+  })
+  .refine((v) => v.altVisas.length > 0 || v.altMaxStayDays === null, {
+    message: 'altVisas',
+    path: ['altVisas'],
+  })
+  .transform(
+    ({
+      altVisas,
+      altMaxStayDays,
+      altConditionsAz,
+      altConditionsEn,
+      altConditionsRu,
+      altConditionsTr,
+      ...rule
+    }) => {
+      const conditions: AltEntry['conditions'] = {};
+      if (altConditionsAz) conditions.az = altConditionsAz;
+      if (altConditionsEn) conditions.en = altConditionsEn;
+      if (altConditionsRu) conditions.ru = altConditionsRu;
+      if (altConditionsTr) conditions.tr = altConditionsTr;
+      const altEntry: AltEntry | null =
+        altVisas.length > 0 ? { visas: altVisas, maxStayDays: altMaxStayDays, conditions } : null;
+      return { ...rule, altEntry };
+    },
+  );
 
 export type VisaRuleInput = z.output<typeof visaRuleInputSchema>;
 

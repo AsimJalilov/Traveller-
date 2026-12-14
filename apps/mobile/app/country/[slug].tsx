@@ -72,6 +72,30 @@ export default function CountryScreen() {
               <Fact label={tc.yourPassport} value={passportName} />
             </View>
             {rule.notes ? <Text style={styles.muted}>{rule.notes}</Text> : null}
+            {rule.altEntry ? (
+              <View
+                style={{ gap: 6, padding: 12, borderRadius: 12, backgroundColor: colors.brandSoft }}
+              >
+                <Text style={{ fontWeight: '700', color: colors.text }}>{tc.altTitle}</Text>
+                <Fact
+                  label={tc.altVisas}
+                  value={rule.altEntry.visas
+                    .map((v) => t.visaList.visaNames[v as keyof typeof t.visaList.visaNames] ?? v)
+                    .join(', ')}
+                />
+                {rule.altEntry.maxStayDays ? (
+                  <Fact
+                    label={tc.altStay}
+                    value={plural(locale, t.destinations.maxStay, rule.altEntry.maxStayDays)}
+                  />
+                ) : null}
+                {rule.altEntry.conditions ? (
+                  <Text style={{ color: colors.text, lineHeight: 20 }}>
+                    {rule.altEntry.conditions}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
             {rule.evisaUrl ? (
               <Button
                 label={tc.evisaButton}

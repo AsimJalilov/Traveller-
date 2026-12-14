@@ -130,6 +130,8 @@ model VisaRule {
   lastVerifiedAt      DateTime
   verifiedBy          String // free-text name/handle of the verifier (always required)
   verifiedByUserId    String?
+  /// Entry with another country's visa (AltEntry in @travelapp/core): { visas, maxStayDays, conditions }
+  altEntry            Json?
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
@@ -785,4 +787,55 @@ model Booking {
 
   @@unique([provider, orderId])
   @@index([userId, createdAt])
+}
+
+enum VisaRefreshStatus {
+  ok
+  failed
+}
+
+/// One automatic visa-data refresh (every 15 days by default).
+model VisaRefreshRun {
+  id                  String            @id @default(cuid())
+  passportCountryCode String            @db.VarChar(2)
+  source              String
+  status              VisaRefreshStatus
+  error               String?
+  updated             Int               @default(0)
+  confirmed           Int               @default(0)
+  added               Int               @default(0)
+  conflicts           Int               @default(0)
+  missing             Int               @default(0)
+  startedAt           DateTime          @default(now())
+  finishedAt          DateTime?
+  adminNotifiedAt     DateTime?
+
+  items VisaReviewItem[]
+
+  @@index([passportCountryCode, startedAt])
+}
+
+enum VisaReviewKind {
+  missing // the source no longer lists the destination
+  conflict // the source contradicts a rule a person entered
+  source_failed // the source could not be read
+}
+
+/// Something an admin has to check and, if needed, enter by hand.
+model VisaReviewItem {
+  id                  String         @id @default(cuid())
+  runId               String
+  passportCountryCode String         @db.VarChar(2)
+  destinationCode     String?        @db.VarChar(2)
+  kind                VisaReviewKind
+  /// What the source said (type, maxStayDays) for conflicts; error text for failures.
+  details             Json?
+  createdAt           DateTime       @default(now())
+  resolvedAt          DateTime?
+  resolvedBy          String?
+
+  run VisaRefreshRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([resolvedAt, createdAt])
+  @@index([passportCountryCode, destinationCode, kind])
 }

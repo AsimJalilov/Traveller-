@@ -33,6 +33,7 @@ const rule = (
   maxStayDays,
   notes: null,
   evisaUrl: null,
+  altEntry: null,
   sourceUrl: 'https://mfa.gov.az/en',
   lastVerifiedAt: new Date('2026-12-01'),
   verifiedBy: 'test',

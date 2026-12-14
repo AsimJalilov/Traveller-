@@ -1,16 +1,12 @@
 import {
   MockVisaDataProvider,
+  parseAltEntry,
   SherpaVisaDataProvider,
   type VisaDataProvider,
   type VisaRuleRecord,
 } from '@travelapp/core';
 import type { PrismaClient } from '../generated/prisma/client';
-import {
-  RULE_SOURCE_URL,
-  RULE_VERIFIED_AT,
-  RULE_VERIFIED_BY,
-  azPassportRules,
-} from '../fixtures/seed-data';
+import { azPassportRules } from '../fixtures/seed-data';
 
 const select = {
   passportCountryCode: true,
@@ -22,22 +18,34 @@ const select = {
   sourceUrl: true,
   lastVerifiedAt: true,
   verifiedBy: true,
+  altEntry: true,
 } as const;
+
+function toRecord<T extends { altEntry: unknown }>(
+  row: T,
+): Omit<T, 'altEntry'> & { altEntry: ReturnType<typeof parseAltEntry> } {
+  return { ...row, altEntry: parseAltEntry(row.altEntry) };
+}
 
 /** Default provider: rules curated by admins in our own database. */
 export class DbVisaDataProvider implements VisaDataProvider {
   readonly name = 'db';
   constructor(private readonly db: PrismaClient) {}
 
-  getRulesForPassport(passportCountryCode: string): Promise<VisaRuleRecord[]> {
-    return this.db.visaRule.findMany({ where: { passportCountryCode }, select });
+  async getRulesForPassport(passportCountryCode: string): Promise<VisaRuleRecord[]> {
+    const rows = await this.db.visaRule.findMany({ where: { passportCountryCode }, select });
+    return rows.map(toRecord);
   }
 
-  getRule(passportCountryCode: string, destinationCode: string): Promise<VisaRuleRecord | null> {
-    return this.db.visaRule.findUnique({
+  async getRule(
+    passportCountryCode: string,
+    destinationCode: string,
+  ): Promise<VisaRuleRecord | null> {
+    const row = await this.db.visaRule.findUnique({
       where: { passportCountryCode_destinationCode: { passportCountryCode, destinationCode } },
       select,
     });
+    return row ? toRecord(row) : null;
   }
 }
 
@@ -51,9 +59,10 @@ export function createSeedMockVisaDataProvider(): MockVisaDataProvider {
       maxStayDays: r.maxStayDays,
       notes: null,
       evisaUrl: r.evisaUrl,
-      sourceUrl: RULE_SOURCE_URL,
-      lastVerifiedAt: RULE_VERIFIED_AT,
-      verifiedBy: RULE_VERIFIED_BY,
+      sourceUrl: r.sourceUrl,
+      lastVerifiedAt: r.verifiedAt,
+      verifiedBy: r.verifiedBy,
+      altEntry: r.altEntry,
     })),
   );
 }

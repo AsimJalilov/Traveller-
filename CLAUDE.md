@@ -120,3 +120,5 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Privacy policy draft — /[locale]/privacy in 4 languages (footer, sitemap, mobile menu), company details via LEGAL_NAME / LEGAL_ADDRESS / SUPPORT_EMAIL; needs lawyer review
 - [x] Map replaced by grouped country list (web home + mobile Explore): 193 AZ-passport rules imported from Wikipedia/Timatic (13 Dec 2026), cross-checked with vizam.az; map libraries removed
 - [x] Entry-document checklists for visa-free Türkiye, Georgia, UAE, China and Ecuador (secondary sources, flagged for review); visa-free checklist pages hide appointment/slot sections
+- [x] Owner 2026 visa list applied (owner rules override the import, HK/MO added), third-country visa entry (MX, ME, DO, PA, CR, MK) on home list, country pages, admin form and mobile, document guide (visa-free / VoA / online)
+- [x] Automatic visa refresh every VISA_REFRESH_DAYS (15) from Wikipedia tables: auto rules updated, admin-entered rules never overwritten, conflicts/missing/source failures go to Admin → Visa review with admin notices

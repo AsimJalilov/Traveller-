@@ -138,3 +138,24 @@ export function buildBuddyMessage(
     linkLabel: i.kind === 'chat' ? m.chat.link : m.link,
   };
 }
+
+export interface VisaReviewMessageInput {
+  failed: boolean;
+  error: string | null;
+  conflicts: number;
+  missing: number;
+  url: string;
+}
+
+/** Admin notice after an automatic visa-data check that needs a person. */
+export function buildVisaReviewMessage(locale: Locale, i: VisaReviewMessageInput) {
+  const t = getMessages(locale).admin.visaReview.message;
+  return {
+    subject: i.failed ? t.subjectFailed : format(t.subject, { count: i.conflicts + i.missing }),
+    text: i.failed
+      ? format(t.textFailed, { error: i.error ?? '?' })
+      : format(t.text, { conflicts: i.conflicts, missing: i.missing }),
+    url: i.url,
+    linkLabel: t.link,
+  };
+}

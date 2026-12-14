@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { VISA_TYPES, isValidSourceUrl, needsReview } from '@travelapp/core';
 import {
   RULE_SOURCE_URL,
+  RULE_VERIFIED_BY,
   SEED_SOURCE_URL,
   SEED_VERIFIED_AT,
   azPassportRules,
@@ -47,6 +48,25 @@ describe('seed data integrity', () => {
     expect(rule('CO')?.type).toBe('visa_free');
     expect(rule('CN')?.type).toBe('visa_free');
     expect(rule('DE')?.type).toBe('visa_required');
+  });
+
+  it('applies the owner list over the import, with its own source and verifier', () => {
+    const rule = (c: string) => azPassportRules.find((r) => r.destination === c);
+    for (const r of azPassportRules) {
+      expect(isValidSourceUrl(r.sourceUrl)).toBe(true);
+      expect(r.verifiedBy.length).toBeGreaterThan(2);
+    }
+    expect(rule('TH')).toMatchObject({ type: 'visa_on_arrival', maxStayDays: 15 });
+    expect(rule('GE')).toMatchObject({ maxStayDays: 90, verifiedBy: 'Owner list 2026-12-14' });
+    expect(rule('TN')).toMatchObject({ type: 'visa_free', maxStayDays: null });
+    expect(rule('HK')?.type).toBe('evisa');
+    expect(countries.some((c) => c.code === 'HK')).toBe(true);
+    expect(rule('ME')).toMatchObject({ type: 'visa_required', maxStayDays: null });
+    expect(rule('MX')?.altEntry?.visas).toContain('US');
+    expect(rule('CR')?.altEntry?.visas).toEqual(['US', 'CA']);
+    expect(rule('AL')?.altEntry).toBeNull();
+    // Rules the owner did not mention keep the import metadata.
+    expect(rule('DE')?.verifiedBy).toBe(RULE_VERIFIED_BY);
   });
 
   it('marks sample data as needing review and uses a valid source URL', () => {

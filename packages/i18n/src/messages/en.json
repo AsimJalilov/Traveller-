@@ -249,7 +249,11 @@
       "moveDown": "Move down",
       "removeItem": "Remove",
       "langHint": "Azerbaijani is required. Empty languages fall back to English, then Azerbaijani.",
-      "itemNumber": "Document {n}"
+      "itemNumber": "Document {n}",
+      "altTitle": "Entry with another country’s visa",
+      "altHint": "If this destination accepts a valid visa of another country, tick those visas. Leave empty to hide this section.",
+      "altMaxStayDays": "Stay with such entry (days)",
+      "altConditions": "Conditions"
     },
     "toast": {
       "saved": "Saved",
@@ -278,7 +282,9 @@
       "itemsRequired": "Add at least one document.",
       "tooManyItems": "At most 40 documents.",
       "tooLong": "Text is too long.",
-      "duplicateChecklist": "A checklist for this passport and country already exists."
+      "duplicateChecklist": "A checklist for this passport and country already exists.",
+      "altVisas": "Tick at least one visa from the list.",
+      "altMaxStayDays": "Enter a whole number from 1 to 3650."
     },
     "claims": {
       "nav": "Claims",
@@ -415,6 +421,43 @@
         "unhidden": "Plan visible again",
         "unsuspended": "Suspension lifted"
       }
+    },
+    "visaReview": {
+      "nav": "Visa review",
+      "title": "Automatic visa data check",
+      "subtitle": "Every {days} days the system checks visa rules against an open source (Wikipedia/Timatic). Imported rules update themselves. Rules entered by hand are never changed — differences show up here.",
+      "lastRun": "Last check",
+      "never": "Not run yet",
+      "nextRun": "Next: {date}",
+      "statusOk": "Succeeded",
+      "statusFailed": "Failed",
+      "runStats": "{updated} updated · {confirmed} confirmed · {added} added · {conflicts} differences · {missing} not found",
+      "openTitle": "Items to check",
+      "empty": "Nothing to check.",
+      "kind": {
+        "missing": "Not found at the source",
+        "conflict": "Source says something else",
+        "source_failed": "Source could not be read"
+      },
+      "hint": {
+        "missing": "Check this country on the official site and enter the rule by hand.",
+        "conflict": "The hand-entered rule was not changed. Check the official site; if it is right, press \"Checked\".",
+        "source_failed": "No rule was changed. The next check will try again."
+      },
+      "stored": "Ours",
+      "source": "Source",
+      "noStay": "no stay",
+      "enter": "Enter by hand",
+      "edit": "Open rule",
+      "resolve": "Checked",
+      "resolved": "Item closed.",
+      "message": {
+        "subject": "Visa data: {count} items to check",
+        "subjectFailed": "Visa data was not updated automatically",
+        "text": "Automatic check: {conflicts} differences, {missing} countries not found at the source. Check the official site and enter rules by hand if needed.",
+        "textFailed": "The source could not be read ({error}). No rule was changed.",
+        "link": "Open the admin panel"
+      }
     }
   },
   "map": {
@@ -464,7 +507,10 @@
     "backToMap": "All countries",
     "details": "Details",
     "yourPassport": "Your passport",
-    "visaType": "Visa type"
+    "visaType": "Visa type",
+    "altTitle": "Entry with another country’s visa",
+    "altVisas": "Accepted visas",
+    "altStay": "Length of stay"
   },
   "search": {
     "metaTitle": "Budget trip search",
@@ -1763,7 +1809,7 @@
   },
   "visaList": {
     "title": "Where and how you can travel with your passport",
-    "subtitle": "Countries are grouped by entry rule into 5 groups. Tap a group to see the full list.",
+    "subtitle": "Countries are grouped by entry rule. Tap a group to see the full list.",
     "count": {
       "one": "{count} country",
       "other": "{count} countries"
@@ -1780,6 +1826,51 @@
     "close": "Hide",
     "source": "Source: {source}, {date}. Rules can change — check the official site before you travel.",
     "official": "Official MFA list",
-    "otherPassport": "This list is for {passport} passports."
+    "otherPassport": "This list is for {passport} passports.",
+    "third": {
+      "title": "With another country’s visa",
+      "desc": "A visa is required, but a valid US, Schengen or other listed visa also lets you in.",
+      "visas": "Accepted: {visas}",
+      "rule": "General rule: these exemptions are for tourism and short trips only. Single-entry visas are usually not accepted; work or study needs a separate visa."
+    },
+    "visaNames": {
+      "SCHENGEN": "Schengen",
+      "US": "USA",
+      "GB": "United Kingdom",
+      "CA": "Canada",
+      "IE": "Ireland",
+      "AU": "Australia",
+      "JP": "Japan",
+      "NZ": "New Zealand",
+      "KR": "South Korea",
+      "SG": "Singapore"
+    },
+    "docs": {
+      "title": "Which documents you need",
+      "subtitle": "A general list by type of trip. Check the country’s own requirements on its official site.",
+      "free": {
+        "title": "Visa-free entry (and entry with another country’s visa)",
+        "a": "Valid passport: at least 6 months (3 in some countries) beyond the end of the trip, with blank pages.",
+        "b": "Return ticket: proof of the date you leave the country.",
+        "c": "Proof of accommodation: hotel booking or an official invitation letter.",
+        "d": "Proof of funds: cash, bank card or bank statement.",
+        "e": "Travel insurance: not required everywhere, but border officers may ask for it."
+      },
+      "voa": {
+        "title": "Visa on arrival",
+        "intro": "In addition to the documents above:",
+        "a": "Visa fee: usually cash in US dollars, euros or local currency (some airports take cards).",
+        "b": "Biometric photo: 1–2 passport-size photos on white (especially Thailand, Cambodia, Laos, Nepal).",
+        "c": "Completed form: the arrival/visa form handed out on the plane or at the airport."
+      },
+      "online": {
+        "title": "Online visa (e-Visa / ETA) application",
+        "a": "Scan of the passport data page.",
+        "b": "Digital photo: recent, on a white background.",
+        "c": "Flight ticket and hotel booking (PDF).",
+        "d": "Active bank card (Visa/Mastercard) to pay the fee online.",
+        "e": "Printed approval: the PDF e-mailed to you once approved."
+      }
+    }
   }
 }

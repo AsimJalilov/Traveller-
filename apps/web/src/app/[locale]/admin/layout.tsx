@@ -5,9 +5,10 @@ import {
   ArrowLeft,
   BookOpen,
   FileCheck2,
-  LayoutDashboard,
   Flag,
+  LayoutDashboard,
   Plane,
+  RefreshCw,
   Scale,
   ShieldCheck,
 } from 'lucide-react';
@@ -30,6 +31,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
   const links = [
     { href: `/${locale}/admin`, label: t.dashboard, icon: LayoutDashboard },
     { href: `/${locale}/admin/visa-rules`, label: t.visaRules, icon: ShieldCheck },
+    { href: `/${locale}/admin/visa-review`, label: admin.visaReview.nav, icon: RefreshCw },
     { href: `/${locale}/admin/guides`, label: t.guides, icon: BookOpen },
     { href: `/${locale}/admin/checklists`, label: t.checklists, icon: FileCheck2 },
     { href: `/${locale}/admin/claims`, label: admin.claims.nav, icon: Scale },

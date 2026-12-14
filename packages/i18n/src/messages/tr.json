@@ -249,7 +249,11 @@
       "moveDown": "Aşağı",
       "removeItem": "Kaldır",
       "langHint": "Azerbaycanca zorunludur. Boş diller önce İngilizce, sonra Azerbaycanca gösterilir.",
-      "itemNumber": "Belge {n}"
+      "itemNumber": "Belge {n}",
+      "altTitle": "Başka ülke vizesiyle giriş",
+      "altHint": "Bu ülke başka bir ülkenin geçerli vizesini kabul ediyorsa o vizeleri işaretleyin. Boş bırakılırsa bölüm gösterilmez.",
+      "altMaxStayDays": "Bu girişte kalış (gün)",
+      "altConditions": "Koşullar"
     },
     "toast": {
       "saved": "Kaydedildi",
@@ -278,7 +282,9 @@
       "itemsRequired": "En az bir belge ekleyin.",
       "tooManyItems": "En fazla 40 belge.",
       "tooLong": "Metin çok uzun.",
-      "duplicateChecklist": "Bu pasaport ve ülke için liste zaten var."
+      "duplicateChecklist": "Bu pasaport ve ülke için liste zaten var.",
+      "altVisas": "Listeden en az bir vize işaretleyin.",
+      "altMaxStayDays": "1 ile 3650 arasında tam sayı girin."
     },
     "claims": {
       "nav": "Talepler",
@@ -415,6 +421,43 @@
         "unhidden": "Plan tekrar görünür",
         "unsuspended": "Askı kaldırıldı"
       }
+    },
+    "visaReview": {
+      "nav": "Vize kontrolü",
+      "title": "Vize verilerinin otomatik kontrolü",
+      "subtitle": "Sistem vize kurallarını her {days} günde bir açık kaynakla (Wikipedia/Timatic) karşılaştırır. İçe aktarılan kurallar kendiliğinden güncellenir. Elle girilen kurallar asla değiştirilmez — farklar burada görünür.",
+      "lastRun": "Son kontrol",
+      "never": "Henüz çalışmadı",
+      "nextRun": "Sonraki: {date}",
+      "statusOk": "Başarılı",
+      "statusFailed": "Başarısız",
+      "runStats": "{updated} güncellendi · {confirmed} doğrulandı · {added} eklendi · {conflicts} fark · {missing} bulunamadı",
+      "openTitle": "Kontrol edilecekler",
+      "empty": "Kontrol edilecek bir şey yok.",
+      "kind": {
+        "missing": "Kaynakta bulunamadı",
+        "conflict": "Kaynak farklı diyor",
+        "source_failed": "Kaynak okunamadı"
+      },
+      "hint": {
+        "missing": "Bu ülkeyi resmi sitede kontrol edip kuralı elle girin.",
+        "conflict": "Elle girilen kural değiştirilmedi. Resmi siteyle kontrol edin; doğruysa \"Kontrol edildi\"ye basın.",
+        "source_failed": "Hiçbir kural değiştirilmedi. Sonraki kontrolde tekrar denenecek."
+      },
+      "stored": "Bizde",
+      "source": "Kaynakta",
+      "noStay": "süre yok",
+      "enter": "Elle gir",
+      "edit": "Kuralı aç",
+      "resolve": "Kontrol edildi",
+      "resolved": "Kayıt kapatıldı.",
+      "message": {
+        "subject": "Vize verileri: {count} kayıt kontrol edilmeli",
+        "subjectFailed": "Vize verileri otomatik güncellenmedi",
+        "text": "Otomatik kontrol: {conflicts} fark, {missing} ülke kaynakta bulunamadı. Resmi siteyle kontrol edip gerekirse elle girin.",
+        "textFailed": "Kaynak okunamadı ({error}). Hiçbir kural değiştirilmedi.",
+        "link": "Yönetim panelini aç"
+      }
     }
   },
   "map": {
@@ -464,7 +507,10 @@
     "backToMap": "Tüm ülkeler",
     "details": "Ayrıntılar",
     "yourPassport": "Senin pasaportun",
-    "visaType": "Vize türü"
+    "visaType": "Vize türü",
+    "altTitle": "Başka ülke vizesiyle giriş",
+    "altVisas": "Geçerli vizeler",
+    "altStay": "Kalış süresi"
   },
   "search": {
     "metaTitle": "Bütçeye göre seyahat arama",
@@ -1763,7 +1809,7 @@
   },
   "visaList": {
     "title": "Pasaportunuzla nereye ve nasıl gidebilirsiniz",
-    "subtitle": "Ülkeler giriş kuralına göre 5 gruba ayrıldı. Tam listeyi görmek için bir gruba dokunun.",
+    "subtitle": "Ülkeler giriş kuralına göre gruplara ayrıldı. Tüm listeyi görmek için bir gruba dokunun.",
     "count": {
       "one": "{count} ülke",
       "other": "{count} ülke"
@@ -1780,6 +1826,51 @@
     "close": "Gizle",
     "source": "Kaynak: {source}, {date}. Kurallar değişebilir — seyahatten önce resmi siteyi kontrol edin.",
     "official": "Resmî Dışişleri listesi",
-    "otherPassport": "Liste {passport} pasaportu içindir."
+    "otherPassport": "Liste {passport} pasaportu içindir.",
+    "third": {
+      "title": "Başka ülke vizesiyle",
+      "desc": "Vize gerekir, ancak geçerli bir ABD, Schengen veya listelenen diğer ülke vizesiyle de girilebilir.",
+      "visas": "Geçerli: {visas}",
+      "rule": "Genel kural: bu muafiyetler yalnızca turizm ve kısa seyahatler içindir. Tek girişli vizeler genellikle kabul edilmez; çalışma veya eğitim için ayrı vize gerekir."
+    },
+    "visaNames": {
+      "SCHENGEN": "Schengen",
+      "US": "ABD",
+      "GB": "Birleşik Krallık",
+      "CA": "Kanada",
+      "IE": "İrlanda",
+      "AU": "Avustralya",
+      "JP": "Japonya",
+      "NZ": "Yeni Zelanda",
+      "KR": "Güney Kore",
+      "SG": "Singapur"
+    },
+    "docs": {
+      "title": "Hangi belgeler gerekir",
+      "subtitle": "Seyahat türüne göre genel liste. Ülkenin kendi şartlarını resmi sitesinden kontrol edin.",
+      "free": {
+        "title": "Vizesiz giriş (ve başka ülke vizesiyle giriş)",
+        "a": "Geçerli pasaport: seyahat bitiminden sonra en az 6 ay (bazı ülkelerde 3 ay) geçerli ve boş sayfalı.",
+        "b": "Gidiş-dönüş bileti: ülkeden çıkış tarihini gösteren bilet.",
+        "c": "Konaklama belgesi: otel rezervasyonu veya resmi davet mektubu.",
+        "d": "Mali durum belgesi: nakit, banka kartı veya hesap dökümü.",
+        "e": "Seyahat sigortası: her yerde zorunlu değil, ancak sınırda istenebilir."
+      },
+      "voa": {
+        "title": "Varışta vize",
+        "intro": "Yukarıdaki belgelere ek olarak:",
+        "a": "Vize ücreti: genellikle ABD doları, avro veya yerel para ile nakit (bazı havalimanlarında kart).",
+        "b": "Biyometrik fotoğraf: beyaz fonlu 1–2 vesikalık (özellikle Tayland, Kamboçya, Laos, Nepal).",
+        "c": "Doldurulmuş form: uçakta veya havalimanında verilen giriş/vize formu."
+      },
+      "online": {
+        "title": "Online vize (e-Vize / ETA) başvurusu",
+        "a": "Pasaportun bilgi sayfasının taraması.",
+        "b": "Dijital fotoğraf: yeni çekilmiş, beyaz fonlu.",
+        "c": "Uçak bileti ve otel rezervasyonu (PDF).",
+        "d": "Aktif banka kartı (Visa/Mastercard) — ücreti online ödemek için.",
+        "e": "Onay belgesinin çıktısı: onaydan sonra e-postayla gelen PDF."
+      }
+    }
   }
 }

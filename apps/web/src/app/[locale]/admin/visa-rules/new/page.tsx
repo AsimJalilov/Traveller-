@@ -8,8 +8,11 @@ export const dynamic = 'force-dynamic';
 
 export default async function NewVisaRulePage({
   params,
+  searchParams,
 }: PageProps<'/[locale]/admin/visa-rules/new'>) {
   const locale = (await params).locale as Locale;
+  // Opened from the review queue: the destination to enter by hand.
+  const destination = String((await searchParams).destination ?? '').toUpperCase();
   const user = await requireStaff();
   const t = getMessages(locale);
   return (
@@ -19,10 +22,11 @@ export default async function NewVisaRulePage({
         locale={locale}
         t={t.admin}
         visaTypes={t.visaType}
+        visaNames={t.visaList.visaNames}
         countries={await countryOptions(locale)}
         initial={{
           passportCountryCode: user.passports[0]?.countryCode ?? 'AZ',
-          destinationCode: '',
+          destinationCode: /^[A-Z]{2}$/.test(destination) ? destination : '',
           type: 'visa_free',
           maxStayDays: '',
           notes: '',
@@ -30,6 +34,12 @@ export default async function NewVisaRulePage({
           sourceUrl: '',
           lastVerifiedAt: todayIso(),
           verifiedBy: user.displayName ?? user.email ?? '',
+          altVisas: [],
+          altMaxStayDays: '',
+          altConditionsAz: '',
+          altConditionsEn: '',
+          altConditionsRu: '',
+          altConditionsTr: '',
         }}
       />
     </>

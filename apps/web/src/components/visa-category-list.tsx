@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ChevronDown, ExternalLink } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ChevronDown, ExternalLink, FileText } from 'lucide-react';
 import { VISA_TYPES, type VisaType } from '@travelapp/core';
 import { format, formatDate, plural, type Locale, type Messages } from '@travelapp/i18n';
 import type { Destination } from '@/lib/visa';
@@ -19,8 +20,9 @@ const ACCENT: Record<VisaType, string> = {
 const MFA_URL = 'https://mfa.gov.az/en/category/visa/visa-free-countries';
 
 /**
- * Every destination for the passport, grouped by entry rule. Each group is a native
- * <details> element, so the full list opens on tap without JavaScript.
+ * Every destination for the passport, grouped by entry rule, plus destinations that accept
+ * another country's visa and a general documents guide. Each group is a native <details>
+ * element, so the full list opens on tap without JavaScript.
  */
 export function VisaCategoryList({
   t,
@@ -41,6 +43,9 @@ export function VisaCategoryList({
     type,
     items: (items ?? []).filter((d) => d.type === type),
   }));
+  const thirdCountry = (items ?? []).filter((d) => d.altEntry);
+  const visaNames = (d: Destination) =>
+    (d.altEntry?.visas ?? []).map((code) => v.visaNames[code]).join(', ');
 
   return (
     <section id="destinations" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6">
@@ -56,57 +61,49 @@ export function VisaCategoryList({
       ) : (
         <div className="mt-6 grid gap-3">
           {groups.map(({ type, items: list }) => (
-            <details
+            <Group
               key={type}
               open={type === 'visa_free'}
-              className="group overflow-hidden rounded-[var(--radius-card)] bg-white shadow-soft ring-1 ring-ink-100"
+              accent={ACCENT[type]}
+              title={t.visaType[type]}
+              count={plural(locale, v.count, list.length)}
+              desc={v.desc[type]}
             >
-              <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 hover:bg-ink-50/60 [&::-webkit-details-marker]:hidden">
-                <span aria-hidden className={`h-10 w-1.5 shrink-0 rounded-full ${ACCENT[type]}`} />
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="text-lg font-semibold">{t.visaType[type]}</span>
-                    <span className="text-sm font-medium text-ink-500">
-                      {plural(locale, v.count, list.length)}
-                    </span>
-                  </span>
-                  <span className="mt-0.5 block text-sm text-ink-500">{v.desc[type]}</span>
-                </span>
-                <ChevronDown
-                  aria-hidden
-                  className="size-5 shrink-0 text-ink-400 transition group-open:rotate-180"
-                />
-              </summary>
-
               {list.length > 0 && (
                 <ul className="grid gap-x-6 border-t border-ink-100 px-5 py-4 sm:grid-cols-2 lg:grid-cols-3">
                   {list.map((d) => (
-                    <li key={d.code}>
-                      <Link
-                        href={`/${locale}/country/${d.slug}`}
-                        className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-ink-50"
-                      >
-                        <span aria-hidden className="text-2xl leading-none">
-                          {d.flag}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium">{d.name}</span>
-                          {d.maxStayDays ? (
-                            <span className="block text-xs text-ink-500">
-                              {format(v.stay, { count: d.maxStayDays })}
-                            </span>
-                          ) : null}
-                        </span>
-                        {d.freshness.status !== 'fresh' && (
-                          <VisaBadge type="evisa" label={t.freshness.needsReview} />
-                        )}
-                      </Link>
-                    </li>
+                    <CountryLink key={d.code} d={d} locale={locale} t={t}>
+                      {d.maxStayDays ? format(v.stay, { count: d.maxStayDays }) : null}
+                    </CountryLink>
                   ))}
                 </ul>
               )}
-            </details>
+            </Group>
           ))}
+
+          {thirdCountry.length > 0 && (
+            <Group
+              open={false}
+              accent="bg-brand-500"
+              title={v.third.title}
+              count={plural(locale, v.count, thirdCountry.length)}
+              desc={v.third.desc}
+            >
+              <ul className="grid gap-x-6 border-t border-ink-100 px-5 py-4 sm:grid-cols-2">
+                {thirdCountry.map((d) => (
+                  <CountryLink key={d.code} d={d} locale={locale} t={t}>
+                    {format(v.third.visas, { visas: visaNames(d) })}
+                    {d.altEntry?.maxStayDays
+                      ? ` · ${format(v.stay, { count: d.altEntry.maxStayDays })}`
+                      : ''}
+                  </CountryLink>
+                ))}
+              </ul>
+              <p className="border-t border-ink-100 px-5 py-3 text-sm text-ink-500">
+                {v.third.rule}
+              </p>
+            </Group>
+          )}
         </div>
       )}
 
@@ -127,6 +124,124 @@ export function VisaCategoryList({
           </a>
         </p>
       )}
+
+      <DocumentsGuide t={t} />
     </section>
+  );
+}
+
+function Group({
+  open,
+  accent,
+  title,
+  count,
+  desc,
+  children,
+}: {
+  open: boolean;
+  accent: string;
+  title: string;
+  count: string;
+  desc: string;
+  children: ReactNode;
+}) {
+  return (
+    <details
+      open={open}
+      className="group overflow-hidden rounded-[var(--radius-card)] bg-white shadow-soft ring-1 ring-ink-100"
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 hover:bg-ink-50/60 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className={`h-10 w-1.5 shrink-0 rounded-full ${accent}`} />
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-lg font-semibold">{title}</span>
+            <span className="text-sm font-medium text-ink-500">{count}</span>
+          </span>
+          <span className="mt-0.5 block text-sm text-ink-500">{desc}</span>
+        </span>
+        <ChevronDown
+          aria-hidden
+          className="size-5 shrink-0 text-ink-400 transition group-open:rotate-180"
+        />
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+function CountryLink({
+  d,
+  locale,
+  t,
+  children,
+}: {
+  d: Destination;
+  locale: Locale;
+  t: Messages;
+  children: ReactNode;
+}) {
+  return (
+    <li>
+      <Link
+        href={`/${locale}/country/${d.slug}`}
+        className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-ink-50"
+      >
+        <span aria-hidden className="text-2xl leading-none">
+          {d.flag}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">{d.name}</span>
+          {children ? <span className="block text-xs text-ink-500">{children}</span> : null}
+        </span>
+        {d.freshness.status !== 'fresh' && (
+          <VisaBadge type="evisa" label={t.freshness.needsReview} />
+        )}
+      </Link>
+    </li>
+  );
+}
+
+/** General documents by kind of entry (A: visa-free, B: on arrival, C: online). */
+function DocumentsGuide({ t }: { t: Messages }) {
+  const d = t.visaList.docs;
+  const blocks = [
+    {
+      key: 'free',
+      title: d.free.title,
+      intro: null,
+      items: [d.free.a, d.free.b, d.free.c, d.free.d, d.free.e],
+    },
+    { key: 'voa', title: d.voa.title, intro: d.voa.intro, items: [d.voa.a, d.voa.b, d.voa.c] },
+    {
+      key: 'online',
+      title: d.online.title,
+      intro: null,
+      items: [d.online.a, d.online.b, d.online.c, d.online.d, d.online.e],
+    },
+  ];
+  return (
+    <div id="documents" className="mt-12 scroll-mt-20">
+      <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{d.title}</h2>
+      <p className="mt-1.5 max-w-2xl text-ink-500">{d.subtitle}</p>
+      <div className="mt-6 grid gap-3 lg:grid-cols-3">
+        {blocks.map((b) => (
+          <div
+            key={b.key}
+            className="rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100"
+          >
+            <h3 className="flex items-start gap-2 font-semibold">
+              <FileText aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-600" />
+              {b.title}
+            </h3>
+            {b.intro && <p className="mt-2 text-sm text-ink-500">{b.intro}</p>}
+            <ul className="mt-3 grid list-disc gap-2 pl-5 text-sm text-ink-700">
+              {b.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

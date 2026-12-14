@@ -1,3 +1,4 @@
+import { altConditions } from '@travelapp/core';
 import { apiError, apiJson, apiLocale, apiThrottle } from '@/lib/api';
 import { filterDestinations, getDestinations, parseVisaFilter } from '@/lib/visa';
 
@@ -25,6 +26,13 @@ export async function GET(req: Request) {
       freshness: d.freshness,
       sourceUrl: d.sourceUrl,
       evisaUrl: d.evisaUrl,
+      altEntry: d.altEntry
+        ? {
+            visas: d.altEntry.visas,
+            maxStayDays: d.altEntry.maxStayDays,
+            conditions: altConditions(d.altEntry, locale),
+          }
+        : null,
     })),
   });
 }

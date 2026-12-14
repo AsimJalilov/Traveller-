@@ -115,6 +115,19 @@ TravelApp **never checks VFS/TLS/BLS or consulate sites itself**. Two features h
 
 Visa data implementations pass the same contract test (`@travelapp/core/testing`). The Travelpayouts flight adapter is tested against mocked HTTP responses (token sent in a header, never in the URL). Travelpayouts prices are cached prices from recent user searches: indicative, not bookable quotes — the UI says so.
 
+
+### Automatic visa refresh
+
+The worker re-checks every passport's visa rules every `VISA_REFRESH_DAYS` days (default 15) against the
+Wikipedia visa-requirement tables (based on IATA Timatic). It never reads VFS, TLScontact, BLS or consulate sites.
+
+- Rules imported automatically (`verifiedBy` starts with `Import:` / `Auto:`) are updated or re-confirmed.
+- Rules an admin entered are never overwritten: a difference opens a **conflict** item instead.
+- A country missing from the source, or a source failure / suspiciously short list, opens a review item.
+- Admins (`ADMIN_EMAILS` and users with role ADMIN) get a notice via Telegram / push / email with a link to
+  **Admin → Visa review** (`/[locale]/admin/visa-review`), where they enter data by hand, open the rule or mark the item checked.
+- Saving a rule for that country closes its open items.
+
 ## Languages (i18n)
 
 UI languages: **az** (default), en, ru, tr — all strings live in `packages/i18n/src/messages/*.json`.

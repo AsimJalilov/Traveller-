@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   Wallet,
 } from 'lucide-react';
-import { getFreshness, flagEmoji } from '@travelapp/core';
+import { altConditions, getFreshness, flagEmoji } from '@travelapp/core';
 import {
   format,
   formatDate,
@@ -167,6 +167,33 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
                       : t.country.unknown}
                   </Fact>
                 </dl>
+
+                {rule.altEntry && (
+                  <div className="mt-5 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-100">
+                    <h3 className="font-semibold text-ink-900">{t.country.altTitle}</h3>
+                    <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                      <div>
+                        <dt className="text-ink-500">{t.country.altVisas}</dt>
+                        <dd className="mt-0.5 font-medium text-ink-900">
+                          {rule.altEntry.visas.map((code) => t.visaList.visaNames[code]).join(', ')}
+                        </dd>
+                      </div>
+                      {rule.altEntry.maxStayDays && (
+                        <div>
+                          <dt className="text-ink-500">{t.country.altStay}</dt>
+                          <dd className="mt-0.5 font-medium text-ink-900">
+                            {plural(locale, t.destinations.maxStay, rule.altEntry.maxStayDays)}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                    {altConditions(rule.altEntry, locale) && (
+                      <p className="mt-3 text-sm leading-relaxed text-ink-700">
+                        {altConditions(rule.altEntry, locale)}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {rule.notes && (
                   <div className="mt-5 rounded-2xl bg-ink-50 p-4 text-sm leading-relaxed text-ink-700">

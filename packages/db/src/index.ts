@@ -1,6 +1,7 @@
 export { createPrismaClient, getPrisma } from './client';
 export * from './generated/prisma/client';
 export * as adminRepo from './repositories/admin';
+export * as visaRefreshRepo from './repositories/visa-refresh';
 export { DuplicateRuleError } from './repositories/admin';
 export * from './providers/visa-data';
 export { countries } from './fixtures/seed-data';

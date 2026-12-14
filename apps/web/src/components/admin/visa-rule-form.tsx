@@ -4,7 +4,13 @@ import Link from 'next/link';
 import { useActionState } from 'react';
 import { submitKeepingValues } from '@/lib/use-submit-keep-values';
 import { Loader2 } from 'lucide-react';
-import { SUPPORTED_PASSPORTS, VISA_TYPES, type VisaType } from '@travelapp/core';
+import {
+  SUPPORTED_PASSPORTS,
+  THIRD_COUNTRY_VISAS,
+  VISA_TYPES,
+  type ThirdCountryVisa,
+  type VisaType,
+} from '@travelapp/core';
 import type { Messages } from '@travelapp/i18n';
 import { saveVisaRule, type AdminFormState } from '@/app/[locale]/admin/actions';
 import { Field, inputCls } from './ui';
@@ -20,18 +26,26 @@ export interface VisaRuleFormValues {
   sourceUrl: string;
   lastVerifiedAt: string;
   verifiedBy: string;
+  altVisas: ThirdCountryVisa[];
+  altMaxStayDays: string;
+  altConditionsAz: string;
+  altConditionsEn: string;
+  altConditionsRu: string;
+  altConditionsTr: string;
 }
 
 export function VisaRuleForm({
   locale,
   t,
   visaTypes,
+  visaNames,
   countries,
   initial,
 }: {
   locale: string;
   t: Messages['admin'];
   visaTypes: Messages['visaType'];
+  visaNames: Messages['visaList']['visaNames'];
   countries: { code: string; name: string; flag: string }[];
   initial: VisaRuleFormValues;
 }) {
@@ -145,6 +159,67 @@ export function VisaRuleForm({
       <Field label={t.form.notes} error={err('notes')}>
         <textarea name="notes" rows={3} defaultValue={initial.notes} className={inputCls} />
       </Field>
+
+      <fieldset className="rounded-xl p-4 ring-1 ring-ink-100">
+        <legend className="px-1 text-sm font-semibold text-ink-900">{t.form.altTitle}</legend>
+        <p className="text-sm text-ink-500">{t.form.altHint}</p>
+        <div className="mt-3 flex flex-wrap gap-2" aria-invalid={!!err('altVisas')}>
+          {THIRD_COUNTRY_VISAS.map((v) => (
+            <label
+              key={v}
+              className="cursor-pointer rounded-xl px-3 py-1.5 text-sm font-medium ring-1 ring-ink-200 transition hover:ring-ink-400 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700 has-[:checked]:ring-2 has-[:checked]:ring-brand-500"
+            >
+              <input
+                type="checkbox"
+                name="altVisas"
+                value={v}
+                defaultChecked={initial.altVisas.includes(v)}
+                className="sr-only"
+              />
+              {visaNames[v]}
+            </label>
+          ))}
+        </div>
+        {err('altVisas') && (
+          <p className="mt-2 text-sm text-rose-700" role="alert">
+            {err('altVisas')}
+          </p>
+        )}
+        <div className="mt-4 max-w-xs">
+          <Field label={t.form.altMaxStayDays} error={err('altMaxStayDays')}>
+            <input
+              name="altMaxStayDays"
+              type="number"
+              min={1}
+              max={3650}
+              inputMode="numeric"
+              defaultValue={initial.altMaxStayDays}
+              aria-invalid={!!err('altMaxStayDays')}
+              className={inputCls}
+            />
+          </Field>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {(
+            [
+              ['altConditionsAz', 'AZ'],
+              ['altConditionsEn', 'EN'],
+              ['altConditionsRu', 'RU'],
+              ['altConditionsTr', 'TR'],
+            ] as const
+          ).map(([name, lang]) => (
+            <Field key={name} label={`${t.form.altConditions} (${lang})`} error={err(name)}>
+              <textarea
+                name={name}
+                rows={3}
+                maxLength={1000}
+                defaultValue={initial[name]}
+                className={inputCls}
+              />
+            </Field>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="rounded-xl bg-ink-50 p-4 ring-1 ring-ink-100">
         <Field label={t.form.sourceUrl} hint={t.form.sourceHint} error={err('sourceUrl')}>

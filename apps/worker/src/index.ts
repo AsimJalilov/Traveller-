@@ -2,6 +2,8 @@ import { Queue, Worker } from 'bullmq';
 import Redis from 'ioredis';
 import {
   RateLimiter,
+  WikipediaVisaRuleSource,
+  parseAdminEmails,
   RedisCache,
   createAvailabilityProvider,
   createFlightProvider,
@@ -16,6 +18,7 @@ import { runBuddyNotifications } from './buddy';
 import { runClaimNotifications, runClaimSubmissions } from './claims';
 import { createClaimMailer } from '@travelapp/core/compensation';
 import { QUEUES, parseRedisUrl } from './queues';
+import { parseRefreshDays, runVisaRefreshIfDue } from './visa-refresh';
 import { flushMonitoring, initMonitoring, reportError } from './monitoring';
 
 const monitoring = initMonitoring();
@@ -43,12 +46,28 @@ const availabilityEveryMs =
 let lastAvailabilityRun = 0;
 const claimMailer = createClaimMailer();
 const claimsReplyTo = process.env.CLAIMS_REPLY_TO || null;
+const visaSource = new WikipediaVisaRuleSource();
+const visaRefreshDays = parseRefreshDays(process.env.VISA_REFRESH_DAYS);
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 const systemWorker = new Worker(
   QUEUES.system,
   async (job) => {
     if (job.name === 'heartbeat') return { ok: true, at: new Date().toISOString() };
+    if (job.name === 'visa-refresh') {
+      // Checked hourly; each passport is refreshed only every VISA_REFRESH_DAYS (default 15).
+      const result = await runVisaRefreshIfDue({
+        db: getPrisma(),
+        source: visaSource,
+        notifiers,
+        siteUrl,
+        intervalDays: visaRefreshDays,
+        adminEmails: parseAdminEmails(process.env.ADMIN_EMAILS),
+      });
+      if (result.runs.length || result.notified)
+        console.log('[visa-refresh]', JSON.stringify(result));
+      return result;
+    }
     throw new Error(`Unknown job: ${job.name}`);
   },
   { connection },
@@ -130,6 +149,13 @@ systemWorker.on('ready', () =>
 );
 
 await systemQueue.upsertJobScheduler('heartbeat', { every: 60_000 }, { name: 'heartbeat' });
+if (process.env.VISA_REFRESH !== 'off')
+  await systemQueue.upsertJobScheduler(
+    'visa-refresh',
+    { every: 60 * 60_000, immediately: true },
+    { name: 'visa-refresh', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+  );
+else await systemQueue.removeJobScheduler('visa-refresh');
 // The tick is frequent; each alert is still checked only every ALERT_CHECK_INTERVAL_HOURS.
 const tickMinutes = Math.max(1, Number(process.env.ALERT_TICK_MINUTES) || 15);
 await alertsQueue.upsertJobScheduler(

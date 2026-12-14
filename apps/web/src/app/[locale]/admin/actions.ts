@@ -11,11 +11,12 @@ import {
   type FieldErrors,
 } from '@travelapp/core';
 import {
-  DuplicateChecklistError,
-  DuplicateRuleError,
   adminRepo,
   checklistRepo,
+  DuplicateChecklistError,
+  DuplicateRuleError,
   getPrisma,
+  visaRefreshRepo,
 } from '@travelapp/db';
 import { isLocale } from '@travelapp/i18n';
 import { getCurrentUser, isStaff } from '@/lib/auth/session';
@@ -52,7 +53,10 @@ export async function saveVisaRule(_prev: AdminFormState, form: FormData): Promi
   const user = await staffOrThrow();
   const locale = localeOf(form);
   const id = String(form.get('id') ?? '');
-  const parsed = parseForm(visaRuleInputSchema, Object.fromEntries(form));
+  const parsed = parseForm(visaRuleInputSchema, {
+    ...Object.fromEntries(form),
+    altVisas: form.getAll('altVisas').map(String).join(','),
+  });
   if (!parsed.ok) return { errors: parsed.errors };
 
   const db = getPrisma();
@@ -63,6 +67,13 @@ export async function saveVisaRule(_prev: AdminFormState, form: FormData): Promi
     if (error instanceof DuplicateRuleError) return { errors: { destinationCode: 'duplicate' } };
     throw error;
   }
+  // Entering the rule by hand answers any open review item for this destination.
+  await visaRefreshRepo.resolveForDestination(
+    db,
+    parsed.data.passportCountryCode,
+    parsed.data.destinationCode,
+    verifierName(user),
+  );
   refreshPublicPages();
   redirect(`/${locale}/admin/visa-rules?toast=${id ? 'saved' : 'created'}`);
 }
@@ -185,4 +196,13 @@ export async function deleteChecklist(form: FormData) {
   await checklistRepo.deleteChecklist(getPrisma(), String(form.get('id')));
   refreshPublicPages();
   redirect(`/${localeOf(form)}/admin/checklists?toast=deleted`);
+}
+
+// ---------- Automatic visa check: review queue ----------
+
+export async function resolveVisaReview(form: FormData) {
+  const user = await staffOrThrow();
+  await visaRefreshRepo.resolveReviewItem(getPrisma(), String(form.get('id')), verifierName(user));
+  revalidatePath('/[locale]/admin', 'layout');
+  redirect(`/${localeOf(form)}/admin/visa-review?toast=resolved`);
 }

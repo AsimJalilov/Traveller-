@@ -1,3 +1,4 @@
+import type { AltEntry } from '../visa/alt-entry';
 import type { VisaType } from '../visa/types';
 import { ProviderNotConfiguredError, ProviderNotImplementedError } from './errors';
 
@@ -11,6 +12,8 @@ export interface VisaRuleRecord {
   sourceUrl: string;
   lastVerifiedAt: Date;
   verifiedBy: string;
+  /** Entry with a valid visa of another country (e.g. US/Schengen), when the destination allows it. */
+  altEntry: AltEntry | null;
 }
 
 /** Source of visa rules. The app never talks to a concrete data source directly. */

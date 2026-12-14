@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { parseAltEntry } from '@travelapp/core';
 import { adminRepo, getPrisma } from '@travelapp/db';
 import { getMessages, type Locale } from '@travelapp/i18n';
 import { PageTitle } from '@/components/admin/ui';
@@ -15,6 +16,7 @@ export default async function EditVisaRulePage({
   const rule = await adminRepo.getVisaRule(getPrisma(), id);
   if (!rule) notFound();
   const t = getMessages(locale);
+  const alt = parseAltEntry(rule.altEntry);
   return (
     <>
       <PageTitle title={t.admin.form.editRule} />
@@ -22,6 +24,7 @@ export default async function EditVisaRulePage({
         locale={locale}
         t={t.admin}
         visaTypes={t.visaType}
+        visaNames={t.visaList.visaNames}
         countries={await countryOptions(locale)}
         initial={{
           id: rule.id,
@@ -34,6 +37,12 @@ export default async function EditVisaRulePage({
           sourceUrl: rule.sourceUrl,
           lastVerifiedAt: isoDate(rule.lastVerifiedAt),
           verifiedBy: rule.verifiedBy,
+          altVisas: alt?.visas ?? [],
+          altMaxStayDays: alt?.maxStayDays?.toString() ?? '',
+          altConditionsAz: alt?.conditions.az ?? '',
+          altConditionsEn: alt?.conditions.en ?? '',
+          altConditionsRu: alt?.conditions.ru ?? '',
+          altConditionsTr: alt?.conditions.tr ?? '',
         }}
       />
     </>

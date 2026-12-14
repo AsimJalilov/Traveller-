@@ -10,6 +10,7 @@ const rule = (dest: string, type: VisaRuleRecord['type']): VisaRuleRecord => ({
   maxStayDays: 30,
   notes: null,
   evisaUrl: null,
+  altEntry: null,
   sourceUrl: 'https://mfa.gov.az',
   lastVerifiedAt: new Date('2026-12-01'),
   verifiedBy: 'test',

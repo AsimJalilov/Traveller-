@@ -4,6 +4,7 @@ import {
   compareByEase,
   getFreshness,
   matchesVisaFilter,
+  type AltEntry,
   type Freshness,
   type VisaFilter,
   type VisaType,
@@ -29,6 +30,7 @@ export interface Destination {
   verifiedAt: Date;
   sourceUrl: string;
   evisaUrl: string | null;
+  altEntry: AltEntry | null;
 }
 
 export const getVisaProvider = cache(() => createVisaDataProvider(getPrisma));
@@ -72,6 +74,7 @@ export const getDestinations = cache(
             verifiedAt: r.lastVerifiedAt,
             sourceUrl: r.sourceUrl,
             evisaUrl: r.evisaUrl,
+            altEntry: r.altEntry,
           };
         })
         .sort((a, b) => compareByEase(a.type, b.type) || a.name.localeCompare(b.name, locale));

@@ -1,11 +1,9 @@
 import { createPrismaClient } from '../src/client';
+import { Prisma } from '../src/generated/prisma/client';
 import {
   SEED_SOURCE_URL,
   SEED_VERIFIED_AT,
   SEED_VERIFIED_BY,
-  RULE_SOURCE_URL,
-  RULE_VERIFIED_AT,
-  RULE_VERIFIED_BY,
   azPassportRules,
   countries,
   guides,
@@ -23,13 +21,13 @@ async function main() {
     const data = {
       type: r.type,
       maxStayDays: r.maxStayDays,
-      sourceUrl: RULE_SOURCE_URL,
-      lastVerifiedAt: RULE_VERIFIED_AT,
-      verifiedBy: RULE_VERIFIED_BY,
+      sourceUrl: r.sourceUrl,
+      lastVerifiedAt: r.verifiedAt,
+      verifiedBy: r.verifiedBy,
       notes: null,
       evisaUrl: r.evisaUrl,
+      altEntry: r.altEntry ?? Prisma.DbNull,
     };
-    // Never overwrite a record an admin verified after the import date.
     const existing = await prisma.visaRule.findUnique({
       where: {
         passportCountryCode_destinationCode: {
@@ -38,11 +36,8 @@ async function main() {
         },
       },
     });
-    if (
-      existing &&
-      existing.lastVerifiedAt > RULE_VERIFIED_AT &&
-      existing.verifiedBy !== RULE_VERIFIED_BY
-    )
+    // Never overwrite a record a person (admin) or the refresh job verified after this data.
+    if (existing && existing.lastVerifiedAt > r.verifiedAt && existing.verifiedBy !== r.verifiedBy)
       continue;
     await prisma.visaRule.upsert({
       where: {

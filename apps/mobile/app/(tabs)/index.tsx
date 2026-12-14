@@ -11,12 +11,15 @@ import { Card, Chip, ErrorState, Loading, styles } from '@/ui';
 /** Groups in the order shown: easiest entry first. */
 const ORDER: VisaType[] = ['visa_free', 'visa_on_arrival', 'evisa', 'eta', 'visa_required'];
 
+/** Extra group: visa required, but another country's valid visa is accepted. */
+type GroupKey = VisaType | 'third';
+
 export default function Explore() {
   const { t, locale } = useI18n();
   const session = useSession();
   const router = useRouter();
   const [items, setItems] = useState<Destination[] | null>(null);
-  const [open, setOpen] = useState<Set<VisaType>>(() => new Set(['visa_free']));
+  const [open, setOpen] = useState<Set<GroupKey>>(() => new Set(['visa_free']));
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -37,14 +40,18 @@ export default function Explore() {
 
   const sections = useMemo(
     () =>
-      ORDER.map((type) => {
-        const all = (items ?? []).filter((d) => d.type === type);
-        return { type, total: all.length, data: open.has(type) ? all : [] };
-      }),
+      [...ORDER, 'third' as const]
+        .map((type: GroupKey) => {
+          const all = (items ?? []).filter((d) =>
+            type === 'third' ? d.altEntry !== null : d.type === type,
+          );
+          return { type, total: all.length, data: open.has(type) ? all : [] };
+        })
+        .filter((s) => s.type !== 'third' || s.total > 0),
     [items, open],
   );
 
-  const toggle = (type: VisaType) =>
+  const toggle = (type: GroupKey) =>
     setOpen((prev) => {
       const next = new Set(prev);
       if (next.has(type)) next.delete(type);
@@ -90,7 +97,7 @@ export default function Explore() {
   return (
     <SectionList
       sections={sections}
-      keyExtractor={(d) => d.code}
+      keyExtractor={(d, i) => `${d.code}-${i}`}
       contentContainerStyle={{ padding: 16, gap: 8 }}
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={header}
@@ -106,7 +113,8 @@ export default function Explore() {
       }
       renderSectionHeader={({ section }) => {
         const expanded = open.has(section.type);
-        const c = visaColors[section.type];
+        const third = section.type === 'third';
+        const c = third ? { text: colors.brand } : visaColors[section.type as VisaType];
         return (
           <Pressable
             accessibilityRole="button"
@@ -120,19 +128,26 @@ export default function Explore() {
               />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
-                  {t.visaType[section.type]}
+                  {third ? t.visaList.third.title : t.visaType[section.type as VisaType]}
                 </Text>
                 <Text style={{ color: c.text, fontWeight: '600' }}>
                   {plural(locale, t.visaList.count, section.total)}
                 </Text>
-                <Text style={styles.muted}>{t.visaList.desc[section.type]}</Text>
+                <Text style={styles.muted}>
+                  {third ? t.visaList.third.desc : t.visaList.desc[section.type as VisaType]}
+                </Text>
               </View>
               <Text style={{ fontSize: 18, color: colors.muted }}>{expanded ? '▴' : '▾'}</Text>
             </Card>
           </Pressable>
         );
       }}
-      renderItem={({ item }) => (
+      renderSectionFooter={({ section }) =>
+        section.type === 'third' && open.has('third') ? (
+          <Text style={[styles.muted, { paddingHorizontal: 4 }]}>{t.visaList.third.rule}</Text>
+        ) : null
+      }
+      renderItem={({ item, section }) => (
         <Pressable
           accessibilityRole="link"
           onPress={() => router.push({ pathname: '/country/[slug]', params: { slug: item.slug } })}
@@ -154,7 +169,18 @@ export default function Explore() {
           </Text>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{item.name}</Text>
-            {item.maxStayDays ? (
+            {section.type === 'third' && item.altEntry ? (
+              <Text style={styles.muted}>
+                {format(t.visaList.third.visas, {
+                  visas: item.altEntry.visas
+                    .map((v) => t.visaList.visaNames[v as keyof typeof t.visaList.visaNames] ?? v)
+                    .join(', '),
+                })}
+                {item.altEntry.maxStayDays
+                  ? ` · ${format(t.visaList.stay, { count: item.altEntry.maxStayDays })}`
+                  : ''}
+              </Text>
+            ) : item.maxStayDays ? (
               <Text style={styles.muted}>
                 {format(t.visaList.stay, { count: item.maxStayDays })}
               </Text>

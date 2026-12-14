@@ -1,4 +1,4 @@
-import { needsReview } from '@travelapp/core';
+import { altConditions, needsReview } from '@travelapp/core';
 import { regionName } from '@travelapp/i18n';
 import { apiError, apiJson, apiLocale, apiThrottle } from '@/lib/api';
 import { getCountryBySlug, getGuide } from '@/lib/country';
@@ -34,6 +34,13 @@ export async function GET(req: Request, ctx: RouteContext<'/api/v1/countries/[sl
           evisaUrl: rule.evisaUrl,
           lastVerifiedAt: rule.lastVerifiedAt,
           stale: needsReview(rule.lastVerifiedAt),
+          altEntry: rule.altEntry
+            ? {
+                visas: rule.altEntry.visas,
+                maxStayDays: rule.altEntry.maxStayDays,
+                conditions: altConditions(rule.altEntry, locale),
+              }
+            : null,
         }
       : null,
     guide: guide ? { ...guide, stale: needsReview(guide.lastVerifiedAt) } : null,

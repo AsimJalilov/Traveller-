@@ -8,6 +8,14 @@ export type Freshness =
   | { status: 'fresh'; ageDays: number; daysUntilStale: number }
   | { status: 'needs_review'; ageDays: number };
 
+/** Entry with a valid visa of another country (codes: SCHENGEN, US, GB, CA, …). */
+export interface AltEntry {
+  visas: string[];
+  maxStayDays: number | null;
+  /** Already in the requested language. */
+  conditions: string | null;
+}
+
 export interface Destination {
   code: string;
   slug: string;
@@ -18,6 +26,7 @@ export interface Destination {
   freshness: Freshness;
   sourceUrl: string;
   evisaUrl: string | null;
+  altEntry: AltEntry | null;
 }
 
 export interface CountryDetail {
@@ -34,6 +43,7 @@ export interface CountryDetail {
     evisaUrl: string | null;
     lastVerifiedAt: string;
     stale: boolean;
+    altEntry: AltEntry | null;
   } | null;
   guide: {
     currency: string;

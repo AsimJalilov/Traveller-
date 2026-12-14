@@ -249,7 +249,11 @@
       "moveDown": "Aşağı",
       "removeItem": "Sil",
       "langHint": "Azərbaycanca məcburidir. Digər dillər boş qalsa, ingiliscə, o da yoxdursa azərbaycanca göstərilir.",
-      "itemNumber": "Sənəd {n}"
+      "itemNumber": "Sənəd {n}",
+      "altTitle": "Üçüncü ölkə vizası ilə giriş",
+      "altHint": "Viza tələb olunan ölkə başqa ölkənin qüvvədə olan vizasını qəbul edirsə, həmin vizaları seçin. Boş qalırsa, bu bölmə göstərilmir.",
+      "altMaxStayDays": "Belə girişdə qalma (gün)",
+      "altConditions": "Şərtlər"
     },
     "toast": {
       "saved": "Yadda saxlanıldı",
@@ -278,7 +282,9 @@
       "itemsRequired": "Ən azı bir sənəd əlavə edin.",
       "tooManyItems": "Ən çox 40 sənəd.",
       "tooLong": "Mətn çox uzundur.",
-      "duplicateChecklist": "Bu pasport və ölkə üçün siyahı artıq var."
+      "duplicateChecklist": "Bu pasport və ölkə üçün siyahı artıq var.",
+      "altVisas": "Siyahıdan ən azı bir viza seçin.",
+      "altMaxStayDays": "1 ilə 3650 arasında tam ədəd yazın."
     },
     "claims": {
       "nav": "İddialar",
@@ -415,6 +421,43 @@
         "unhidden": "Plan yenidən görünür",
         "unsuspended": "Dayandırma ləğv edildi"
       }
+    },
+    "visaReview": {
+      "nav": "Viza yoxlaması",
+      "title": "Viza məlumatının avtomatik yoxlanması",
+      "subtitle": "Sistem viza qaydalarını hər {days} gündən bir açıq mənbə ilə (Wikipedia/Timatic) avtomatik yoxlayır. Avtomatik idxal olunan qaydalar özü yenilənir. Sizin və ya adminin əl ilə daxil etdiyi qaydalar heç vaxt dəyişdirilmir — fərq olanda burada görünür.",
+      "lastRun": "Son yoxlama",
+      "never": "Hələ işləməyib",
+      "nextRun": "Növbəti: {date}",
+      "statusOk": "Uğurlu",
+      "statusFailed": "Alınmadı",
+      "runStats": "{updated} yeniləndi · {confirmed} təsdiqləndi · {added} əlavə edildi · {conflicts} fərq · {missing} tapılmadı",
+      "openTitle": "Yoxlanmalı qeydlər",
+      "empty": "Yoxlanacaq heç nə yoxdur.",
+      "kind": {
+        "missing": "Mənbədə tapılmadı",
+        "conflict": "Mənbə fərqli deyir",
+        "source_failed": "Mənbə oxunmadı"
+      },
+      "hint": {
+        "missing": "Bu ölkə üçün məlumatı rəsmi saytdan yoxlayıb əl ilə daxil edin.",
+        "conflict": "Əl ilə daxil edilmiş qayda dəyişdirilmədi. Rəsmi saytla yoxlayın; düzdürsə \"Yoxlandı\" basın.",
+        "source_failed": "Qaydalar dəyişdirilmədi. Növbəti yoxlamada yenidən cəhd ediləcək."
+      },
+      "stored": "Bizdə",
+      "source": "Mənbədə",
+      "noStay": "müddət yoxdur",
+      "enter": "Əl ilə daxil et",
+      "edit": "Qaydanı aç",
+      "resolve": "Yoxlandı",
+      "resolved": "Qeyd bağlandı.",
+      "message": {
+        "subject": "Viza məlumatı: {count} qeyd yoxlanmalıdır",
+        "subjectFailed": "Viza məlumatı avtomatik yenilənmədi",
+        "text": "Avtomatik yoxlama: {conflicts} fərq, {missing} ölkə mənbədə tapılmadı. Rəsmi saytla yoxlayıb lazım olsa əl ilə daxil edin.",
+        "textFailed": "Mənbə oxunmadı ({error}). Qaydalar dəyişdirilmədi.",
+        "link": "Admin panelində aç"
+      }
     }
   },
   "map": {
@@ -464,7 +507,10 @@
     "backToMap": "Bütün ölkələr",
     "details": "Ətraflı",
     "yourPassport": "Sənin pasportun",
-    "visaType": "Viza növü"
+    "visaType": "Viza növü",
+    "altTitle": "Üçüncü ölkə vizası ilə giriş",
+    "altVisas": "Keçərli vizalar",
+    "altStay": "Qalma müddəti"
   },
   "search": {
     "metaTitle": "Büdcəyə görə səyahət axtarışı",
@@ -1763,7 +1809,7 @@
   },
   "visaList": {
     "title": "Azərbaycan pasportu ilə hara və necə gedə bilərsiniz",
-    "subtitle": "Ölkələr giriş qaydasına görə 5 qrupa bölünüb. Qrupa toxunun — tam siyahı açılacaq.",
+    "subtitle": "Ölkələr giriş qaydasına görə qruplara bölünüb. Qrupa toxunun — tam siyahı açılacaq.",
     "count": {
       "one": "{count} ölkə",
       "other": "{count} ölkə"
@@ -1780,6 +1826,51 @@
     "close": "Bağla",
     "source": "Mənbə: {source}, {date}. Qaydalar dəyişə bilər — səfərdən əvvəl rəsmi saytı yoxlayın.",
     "official": "XİN-in rəsmi siyahısı",
-    "otherPassport": "Siyahı {passport} pasportu üçündür."
+    "otherPassport": "Siyahı {passport} pasportu üçündür.",
+    "third": {
+      "title": "Üçüncü ölkə vizası ilə",
+      "desc": "Viza lazımdır, amma ABŞ, Şengen və ya digər ölkələrin qüvvədə olan vizası ilə də girmək olar.",
+      "visas": "Keçərli: {visas}",
+      "rule": "Ümumi qayda: bu güzəştlər yalnız turizm və qısamüddətli səfərlər üçündür. Birdəfəlik vizalar adətən qəbul edilmir; iş və ya təhsil üçün ayrıca viza lazımdır."
+    },
+    "visaNames": {
+      "SCHENGEN": "Şengen",
+      "US": "ABŞ",
+      "GB": "Böyük Britaniya",
+      "CA": "Kanada",
+      "IE": "İrlandiya",
+      "AU": "Avstraliya",
+      "JP": "Yaponiya",
+      "NZ": "Yeni Zelandiya",
+      "KR": "Cənubi Koreya",
+      "SG": "Sinqapur"
+    },
+    "docs": {
+      "title": "Hansı sənədlər lazımdır",
+      "subtitle": "Səfər növünə uyğun ümumi siyahı. Ölkənin öz tələblərini rəsmi saytda yoxlayın.",
+      "free": {
+        "title": "Vizasız ölkələrə (və üçüncü ölkə vizası ilə) giriş",
+        "a": "Etibarlı pasport: səfərin bitməsindən sonra ən azı 6 ay (bəzi ölkələrdə 3 ay) qüvvədə və boş səhifələri olan.",
+        "b": "Gediş-dönüş aviabileti: ölkədən çıxış tarixini təsdiqləyən bilet.",
+        "c": "Qalacağınız yerin təsdiqi: otel bronu və ya rəsmi dəvət məktubu.",
+        "d": "Maliyyə sübutu: nağd pul, bank kartı və ya bank çıxarışı.",
+        "e": "Səyahət sığortası: hər yerdə məcburi deyil, amma sərhəddə soruşula bilər."
+      },
+      "voa": {
+        "title": "Hava limanında viza (gəlişdə viza)",
+        "intro": "Yuxarıdakı sənədlərə əlavə olaraq:",
+        "a": "Viza rüsumu: adətən ABŞ dolları, avro və ya yerli valyutada nağd (bəzi hava limanlarında kartla).",
+        "b": "Biometrik foto: ağ fonda 1–2 pasport ölçülü şəkil (xüsusən Tayland, Kamboca, Laos, Nepal).",
+        "c": "Doldurulmuş anket: təyyarədə və ya hava limanında verilən giriş/viza forması."
+      },
+      "online": {
+        "title": "Onlayn viza (e-viza / ETA) müraciəti",
+        "a": "Pasportun əsas səhifəsinin skanı.",
+        "b": "Rəqəmsal foto: ağ fonda, yeni çəkilmiş.",
+        "c": "Aviabilet və otel bronu (PDF).",
+        "d": "Aktiv bank kartı (Visa/Mastercard) — rüsumu onlayn ödəmək üçün.",
+        "e": "Təsdiq sənədinin çapı: təsdiqdən sonra e-poçta gələn PDF."
+      }
+    }
   }
 }

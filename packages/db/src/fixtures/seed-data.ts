@@ -1,4 +1,4 @@
-import type { VisaType } from '@travelapp/core';
+import type { AltEntry, VisaType } from '@travelapp/core';
 import {
   AZ_VISA_SOURCE_DATE,
   AZ_VISA_SOURCE_URL,
@@ -6,6 +6,13 @@ import {
   azPassportRules2026,
   worldCountries,
 } from './az-visa-2026';
+import {
+  OWNER_SOURCE_URL,
+  OWNER_VERIFIED_AT,
+  OWNER_VERIFIED_BY,
+  ownerCountries,
+  ownerRules,
+} from './az-visa-owner-2026-12';
 
 export interface SeedCountry {
   code: string;
@@ -55,16 +62,62 @@ export interface SeedVisaRule {
  */
 export const countries: SeedCountry[] = [
   ...curatedCountries,
-  ...worldCountries
+  ...[...worldCountries, ...ownerCountries]
     .filter((w) => !curatedCountries.some((c) => c.code === w.code))
     .map((w) => ({ ...w, region: 'World', currency: null })),
 ];
 
-/** AZ ordinary-passport entry rules (see az-visa-2026.ts for the source and date). */
-export const azPassportRules: (SeedVisaRule & { evisaUrl: string | null })[] = azPassportRules2026;
+export interface SeedRule extends SeedVisaRule {
+  evisaUrl: string | null;
+  sourceUrl: string;
+  verifiedAt: Date;
+  verifiedBy: string;
+  altEntry: AltEntry | null;
+}
+
+/** Wikipedia/Timatic import (see az-visa-2026.ts for the source and date). */
 export const RULE_SOURCE_URL = AZ_VISA_SOURCE_URL;
 export const RULE_VERIFIED_AT = AZ_VISA_SOURCE_DATE;
 export const RULE_VERIFIED_BY = AZ_VISA_VERIFIED_BY;
+
+/**
+ * AZ ordinary-passport entry rules: the import, overridden by the owner's list
+ * (az-visa-owner-2026-12.ts). Owner rules are not touched by the automatic refresh.
+ */
+export const azPassportRules: SeedRule[] = (() => {
+  const merged = new Map<string, SeedRule>(
+    azPassportRules2026.map((r) => [
+      r.destination,
+      {
+        ...r,
+        sourceUrl: RULE_SOURCE_URL,
+        verifiedAt: RULE_VERIFIED_AT,
+        verifiedBy: RULE_VERIFIED_BY,
+        altEntry: null,
+      },
+    ]),
+  );
+  for (const o of ownerRules) {
+    const base = merged.get(o.destination);
+    merged.set(o.destination, {
+      destination: o.destination,
+      type: o.type,
+      maxStayDays:
+        o.type === 'visa_required'
+          ? null
+          : o.maxStayDays !== undefined
+            ? o.maxStayDays
+            : (base?.maxStayDays ?? null),
+      evisaUrl:
+        o.type === 'visa_free' || o.type === 'visa_required' ? null : (base?.evisaUrl ?? null),
+      sourceUrl: OWNER_SOURCE_URL,
+      verifiedAt: OWNER_VERIFIED_AT,
+      verifiedBy: OWNER_VERIFIED_BY,
+      altEntry: o.altEntry ?? null,
+    });
+  }
+  return [...merged.values()];
+})();
 
 export interface SeedGuide {
   countryCode: string;

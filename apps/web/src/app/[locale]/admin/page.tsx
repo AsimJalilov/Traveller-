@@ -1,6 +1,13 @@
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { adminRepo, checklistRepo, claimRepo, getPrisma, moderationRepo } from '@travelapp/db';
+import {
+  adminRepo,
+  checklistRepo,
+  claimRepo,
+  getPrisma,
+  moderationRepo,
+  visaRefreshRepo,
+} from '@travelapp/db';
 import { formatNumber, getMessages, type Locale } from '@travelapp/i18n';
 import { PageTitle } from '@/components/admin/ui';
 
@@ -10,11 +17,12 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
   const locale = (await params).locale as Locale;
   const m = getMessages(locale);
   const t = m.admin;
-  const [s, cl, claims, reports] = await Promise.all([
+  const [s, cl, claims, reports, review] = await Promise.all([
     adminRepo.adminStats(getPrisma()),
     checklistRepo.checklistStats(getPrisma()),
     claimRepo.adminClaimCounts(getPrisma()),
     moderationRepo.adminReportCounts(getPrisma()),
+    visaRefreshRepo.countOpenReviewItems(getPrisma()),
   ]);
   const openClaims =
     (claims.submitted ?? 0) +
@@ -28,6 +36,12 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
       value: s.staleRules,
       href: `/${locale}/admin/visa-rules?stale=1`,
       warn: s.staleRules > 0,
+    },
+    {
+      label: t.visaReview.openTitle,
+      value: review,
+      href: `/${locale}/admin/visa-review`,
+      warn: review > 0,
     },
     { label: t.dashboard.guides, value: s.guides, href: `/${locale}/admin/guides` },
     {

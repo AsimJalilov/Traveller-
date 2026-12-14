@@ -4,7 +4,7 @@ import {
   type VisaRuleInput,
   type VisaType,
 } from '@travelapp/core';
-import type { Prisma, PrismaClient } from '../generated/prisma/client';
+import { Prisma, type PrismaClient } from '../generated/prisma/client';
 
 type Db = PrismaClient;
 
@@ -69,7 +69,9 @@ function isUniqueViolation(error: unknown): boolean {
 
 export async function createVisaRule(db: Db, input: VisaRuleInput, userId: string | null) {
   try {
-    return await db.visaRule.create({ data: { ...input, verifiedByUserId: userId } });
+    return await db.visaRule.create({
+      data: { ...input, altEntry: input.altEntry ?? Prisma.DbNull, verifiedByUserId: userId },
+    });
   } catch (error) {
     if (isUniqueViolation(error)) throw new DuplicateRuleError();
     throw error;
@@ -85,7 +87,7 @@ export async function updateVisaRule(
   try {
     return await db.visaRule.update({
       where: { id },
-      data: { ...input, verifiedByUserId: userId },
+      data: { ...input, altEntry: input.altEntry ?? Prisma.DbNull, verifiedByUserId: userId },
     });
   } catch (error) {
     if (isUniqueViolation(error)) throw new DuplicateRuleError();
