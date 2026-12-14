@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { VISA_TYPES, isValidSourceUrl, needsReview } from '@travelapp/core';
 import {
+  RULE_SOURCE_URL,
   SEED_SOURCE_URL,
   SEED_VERIFIED_AT,
   azPassportRules,
@@ -34,6 +35,18 @@ describe('seed data integrity', () => {
       for (const l of ['az', 'en', 'ru', 'tr'] as const)
         expect(g.tips[l].length).toBeGreaterThan(0);
     }
+  });
+
+  it('has the full AZ passport table with https sources and known 2026 rules', () => {
+    expect(azPassportRules.length).toBeGreaterThan(180);
+    expect(new Set(azPassportRules.map((r) => r.destination)).size).toBe(azPassportRules.length);
+    expect(azPassportRules.some((r) => r.destination === 'AZ')).toBe(false);
+    expect(isValidSourceUrl(RULE_SOURCE_URL)).toBe(true);
+    for (const r of azPassportRules) if (r.evisaUrl) expect(r.evisaUrl).toMatch(/^https:\/\//);
+    const rule = (c: string) => azPassportRules.find((r) => r.destination === c);
+    expect(rule('CO')?.type).toBe('visa_free');
+    expect(rule('CN')?.type).toBe('visa_free');
+    expect(rule('DE')?.type).toBe('visa_required');
   });
 
   it('marks sample data as needing review and uses a valid source URL', () => {

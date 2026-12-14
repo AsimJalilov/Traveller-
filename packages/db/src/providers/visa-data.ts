@@ -6,9 +6,9 @@ import {
 } from '@travelapp/core';
 import type { PrismaClient } from '../generated/prisma/client';
 import {
-  SEED_SOURCE_URL,
-  SEED_VERIFIED_AT,
-  SEED_VERIFIED_BY,
+  RULE_SOURCE_URL,
+  RULE_VERIFIED_AT,
+  RULE_VERIFIED_BY,
   azPassportRules,
 } from '../fixtures/seed-data';
 
@@ -50,10 +50,10 @@ export function createSeedMockVisaDataProvider(): MockVisaDataProvider {
       type: r.type,
       maxStayDays: r.maxStayDays,
       notes: null,
-      evisaUrl: null,
-      sourceUrl: SEED_SOURCE_URL,
-      lastVerifiedAt: SEED_VERIFIED_AT,
-      verifiedBy: SEED_VERIFIED_BY,
+      evisaUrl: r.evisaUrl,
+      sourceUrl: RULE_SOURCE_URL,
+      lastVerifiedAt: RULE_VERIFIED_AT,
+      verifiedBy: RULE_VERIFIED_BY,
     })),
   );
 }

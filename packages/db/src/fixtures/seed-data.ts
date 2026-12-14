@@ -1,4 +1,11 @@
 import type { VisaType } from '@travelapp/core';
+import {
+  AZ_VISA_SOURCE_DATE,
+  AZ_VISA_SOURCE_URL,
+  AZ_VISA_VERIFIED_BY,
+  azPassportRules2026,
+  worldCountries,
+} from './az-visa-2026';
 
 export interface SeedCountry {
   code: string;
@@ -9,12 +16,12 @@ export interface SeedCountry {
   nameRu: string;
   nameTr: string;
   region: string;
-  currency: string;
+  currency: string | null;
   flagEmoji: string;
 }
 
 // prettier-ignore
-export const countries: SeedCountry[] = [
+const curatedCountries: SeedCountry[] = [
   { code: 'AZ', iso3: 'AZE', slug: 'azerbaijan', nameEn: 'Azerbaijan', nameAz: 'Azərbaycan', nameRu: 'Азербайджан', nameTr: 'Azerbaycan', region: 'Caucasus', currency: 'AZN', flagEmoji: '🇦🇿' },
   { code: 'GE', iso3: 'GEO', slug: 'georgia', nameEn: 'Georgia', nameAz: 'Gürcüstan', nameRu: 'Грузия', nameTr: 'Gürcistan', region: 'Caucasus', currency: 'GEL', flagEmoji: '🇬🇪' },
   { code: 'TR', iso3: 'TUR', slug: 'turkiye', nameEn: 'Türkiye', nameAz: 'Türkiyə', nameRu: 'Турция', nameTr: 'Türkiye', region: 'Europe/Asia', currency: 'TRY', flagEmoji: '🇹🇷' },
@@ -43,30 +50,21 @@ export interface SeedVisaRule {
 }
 
 /**
- * SAMPLE DATA ONLY — for local development and UI work.
- * Every record is intentionally seeded with an old verification date so it shows up
- * as "needs review" in the admin panel until a human verifies it against the official source.
+ * Every country in the visa table: curated entries (hand-checked names and slugs) win,
+ * the rest come from the generated list.
  */
-export const azPassportRules: SeedVisaRule[] = [
-  { destination: 'GE', type: 'visa_free', maxStayDays: 360 },
-  { destination: 'TR', type: 'visa_free', maxStayDays: 90 },
-  { destination: 'UZ', type: 'visa_free', maxStayDays: 90 },
-  { destination: 'KZ', type: 'visa_free', maxStayDays: 30 },
-  { destination: 'KG', type: 'visa_free', maxStayDays: 90 },
-  { destination: 'RU', type: 'visa_free', maxStayDays: 90 },
-  { destination: 'BY', type: 'visa_free', maxStayDays: 30 },
-  { destination: 'MD', type: 'visa_free', maxStayDays: 90 },
-  { destination: 'RS', type: 'visa_free', maxStayDays: 30 },
-  { destination: 'MY', type: 'visa_free', maxStayDays: 30 },
-  { destination: 'MV', type: 'visa_on_arrival', maxStayDays: 30 },
-  { destination: 'ID', type: 'visa_on_arrival', maxStayDays: 30 },
-  { destination: 'LK', type: 'eta', maxStayDays: 30 },
-  { destination: 'EG', type: 'evisa', maxStayDays: 30 },
-  { destination: 'AE', type: 'evisa', maxStayDays: 30 },
-  { destination: 'DE', type: 'visa_required', maxStayDays: 90 },
-  { destination: 'IT', type: 'visa_required', maxStayDays: 90 },
-  { destination: 'GB', type: 'visa_required', maxStayDays: 180 },
+export const countries: SeedCountry[] = [
+  ...curatedCountries,
+  ...worldCountries
+    .filter((w) => !curatedCountries.some((c) => c.code === w.code))
+    .map((w) => ({ ...w, region: 'World', currency: null })),
 ];
+
+/** AZ ordinary-passport entry rules (see az-visa-2026.ts for the source and date). */
+export const azPassportRules: (SeedVisaRule & { evisaUrl: string | null })[] = azPassportRules2026;
+export const RULE_SOURCE_URL = AZ_VISA_SOURCE_URL;
+export const RULE_VERIFIED_AT = AZ_VISA_SOURCE_DATE;
+export const RULE_VERIFIED_BY = AZ_VISA_VERIFIED_BY;
 
 export interface SeedGuide {
   countryCode: string;

@@ -1,28 +1,29 @@
 import { notFound } from 'next/navigation';
 import { getMessages, isLocale, regionName } from '@travelapp/i18n';
-import { DestinationGrid } from '@/components/destination-grid';
 import { Features } from '@/components/features';
 import { Hero } from '@/components/hero';
 import { JsonLd } from '@/components/json-ld';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { getCurrentUser } from '@/lib/auth/session';
-import { MapSection } from '@/components/map-section';
+import { VisaCategoryList } from '@/components/visa-category-list';
 import { siteUrl } from '@/lib/seo';
-import { filterDestinations, getDestinations, parseVisaFilter } from '@/lib/visa';
+import { getDestinations } from '@/lib/visa';
 
 export const dynamic = 'force-dynamic';
 
-export default async function HomePage({ params, searchParams }: PageProps<'/[locale]'>) {
+export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const { locale } = await params;
-  const filter = parseVisaFilter((await searchParams).visa);
   if (!isLocale(locale)) notFound();
   const t = getMessages(locale);
 
   const user = await getCurrentUser();
   const passport = user?.passports[0]?.countryCode ?? 'AZ';
   const all = await getDestinations(passport, locale);
-  const destinations = all && filterDestinations(all, filter);
+  const newest = all?.reduce<(typeof all)[number] | null>(
+    (best, d) => (!best || d.verifiedAt > best.verifiedAt ? d : best),
+    null,
+  );
   const stats = {
     visaFree:
       all?.filter((d) => d.type === 'visa_free' || d.type === 'visa_on_arrival').length ?? 0,
@@ -53,20 +54,12 @@ export default async function HomePage({ params, searchParams }: PageProps<'/[lo
           }}
           origin={user?.homeAirport ?? 'GYD'}
         />
-        {all && all.length > 0 && (
-          <MapSection
-            t={t}
-            locale={locale}
-            passport={passport}
-            destinations={all}
-            filter={filter}
-          />
-        )}
-        <DestinationGrid
+        <VisaCategoryList
           t={t}
           locale={locale}
-          items={destinations}
-          subtitle={t.map.filters[filter]}
+          items={all}
+          passportName={regionName(locale, passport)}
+          source={newest ? { url: newest.sourceUrl, date: newest.verifiedAt } : null}
         />
         <Features t={t} />
       </main>

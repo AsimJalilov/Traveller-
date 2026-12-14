@@ -30,11 +30,11 @@ Useful scripts:
 
 See [`.env.example`](.env.example). Only `DATABASE_URL` and `REDIS_URL` are needed right now; every provider key is optional — empty means the mock provider is used.
 
-## Visa-free map
+## Visa-free countries (list)
 
-Home page (`/[locale]#map`): world map colored by visa type for the user's passport (default: AZ), with zoom, tap/keyboard selection and a details card. Filters via `?visa=visa_free|easy|all` (plain links — work without JavaScript). The list below the map is the accessible alternative and also covers tiny states missing from the 1:110m map (e.g. Maldives).
+Home page (`/[locale]#destinations`): every destination for the user's passport (default: AZ), grouped by entry rule — visa-free, visa on arrival, eVisa, ETA, visa required. Each group is a native `<details>` (opens on tap, no JavaScript needed); visa-free is open by default. Each country links to its page. The mobile Explore tab shows the same groups as collapsible sections. (The world map was removed in favour of this list.)
 
-Map: `react-simple-maps` + Natural Earth `world-atlas` (ISO numeric ids, mapped with `i18n-iso-countries`).
+**Data:** `packages/db/src/fixtures/az-visa-2026.ts` holds 193 rules for ordinary Azerbaijani passports, imported from Wikipedia's Timatic-based table "Visa requirements for Azerbaijani citizens" (page edited 13 December 2026) and cross-checked against vizam.az's 2026 visa-free list (all 20 of theirs are included). Each rule stores that source URL, the source date and `verifiedBy = "Import: Wikipedia (Timatic) … — confirm on mfa.gov.az"`. `pnpm db:seed` loads it and never overwrites a rule an admin verified later. Admins should confirm each rule against mfa.gov.az / the destination's official site.
 
 ## Country pages
 

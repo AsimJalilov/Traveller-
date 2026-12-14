@@ -1,6 +1,5 @@
 import 'server-only';
 import { cache } from 'react';
-import { alpha2ToNumeric } from 'i18n-iso-countries';
 import {
   compareByEase,
   getFreshness,
@@ -21,14 +20,13 @@ export function parseVisaFilter(value: unknown): VisaFilter {
 
 export interface Destination {
   code: string;
-  /** ISO 3166-1 numeric — the id used by the world-atlas map geometry. */
-  numericId: string | null;
   slug: string;
   name: string;
   flag: string;
   type: VisaType;
   maxStayDays: number | null;
   freshness: Freshness;
+  verifiedAt: Date;
   sourceUrl: string;
   evisaUrl: string | null;
 }
@@ -65,13 +63,13 @@ export const getDestinations = cache(
           const meta = index.get(r.destinationCode);
           return {
             code: r.destinationCode,
-            numericId: alpha2ToNumeric(r.destinationCode) ?? null,
             slug: meta?.slug ?? r.destinationCode.toLowerCase(),
             name: regionName(locale, r.destinationCode),
             flag: meta?.flag ?? '',
             type: r.type,
             maxStayDays: r.maxStayDays,
             freshness: getFreshness(r.lastVerifiedAt, now),
+            verifiedAt: r.lastVerifiedAt,
             sourceUrl: r.sourceUrl,
             evisaUrl: r.evisaUrl,
           };

@@ -1,39 +1,59 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { VISA_FILTERS, errorMessageKey, type Destination, type VisaFilter } from '@/api-core';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, SectionList, Text, View } from 'react-native';
+import { errorMessageKey, type Destination, type VisaType } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { countryName, format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
-import { colors } from '@/theme';
-import { Card, Chip, ErrorState, Loading, VisaBadge, styles } from '@/ui';
+import { colors, visaColors } from '@/theme';
+import { Card, Chip, ErrorState, Loading, styles } from '@/ui';
+
+/** Groups in the order shown: easiest entry first. */
+const ORDER: VisaType[] = ['visa_free', 'visa_on_arrival', 'evisa', 'eta', 'visa_required'];
 
 export default function Explore() {
   const { t, locale } = useI18n();
   const session = useSession();
   const router = useRouter();
-  const [filter, setFilter] = useState<VisaFilter>('easy');
   const [items, setItems] = useState<Destination[] | null>(null);
+  const [open, setOpen] = useState<Set<VisaType>>(() => new Set(['visa_free']));
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
     try {
-      const r = await session.api.destinations(session.passport, locale, filter);
+      const r = await session.api.destinations(session.passport, locale, 'all');
       setItems(r.items);
     } catch (e) {
       setError(t.mobile.common[errorMessageKey(e) ?? 'networkError']);
     }
-  }, [session.api, session.passport, locale, filter, t]);
+  }, [session.api, session.passport, locale, t]);
 
   useEffect(() => {
     setItems(null);
     void load();
   }, [load]);
 
+  const sections = useMemo(
+    () =>
+      ORDER.map((type) => {
+        const all = (items ?? []).filter((d) => d.type === type);
+        return { type, total: all.length, data: open.has(type) ? all : [] };
+      }),
+    [items, open],
+  );
+
+  const toggle = (type: VisaType) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(type)) next.delete(type);
+      else next.add(type);
+      return next;
+    });
+
   const header = (
-    <View style={{ gap: 12, paddingBottom: 12 }}>
+    <View style={{ gap: 12, paddingBottom: 4 }}>
       <Text style={styles.h1} accessibilityRole="header">
         {t.mobile.explore.title}
       </Text>
@@ -60,19 +80,7 @@ export default function Explore() {
           }).trim()}
         </Text>
       )}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {VISA_FILTERS.map((f) => (
-          <Chip
-            key={f}
-            label={t.map.filters[f]}
-            selected={filter === f}
-            onPress={() => setFilter(f)}
-          />
-        ))}
-      </View>
-      {items ? (
-        <Text style={styles.muted}>{plural(locale, t.mobile.explore.count, items.length)}</Text>
-      ) : null}
+      <Text style={styles.muted}>{t.visaList.subtitle}</Text>
     </View>
   );
 
@@ -80,12 +88,12 @@ export default function Explore() {
   if (!items) return <Loading />;
 
   return (
-    <FlatList
-      data={items}
+    <SectionList
+      sections={sections}
       keyExtractor={(d) => d.code}
-      contentContainerStyle={{ padding: 16, gap: 10 }}
+      contentContainerStyle={{ padding: 16, gap: 8 }}
+      stickySectionHeadersEnabled={false}
       ListHeaderComponent={header}
-      ListEmptyComponent={<Text style={styles.muted}>{t.destinations.empty}</Text>}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -96,41 +104,68 @@ export default function Explore() {
           }}
         />
       }
+      renderSectionHeader={({ section }) => {
+        const expanded = open.has(section.type);
+        const c = visaColors[section.type];
+        return (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded }}
+            onPress={() => toggle(section.type)}
+            style={({ pressed }) => [{ marginTop: 8 }, pressed && { opacity: 0.85 }]}
+          >
+            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View
+                style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: c.text }}
+              />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
+                  {t.visaType[section.type]}
+                </Text>
+                <Text style={{ color: c.text, fontWeight: '600' }}>
+                  {plural(locale, t.visaList.count, section.total)}
+                </Text>
+                <Text style={styles.muted}>{t.visaList.desc[section.type]}</Text>
+              </View>
+              <Text style={{ fontSize: 18, color: colors.muted }}>{expanded ? '▴' : '▾'}</Text>
+            </Card>
+          </Pressable>
+        );
+      }}
       renderItem={({ item }) => (
         <Pressable
           accessibilityRole="link"
           onPress={() => router.push({ pathname: '/country/[slug]', params: { slug: item.slug } })}
-          style={({ pressed }) => [pressed && { opacity: 0.8 }]}
+          style={({ pressed }) => [
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
+              paddingVertical: 10,
+              paddingHorizontal: 14,
+              backgroundColor: colors.card,
+              borderRadius: 12,
+            },
+            pressed && { opacity: 0.8 },
+          ]}
         >
-          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Text
-              style={{ fontSize: 32 }}
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-            >
-              {item.flag}
-            </Text>
-            <View style={{ flex: 1, gap: 6 }}>
-              <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>
-                {item.name}
+          <Text style={{ fontSize: 26 }} accessibilityElementsHidden importantForAccessibility="no">
+            {item.flag}
+          </Text>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{item.name}</Text>
+            {item.maxStayDays ? (
+              <Text style={styles.muted}>
+                {format(t.visaList.stay, { count: item.maxStayDays })}
               </Text>
-              <View
-                style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}
-              >
-                <VisaBadge type={item.type} />
-                {item.maxStayDays ? (
-                  <Text style={styles.muted}>
-                    {plural(locale, t.destinations.maxStay, item.maxStayDays)}
-                  </Text>
-                ) : null}
-              </View>
-              {item.freshness.status === 'needs_review' ? (
-                <Text style={{ color: colors.warnText, fontSize: 13 }}>
-                  {t.freshness.needsReview}
-                </Text>
-              ) : null}
-            </View>
-          </Card>
+            ) : null}
+            {item.freshness.status === 'needs_review' ? (
+              <Text style={{ color: colors.warnText, fontSize: 13 }}>
+                {t.freshness.needsReview}
+              </Text>
+            ) : null}
+          </View>
+          <Text style={{ color: colors.muted }}>→</Text>
         </Pressable>
       )}
     />

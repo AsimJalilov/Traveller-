@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError, appRouteForUrl, createApi, createFeatureApi, errorMessageKey } from './api-core';
-import { MESSAGES, LOCALES, format, pickLocale, plural, pluralCategory } from './i18n-core';
+import {
+  MESSAGES,
+  LOCALES,
+  format,
+  formatDate,
+  pickLocale,
+  plural,
+  pluralCategory,
+} from './i18n-core';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -162,5 +170,12 @@ describe('reminder days', async () => {
     expect(daysLabel(MESSAGES.en, [0, 1])).toBe('Mon, Sun');
     expect(isTime('08:55')).toBe(true);
     expect(isTime('8:55')).toBe(false);
+  });
+});
+
+describe('formatDate', () => {
+  it('always prints Azerbaijani month names', () => {
+    expect(formatDate('az', '2026-12-13T00:00:00Z')).toMatch(/13 dekabr 2026/);
+    expect(formatDate('az', 'not a date')).toBe('not a date');
   });
 });

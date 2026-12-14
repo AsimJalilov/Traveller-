@@ -4,7 +4,7 @@
     "description": "Pasportunla haraya vizasız gedə bilərsən, ora necə ucuz çatarsan və viza müraciətini necə asanlaşdırarsan."
   },
   "nav": {
-    "map": "Vizasız xəritə",
+    "map": "Vizasız ölkələr",
     "search": "Büdcə axtarışı",
     "alerts": "Qiymət xəbərdarlığı",
     "visaHelper": "Viza köməkçisi",
@@ -38,8 +38,8 @@
   "features": {
     "title": "Səyahəti planlamaq üçün hər şey bir yerdə",
     "map": {
-      "title": "Vizasız xəritə",
-      "text": "Pasportuna görə ölkələri rənglərlə gör: vizasız, gəlişdə viza, e-viza."
+      "title": "Vizasız ölkələr",
+      "text": "Pasportuna görə ölkələr qruplara bölünür: vizasız, gəlişdə viza, e-viza."
     },
     "budget": {
       "title": "Büdcəyə görə axtarış",
@@ -461,7 +461,7 @@
     "plug": "Rozetka tipi",
     "tips": "Faydalı məsləhətlər",
     "noGuide": "Bu ölkə üçün bələdçi hazırlanır.",
-    "backToMap": "Xəritəyə qayıt",
+    "backToMap": "Bütün ölkələr",
     "details": "Ətraflı",
     "yourPassport": "Sənin pasportun",
     "visaType": "Viza növü"
@@ -787,15 +787,7 @@
       "text": "Rəsmi saytda yeni tarixləri yoxlamaq vaxtıdır. Bu xatırlatmanı özünüz qurmusunuz; TravelApp saytı özü yoxlamır.",
       "link": "Rəsmi sayta keç"
     },
-    "dayShort": [
-      "Baz",
-      "B.e",
-      "Ç.a",
-      "Çər",
-      "C.a",
-      "Cüm",
-      "Şən"
-    ]
+    "dayShort": ["Baz", "B.e", "Ç.a", "Çər", "C.a", "Cüm", "Şən"]
   },
   "slots": {
     "title": "Boş vaxt xəbərləri",
@@ -1767,5 +1759,26 @@
         }
       }
     }
+  },
+  "visaList": {
+    "title": "Azərbaycan pasportu ilə hara və necə gedə bilərsiniz",
+    "subtitle": "Ölkələr giriş qaydasına görə 5 qrupa bölünüb. Qrupa toxunun — tam siyahı açılacaq.",
+    "count": {
+      "one": "{count} ölkə",
+      "other": "{count} ölkə"
+    },
+    "desc": {
+      "visa_free": "Pasport kifayətdir — viza lazım deyil.",
+      "visa_on_arrival": "Vizanı gəlişdə, hava limanında və ya sərhəddə alırsınız.",
+      "evisa": "Vizanı səfərdən əvvəl onlayn alırsınız.",
+      "eta": "Səfərdən əvvəl onlayn giriş icazəsi (ETA) lazımdır.",
+      "visa_required": "Səfirlik və ya viza mərkəzi vasitəsilə viza lazımdır."
+    },
+    "stay": "{count} günə qədər",
+    "open": "Siyahını aç",
+    "close": "Bağla",
+    "source": "Mənbə: {source}, {date}. Qaydalar dəyişə bilər — səfərdən əvvəl rəsmi saytı yoxlayın.",
+    "official": "XİN-in rəsmi siyahısı",
+    "otherPassport": "Siyahı {passport} pasportu üçündür."
   }
 }

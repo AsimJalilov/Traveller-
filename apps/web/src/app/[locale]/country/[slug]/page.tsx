@@ -104,7 +104,7 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
-          href={`/${locale}#map`}
+          href={`/${locale}#destinations`}
           className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-ink-500 hover:bg-white hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {t.country.backToMap}

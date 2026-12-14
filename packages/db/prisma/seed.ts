@@ -3,6 +3,9 @@ import {
   SEED_SOURCE_URL,
   SEED_VERIFIED_AT,
   SEED_VERIFIED_BY,
+  RULE_SOURCE_URL,
+  RULE_VERIFIED_AT,
+  RULE_VERIFIED_BY,
   azPassportRules,
   countries,
   guides,
@@ -20,13 +23,27 @@ async function main() {
     const data = {
       type: r.type,
       maxStayDays: r.maxStayDays,
-      sourceUrl: SEED_SOURCE_URL,
-      lastVerifiedAt: SEED_VERIFIED_AT,
-      verifiedBy: SEED_VERIFIED_BY,
-      // Sample data is flagged via its old verification date; notes stay empty (they are shown to users).
+      sourceUrl: RULE_SOURCE_URL,
+      lastVerifiedAt: RULE_VERIFIED_AT,
+      verifiedBy: RULE_VERIFIED_BY,
       notes: null,
-      evisaUrl: null,
+      evisaUrl: r.evisaUrl,
     };
+    // Never overwrite a record an admin verified after the import date.
+    const existing = await prisma.visaRule.findUnique({
+      where: {
+        passportCountryCode_destinationCode: {
+          passportCountryCode: 'AZ',
+          destinationCode: r.destination,
+        },
+      },
+    });
+    if (
+      existing &&
+      existing.lastVerifiedAt > RULE_VERIFIED_AT &&
+      existing.verifiedBy !== RULE_VERIFIED_BY
+    )
+      continue;
     await prisma.visaRule.upsert({
       where: {
         passportCountryCode_destinationCode: {

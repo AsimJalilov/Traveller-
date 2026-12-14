@@ -118,3 +118,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Later 10d — mobile: buddy chat (list with unread, conversation with safety tips, read-only states, 8 s refresh), member profiles (rating, reviews), ratings after the trip; /api/v1 buddy chats, members, plan ratings
 - [x] Later 10e — mobile release prep: app.config.ts (EAS project id, https API guard, variant app ids), eas.json profiles, app icons, dev client, in-app account deletion (DELETE /api/v1/me, shared deleteUserEverywhere), docs/mobile-release.md with store data inventory
 - [x] Privacy policy draft — /[locale]/privacy in 4 languages (footer, sitemap, mobile menu), company details via LEGAL_NAME / LEGAL_ADDRESS / SUPPORT_EMAIL; needs lawyer review
+- [x] Map replaced by grouped country list (web home + mobile Explore): 193 AZ-passport rules imported from Wikipedia/Timatic (13 Dec 2026), cross-checked with vizam.az; map libraries removed

@@ -4,7 +4,7 @@
     "description": "Vizesiz nereye gidebilirsin, oraya en ucuz nasıl ulaşırsın ve vize başvurusunu nasıl kolaylaştırırsın."
   },
   "nav": {
-    "map": "Vizesiz harita",
+    "map": "Vizesiz ülkeler",
     "search": "Bütçe araması",
     "alerts": "Fiyat alarmı",
     "visaHelper": "Vize asistanı",
@@ -38,8 +38,8 @@
   "features": {
     "title": "Seyahat planlamak için her şey tek yerde",
     "map": {
-      "title": "Vizesiz harita",
-      "text": "Ülkeleri pasaportuna göre renklerle gör: vizesiz, kapıda vize, e-vize."
+      "title": "Vizesiz ülkeler",
+      "text": "Pasaportunuza göre ülkeler gruplara ayrılır: vizesiz, varışta vize, e-vize."
     },
     "budget": {
       "title": "Bütçe araması",
@@ -461,7 +461,7 @@
     "plug": "Priz tipi",
     "tips": "Faydalı ipuçları",
     "noGuide": "Bu ülke için rehber hazırlanıyor.",
-    "backToMap": "Haritaya dön",
+    "backToMap": "Tüm ülkeler",
     "details": "Ayrıntılar",
     "yourPassport": "Senin pasaportun",
     "visaType": "Vize türü"
@@ -787,15 +787,7 @@
       "text": "Resmi sitede yeni tarihleri kontrol etme zamanı. Bu hatırlatıcıyı siz kurdunuz; TravelApp siteyi kontrol etmez.",
       "link": "Resmi siteye git"
     },
-    "dayShort": [
-      "Paz",
-      "Pzt",
-      "Sal",
-      "Çar",
-      "Per",
-      "Cum",
-      "Cmt"
-    ]
+    "dayShort": ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
   },
   "slots": {
     "title": "Boş randevu bildirimleri",
@@ -1767,5 +1759,26 @@
         }
       }
     }
+  },
+  "visaList": {
+    "title": "Pasaportunuzla nereye ve nasıl gidebilirsiniz",
+    "subtitle": "Ülkeler giriş kuralına göre 5 gruba ayrıldı. Tam listeyi görmek için bir gruba dokunun.",
+    "count": {
+      "one": "{count} ülke",
+      "other": "{count} ülke"
+    },
+    "desc": {
+      "visa_free": "Pasaport yeterli — vize gerekmez.",
+      "visa_on_arrival": "Vize varışta, havalimanında veya sınırda alınır.",
+      "evisa": "Vize seyahatten önce online alınır.",
+      "eta": "Seyahatten önce online giriş izni (ETA) gerekir.",
+      "visa_required": "Büyükelçilik veya vize merkezi üzerinden vize gerekir."
+    },
+    "stay": "{count} güne kadar",
+    "open": "Listeyi aç",
+    "close": "Gizle",
+    "source": "Kaynak: {source}, {date}. Kurallar değişebilir — seyahatten önce resmi siteyi kontrol edin.",
+    "official": "Resmî Dışişleri listesi",
+    "otherPassport": "Liste {passport} pasaportu içindir."
   }
 }

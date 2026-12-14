@@ -33,7 +33,7 @@ export function SiteHeader({
 
         <nav className="hidden items-center gap-1 text-sm font-medium text-ink-500 md:flex">
           <Link
-            href={`/${locale}#map`}
+            href={`/${locale}#destinations`}
             className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
           >
             {t.nav.map}

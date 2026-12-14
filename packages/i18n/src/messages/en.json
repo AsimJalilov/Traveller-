@@ -4,7 +4,7 @@
     "description": "Where can you go without a visa, how to get there cheapest, and how to make a visa application easier."
   },
   "nav": {
-    "map": "Visa-free map",
+    "map": "Visa-free countries",
     "search": "Budget search",
     "alerts": "Price alerts",
     "visaHelper": "Visa helper",
@@ -38,8 +38,8 @@
   "features": {
     "title": "Everything you need to plan a trip",
     "map": {
-      "title": "Visa-free map",
-      "text": "See countries colored for your passport: visa-free, visa on arrival, eVisa."
+      "title": "Visa-free countries",
+      "text": "Countries grouped by your passport: visa-free, visa on arrival, eVisa."
     },
     "budget": {
       "title": "Budget search",
@@ -461,7 +461,7 @@
     "plug": "Plug type",
     "tips": "Useful tips",
     "noGuide": "A guide for this country is in the works.",
-    "backToMap": "Back to map",
+    "backToMap": "All countries",
     "details": "Details",
     "yourPassport": "Your passport",
     "visaType": "Visa type"
@@ -787,15 +787,7 @@
       "text": "Time to check the official site for new dates. You set this reminder yourself; TravelApp does not check the site.",
       "link": "Open official site"
     },
-    "dayShort": [
-      "Sun",
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat"
-    ]
+    "dayShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
   },
   "slots": {
     "title": "Free slot reports",
@@ -1767,5 +1759,26 @@
         }
       }
     }
+  },
+  "visaList": {
+    "title": "Where and how you can travel with your passport",
+    "subtitle": "Countries are grouped by entry rule into 5 groups. Tap a group to see the full list.",
+    "count": {
+      "one": "{count} country",
+      "other": "{count} countries"
+    },
+    "desc": {
+      "visa_free": "Your passport is enough — no visa needed.",
+      "visa_on_arrival": "Get the visa on arrival at the airport or border.",
+      "evisa": "Apply for the visa online before you travel.",
+      "eta": "Get an online travel authorisation (ETA) before you travel.",
+      "visa_required": "You need a visa from an embassy or visa centre."
+    },
+    "stay": "Up to {count} days",
+    "open": "Show list",
+    "close": "Hide",
+    "source": "Source: {source}, {date}. Rules can change — check the official site before you travel.",
+    "official": "Official MFA list",
+    "otherPassport": "This list is for {passport} passports."
   }
 }

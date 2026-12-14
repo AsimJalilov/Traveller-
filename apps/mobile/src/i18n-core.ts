@@ -60,11 +60,31 @@ export function countryName(locale: Locale, code: string): string {
   }
 }
 
+/** Some engines ship without Azerbaijani month names and print "2026 M12 13"; use our own. */
+const AZ_MONTHS = [
+  'yanvar',
+  'fevral',
+  'mart',
+  'aprel',
+  'may',
+  'iyun',
+  'iyul',
+  'avqust',
+  'sentyabr',
+  'oktyabr',
+  'noyabr',
+  'dekabr',
+];
+
 export function formatDate(locale: Locale, iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   try {
-    return d.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
+    const text = d.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
+    if (locale === 'az' && /M\d{2}|^\d{4}-/.test(text)) {
+      return `${d.getDate()} ${AZ_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    }
+    return text;
   } catch {
     return d.toISOString().slice(0, 10);
   }
