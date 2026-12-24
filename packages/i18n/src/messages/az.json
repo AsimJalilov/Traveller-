@@ -847,15 +847,7 @@
       "text": "Rəsmi saytda yeni tarixləri yoxlamaq vaxtıdır. Bu xatırlatmanı özünüz qurmusunuz; TravelApp saytı özü yoxlamır.",
       "link": "Rəsmi sayta keç"
     },
-    "dayShort": [
-      "Baz",
-      "B.e",
-      "Ç.a",
-      "Çər",
-      "C.a",
-      "Cüm",
-      "Şən"
-    ]
+    "dayShort": ["Baz", "B.e", "Ç.a", "Çər", "C.a", "Cüm", "Şən"]
   },
   "slots": {
     "title": "Boş vaxt xəbərləri",

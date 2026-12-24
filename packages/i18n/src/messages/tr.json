@@ -847,15 +847,7 @@
       "text": "Resmi sitede yeni tarihleri kontrol etme zamanı. Bu hatırlatıcıyı siz kurdunuz; TravelApp siteyi kontrol etmez.",
       "link": "Resmi siteye git"
     },
-    "dayShort": [
-      "Paz",
-      "Pzt",
-      "Sal",
-      "Çar",
-      "Per",
-      "Cum",
-      "Cmt"
-    ]
+    "dayShort": ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
   },
   "slots": {
     "title": "Boş randevu bildirimleri",

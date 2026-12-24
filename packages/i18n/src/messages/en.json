@@ -847,15 +847,7 @@
       "text": "Time to check the official site for new dates. You set this reminder yourself; TravelApp does not check the site.",
       "link": "Open official site"
     },
-    "dayShort": [
-      "Sun",
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat"
-    ]
+    "dayShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
   },
   "slots": {
     "title": "Free slot reports",
