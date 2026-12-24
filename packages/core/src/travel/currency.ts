@@ -36,11 +36,11 @@ export function convertCents(
   return Math.round((cents * a) / b);
 }
 
-/** Fixed rates so the app runs offline (close to CBAR rates, Dec 2026). */
+/** Fixed rates so the app runs offline (CBAR rates on 24 Dec 2026, rounded). */
 export class MockCurrencyRateProvider implements CurrencyRateProvider {
   readonly name = 'mock';
   async rates(today: string): Promise<RateTable> {
-    return { date: today, source: 'mock', aznPer: { AZN: 1, USD: 1.7, EUR: 1.85 } };
+    return { date: today, source: 'mock', aznPer: { AZN: 1, USD: 1.7, EUR: 1.82 } };
   }
 }
 
