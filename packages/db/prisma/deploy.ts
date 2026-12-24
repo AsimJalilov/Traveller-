@@ -1,13 +1,20 @@
 /**
  * Hosted deploys (e.g. Vercel build step): seed the reference data only into an empty database,
- * so later deploys never overwrite what admins changed. Schema sync runs before this
- * (`prisma db push`, which refuses changes that would lose data).
+ * so later deploys never overwrite what admins changed. The schema is synced first with
+ * `prisma db push`, which refuses changes that would lose data.
  */
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { createPrismaClient } from '../src/client';
 
 async function main() {
+  if (!process.env.DATABASE_URL) {
+    throw new Error(
+      'DATABASE_URL is not set. Add the Supabase "Session pooler" connection string in the hosting settings (see docs/deploy-vercel.md).',
+    );
+  }
+  const dbDir = path.join(import.meta.dirname, '..');
+  execFileSync('npx', ['prisma', 'db', 'push'], { stdio: 'inherit', cwd: dbDir });
   const prisma = createPrismaClient();
   try {
     const countries = await prisma.country.count();
