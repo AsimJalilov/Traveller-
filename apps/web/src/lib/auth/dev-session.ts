@@ -41,3 +41,20 @@ export function verifyDevSessionToken(
     return null;
   }
 }
+
+/** Whether test sign-in asks for the shared DEV_AUTH_PASSWORD (hosted test sites). */
+export function devPasswordRequired(): boolean {
+  return !!process.env.DEV_AUTH_PASSWORD;
+}
+
+/** Constant-time check of the shared test password; true when none is configured. */
+export function checkDevPassword(
+  input: unknown,
+  expected = process.env.DEV_AUTH_PASSWORD,
+): boolean {
+  if (!expected) return true;
+  if (typeof input !== 'string') return false;
+  const a = createHmac('sha256', 'dev-pw').update(input).digest();
+  const b = createHmac('sha256', 'dev-pw').update(expected).digest();
+  return timingSafeEqual(a, b);
+}

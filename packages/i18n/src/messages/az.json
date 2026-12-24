@@ -111,7 +111,11 @@
     "genericError": "Nəsə alınmadı. Yenidən cəhd edin.",
     "callbackError": "Giriş linki etibarsızdır və ya vaxtı keçib. Yenidən cəhd edin.",
     "invalidEmail": "Düzgün e-poçt ünvanı daxil edin.",
-    "privacy": "Davam etməklə yalnız lazım olan minimum məlumatı saxlamağımıza razılaşırsan."
+    "privacy": "Davam etməklə yalnız lazım olan minimum məlumatı saxlamağımıza razılaşırsan.",
+    "testSiteNotice": "Test saytı: e-poçt göndərilmir. E-poçtunuzu və test şifrəsini yazın.",
+    "testPasswordLabel": "Test şifrəsi",
+    "wrongTestPassword": "Test şifrəsi səhvdir.",
+    "tooManyAttempts": "Çox cəhd edildi. 10 dəqiqədən sonra yenidən yoxlayın."
   },
   "profile": {
     "title": "Profilim",

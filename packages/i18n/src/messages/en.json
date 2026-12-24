@@ -111,7 +111,11 @@
     "genericError": "Something went wrong. Please try again.",
     "callbackError": "The sign-in link is invalid or expired. Please try again.",
     "invalidEmail": "Enter a valid email address.",
-    "privacy": "By continuing you agree that we store only the minimum data needed."
+    "privacy": "By continuing you agree that we store only the minimum data needed.",
+    "testSiteNotice": "Test site: no email is sent. Enter your email and the test password.",
+    "testPasswordLabel": "Test password",
+    "wrongTestPassword": "The test password is wrong.",
+    "tooManyAttempts": "Too many attempts. Try again in 10 minutes."
   },
   "profile": {
     "title": "My profile",

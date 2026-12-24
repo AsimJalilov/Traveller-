@@ -10,11 +10,18 @@ import { createPrismaClient } from '../src/client';
 async function main() {
   if (!process.env.DATABASE_URL) {
     throw new Error(
-      'DATABASE_URL is not set. Add the Supabase "Session pooler" connection string in the hosting settings (see docs/deploy-vercel.md).',
+      'DATABASE_URL is not set. Connect a Postgres database (Vercel → Storage → Neon) or add the connection string in the hosting settings (see docs/deploy-vercel.md).',
     );
   }
   const dbDir = path.join(import.meta.dirname, '..');
-  execFileSync('npx', ['prisma', 'db', 'push'], { stdio: 'inherit', cwd: dbDir });
+  // Neon on Vercel gives a pooled DATABASE_URL and a direct DATABASE_URL_UNPOOLED: schema
+  // changes go over the direct connection.
+  const direct = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+  execFileSync('npx', ['prisma', 'db', 'push'], {
+    stdio: 'inherit',
+    cwd: dbDir,
+    env: { ...process.env, DATABASE_URL: direct },
+  });
   const prisma = createPrismaClient();
   try {
     const countries = await prisma.country.count();

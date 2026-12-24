@@ -20,12 +20,15 @@ export function getAuthMode(): AuthMode {
       : getSupabaseEnv()
         ? 'supabase'
         : 'dev';
-  if (
-    mode === 'dev' &&
-    process.env.NODE_ENV === 'production' &&
-    process.env.ALLOW_DEV_AUTH !== '1'
-  ) {
-    throw new Error('Dev auth is disabled in production. Configure Supabase env vars.');
+  if (mode === 'dev' && process.env.NODE_ENV === 'production') {
+    if (process.env.ALLOW_DEV_AUTH !== '1')
+      throw new Error('Dev auth is disabled in production. Configure Supabase env vars.');
+    // A hosted test site: sessions must not be signed with the public default secret, and
+    // sign-in needs the shared test password.
+    if ((process.env.DEV_AUTH_SECRET ?? '').length < 32 || !process.env.DEV_AUTH_PASSWORD)
+      throw new Error(
+        'Hosted test sign-in needs DEV_AUTH_SECRET (32+ characters) and DEV_AUTH_PASSWORD.',
+      );
   }
   if (mode === 'supabase' && !getSupabaseEnv()) {
     throw new Error(

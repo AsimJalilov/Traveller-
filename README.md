@@ -28,7 +28,7 @@ Useful scripts:
 
 ## Test deploy (Vercel)
 
-A no-domain test site on Vercel + Supabase Postgres with mock providers: see [docs/deploy-vercel.md](docs/deploy-vercel.md). The build runs `pnpm --filter @travelapp/db db:deploy` (schema push, seed only into an empty database). The worker does not run there.
+A no-domain test site on Vercel + Neon Postgres (free) with mock providers and a shared test password (`AUTH_PROVIDER=dev`, `ALLOW_DEV_AUTH=1`, `DEV_AUTH_PASSWORD`, `DEV_AUTH_SECRET`): see [docs/deploy-vercel.md](docs/deploy-vercel.md). The build runs `pnpm --filter @travelapp/db db:deploy` (schema push, seed only into an empty database). The worker does not run there.
 
 ## Environment variables
 

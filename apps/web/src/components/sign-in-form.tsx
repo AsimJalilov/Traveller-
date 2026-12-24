@@ -64,7 +64,7 @@ export function SignInForm({
       )}
 
       {methods.mode === 'dev' ? (
-        <DevForm t={t} next={next} />
+        <DevForm t={t} next={next} password={!!methods.testPassword} />
       ) : tab === 'email' && methods.email ? (
         <EmailForm t={t} next={next} />
       ) : methods.phone ? (
@@ -245,12 +245,12 @@ function PhoneForm({ t, next }: { t: T; next: string }) {
   );
 }
 
-function DevForm({ t, next }: { t: T; next: string }) {
+function DevForm({ t, next, password }: { t: T; next: string; password: boolean }) {
   const [state, action, pending] = useActionState(devSignIn, null);
   return (
     <form action={action} className="space-y-4">
       <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">
-        {t.devNotice}
+        {password ? t.testSiteNotice : t.devNotice}
       </p>
       <input type="hidden" name="next" value={next} />
       <label className="block text-sm font-medium text-ink-700">
@@ -259,10 +259,23 @@ function DevForm({ t, next }: { t: T; next: string }) {
           name="email"
           type="email"
           required
+          defaultValue={state?.email}
           placeholder={t.emailPlaceholder}
           className={inputCls}
         />
       </label>
+      {password && (
+        <label className="block text-sm font-medium text-ink-700">
+          {t.testPasswordLabel}
+          <input
+            name="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            className={inputCls}
+          />
+        </label>
+      )}
       {state?.error && <ErrorText>{t[state.error as keyof T]}</ErrorText>}
       <button type="submit" disabled={pending} className={primaryBtn}>
         {pending && <Loader2 className="size-5 animate-spin" />}

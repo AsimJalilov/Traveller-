@@ -111,7 +111,11 @@
     "genericError": "Bir şeyler ters gitti. Tekrar deneyin.",
     "callbackError": "Giriş linki geçersiz veya süresi dolmuş. Tekrar deneyin.",
     "invalidEmail": "Geçerli bir e-posta adresi girin.",
-    "privacy": "Devam ederek yalnızca gereken minimum verinin saklanmasını kabul edersin."
+    "privacy": "Devam ederek yalnızca gereken minimum verinin saklanmasını kabul edersin.",
+    "testSiteNotice": "Test sitesi: e-posta gönderilmez. E-postanızı ve test şifresini girin.",
+    "testPasswordLabel": "Test şifresi",
+    "wrongTestPassword": "Test şifresi yanlış.",
+    "tooManyAttempts": "Çok fazla deneme. 10 dakika sonra tekrar deneyin."
   },
   "profile": {
     "title": "Profilim",

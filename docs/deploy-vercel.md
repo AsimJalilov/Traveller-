@@ -1,69 +1,69 @@
-# Test versiyası: Vercel + Supabase (domensiz)
+# Test versiyası: Vercel + Neon (pulsuz, domensiz, Supabase-siz)
 
-Bu təlimatla sayt pulsuz `https://<ad>.vercel.app` ünvanında açılır. Bilet, otel, ödəniş, KYC və SMS demo rejimində işləyir, real açar lazım deyil.
+Sayt pulsuz `https://<ad>.vercel.app` ünvanında açılır. Baza Vercel-in içindən qoşulan pulsuz **Neon Postgres**-dir. Giriş test şifrəsi ilə olur, e-poçt göndərilmir. Bilet, otel, ödəniş, KYC və SMS demo rejimindədir, real açar lazım deyil.
 
-**Test versiyasında işləməyənlər:** worker (qiymət xəbərdarlığı yoxlamaları, xatırlatmalar, Telegram, iddiaların göndərilməsi) Vercel-də işləmir. Bunlar üçün ayrıca server lazımdır, real hostinqdə qoşulacaq.
+**Test versiyasında işləməyənlər:** worker (qiymət xəbərdarlığı yoxlamaları, xatırlatmalar, Telegram, iddiaların göndərilməsi) Vercel-də işləmir. Real hostinqdə ayrıca serverdə qoşulacaq. Mobil tətbiq bu test girişini hələ dəstəkləmir.
 
-## 1. Supabase: baza ünvanı
+## 1. Baza (Neon, pulsuz)
 
-1. https://supabase.com/dashboard → layihəniz. Layihə **Paused** yazırsa, **Restore project** basın.
-2. Yuxarıda **Connect** → **Connection string** → **Session pooler** seçin.
-3. Ünvanı kopyalayın, `[YOUR-PASSWORD]` yerinə baza şifrəsini yazın:
-   `postgresql://postgres.<ref>:<şifrə>@aws-0-<region>.pooler.supabase.com:5432/postgres`
-   Şifrəni bilmirsinizsə: **Project Settings → Database → Reset database password**.
-4. **Project Settings → API Keys**: `service_role` (secret) açarı lazım olacaq. Hesab silinəndə Supabase girişini də silmək üçün istifadə olunur.
+1. Vercel → `traveller` layihəsi → yuxarıda **Storage** → **Create Database**.
+2. **Neon** (Serverless Postgres) → **Continue**. Plan: **Free**. Region: **Frankfurt (eu-central-1)**. Ad: `traveller-db` → **Create**.
+3. **Connect Project** → `traveller` layihəsini seçin, bütün mühitlər (Production, Preview, Development) seçili qalsın → **Connect**.
 
-## 2. Vercel: layihə
+Vercel `DATABASE_URL` və `DATABASE_URL_UNPOOLED` ayarlarını özü əlavə edir. Əvvəl əl ilə `DATABASE_URL` yazmısınızsa, onu **Settings → Environment Variables**-dən silin.
 
-1. https://vercel.com → **Sign up / Log in with GitHub**.
-2. **Add New → Project** → `AsimJalilov/Traveller-` → **Import**.
-3. **Root Directory**: `apps/web` seçin (Edit). Framework: Next.js. Qalan ayarlara toxunmayın, build əmri `apps/web/vercel.json` faylındadır.
-4. **Environment Variables** bölməsinə aşağıdakıları əlavə edin, sonra **Deploy**.
+## 2. Ayarlar
 
-| Ad                                     | Dəyər                                           |
-| -------------------------------------- | ----------------------------------------------- |
-| `DATABASE_URL`                         | 1-ci addımdakı Session pooler ünvanı (gizli)    |
-| `NEXT_PUBLIC_SUPABASE_URL`             | `https://jcayvxkoemanphiylwne.supabase.co`      |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` açarınız                     |
-| `SUPABASE_SERVICE_ROLE_KEY`            | `service_role` açarı (gizli)                    |
-| `FIELD_ENCRYPTION_KEY`                 | 32 baytlıq təsadüfi açar (gizli), aşağıya baxın |
-| `ADMIN_EMAILS`                         | Admin olacaq e-poçt(lar), vergüllə              |
-| `SITE_NOINDEX`                         | `1` (test sayt Google-da görünməsin)            |
-| `CURRENCY_RATES`                       | `cbar`                                          |
-| `ALLOW_MOCK_PAYMENTS`                  | `1`                                             |
-| `ALLOW_MOCK_BOOKING`                   | `1`                                             |
-| `KYC_PROVIDER`                         | `mock`                                          |
-| `ALLOW_MOCK_KYC`                       | `1`                                             |
-| `PHONE_VERIFIER`                       | `mock`                                          |
-| `ALLOW_MOCK_PHONE`                     | `1`                                             |
+**Settings → Environment Variables**. Hər birini Production, Preview, Development üçün əlavə edin:
 
-`FIELD_ENCRYPTION_KEY` yaratmaq üçün kompüterdə terminalda:
+| Ad | Dəyər |
+|---|---|
+| `AUTH_PROVIDER` | `dev` |
+| `ALLOW_DEV_AUTH` | `1` |
+| `DEV_AUTH_PASSWORD` | Test şifrəsi: özünüz seçin, test edənlərə verəcəksiniz |
+| `DEV_AUTH_SECRET` | 32+ simvollu təsadüfi mətn (gizli), aşağıya baxın |
+| `FIELD_ENCRYPTION_KEY` | 32 baytlıq təsadüfi açar (gizli), aşağıya baxın |
+| `ADMIN_EMAILS` | Admin olacaq e-poçt(lar), vergüllə |
+| `SITE_NOINDEX` | `1` |
+| `CURRENCY_RATES` | `cbar` |
+| `ALLOW_MOCK_PAYMENTS` | `1` |
+| `ALLOW_MOCK_BOOKING` | `1` |
+| `KYC_PROVIDER` | `mock` |
+| `ALLOW_MOCK_KYC` | `1` |
+| `PHONE_VERIFIER` | `mock` |
+| `ALLOW_MOCK_PHONE` | `1` |
+
+Əvvəl Supabase ayarlarını (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) əlavə etmisinizsə, qala bilər: `AUTH_PROVIDER=dev` olanda istifadə olunmur.
+
+**Təsadüfi açarlar.** Kompüterdə terminal açın (Mac: Terminal, Windows: PowerShell) və iki dəfə işlədin: biri `DEV_AUTH_SECRET`, biri `FIELD_ENCRYPTION_KEY` üçün.
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-Bu açarı saxlayın: dəyişsə, şifrələnmiş məlumatlar (Telegram, bildiriş abunələri, iddialar) oxunmaz.
+Node yoxdursa, Mac-də:
 
-İlk deploy bazada cədvəlləri yaradır və ölkə/viza məlumatlarını yükləyir. Sonrakı deploy-lar məlumatlara toxunmur (admin dəyişiklikləri qalır).
+```bash
+openssl rand -base64 32
+```
 
-## 3. Supabase: giriş linkləri
+Windows PowerShell 7-də:
 
-Deploy bitəndən sonra Vercel ünvanı görünür (məs. `https://traveller-abc.vercel.app`).
+```powershell
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
 
-Supabase → **Authentication → URL Configuration**:
+## 3. Yenidən yerləşdirmə
 
-- **Site URL**: `https://traveller-abc.vercel.app`
-- **Redirect URLs**: `https://traveller-abc.vercel.app/**`
-
-Bunsuz e-poçtdakı giriş linki işləməz. Supabase-in pulsuz e-poçt xidməti saatda yalnız bir neçə məktub göndərir. Çox test edəcəksinizsə, **Authentication → SMTP** bölməsində Resend kimi öz SMTP-nizi qoşun.
+**Deployments** → son yerləşdirmə → **⋯ → Redeploy**. İlk build bazada cədvəlləri yaradır və ölkə/viza məlumatlarını yükləyir (sonrakılar məlumatlara toxunmur). Bitəndə yuxarıda `https://traveller-....vercel.app` linki çıxır.
 
 ## 4. Yoxlama
 
-- Sayta daxil olun, `ADMIN_EMAILS`-dəki e-poçtla giriş edin. Menyuda **Admin** görünməlidir.
-- Səyahət yoldaşında SMS kodu demo rejimindədir: kod Vercel → layihə → **Logs** bölməsində görünür.
-- Premium və bilet bronu test ödənişi ilə işləyir, pul tutulmur.
+- **Daxil ol**: istənilən e-poçt + test şifrəsi. `ADMIN_EMAILS`-dəki e-poçtla girəndə menyuda **Admin** görünür.
+- Səyahət yoldaşında SMS kodu demo rejimindədir: kod Vercel → **Logs** bölməsində görünür.
+- Premium və bilet bronu test ödənişidir, pul tutulmur.
+- Test şifrəsini bilən hər kəs istənilən e-poçtla daxil ola bilər. Şifrəni yalnız test edənlərə verin, real şəxsi məlumat yazmayın.
 
 ## Real hostinqə keçəndə
 
-`SITE_NOINDEX` silinir, `NEXT_PUBLIC_SITE_URL` domenə yazılır, `ALLOW_MOCK_*` silinir, real açarlar əlavə olunur və worker ayrıca serverdə işə salınır.
+`AUTH_PROVIDER`, `ALLOW_DEV_AUTH`, `DEV_AUTH_PASSWORD`, `SITE_NOINDEX`, `ALLOW_MOCK_*` silinir; real giriş (Supabase və ya başqa), `NEXT_PUBLIC_SITE_URL`, real açarlar əlavə olunur və worker ayrıca serverdə işə salınır.

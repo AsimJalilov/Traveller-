@@ -1,17 +1,21 @@
 import 'server-only';
 import { getAuthMode, getSupabaseEnv } from './config';
+import { devPasswordRequired } from './dev-session';
 
 export interface AuthMethods {
   mode: 'supabase' | 'dev';
   email: boolean;
   phone: boolean;
   google: boolean;
+  /** Test sign-in asks for the shared test password (hosted test sites). */
+  testPassword?: boolean;
 }
 
 /** Ask Supabase which providers are enabled so we never show a button that cannot work. */
 export async function getAuthMethods(): Promise<AuthMethods> {
   const mode = getAuthMode();
-  if (mode === 'dev') return { mode, email: true, phone: false, google: false };
+  if (mode === 'dev')
+    return { mode, email: true, phone: false, google: false, testPassword: devPasswordRequired() };
   const env = getSupabaseEnv()!;
   try {
     const res = await fetch(`${env.url}/auth/v1/settings`, {
