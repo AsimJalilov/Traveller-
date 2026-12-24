@@ -847,7 +847,15 @@
       "text": "Resmi sitede yeni tarihleri kontrol etme zamanı. Bu hatırlatıcıyı siz kurdunuz; TravelApp siteyi kontrol etmez.",
       "link": "Resmi siteye git"
     },
-    "dayShort": ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
+    "dayShort": [
+      "Paz",
+      "Pzt",
+      "Sal",
+      "Çar",
+      "Per",
+      "Cum",
+      "Cmt"
+    ]
   },
   "slots": {
     "title": "Boş randevu bildirimleri",
@@ -1836,7 +1844,7 @@
     "stay": "{count} güne kadar",
     "open": "Listeyi aç",
     "close": "Gizle",
-    "source": "Kaynak: {source}, {date}. Kurallar değişebilir — seyahatten önce resmi siteyi kontrol edin.",
+    "source": "Kurallar değişebilir — seyahatten önce resmi siteyi kontrol edin.",
     "official": "Resmî Dışişleri listesi",
     "otherPassport": "Liste {passport} pasaportu içindir.",
     "third": {

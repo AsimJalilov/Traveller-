@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ChevronDown, ExternalLink, FileText } from 'lucide-react';
 import { VISA_TYPES, type VisaType } from '@travelapp/core';
-import { format, formatDate, plural, type Locale, type Messages } from '@travelapp/i18n';
+import { format, plural, type Locale, type Messages } from '@travelapp/i18n';
 import type { Destination } from '@/lib/visa';
 
 /** Category order on the page: easiest entry first. */
@@ -28,14 +28,11 @@ export function VisaCategoryList({
   locale,
   items,
   passportName,
-  source,
 }: {
   t: Messages;
   locale: Locale;
   items: Destination[] | null;
   passportName: string;
-  /** The newest source date and URL among the rules, shown under the list. */
-  source: { url: string; date: Date } | null;
 }) {
   const v = t.visaList;
   const groups = ORDER.filter((type) => VISA_TYPES.includes(type)).map((type) => ({
@@ -106,23 +103,19 @@ export function VisaCategoryList({
         </div>
       )}
 
-      {source && (
-        <p className="mt-5 text-sm text-ink-500">
-          {format(v.source, {
-            source: new URL(source.url).hostname,
-            date: formatDate(locale, source.date),
-          })}{' '}
-          <a
-            href={MFA_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline"
-          >
-            {v.official}
-            <ExternalLink aria-hidden className="size-3.5" />
-          </a>
-        </p>
-      )}
+      {/* No source name or date for users (owner decision): data is refreshed automatically. */}
+      <p className="mt-5 text-sm text-ink-500">
+        {v.source}{' '}
+        <a
+          href={MFA_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline"
+        >
+          {v.official}
+          <ExternalLink aria-hidden className="size-3.5" />
+        </a>
+      </p>
 
       <DocumentsGuide t={t} />
     </section>

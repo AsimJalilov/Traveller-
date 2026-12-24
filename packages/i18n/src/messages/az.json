@@ -847,7 +847,15 @@
       "text": "Rəsmi saytda yeni tarixləri yoxlamaq vaxtıdır. Bu xatırlatmanı özünüz qurmusunuz; TravelApp saytı özü yoxlamır.",
       "link": "Rəsmi sayta keç"
     },
-    "dayShort": ["Baz", "B.e", "Ç.a", "Çər", "C.a", "Cüm", "Şən"]
+    "dayShort": [
+      "Baz",
+      "B.e",
+      "Ç.a",
+      "Çər",
+      "C.a",
+      "Cüm",
+      "Şən"
+    ]
   },
   "slots": {
     "title": "Boş vaxt xəbərləri",
@@ -1836,7 +1844,7 @@
     "stay": "{count} günə qədər",
     "open": "Siyahını aç",
     "close": "Bağla",
-    "source": "Mənbə: {source}, {date}. Qaydalar dəyişə bilər — səfərdən əvvəl rəsmi saytı yoxlayın.",
+    "source": "Qaydalar dəyişə bilər — səfərdən əvvəl rəsmi saytı yoxlayın.",
     "official": "XİN-in rəsmi siyahısı",
     "otherPassport": "Siyahı {passport} pasportu üçündür.",
     "third": {

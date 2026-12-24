@@ -407,7 +407,7 @@ export const azPassportChecklists: SeedChecklist[] = [
   },
   {
     destination: 'AE',
-    sourceUrl: 'https://en.wikipedia.org/wiki/Visa_requirements_for_Azerbaijani_citizens',
+    sourceUrl: 'https://mfa.gov.az/en/category/visa/visa-free-countries',
     appointmentUrl: null,
     appointmentProvider: null,
     intro: {
@@ -476,7 +476,7 @@ export const azPassportChecklists: SeedChecklist[] = [
   },
   {
     destination: 'CN',
-    sourceUrl: 'https://en.wikipedia.org/wiki/Visa_requirements_for_Azerbaijani_citizens',
+    sourceUrl: 'https://mfa.gov.az/en/category/visa/visa-free-countries',
     appointmentUrl: null,
     appointmentProvider: null,
     intro: {
