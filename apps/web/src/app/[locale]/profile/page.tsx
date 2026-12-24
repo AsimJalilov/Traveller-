@@ -80,6 +80,7 @@ export default async function ProfilePage({
               passportCountryCode: user.passports[0]?.countryCode ?? 'AZ',
               homeAirport: user.homeAirport ?? '',
               displayName: user.displayName ?? '',
+              currency: user.currency,
             }}
           />
         </section>

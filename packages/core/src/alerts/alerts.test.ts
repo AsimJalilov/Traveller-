@@ -11,7 +11,7 @@ import {
 import { createNotifiers } from '../notify/factory';
 import type { FlightProvider } from '../travel/providers';
 import { checkAlert, type AlertRecord, type AlertStore } from './check';
-import { alertWindow, evaluateAlert, parseHours, type AlertState } from './evaluate';
+import { alertWindow, evaluateAlert, parseHours, priceChange, type AlertState } from './evaluate';
 
 const now = new Date('2027-01-10T12:00:00Z');
 const base: AlertState = {
@@ -69,6 +69,58 @@ describe('evaluateAlert', () => {
     ).toBe(false);
     expect(evaluateAlert(notified, 8_000, null, now).notify).toBe(false); // 6h < 12h cooldown
     expect(evaluateAlert(notified, 8_000, null, now, 4).notify).toBe(true);
+  });
+});
+
+describe('price rises and drops (owner: "qiymət 15% endi / qalxdı")', () => {
+  const watch: AlertState = { ...base, maxPriceCents: 5_000, dropPercent: 15, notifyRise: true };
+
+  it('tells the user when the price goes up by the threshold', () => {
+    expect(evaluateAlert(watch, 23_000, 20_000, now)).toEqual({
+      notify: true,
+      reason: 'rise',
+      referenceCents: 20_000,
+    });
+    expect(evaluateAlert(watch, 22_900, 20_000, now).notify).toBe(false); // +14.5%
+  });
+
+  it('ignores rises when the user only wants drops', () => {
+    expect(evaluateAlert({ ...watch, notifyRise: false }, 30_000, 20_000, now).notify).toBe(false);
+    expect(evaluateAlert({ ...watch, dropPercent: null }, 30_000, 20_000, now).notify).toBe(false);
+  });
+
+  it('measures each move from the last notified price', () => {
+    const afterRise = {
+      ...watch,
+      lastNotifiedPriceCents: 23_000,
+      lastNotifiedAt: new Date('2027-01-01'),
+    };
+    // 23 000 -> 19 550 is a 15% drop, even though it is still below the first price.
+    expect(evaluateAlert(afterRise, 19_550, 20_000, now)).toMatchObject({
+      reason: 'drop',
+      referenceCents: 23_000,
+    });
+    expect(evaluateAlert(afterRise, 26_450, 20_000, now)).toMatchObject({ reason: 'rise' });
+    expect(evaluateAlert(afterRise, 24_000, 20_000, now).notify).toBe(false);
+  });
+
+  it('keeps the reference on a target hit after a drop', () => {
+    expect(evaluateAlert({ ...watch, maxPriceCents: 18_000 }, 17_000, 20_000, now)).toEqual({
+      notify: true,
+      reason: 'target',
+      referenceCents: 20_000,
+    });
+  });
+
+  it('respects the cooldown for rises too', () => {
+    const recent = { ...watch, lastNotifiedPriceCents: 20_000, lastNotifiedAt: now };
+    expect(evaluateAlert(recent, 30_000, 20_000, now).notify).toBe(false);
+  });
+
+  it('computes the signed change', () => {
+    expect(priceChange(38_200, 45_000)).toEqual({ amountCents: -6_800, percent: -15 });
+    expect(priceChange(51_750, 45_000)).toEqual({ amountCents: 6_750, percent: 15 });
+    expect(priceChange(100, null)).toBeNull();
   });
 });
 
@@ -336,8 +388,11 @@ describe('alertInputSchema', () => {
       nights: 5,
       maxPrice: 120,
       dropPercent: 10,
+      notifyRise: false,
       channels: ['email'],
     });
+    const rise = alertInputSchema.safeParse({ ...ok, notifyRise: 'on' });
+    expect(rise.success && rise.data.notifyRise).toBe(true);
     const none = alertInputSchema.safeParse({
       ...ok,
       dropPercent: '',

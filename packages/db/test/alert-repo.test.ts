@@ -24,6 +24,7 @@ describe.skipIf(!hasDb)('alert repository (integration)', () => {
     nights: 5,
     maxPrice: 100,
     dropPercent: 10,
+    notifyRise: true,
     channels: ['email' as const],
   };
 
@@ -45,7 +46,18 @@ describe.skipIf(!hasDb)('alert repository (integration)', () => {
       nights: 5,
       channels: ['email'],
       active: true,
+      notifyRise: true,
     });
+    // Rises need a threshold: without one the flag is not stored.
+    const plain = await repo.createAlert(db, userId, { ...input, dropPercent: null });
+    expect(plain.notifyRise).toBe(false);
+    expect(
+      repo.toAlertRecord(a, { email: null, telegramChatId: null, deletedAt: null }),
+    ).toMatchObject({
+      dropPercent: 10,
+      notifyRise: true,
+    });
+    await repo.deleteAlert(db, userId, plain.id);
     expect((await repo.listAlerts(db, userId)).map((x) => x.id)).toContain(a.id);
     expect(await repo.getAlert(db, otherId, a.id)).toBeNull();
     expect(await repo.deleteAlert(db, otherId, a.id)).toBe(false);

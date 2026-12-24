@@ -97,3 +97,15 @@ export function formatTimeAgo(locale: Locale, date: Date, now: Date = new Date()
   if (hours < 24) return rtf.format(-hours, 'hour');
   return rtf.format(-Math.round(hours / 24), 'day');
 }
+
+/** Short symbol for a currency in this language ("₼", "$", "€"; else the code). */
+export function currencySymbol(locale: Locale, currency: string): string {
+  const part = new Intl.NumberFormat(intlLocale(locale), {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+  })
+    .formatToParts(0)
+    .find((p) => p.type === 'currency');
+  return part?.value ?? currency;
+}

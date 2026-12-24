@@ -15,6 +15,7 @@ export interface AlertFormValues {
   nights: string;
   maxPrice: string;
   dropPercent: string;
+  notifyRise: boolean;
 }
 
 export interface DestinationOption {
@@ -34,6 +35,7 @@ export function AlertForm({
   reachable,
   profileHref,
   premiumLabel,
+  currency,
 }: {
   t: Messages['alerts'];
   locale: Locale;
@@ -44,6 +46,8 @@ export function AlertForm({
   /** Channels the user has connected. */
   reachable: { email: boolean; telegram: boolean; push: boolean };
   profileHref: string;
+  /** The user's display currency: the target price is typed in it. */
+  currency: { code: string; symbol: string };
 }) {
   const [state, action, pending] = useActionState<AlertFormState, FormData>(createAlertAction, {
     status: 'idle',
@@ -139,13 +143,18 @@ export function AlertForm({
           ))}
         </select>
       </Field>
-      <Field id="a-maxPrice" label={f.maxPrice} hint={f.maxPriceHint} error={err('maxPrice')}>
+      <Field
+        id="a-maxPrice"
+        label={f.maxPrice}
+        hint={`${f.maxPriceHint}. ${format(f.priceIn, { currency: currency.code })}`}
+        error={err('maxPrice')}
+      >
         <div className="relative">
           <span
             aria-hidden
             className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-semibold text-ink-500"
           >
-            $
+            {currency.symbol}
           </span>
           <input
             id="a-maxPrice"
@@ -156,7 +165,7 @@ export function AlertForm({
             defaultValue={values.maxPrice}
             aria-invalid={!!errors.maxPrice}
             aria-describedby="a-maxPrice-hint a-maxPrice-error"
-            className="input pl-7"
+            className={`input ${currency.symbol.length > 1 ? 'pl-12' : 'pl-7'}`}
           />
         </div>
       </Field>
@@ -174,6 +183,18 @@ export function AlertForm({
             </option>
           ))}
         </select>
+        <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl bg-ink-50 p-3.5 ring-1 ring-ink-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-500">
+          <input
+            type="checkbox"
+            name="notifyRise"
+            defaultChecked={values.notifyRise}
+            className="mt-0.5 size-5 accent-brand-600"
+          />
+          <span>
+            <span className="block text-sm font-semibold text-ink-900">{f.notifyRise}</span>
+            <span className="block text-xs text-ink-500">{f.notifyRiseHint}</span>
+          </span>
+        </label>
       </Field>
 
       <fieldset

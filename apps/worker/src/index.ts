@@ -1,7 +1,9 @@
 import { Queue, Worker } from 'bullmq';
 import Redis from 'ioredis';
 import {
+  CachedRates,
   RateLimiter,
+  createCurrencyRateProvider,
   createVisaRuleSource,
   parseAdminEmails,
   RedisCache,
@@ -30,6 +32,9 @@ const alertsQueue = new Queue(QUEUES.alerts, { connection });
 const visaQueue = new Queue(QUEUES.visa, { connection });
 
 const flights = createFlightProvider();
+const rates = new CachedRates(createCurrencyRateProvider(process.env), 6 * 3_600_000, (e) =>
+  console.warn('[rates] using fallback rates:', e instanceof Error ? e.message : e),
+);
 const notifiers = createNotifiers(process.env, {
   onPushGone: (endpoint) => notificationRepo.deletePushEndpoint(getPrisma(), endpoint),
 });
@@ -87,6 +92,7 @@ const alertsWorker = new Worker(
       cache,
       cacheTtlSeconds: parseTtl(process.env.SEARCH_CACHE_TTL_SECONDS),
       limiter,
+      rates,
       siteUrl,
     });
     if (summary.due > 0) console.log('[alerts] run:', JSON.stringify(summary));

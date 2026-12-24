@@ -46,6 +46,7 @@ model User {
   displayName        String?
   role               Role      @default(USER)
   locale             Locale    @default(az)
+  currency           String    @default("AZN") @db.VarChar(3) // price display: AZN | USD | EUR
   homeAirport        String?   @db.VarChar(3) // IATA
   telegramChatId     String? /// AES-GCM encrypted (FIELD_ENCRYPTION_KEY)
   telegramChatIdHash String?   @unique /// HMAC blind index for lookups
@@ -188,7 +189,8 @@ model PriceAlert {
   nights                 Int                   @default(5) // round-trip length
   maxPriceCents          Int // notify when round-trip price per person <= this
   currency               String                @default("USD") @db.VarChar(3)
-  dropPercent            Int? // also notify when price drops >= X% vs reference
+  dropPercent            Int? // also notify when price changes >= X% vs reference
+  notifyRise             Boolean               @default(false) // also notify on rises >= dropPercent
   channels               NotificationChannel[]
   active                 Boolean               @default(true)
   lastCheckedAt          DateTime?

@@ -12,9 +12,15 @@ export interface AlertMessageInput {
   currency: string;
   departDate: string;
   returnDate: string;
-  reason: 'target' | 'drop';
+  reason: 'target' | 'drop' | 'rise';
   referenceCents?: number | null;
   url: string;
+}
+
+/** "+68 ₼" / "−68 ₼": amount of a price move with an explicit sign. */
+export function signedMoney(locale: Locale, diffCents: number, currency: string) {
+  if (diffCents === 0) return formatMoney(locale, 0, currency);
+  return `${diffCents > 0 ? '+' : '−'}${formatMoney(locale, Math.abs(diffCents), currency)}`;
 }
 
 /** Subject + text of a price alert notification in the user's language. */
@@ -26,20 +32,26 @@ export function buildAlertMessage(locale: Locale, i: AlertMessageInput) {
   const to = i.destinationName ? `${i.destinationName} (${i.destination})` : i.destination;
   const route = format(t.list.route, { origin: i.origin, destination: to });
   const price = money(i.priceCents);
-  const percent =
-    i.referenceCents && i.referenceCents > 0
-      ? Math.round(((i.referenceCents - i.priceCents) / i.referenceCents) * 100)
-      : 0;
+  const ref = i.referenceCents && i.referenceCents > 0 ? i.referenceCents : null;
+  const diff = ref === null ? 0 : i.priceCents - ref;
+  const percent = ref === null ? 0 : Math.abs(Math.round((diff / ref) * 100));
+  const change = signedMoney(locale, diff, i.currency);
   const subject =
     i.reason === 'drop'
-      ? format(t.notification.subjectDrop, { route, percent, price })
-      : format(t.notification.subjectTarget, { route, price });
-  const text = format(t.notification.text, {
+      ? format(t.notification.subjectDrop, { route, percent, price, change })
+      : i.reason === 'rise'
+        ? format(t.notification.subjectRise, { route, percent, price, change })
+        : format(t.notification.subjectTarget, { route, price });
+  const main = format(t.notification.text, {
     route,
     price,
     dates: `${day(i.departDate)} – ${day(i.returnDate)}`,
     target: money(i.targetCents),
   });
+  const text =
+    ref === null || diff === 0
+      ? main
+      : `${main} ${format(t.notification.change, { before: money(ref), price, change })}`;
   return { subject, text, url: i.url, linkLabel: t.notification.link };
 }
 

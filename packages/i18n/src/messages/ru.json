@@ -138,7 +138,14 @@
     "exportTitle": "Ваши данные",
     "exportText": "Скачайте все данные, которые мы храним о вас, в виде JSON-файла.",
     "exportButton": "Скачать мои данные",
-    "deleteBillingError": "Не удалось остановить подписку Premium у платёжного провайдера, поэтому аккаунт не удалён. Попробуйте ещё раз чуть позже."
+    "deleteBillingError": "Не удалось остановить подписку Premium у платёжного провайдера, поэтому аккаунт не удалён. Попробуйте ещё раз чуть позже.",
+    "currencyLabel": "Валюта",
+    "currencyHint": "Цены билетов и уведомления показываются в этой валюте.",
+    "currencies": {
+      "AZN": "Азербайджанский манат",
+      "USD": "Доллар США",
+      "EUR": "Евро"
+    }
   },
   "admin": {
     "nav": {
@@ -650,14 +657,17 @@
       "maxPriceHint": "Билет туда-обратно на одного человека",
       "dropPercent": "Также сообщить",
       "dropNone": "Только при желаемой цене",
-      "dropOption": "Когда цена упадёт на {percent}%",
+      "dropOption": "Когда цена изменится на {percent}%",
       "channels": "Куда отправлять уведомления?",
       "channelEmail": "Эл. почта",
       "channelTelegram": "Telegram",
       "channelPush": "Уведомление в браузере",
       "noEmail": "В аккаунте нет эл. почты",
       "submit": "Создать уведомление",
-      "channelConnect": "Подключите в профиле"
+      "channelConnect": "Подключите в профиле",
+      "notifyRise": "Сообщать и о росте цены",
+      "notifyRiseHint": "Если выключить, вы будете узнавать только о снижении цены.",
+      "priceIn": "Цены показаны в {currency}. Валюту можно сменить в профиле."
     },
     "errors": {
       "origin_invalid": "Введите код из 3 букв, напр. GYD",
@@ -705,7 +715,8 @@
       "deleteConfirm": "Удалить это уведомление и всю историю цен?",
       "viewFlights": "Смотреть билеты",
       "lowestLabel": "Минимум",
-      "lastNotifiedLabel": "Последнее уведомление"
+      "lastNotifiedLabel": "Последнее уведомление",
+      "lastChange": "Последнее изменение"
     },
     "toast": {
       "created": "Уведомление создано.",
@@ -715,9 +726,11 @@
     },
     "notification": {
       "subjectTarget": "{route}: {price} — цена достигла цели",
-      "subjectDrop": "{route}: цена упала на {percent}% — {price}",
+      "subjectDrop": "{route}: цена снизилась на {percent}% — {price} ({change})",
       "text": "Билет {route} туда-обратно сейчас стоит {price} на человека. Перелёт: {dates}. Ваша цель: {target}.",
-      "link": "Открыть уведомление"
+      "link": "Открыть уведомление",
+      "subjectRise": "{route}: цена выросла на {percent}% — {price} ({change})",
+      "change": "Было {before}, сейчас {price} ({change})."
     }
   },
   "notifications": {
@@ -1702,8 +1715,7 @@
       "channelPush": "Уведомление на телефон"
     },
     "alerts": {
-      "datesHint": "Формат даты: ГГГГ-ММ-ДД",
-      "priceUsd": "Целевая цена (USD)"
+      "datesHint": "Формат даты: ГГГГ-ММ-ДД"
     },
     "reminders": {
       "myReminders": "Мои напоминания",

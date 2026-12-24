@@ -23,7 +23,8 @@ export default function NewAlert() {
   const [departTo, setDepartTo] = useState(isoDayFromToday(44));
   const [nights, setNights] = useState(5);
   const [maxPrice, setMaxPrice] = useState('');
-  const [drop, setDrop] = useState<number | null>(null);
+  const [drop, setDrop] = useState<number | null>(15);
+  const [notifyRise, setNotifyRise] = useState(true);
   const [channels, setChannels] = useState<Channel[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -69,6 +70,7 @@ export default function NewAlert() {
         nights,
         maxPrice: Number(maxPrice.replace(',', '.')),
         dropPercent: drop,
+        notifyRise: drop !== null && notifyRise,
         channels,
       });
       router.replace({ pathname: '/alerts/[id]', params: { id: a.id } });
@@ -162,16 +164,18 @@ export default function NewAlert() {
           </View>
         </View>
         <View>
-          <Text style={styles.label}>{t.mobile.alerts.priceUsd}</Text>
+          <Text style={styles.label}>{`${ta.form.maxPrice} (${opts.currency})`}</Text>
           <TextInput
             value={maxPrice}
             onChangeText={setMaxPrice}
             style={styles.input}
             keyboardType="decimal-pad"
-            accessibilityLabel={t.mobile.alerts.priceUsd}
+            accessibilityLabel={`${ta.form.maxPrice} (${opts.currency})`}
             accessibilityHint={ta.form.maxPriceHint}
           />
-          <Text style={[styles.muted, { fontSize: 13, marginTop: 4 }]}>{ta.form.maxPriceHint}</Text>
+          <Text style={[styles.muted, { fontSize: 13, marginTop: 4 }]}>
+            {`${ta.form.maxPriceHint}. ${format(ta.form.priceIn, { currency: opts.currency })}`}
+          </Text>
           {err('maxPrice')}
         </View>
         <View>
@@ -187,6 +191,12 @@ export default function NewAlert() {
               />
             ))}
           </View>
+          {drop !== null ? (
+            <View style={{ marginTop: 8 }}>
+              <Toggle label={ta.form.notifyRise} value={notifyRise} onChange={setNotifyRise} />
+              <Text style={[styles.muted, { fontSize: 13 }]}>{ta.form.notifyRiseHint}</Text>
+            </View>
+          ) : null}
         </View>
         <View>
           <Text style={styles.label}>{ta.form.channels}</Text>

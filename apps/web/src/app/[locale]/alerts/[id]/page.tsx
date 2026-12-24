@@ -21,6 +21,7 @@ import {
   isLocale,
   plural,
   regionName,
+  signedMoney,
 } from '@travelapp/i18n';
 import { Toast } from '@/components/admin/ui';
 import { ConfirmButton } from '@/components/admin/confirm-button';
@@ -30,6 +31,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { checkIntervalHours } from '@/lib/alerts/alerts';
 import { requireUser } from '@/lib/auth/session';
+import { userMoney } from '@/lib/currency';
 import { priceTicks } from '@/lib/chart';
 import { pageMetadata } from '@/lib/seo';
 import { deleteAlertAction, toggleAlertAction } from '../actions';
@@ -57,12 +59,26 @@ export default async function AlertPage({
   const sp = await searchParams;
   const toast = Array.isArray(sp.toast) ? sp.toast[0] : sp.toast;
   const user = await requireUser(locale, `/alerts/${id}`);
-  const alert = await alertRepo.getAlert(getPrisma(), user.id, id);
-  if (!alert) notFound();
+  const [stored, m] = await Promise.all([
+    alertRepo.getAlert(getPrisma(), user.id, id),
+    userMoney(user.currency),
+  ]);
+  if (!stored) notFound();
+  // Everything below works in the user's display currency.
+  const conv = (c: number) => m.show(c, stored.currency);
+  const convN = (c: number | null) => (c === null ? null : conv(c));
+  const shownCurrency = m.converts(stored.currency) ? m.currency : stored.currency;
+  const alert = {
+    ...stored,
+    maxPriceCents: conv(stored.maxPriceCents),
+    lastPriceCents: convN(stored.lastPriceCents),
+    lowestPriceCents: convN(stored.lowestPriceCents),
+    snapshots: stored.snapshots.map((s) => ({ ...s, priceCents: convN(s.priceCents) })),
+  };
   const t = getMessages(locale);
   const ta = t.alerts;
 
-  const money = (c: number) => formatMoney(locale, c, alert.currency);
+  const money = (c: number) => formatMoney(locale, c, shownCurrency);
   const shortDay = (d: Date) => formatDate(locale, d, { day: 'numeric', month: 'short' });
   const dateTime = (d: Date) =>
     formatDate(locale, d, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -93,6 +109,12 @@ export default async function AlertPage({
         })
       : ta.detail.historyEmpty;
   const targetLabel = `${ta.detail.target} ${money(alert.maxPriceCents)}`;
+  // Move between the last two prices we saw: "−68 ₼ (−15%)".
+  const [prev, last] = priced.slice(-2);
+  const lastChange =
+    priced.length >= 2 && prev !== undefined && last !== undefined && prev > 0
+      ? `${signedMoney(locale, last - prev, shownCurrency)} (${last >= prev ? '+' : '−'}${Math.abs(Math.round(((last - prev) / prev) * 100))}%)`
+      : '—';
 
   return (
     <>
@@ -176,7 +198,7 @@ export default async function AlertPage({
           </div>
         </header>
 
-        <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <Stat
             label={ta.list.current}
             value={alert.lastPriceCents !== null ? money(alert.lastPriceCents) : ta.list.noPrice}
@@ -186,6 +208,7 @@ export default async function AlertPage({
             label={ta.detail.lowestLabel}
             value={alert.lowestPriceCents !== null ? money(alert.lowestPriceCents) : '—'}
           />
+          <Stat label={ta.detail.lastChange} value={lastChange} />
           <Stat
             label={ta.detail.lastNotifiedLabel}
             value={alert.lastNotifiedAt ? dateTime(alert.lastNotifiedAt) : '—'}

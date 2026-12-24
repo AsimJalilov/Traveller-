@@ -11,6 +11,7 @@ export * from './providers/visa-data';
 export * from './cache/cache';
 export * from './cache/rate-limit';
 export * from './travel/money';
+export * from './travel/currency';
 export * from './travel/airports';
 export * from './travel/providers';
 export * from './travel/budget-search';

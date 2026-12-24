@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert as NativeAlert, ScrollView, Text, View } from 'react-native';
 import { ApiError, errorMessageKey, type AlertDetail } from '@/api-core';
 import { useI18n } from '@/i18n';
-import { format, formatDate, formatDateTime, formatUsd } from '@/i18n-core';
+import { format, formatDate, formatDateTime, formatMoney, formatSignedMoney } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { AlertStatus } from '@/alert-status';
@@ -79,6 +79,11 @@ export default function AlertDetailScreen() {
 
   const route = format(t.alerts.list.route, { origin: a.origin, destination: a.destination });
   const prices = a.history.map((h) => h.priceCents).filter((p): p is number => p !== null);
+  const [prev, last] = prices.slice(-2);
+  const lastChange =
+    prev !== undefined && last !== undefined && prices.length >= 2 && prev > 0
+      ? `${formatSignedMoney(locale, last - prev, a.currency)} (${last >= prev ? '+' : '−'}${Math.abs(Math.round(((last - prev) / prev) * 100))}%)`
+      : null;
 
   const toggle = async () => {
     setBusy(true);
@@ -136,14 +141,14 @@ export default function AlertDetailScreen() {
           <View>
             <Text style={{ color: colors.muted, fontSize: 13 }}>{t.alerts.detail.target}</Text>
             <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
-              {formatUsd(locale, a.maxPriceCents)}
+              {formatMoney(locale, a.maxPriceCents, a.currency)}
             </Text>
           </View>
           <View>
             <Text style={{ color: colors.muted, fontSize: 13 }}>{t.alerts.list.current}</Text>
             <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
               {a.lastPriceCents !== null
-                ? formatUsd(locale, a.lastPriceCents)
+                ? formatMoney(locale, a.lastPriceCents, a.currency)
                 : t.alerts.list.noPrice}
             </Text>
           </View>
@@ -153,7 +158,17 @@ export default function AlertDetailScreen() {
                 {t.alerts.detail.lowestLabel}
               </Text>
               <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
-                {formatUsd(locale, a.lowestPriceCents)}
+                {formatMoney(locale, a.lowestPriceCents, a.currency)}
+              </Text>
+            </View>
+          ) : null}
+          {lastChange ? (
+            <View>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>
+                {t.alerts.detail.lastChange}
+              </Text>
+              <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
+                {lastChange}
               </Text>
             </View>
           ) : null}
@@ -177,9 +192,9 @@ export default function AlertDetailScreen() {
             <Text style={styles.muted}>
               {format(t.alerts.detail.chartSummary, {
                 count: prices.length,
-                min: formatUsd(locale, Math.min(...prices)),
-                max: formatUsd(locale, Math.max(...prices)),
-                last: formatUsd(locale, prices[prices.length - 1] ?? 0),
+                min: formatMoney(locale, Math.min(...prices), a.currency),
+                max: formatMoney(locale, Math.max(...prices), a.currency),
+                last: formatMoney(locale, prices[prices.length - 1] ?? 0, a.currency),
               })}
             </Text>
             {a.history
@@ -193,7 +208,7 @@ export default function AlertDetailScreen() {
                   <Text style={styles.muted}>{formatDateTime(locale, h.capturedAt)}</Text>
                   <Text style={{ color: colors.text, fontWeight: '600' }}>
                     {h.priceCents !== null
-                      ? formatUsd(locale, h.priceCents)
+                      ? formatMoney(locale, h.priceCents, a.currency)
                       : t.alerts.list.noPrice}
                   </Text>
                 </View>

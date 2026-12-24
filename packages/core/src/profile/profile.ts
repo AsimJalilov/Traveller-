@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DEFAULT_DISPLAY_CURRENCY, DISPLAY_CURRENCIES } from '../travel/currency';
 
 /** Passports we plan to support. Visa data currently exists for AZ only. */
 export const SUPPORTED_PASSPORTS = ['AZ', 'UZ', 'KZ', 'KG', 'GE', 'TR'] as const;
@@ -16,6 +17,7 @@ export const profileInputSchema = z.object({
   passportCountryCode: z.enum(SUPPORTED_PASSPORTS),
   homeAirport: z.union([iataSchema, z.literal('').transform(() => null)]).nullable(),
   locale: z.enum(PROFILE_LOCALES),
+  currency: z.enum(DISPLAY_CURRENCIES),
   displayName: z
     .string()
     .trim()
@@ -26,7 +28,8 @@ export const profileInputSchema = z.object({
 
 export type ProfileInput = z.output<typeof profileInputSchema>;
 
-export type ProfileFieldError = 'passportCountryCode' | 'homeAirport' | 'locale' | 'displayName';
+export type ProfileFieldError =
+  'passportCountryCode' | 'homeAirport' | 'locale' | 'currency' | 'displayName';
 
 export function parseProfileInput(
   raw: Record<string, unknown>,
@@ -35,6 +38,7 @@ export function parseProfileInput(
     passportCountryCode: raw.passportCountryCode,
     homeAirport: raw.homeAirport ?? '',
     locale: raw.locale,
+    currency: raw.currency ?? DEFAULT_DISPLAY_CURRENCY,
     displayName: raw.displayName ?? '',
   });
   if (result.success) return { ok: true, data: result.data };

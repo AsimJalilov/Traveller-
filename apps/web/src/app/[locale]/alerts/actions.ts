@@ -10,6 +10,7 @@ import {
 import { isLocale } from '@travelapp/i18n';
 import { initialCheck, parseAlertForm, type AlertErrors } from '@/lib/alerts/alerts';
 import { getCurrentUser } from '@/lib/auth/session';
+import { userMoney } from '@/lib/currency';
 
 export type AlertFormState =
   { status: 'idle' } | { status: 'error'; errors: AlertErrors; limit?: boolean };
@@ -43,7 +44,12 @@ export async function createAlertAction(
       await alertRepo.createAlert(
         getPrisma(),
         user.id,
-        { ...parsed.data, channels },
+        // The target is typed in the user's currency; alerts store USD.
+        {
+          ...parsed.data,
+          maxPrice: (await userMoney(user.currency)).toStored(parsed.data.maxPrice) / 100,
+          channels,
+        },
         plan.maxActiveAlerts,
       )
     ).id;

@@ -65,6 +65,8 @@ export interface Me {
   passportCountryCode: string;
   homeAirport: string | null;
   locale: string | null;
+  /** Price display currency: AZN | USD | EUR. */
+  currency: string;
   premium: boolean;
 }
 
@@ -140,7 +142,9 @@ export function createApi(opts: {
       call<CountryDetail>(`/countries/${encodeURIComponent(slug)}?${q({ passport, locale })}`),
     me: () => call<Me>('/me', { auth: true }),
     updateMe: (
-      patch: Partial<Pick<Me, 'displayName' | 'passportCountryCode' | 'homeAirport' | 'locale'>>,
+      patch: Partial<
+        Pick<Me, 'displayName' | 'passportCountryCode' | 'homeAirport' | 'locale' | 'currency'>
+      >,
     ) => call<Me>('/me', { method: 'PATCH', body: JSON.stringify(patch), auth: true }),
     deleteMe: (confirm: string) =>
       call<null>('/me', { method: 'DELETE', body: JSON.stringify({ confirm }), auth: true }),
@@ -189,8 +193,10 @@ export interface Alert {
   departTo: string;
   nights: number;
   maxPriceCents: number;
+  /** The user's display currency; all *Cents fields are in it. */
   currency: string;
   dropPercent: number | null;
+  notifyRise: boolean;
   channels: Channel[];
   active: boolean;
   lastCheckedAt: string | null;
@@ -213,6 +219,8 @@ export interface AlertOptions {
   destinations: { code: string; airport: string; name: string; flag: string }[];
   channels: Reach;
   dropPercentOptions: number[];
+  /** Currency the target price is typed in. */
+  currency: string;
   maxActiveAlerts: number;
 }
 
@@ -222,8 +230,10 @@ export interface NewAlert {
   departFrom: string;
   departTo: string;
   nights: number;
+  /** In AlertOptions.currency. */
   maxPrice: number;
   dropPercent: number | null;
+  notifyRise: boolean;
   channels: Channel[];
 }
 

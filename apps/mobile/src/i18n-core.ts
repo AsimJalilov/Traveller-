@@ -91,6 +91,26 @@ export function formatDate(locale: Locale, iso: string): string {
 }
 
 /** Whole dollars, e.g. "$129" (integer cents in). */
+/** Amount in any currency ("450 ₼", "$90", "€85"). */
+export function formatMoney(locale: Locale, cents: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      currencyDisplay: 'narrowSymbol',
+      maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    }).format(cents / 100);
+  } catch {
+    return `${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)} ${currency}`;
+  }
+}
+
+/** "+68 ₼" / "−68 ₼". */
+export function formatSignedMoney(locale: Locale, cents: number, currency: string): string {
+  const abs = formatMoney(locale, Math.abs(cents), currency);
+  return cents > 0 ? `+${abs}` : cents < 0 ? `−${abs}` : abs;
+}
+
 export function formatUsd(locale: Locale, cents: number): string {
   try {
     return new Intl.NumberFormat(locale, {

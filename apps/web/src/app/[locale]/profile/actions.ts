@@ -19,11 +19,14 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
 
   const parsed = parseProfileInput(Object.fromEntries(form));
   if (!parsed.ok) return { status: 'error', fields: parsed.fields };
-  const { passportCountryCode, homeAirport, locale, displayName } = parsed.data;
+  const { passportCountryCode, homeAirport, locale, currency, displayName } = parsed.data;
 
   const prisma = getPrisma();
   await prisma.$transaction([
-    prisma.user.update({ where: { id: user.id }, data: { homeAirport, locale, displayName } }),
+    prisma.user.update({
+      where: { id: user.id },
+      data: { homeAirport, locale, currency, displayName },
+    }),
     // MVP: one passport per user. Only the country code is stored.
     prisma.passport.deleteMany({ where: { userId: user.id } }),
     prisma.passport.create({

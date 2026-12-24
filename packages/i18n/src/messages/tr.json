@@ -136,7 +136,14 @@
     "exportTitle": "Verileriniz",
     "exportText": "Hakkınızda sakladığımız tüm verileri JSON dosyası olarak indirin.",
     "exportButton": "Verilerimi indir",
-    "deleteBillingError": "Premium aboneliğinizi ödeme sağlayıcısında durduramadık, bu yüzden hesap silinmedi. Lütfen biraz sonra tekrar deneyin."
+    "deleteBillingError": "Premium aboneliğinizi ödeme sağlayıcısında durduramadık, bu yüzden hesap silinmedi. Lütfen biraz sonra tekrar deneyin.",
+    "currencyLabel": "Para birimi",
+    "currencyHint": "Bilet fiyatları ve bildirimler bu para biriminde gösterilir.",
+    "currencies": {
+      "AZN": "Azerbaycan manatı",
+      "USD": "ABD doları",
+      "EUR": "Euro"
+    }
   },
   "admin": {
     "nav": {
@@ -626,14 +633,17 @@
       "maxPriceHint": "Bir kişilik gidiş-dönüş bilet",
       "dropPercent": "Ayrıca haber ver",
       "dropNone": "Yalnızca hedef fiyatta",
-      "dropOption": "Fiyat %{percent} düştüğünde",
+      "dropOption": "Fiyat %{percent} değiştiğinde",
       "channels": "Size nereden haber verelim?",
       "channelEmail": "E-posta",
       "channelTelegram": "Telegram",
       "channelPush": "Tarayıcı bildirimi",
       "noEmail": "Hesabınızda e-posta yok",
       "submit": "Alarm oluştur",
-      "channelConnect": "Profilden bağlayın"
+      "channelConnect": "Profilden bağlayın",
+      "notifyRise": "Fiyat yükseldiğinde de haber ver",
+      "notifyRiseHint": "Kapatırsanız yalnızca fiyat düştüğünde haber alırsınız.",
+      "priceIn": "Fiyatlar {currency} cinsinden gösterilir. Para birimini profilden değiştirebilirsiniz."
     },
     "errors": {
       "origin_invalid": "3 harfli bir kod girin, örn. GYD",
@@ -681,7 +691,8 @@
       "deleteConfirm": "Bu alarm ve tüm fiyat geçmişi silinsin mi?",
       "viewFlights": "Uçuşlara bak",
       "lowestLabel": "En düşük",
-      "lastNotifiedLabel": "Son bildirim"
+      "lastNotifiedLabel": "Son bildirim",
+      "lastChange": "Son değişim"
     },
     "toast": {
       "created": "Alarm oluşturuldu.",
@@ -691,9 +702,11 @@
     },
     "notification": {
       "subjectTarget": "{route}: {price} — hedef fiyata ulaştı",
-      "subjectDrop": "{route}: fiyat %{percent} düştü — {price}",
+      "subjectDrop": "{route}: fiyat %{percent} düştü — {price} ({change})",
       "text": "{route} gidiş-dönüş bileti şu an kişi başı {price}. Uçuş: {dates}. Hedefiniz: {target}.",
-      "link": "Alarmı aç"
+      "link": "Alarmı aç",
+      "subjectRise": "{route}: fiyat %{percent} yükseldi — {price} ({change})",
+      "change": "Önceki {before}, şimdi {price} ({change})."
     }
   },
   "notifications": {
@@ -1650,8 +1663,7 @@
       "channelPush": "Telefon bildirimi"
     },
     "alerts": {
-      "datesHint": "Tarih biçimi: YYYY-AA-GG",
-      "priceUsd": "Hedef fiyat (USD)"
+      "datesHint": "Tarih biçimi: YYYY-AA-GG"
     },
     "reminders": {
       "myReminders": "Hatırlatıcılarım",

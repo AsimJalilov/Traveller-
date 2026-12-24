@@ -74,6 +74,7 @@ describe.skipIf(!hasDb)('billing repository (integration)', () => {
           nights: 3,
           maxPrice: 100,
           dropPercent: 10,
+          notifyRise: false,
           channels: ['email' as const],
         });
       const [pa, fa] = [await make(userId), await make(free.id)];

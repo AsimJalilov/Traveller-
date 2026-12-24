@@ -74,6 +74,7 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       role: user.role,
       locale: user.locale,
       homeAirport: user.homeAirport,
+      currency: user.currency,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     },

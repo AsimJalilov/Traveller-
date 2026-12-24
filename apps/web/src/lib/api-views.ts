@@ -1,10 +1,15 @@
 import 'server-only';
 import type { PriceAlert, PriceSnapshot, Reminder } from '@travelapp/db';
+import type { UserMoney } from '@/lib/currency';
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
-/** Alert as the mobile app sees it. Prices are integer cents (USD). */
-export function alertView(a: PriceAlert) {
+/**
+ * Alert as the mobile app sees it. Prices are integer cents in `currency`, which is the
+ * user's display currency (converted from the stored USD at today's rate).
+ */
+export function alertView(a: PriceAlert, m: UserMoney) {
+  const conv = (c: number | null) => (c === null ? null : m.show(c, a.currency));
   return {
     id: a.id,
     origin: a.origin,
@@ -13,21 +18,22 @@ export function alertView(a: PriceAlert) {
     departFrom: day(a.departFrom),
     departTo: day(a.departTo),
     nights: a.nights,
-    maxPriceCents: a.maxPriceCents,
-    currency: a.currency,
+    maxPriceCents: conv(a.maxPriceCents) ?? a.maxPriceCents,
+    currency: m.converts(a.currency) ? m.currency : a.currency,
     dropPercent: a.dropPercent,
+    notifyRise: a.notifyRise,
     channels: a.channels,
     active: a.active,
     lastCheckedAt: a.lastCheckedAt,
-    lastPriceCents: a.lastPriceCents,
-    lowestPriceCents: a.lowestPriceCents,
+    lastPriceCents: conv(a.lastPriceCents),
+    lowestPriceCents: conv(a.lowestPriceCents),
     lastNotifiedAt: a.lastNotifiedAt,
   };
 }
 
-export function snapshotView(s: PriceSnapshot) {
+export function snapshotView(s: PriceSnapshot, m: UserMoney) {
   return {
-    priceCents: s.priceCents,
+    priceCents: s.priceCents === null ? null : m.show(s.priceCents, s.currency),
     capturedAt: s.capturedAt,
     departDate: s.departDate ? day(s.departDate) : null,
     returnDate: s.returnDate ? day(s.returnDate) : null,

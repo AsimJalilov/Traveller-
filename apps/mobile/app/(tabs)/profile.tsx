@@ -16,6 +16,8 @@ import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { Button, Card, Chip, Notice, styles } from '@/ui';
 
+const CURRENCIES = ['AZN', 'USD', 'EUR'] as const;
+
 const LANGUAGE_NAMES = { az: 'Azərbaycanca', en: 'English', ru: 'Русский', tr: 'Türkçe' } as const;
 
 export default function Profile() {
@@ -26,6 +28,7 @@ export default function Profile() {
   const [name, setName] = useState('');
   const [airport, setAirport] = useState('');
   const [passport, setPassport] = useState('AZ');
+  const [currency, setCurrency] = useState('AZN');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; tone: 'warn' | 'error' } | null>(null);
   const [badFields, setBadFields] = useState<string[]>([]);
@@ -35,6 +38,7 @@ export default function Profile() {
     setName(me.displayName ?? '');
     setAirport(me.homeAirport ?? '');
     setPassport(me.passportCountryCode);
+    setCurrency(me.currency);
   }, [me]);
 
   if (!me) {
@@ -58,6 +62,7 @@ export default function Profile() {
         displayName: name,
         homeAirport: airport,
         passportCountryCode: passport,
+        currency,
         locale,
       });
       session.setMe(updated);
@@ -131,6 +136,22 @@ export default function Profile() {
             {badFields.includes('homeAirport')
               ? t.profile.homeAirportError
               : t.profile.homeAirportHint}
+          </Text>
+        </View>
+        <View>
+          <Text style={styles.label}>{t.profile.currencyLabel}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {CURRENCIES.map((c) => (
+              <Chip
+                key={c}
+                label={`${c} · ${t.profile.currencies[c]}`}
+                selected={currency === c}
+                onPress={() => setCurrency(c)}
+              />
+            ))}
+          </View>
+          <Text style={[styles.muted, { fontSize: 13, marginTop: 4 }]}>
+            {t.profile.currencyHint}
           </Text>
         </View>
         {message ? <Notice text={message.text} tone={message.tone} /> : null}

@@ -4,6 +4,8 @@ import {
   MESSAGES,
   LOCALES,
   format,
+  formatMoney,
+  formatSignedMoney,
   formatDate,
   pickLocale,
   plural,
@@ -177,5 +179,15 @@ describe('formatDate', () => {
   it('always prints Azerbaijani month names', () => {
     expect(formatDate('az', '2026-12-13T00:00:00Z')).toMatch(/13 dekabr 2026/);
     expect(formatDate('az', 'not a date')).toBe('not a date');
+  });
+});
+
+describe('formatMoney (alerts in the user currency)', () => {
+  const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ');
+  it('formats AZN, USD and EUR with signs', () => {
+    expect(plain(formatMoney('az', 45_000, 'AZN'))).toBe('450 ₼');
+    expect(plain(formatMoney('en', 9_050, 'USD'))).toBe('$90.50');
+    expect(plain(formatSignedMoney('az', -6_800, 'AZN'))).toBe('−68 ₼');
+    expect(plain(formatSignedMoney('en', 1_500, 'EUR'))).toBe('+€15');
   });
 });

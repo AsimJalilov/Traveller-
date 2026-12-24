@@ -8,6 +8,7 @@ import {
   format,
   formatDate,
   formatDaysAgo,
+  currencySymbol,
   formatMoney,
   getMessages,
   isLocale,
@@ -23,6 +24,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { checkIntervalHours, destinationOptions } from '@/lib/alerts/alerts';
 import { requireUser } from '@/lib/auth/session';
+import { userMoney, type UserMoney } from '@/lib/currency';
 import { pageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -50,11 +52,14 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
   const passport = user.passports[0]?.countryCode ?? 'AZ';
   const today = new Date().toISOString().slice(0, 10);
 
-  const [alerts, destinations, notify] = await Promise.all([
+  const [alerts, destinations, notify, m] = await Promise.all([
     alertRepo.listAlerts(getPrisma(), user.id),
     destinationOptions(passport, locale),
     notificationRepo.notificationStatus(getPrisma(), user.id),
+    userMoney(user.currency),
   ]);
+  // Search results link here with a USD price; the form takes the user's currency.
+  const prefillPrice = Number(one(sp.maxPrice));
 
   // Prefill from "Track price" on a search result.
   const departFrom = one(sp.departFrom) || addDays(today, 30);
@@ -64,8 +69,10 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
     departFrom,
     departTo: one(sp.departTo) || addDays(departFrom, 14),
     nights: one(sp.nights) || '5',
-    maxPrice: one(sp.maxPrice) ?? '',
+    maxPrice:
+      prefillPrice > 0 ? String(Math.ceil(m.show(Math.round(prefillPrice * 100)) / 100)) : '',
     dropPercent: one(sp.dropPercent) ?? '10',
+    notifyRise: true,
   };
   const prefilled = !!one(sp.destination);
 
@@ -96,7 +103,7 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
             <ul className="grid gap-3 sm:grid-cols-2">
               {alerts.map((a) => (
                 <li key={a.id}>
-                  <AlertCard t={t} locale={locale} alert={a} today={today} />
+                  <AlertCard t={t} locale={locale} alert={a} today={today} m={m} />
                 </li>
               ))}
             </ul>
@@ -120,6 +127,7 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
               push: notify.pushCount > 0,
             }}
             profileHref={`/${locale}/profile#notifications`}
+            currency={{ code: m.currency, symbol: currencySymbol(locale, m.currency) }}
           />
         </section>
       </main>
@@ -135,13 +143,16 @@ function AlertCard({
   locale,
   alert: a,
   today,
+  m,
 }: {
   t: Messages;
   locale: Locale;
   alert: AlertRow;
   today: string;
+  m: UserMoney;
 }) {
-  const money = (c: number) => formatMoney(locale, c, a.currency);
+  const shown = m.converts(a.currency) ? m.currency : a.currency;
+  const money = (c: number) => formatMoney(locale, m.show(c, a.currency), shown);
   const day = (d: Date) => formatDate(locale, d, { day: 'numeric', month: 'short' });
   const reached = a.lastPriceCents !== null && a.lastPriceCents <= a.maxPriceCents;
   const dest = a.countryCode ? regionName(locale, a.countryCode) : a.destination;

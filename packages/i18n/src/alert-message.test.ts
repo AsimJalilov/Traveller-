@@ -20,6 +20,9 @@ const input = {
   url: 'https://app.test/en/alerts/a1',
 };
 
+/** Intl puts no-break spaces before the symbol; compare with plain spaces. */
+const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ');
+
 describe('buildAlertMessage', () => {
   it('builds a target message', () => {
     const m = buildAlertMessage('en', input);
@@ -35,13 +38,38 @@ describe('buildAlertMessage', () => {
       priceCents: 15_000,
       referenceCents: 20_000,
     });
-    expect(m.subject).toBe('GYD → Georgia (TBS): price dropped 25% — $150');
+    expect(m.subject).toBe('GYD → Georgia (TBS): price down 25% — $150 (−$50)');
+    expect(m.text).toContain('Was $200, now $150 (−$50).');
+  });
+  it('reports a rise in the user currency (owner example: Bakı → İstanbul)', () => {
+    const m = buildAlertMessage('az', {
+      ...input,
+      destination: 'IST',
+      destinationName: 'Türkiyə',
+      currency: 'AZN',
+      reason: 'rise',
+      priceCents: 51_750,
+      referenceCents: 45_000,
+    });
+    expect(plain(m.subject)).toBe('GYD → Türkiyə (IST): qiymət 15% qalxdı — 517,50 ₼ (+67,50 ₼)');
+    expect(plain(m.text)).toContain('Əvvəl 450 ₼, indi 517,50 ₼ (+67,50 ₼).');
+  });
+  it('reports a drop in azerbaijani with the amount', () => {
+    const m = buildAlertMessage('az', {
+      ...input,
+      currency: 'AZN',
+      reason: 'drop',
+      priceCents: 38_200,
+      referenceCents: 45_000,
+    });
+    expect(plain(m.subject)).toContain('qiymət 15% endi — 382 ₼ (−68 ₼)');
   });
   it('has no unfilled placeholders in any language', () => {
-    for (const l of LOCALES) {
-      const m = buildAlertMessage(l, { ...input, reason: 'drop', referenceCents: 12_000 });
-      expect(`${m.subject} ${m.text} ${m.linkLabel}`).not.toMatch(/\{\w+\}/);
-    }
+    for (const l of LOCALES)
+      for (const reason of ['target', 'drop', 'rise'] as const) {
+        const m = buildAlertMessage(l, { ...input, reason, referenceCents: 12_000 });
+        expect(`${m.subject} ${m.text} ${m.linkLabel}`).not.toMatch(/\{\w+\}/);
+      }
   });
 });
 

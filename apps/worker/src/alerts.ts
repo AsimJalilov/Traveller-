@@ -1,7 +1,11 @@
 import { PREMIUM } from '@travelapp/core/billing';
 import {
+  CachedRates,
   DEFAULT_ALERT_CHECK_HOURS,
+  MockCurrencyRateProvider,
   checkAlert,
+  convertCents,
+  isDisplayCurrency,
   parseHours,
   type Cache,
   type FlightProvider,
@@ -18,6 +22,8 @@ export interface AlertRunDeps {
   cache?: Cache;
   cacheTtlSeconds?: number;
   limiter?: RateLimiter;
+  /** Exchange rates for showing prices in each user's currency (mock rates if omitted). */
+  rates?: CachedRates;
   siteUrl: string;
   intervalHours?: number;
   premiumIntervalHours?: number;
@@ -45,6 +51,7 @@ export async function runAlertChecks(deps: AlertRunDeps): Promise<AlertRunSummar
     parseHours(process.env.ALERT_CHECK_INTERVAL_HOURS_PREMIUM, PREMIUM.alertCheckHours);
   const due = await alertRepo.dueAlerts(deps.db, interval, now, 200, premiumInterval);
   const store = new PrismaAlertStore(deps.db);
+  const rates = await (deps.rates ?? new CachedRates(new MockCurrencyRateProvider())).get(now);
   const summary: AlertRunSummary = {
     due: due.length,
     checked: 0,
@@ -56,6 +63,10 @@ export async function runAlertChecks(deps: AlertRunDeps): Promise<AlertRunSummar
   await Promise.all(
     due.map(async (a) => {
       const locale = isLocale(a.user.locale) ? a.user.locale : DEFAULT_LOCALE;
+      // Amounts in the user's currency; the alert's own currency if a rate is missing.
+      const wanted = isDisplayCurrency(a.user.currency) ? a.user.currency : a.currency;
+      const shown = convertCents(100, a.currency, wanted, rates) === null ? a.currency : wanted;
+      const money = (c: number) => convertCents(c, a.currency, shown, rates) ?? c;
       try {
         const r = await checkAlert(alertRepo.toAlertRecord(a, a.user), {
           flights: deps.flights,
@@ -70,13 +81,14 @@ export async function runAlertChecks(deps: AlertRunDeps): Promise<AlertRunSummar
               origin: alert.origin,
               destination: alert.destination,
               destinationName: a.countryCode ? regionName(locale, a.countryCode) : null,
-              priceCents: quote.pricePerPersonCents,
-              targetCents: alert.maxPriceCents,
-              currency: alert.currency,
+              priceCents: money(quote.pricePerPersonCents),
+              targetCents: money(alert.maxPriceCents),
+              currency: shown,
               departDate: quote.departDate,
               returnDate: quote.returnDate,
               reason: decision.reason ?? 'target',
-              referenceCents: decision.referenceCents,
+              referenceCents:
+                decision.referenceCents === null ? null : money(decision.referenceCents),
               url: `${deps.siteUrl}/${locale}/alerts/${alert.id}`,
             }),
         });

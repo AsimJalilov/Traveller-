@@ -52,15 +52,17 @@ For every destination the passport can enter under the chosen filter, the engine
 
 ## Price alerts
 
-`/[locale]/alerts` (signed-in users; also "Track price" on every search result, which pre-fills the form). An alert is a route (origin IATA → destination country's main airport), a departure window (≤ 60 days), trip length, a target price (round trip, one person) and optionally "also notify when the price drops X%". Max 20 active alerts per user.
+`/[locale]/alerts` (signed-in users; also "Track price" on every search result, which pre-fills the form). An alert is a route (origin IATA → destination country's main airport), a departure window (≤ 60 days), trip length, a target price (round trip, one person) and optionally "also notify when the price changes by X%" (drops, and rises too when "Also tell me when the price goes up" is on). Max 20 active alerts per user.
 
 - **Worker** (`apps/worker`): a BullMQ job (`price-alerts` queue) runs every `ALERT_TICK_MINUTES` (default 15) and checks each active alert that wasn't checked in the last `ALERT_CHECK_INTERVAL_HOURS` (default 6). Each check stores a `PriceSnapshot` (also "no price" checks), updates last/lowest price, and decides whether to notify (`evaluateAlert` in `packages/core`):
   - price ≤ target, or price fell ≥ X% vs the last notified price (before the first notification: vs the first recorded price);
-  - never again for the same or a higher price than last time, and at most once per 12 h;
+  - price rose ≥ X% vs the same reference, if the alert has `notifyRise` (e.g. "Bakı → İstanbul: qiymət 15% qalxdı — 517,50 ₼ (+67,50 ₼)");
+  - a target hit is never repeated for the same or a higher price; at most one message per 12 h;
   - alerts whose departure window has passed are switched off.
 - **Notifications** go through `Notifier` adapters, tried in order Telegram → web push → email with fallback to the next channel. Messages are in the user's language. Only channels the user has connected can be chosen on an alert. See [Notifications](#notifications).
 - **Alert page** `/[locale]/alerts/[id]`: current / target / lowest price, last notification, an interactive price-history chart (crosshair tooltip on hover/touch and with ← → keys, target as a dashed reference line, gaps for checks without a price), a text summary, and the full table of checks. Pause/resume and delete. Alerts are only visible to their owner (404 for anyone else) and are deleted with the account.
 - Right after an alert is created the first price is fetched (no notification), so the chart is never empty.
+- **Currency**: users pick AZN (default), USD or EUR in their profile. Alerts keep prices in USD (the flight search currency); messages, the alert pages and the mobile API convert them with `CurrencyRateProvider` (`CURRENCY_RATES=cbar` for the Central Bank of Azerbaijan daily rates from `www.cbar.az`, cached 6 h; mock fixed rates otherwise, also used if CBAR is down). The target price is typed in the user's currency and stored in USD, so changing the currency never changes an alert. Messages show the move as "Was 450 ₼, now 382 ₼ (−68 ₼)".
 
 ## Notifications
 
@@ -114,7 +116,6 @@ TravelApp **never checks VFS/TLS/BLS or consulate sites itself**. Two features h
 | `BookingProvider` (`packages/core`)  | `MockBookingProvider` (deterministic test offers), `DuffelBookingProvider` (Flights API v2, test tokens only)                                  | `BOOKING_PROVIDER=mock\|duffel\|off`   |
 
 Visa data implementations pass the same contract test (`@travelapp/core/testing`). The Travelpayouts flight adapter is tested against mocked HTTP responses (token sent in a header, never in the URL). Travelpayouts prices are cached prices from recent user searches: indicative, not bookable quotes — the UI says so.
-
 
 ### Automatic visa refresh
 

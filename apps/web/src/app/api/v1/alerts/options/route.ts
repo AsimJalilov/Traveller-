@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { DROP_PERCENT_OPTIONS } from '@travelapp/core';
+import { DEFAULT_DISPLAY_CURRENCY, DROP_PERCENT_OPTIONS, isDisplayCurrency } from '@travelapp/core';
 import { billingRepo, getPrisma } from '@travelapp/db';
 import { destinationOptions } from '@/lib/alerts/alerts';
 import { apiJson, apiLocale, apiUser } from '@/lib/api';
@@ -21,6 +21,8 @@ export async function GET(req: Request) {
     destinations,
     channels: reach,
     dropPercentOptions: DROP_PERCENT_OPTIONS,
+    /** The target price is typed in this currency. */
+    currency: isDisplayCurrency(user.currency) ? user.currency : DEFAULT_DISPLAY_CURRENCY,
     maxActiveAlerts: plan.maxActiveAlerts,
   });
 }

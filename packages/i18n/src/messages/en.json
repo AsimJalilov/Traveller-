@@ -136,7 +136,14 @@
     "exportTitle": "Your data",
     "exportText": "Download everything we store about you as a JSON file.",
     "exportButton": "Download my data",
-    "deleteBillingError": "We couldn’t stop your Premium subscription with the payment provider, so the account was not deleted. Please try again in a moment."
+    "deleteBillingError": "We couldn’t stop your Premium subscription with the payment provider, so the account was not deleted. Please try again in a moment.",
+    "currencyLabel": "Currency",
+    "currencyHint": "Ticket prices and alerts are shown in this currency.",
+    "currencies": {
+      "AZN": "Azerbaijani manat",
+      "USD": "US dollar",
+      "EUR": "Euro"
+    }
   },
   "admin": {
     "nav": {
@@ -626,14 +633,17 @@
       "maxPriceHint": "Round-trip ticket for one person",
       "dropPercent": "Also notify me",
       "dropNone": "Only at the target price",
-      "dropOption": "When the price drops {percent}%",
+      "dropOption": "When the price changes by {percent}%",
       "channels": "Where should we notify you?",
       "channelEmail": "Email",
       "channelTelegram": "Telegram",
       "channelPush": "Browser notification",
       "noEmail": "Your account has no email",
       "submit": "Create alert",
-      "channelConnect": "Connect in your profile"
+      "channelConnect": "Connect in your profile",
+      "notifyRise": "Also tell me when the price goes up",
+      "notifyRiseHint": "Turn this off to hear only about price drops.",
+      "priceIn": "Prices are shown in {currency}. You can change the currency in your profile."
     },
     "errors": {
       "origin_invalid": "Enter a 3-letter code, e.g. GYD",
@@ -681,7 +691,8 @@
       "deleteConfirm": "Delete this alert and its whole price history?",
       "viewFlights": "View flights",
       "lowestLabel": "Lowest",
-      "lastNotifiedLabel": "Last notification"
+      "lastNotifiedLabel": "Last notification",
+      "lastChange": "Latest change"
     },
     "toast": {
       "created": "Alert created.",
@@ -691,9 +702,11 @@
     },
     "notification": {
       "subjectTarget": "{route}: {price} — target price reached",
-      "subjectDrop": "{route}: price dropped {percent}% — {price}",
+      "subjectDrop": "{route}: price down {percent}% — {price} ({change})",
       "text": "A {route} round trip now costs {price} per person. Flight: {dates}. Your target: {target}.",
-      "link": "Open alert"
+      "link": "Open alert",
+      "subjectRise": "{route}: price up {percent}% — {price} ({change})",
+      "change": "Was {before}, now {price} ({change})."
     }
   },
   "notifications": {
@@ -1650,8 +1663,7 @@
       "channelPush": "Phone notification"
     },
     "alerts": {
-      "datesHint": "Date format: YYYY-MM-DD",
-      "priceUsd": "Target price (USD)"
+      "datesHint": "Date format: YYYY-MM-DD"
     },
     "reminders": {
       "myReminders": "My reminders",

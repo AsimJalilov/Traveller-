@@ -23,6 +23,7 @@ export interface AlertRecord {
   maxPriceCents: Cents;
   currency: string;
   dropPercent: number | null;
+  notifyRise?: boolean;
   channels: Channel[];
   lastNotifiedAt: Date | null;
   lastNotifiedPriceCents: Cents | null;

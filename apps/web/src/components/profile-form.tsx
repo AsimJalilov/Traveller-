@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { submitKeepingValues } from '@/lib/use-submit-keep-values';
 import { Check, Loader2, Plane, ShieldCheck } from 'lucide-react';
-import { DELETE_CONFIRMATION_WORD } from '@travelapp/core';
+import { DELETE_CONFIRMATION_WORD, DISPLAY_CURRENCIES } from '@travelapp/core';
 import { LOCALES, LOCALE_LABELS, format, type Locale, type Messages } from '@travelapp/i18n';
 import { deleteAccount, saveProfile, type ProfileState } from '@/app/[locale]/profile/actions';
 
@@ -20,7 +20,12 @@ export function ProfileForm({
   t: Messages['profile'];
   locale: Locale;
   passports: { code: string; name: string; flag: string; hasData: boolean }[];
-  initial: { passportCountryCode: string; homeAirport: string; displayName: string };
+  initial: {
+    passportCountryCode: string;
+    homeAirport: string;
+    displayName: string;
+    currency: string;
+  };
   justSaved: boolean;
 }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(
@@ -103,7 +108,27 @@ export function ProfileForm({
           </select>
         </label>
 
-        <label className="block text-sm font-medium text-ink-700 sm:col-span-2">
+        <label className="block text-sm font-medium text-ink-700">
+          {t.currencyLabel}
+          <select
+            name="currency"
+            defaultValue={initial.currency}
+            aria-describedby="currency-hint"
+            aria-invalid={invalid('currency')}
+            className={inputCls}
+          >
+            {DISPLAY_CURRENCIES.map((c) => (
+              <option key={c} value={c}>
+                {`${c} — ${t.currencies[c]}`}
+              </option>
+            ))}
+          </select>
+          <span id="currency-hint" className="mt-1.5 block text-xs text-ink-500">
+            {t.currencyHint}
+          </span>
+        </label>
+
+        <label className="block text-sm font-medium text-ink-700">
           {t.nameLabel}
           <input
             name="displayName"

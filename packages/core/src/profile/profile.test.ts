@@ -11,7 +11,13 @@ describe('parseProfileInput', () => {
     });
     expect(r).toEqual({
       ok: true,
-      data: { passportCountryCode: 'AZ', homeAirport: 'GYD', locale: 'az', displayName: 'Ali' },
+      data: {
+        passportCountryCode: 'AZ',
+        homeAirport: 'GYD',
+        locale: 'az',
+        currency: 'AZN',
+        displayName: 'Ali',
+      },
     });
   });
 
@@ -20,18 +26,31 @@ describe('parseProfileInput', () => {
       passportCountryCode: 'TR',
       homeAirport: '',
       locale: 'tr',
+      currency: 'EUR',
       displayName: '',
     });
     expect(r).toEqual({
       ok: true,
-      data: { passportCountryCode: 'TR', homeAirport: null, locale: 'tr', displayName: null },
+      data: {
+        passportCountryCode: 'TR',
+        homeAirport: null,
+        locale: 'tr',
+        currency: 'EUR',
+        displayName: null,
+      },
     });
   });
 
   it('reports every invalid field', () => {
-    const r = parseProfileInput({ passportCountryCode: 'US', homeAirport: 'GY1', locale: 'de' });
+    const r = parseProfileInput({
+      passportCountryCode: 'US',
+      homeAirport: 'GY1',
+      locale: 'de',
+      currency: 'GBP',
+    });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.fields.sort()).toEqual(['homeAirport', 'locale', 'passportCountryCode']);
+    if (!r.ok)
+      expect(r.fields.sort()).toEqual(['currency', 'homeAirport', 'locale', 'passportCountryCode']);
   });
 });
 

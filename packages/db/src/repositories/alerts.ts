@@ -42,6 +42,7 @@ export async function createAlert(
         nights: input.nights,
         maxPriceCents: Math.round(input.maxPrice * 100),
         dropPercent: input.dropPercent,
+        notifyRise: input.dropPercent !== null && input.notifyRise,
         channels: input.channels,
       },
     });
@@ -133,6 +134,7 @@ export function toAlertRecord(
     maxPriceCents: a.maxPriceCents,
     currency: a.currency,
     dropPercent: a.dropPercent,
+    notifyRise: a.notifyRise,
     channels: a.channels as Channel[],
     lastNotifiedAt: a.lastNotifiedAt,
     lastNotifiedPriceCents: a.lastNotifiedPriceCents,

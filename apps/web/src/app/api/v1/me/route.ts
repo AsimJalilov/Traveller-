@@ -14,6 +14,7 @@ async function view(user: AppUser) {
     passportCountryCode: user.passports[0]?.countryCode ?? 'AZ',
     homeAirport: user.homeAirport,
     locale: user.locale,
+    currency: user.currency,
     premium: plan.premium,
   };
 }
@@ -34,13 +35,17 @@ export async function PATCH(req: Request) {
     passportCountryCode: raw.passportCountryCode ?? user.passports[0]?.countryCode ?? 'AZ',
     homeAirport: raw.homeAirport ?? user.homeAirport ?? '',
     locale: raw.locale ?? user.locale ?? 'az',
+    currency: raw.currency ?? user.currency,
     displayName: raw.displayName ?? user.displayName ?? '',
   });
   if (!parsed.ok) return apiJson({ error: 'invalid', fields: parsed.fields }, { status: 400 });
-  const { passportCountryCode, homeAirport, locale, displayName } = parsed.data;
+  const { passportCountryCode, homeAirport, locale, currency, displayName } = parsed.data;
   const prisma = getPrisma();
   await prisma.$transaction([
-    prisma.user.update({ where: { id: user.id }, data: { homeAirport, locale, displayName } }),
+    prisma.user.update({
+      where: { id: user.id },
+      data: { homeAirport, locale, currency, displayName },
+    }),
     prisma.passport.deleteMany({ where: { userId: user.id } }),
     prisma.passport.create({
       data: { userId: user.id, countryCode: passportCountryCode, isPrimary: true },

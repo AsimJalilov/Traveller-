@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { AlertLimitError, alertRepo, billingRepo, getPrisma } from '@travelapp/db';
 import { apiBody, apiError, apiJson, apiUser } from '@/lib/api';
 import { alertView, snapshotView } from '@/lib/api-views';
+import { userMoney } from '@/lib/currency';
 
 type Ctx = RouteContext<'/api/v1/alerts/[id]'>;
 
@@ -11,7 +12,8 @@ export async function GET(req: Request, ctx: Ctx) {
   if (user instanceof NextResponse) return user;
   const a = await alertRepo.getAlert(getPrisma(), user.id, (await ctx.params).id);
   if (!a) return apiError('not_found', 404);
-  return apiJson({ ...alertView(a), history: a.snapshots.map(snapshotView) });
+  const m = await userMoney(user.currency);
+  return apiJson({ ...alertView(a, m), history: a.snapshots.map((s) => snapshotView(s, m)) });
 }
 
 /** Pause or resume: `{ "active": false }`. */
@@ -31,7 +33,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     throw error;
   }
   const a = await alertRepo.getAlert(db, user.id, id, 0);
-  return a ? apiJson(alertView(a)) : apiError('not_found', 404);
+  return a ? apiJson(alertView(a, await userMoney(user.currency))) : apiError('not_found', 404);
 }
 
 export async function DELETE(req: Request, ctx: Ctx) {

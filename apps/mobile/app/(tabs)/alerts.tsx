@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { errorMessageKey, type Alert } from '@/api-core';
 import { useI18n } from '@/i18n';
-import { format, formatUsd } from '@/i18n-core';
+import { format, formatMoney } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { AlertStatus } from '@/alert-status';
@@ -78,10 +78,12 @@ export default function AlertsTab() {
               <AlertStatus alert={item} />
             </View>
             <Text style={styles.muted}>
-              {format(t.alerts.list.target, { amount: formatUsd(locale, item.maxPriceCents) })}
+              {format(t.alerts.list.target, {
+                amount: formatMoney(locale, item.maxPriceCents, item.currency),
+              })}
               {'  ·  '}
               {item.lastPriceCents !== null
-                ? `${t.alerts.list.current}: ${formatUsd(locale, item.lastPriceCents)}`
+                ? `${t.alerts.list.current}: ${formatMoney(locale, item.lastPriceCents, item.currency)}`
                 : t.alerts.list.noPrice}
             </Text>
           </Card>

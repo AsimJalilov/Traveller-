@@ -41,6 +41,10 @@ export const alertInputSchema = z
         .refine((n) => (DROP_PERCENT_OPTIONS as readonly number[]).includes(n), 'generic')
         .nullable(),
     ),
+    notifyRise: z.preprocess(
+      (v) => v === true || v === 'on' || v === '1' || v === 'true',
+      z.boolean(),
+    ),
     channels: channelList,
   })
   .superRefine((v, ctx) => {

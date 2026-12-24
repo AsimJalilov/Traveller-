@@ -3,13 +3,15 @@ import { AlertLimitError, alertRepo, billingRepo, getPrisma } from '@travelapp/d
 import { initialCheck, parseAlertForm } from '@/lib/alerts/alerts';
 import { apiBody, apiError, apiJson, apiUser } from '@/lib/api';
 import { alertView } from '@/lib/api-views';
+import { userMoney } from '@/lib/currency';
 import { reachableChannels } from '@/lib/notify';
 
 export async function GET(req: Request) {
   const user = await apiUser(req);
   if (user instanceof NextResponse) return user;
   const list = await alertRepo.listAlerts(getPrisma(), user.id);
-  return apiJson({ items: list.map(alertView) });
+  const m = await userMoney(user.currency);
+  return apiJson({ items: list.map((a) => alertView(a, m)) });
 }
 
 /**
@@ -37,17 +39,19 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   const db = getPrisma();
+  const m = await userMoney(user.currency);
   try {
     const plan = await billingRepo.entitlements(db, user.id);
     const alert = await alertRepo.createAlert(
       db,
       user.id,
-      { ...parsed.data, channels },
+      // maxPrice is in the user's currency (as GET returns it); stored in USD.
+      { ...parsed.data, maxPrice: m.toStored(parsed.data.maxPrice) / 100, channels },
       plan.maxActiveAlerts,
     );
     await initialCheck(alert.id, user.id);
     const fresh = await alertRepo.getAlert(db, user.id, alert.id, 0);
-    return apiJson(alertView(fresh ?? alert), { status: 201 });
+    return apiJson(alertView(fresh ?? alert, m), { status: 201 });
   } catch (error) {
     if (error instanceof AlertLimitError) return apiError('limit', 409);
     throw error;

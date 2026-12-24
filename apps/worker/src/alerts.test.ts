@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ConsoleNotifier, MockFlightProvider } from '@travelapp/core';
+import {
+  ConsoleNotifier,
+  MockCurrencyRateProvider,
+  MockFlightProvider,
+  convertCents,
+} from '@travelapp/core';
+import { formatMoney } from '@travelapp/i18n';
 import { createPrismaClient } from '@travelapp/db';
 import { runAlertChecks } from './alerts';
 
@@ -91,5 +97,50 @@ describe.skipIf(!hasDb)('runAlertChecks (integration)', () => {
     expect(stillDue).toBe(0);
     expect(notifier.sent.filter((x) => x.to?.startsWith('worker-alerts-'))).toHaveLength(1);
     expect(again.failed).toBe(0);
+  });
+
+  it('tells about a price rise with the amount in the user currency', async () => {
+    const u = await db.user.create({
+      data: { email: `worker-rise-${Date.now()}@example.test`, locale: 'az', currency: 'EUR' },
+    });
+    try {
+      await db.priceAlert.create({
+        data: {
+          userId: u.id,
+          origin: 'GYD',
+          destination: 'IST',
+          countryCode: 'TR',
+          nights: 5,
+          channels: ['email'],
+          departFrom: new Date('2027-02-01'),
+          departTo: new Date('2027-02-05'),
+          maxPriceCents: 100,
+          dropPercent: 15,
+          notifyRise: true,
+          lastNotifiedPriceCents: 1_000, // $10 last time: any real price is a big rise
+          lastNotifiedAt: new Date('2027-01-01'),
+        },
+      });
+      const notifier = new ConsoleNotifier(() => undefined);
+      await runAlertChecks({
+        db,
+        flights: new MockFlightProvider(),
+        notifiers: [notifier],
+        siteUrl: 'https://app.test',
+        intervalHours: 6,
+        now,
+      });
+      const [msg] = notifier.sent.filter((x) => x.to === u.email);
+      const alert = await db.priceAlert.findFirstOrThrow({ where: { userId: u.id } });
+      const rates = await new MockCurrencyRateProvider().rates('2027-01-10');
+      const eur = (c: number) =>
+        formatMoney('az', convertCents(c, 'USD', 'EUR', rates) ?? 0, 'EUR');
+      expect(msg?.message.subject).toContain('qalxdı');
+      expect(msg?.message.subject).toContain(eur(alert.lastPriceCents ?? 0));
+      expect(msg?.message.text).toContain(`Əvvəl ${eur(1_000)}`);
+      expect(alert.lastNotifiedPriceCents).toBe(alert.lastPriceCents);
+    } finally {
+      await db.user.delete({ where: { id: u.id } });
+    }
   });
 });
