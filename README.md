@@ -26,6 +26,10 @@ Useful scripts:
 | `pnpm --filter @travelapp/db db:studio`      | Prisma Studio                        |
 | `pnpm services:down`                         | Stop Postgres + Redis                |
 
+## Test deploy (Vercel)
+
+A no-domain test site on Vercel + Supabase Postgres with mock providers: see [docs/deploy-vercel.md](docs/deploy-vercel.md). The build runs `pnpm --filter @travelapp/db db:deploy` (schema push, seed only into an empty database). The worker does not run there.
+
 ## Environment variables
 
 See [`.env.example`](.env.example). Only `DATABASE_URL` and `REDIS_URL` are needed right now; every provider key is optional — empty means the mock provider is used.

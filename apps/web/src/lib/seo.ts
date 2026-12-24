@@ -2,7 +2,15 @@ import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, LOCALES, LOCALE_OG, type Locale } from '@travelapp/i18n';
 
 export function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL || (vercel ? `https://${vercel}` : 'http://localhost:3000')
+  ).replace(/\/$/, '');
+}
+
+/** Test deploys (SITE_NOINDEX=1) ask search engines to stay away. */
+export function noIndex(): boolean {
+  return process.env.SITE_NOINDEX === '1';
 }
 
 /** hreflang alternates for a locale-independent path, e.g. "/profile" or "" for home. */
