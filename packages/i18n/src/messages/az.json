@@ -552,7 +552,7 @@
       "date_invalid": "Tarixi seçin",
       "return_before_depart": "Qayıdış gedişdən sonra olmalıdır",
       "trip_too_long": "Səyahət ən çox 30 gecə ola bilər",
-      "budget_min": "Büdcə ən azı $50 olmalıdır",
+      "budget_min": "Büdcə ən azı 50 olmalıdır",
       "budget_invalid": "Büdcəni rəqəmlə yazın",
       "date_in_past": "Gediş tarixi keçmişdə ola bilməz",
       "date_too_far": "Ən çox 1 il sonrasını axtarmaq olar",
@@ -655,7 +655,7 @@
       "date_in_past": "Tarix keçmişdə ola bilməz",
       "date_too_far": "Ən çox 1 il sonrasını izləmək olar",
       "nights_invalid": "1–30 gecə seçin",
-      "price_invalid": "Qiyməti $10 ilə $20 000 arasında yazın",
+      "price_invalid": "Qiyməti 10 ilə 20 000 arasında yazın",
       "channels_required": "Ən azı bir kanal seçin",
       "limit_reached": "Planınızdakı aktiv xəbərdarlıq limitinə çatdınız. Premium ilə daha çox ola bilər.",
       "generic": "Formada səhv var, yoxlayın."

@@ -27,6 +27,7 @@ import { ConfirmButton } from '@/components/admin/confirm-button';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { getCurrentUser } from '@/lib/auth/session';
+import { userMoney } from '@/lib/currency';
 import { pageMetadata } from '@/lib/seo';
 import { cancelRenewalAction, checkoutAction, resumeRenewalAction } from './actions';
 
@@ -102,12 +103,20 @@ export default async function PremiumPage({
   const providers = enabledPaymentProviders();
   const prices = providers.map((name) => ({ name, price: priceFor(name) }));
   const money = (minor: number, currency: string) => formatMoney(locale, minor, currency);
+  const m = await userMoney(user?.currency);
+  const unique = [...new Map(prices.map((x) => [x.price.currency, x.price])).values()];
+  // Card payments are charged in USD: show "≈ 8,48 ₼" in the user's currency next to it.
+  const approx = (pr: (typeof unique)[number], period: 'monthly' | 'yearly') =>
+    unique.some((x) => x.currency === m.currency) || !m.converts(pr.currency)
+      ? ''
+      : ` (≈ ${money(m.show(pr[period], pr.currency), m.currency)})`;
   const priceLine = (period: 'monthly' | 'yearly') =>
-    [...new Map(prices.map((x) => [x.price.currency, x.price])).values()]
-      .map((pr) =>
-        format(period === 'monthly' ? p.perMonth : p.perYear, {
-          price: money(pr[period], pr.currency),
-        }),
+    unique
+      .map(
+        (pr) =>
+          format(period === 'monthly' ? p.perMonth : p.perYear, {
+            price: money(pr[period], pr.currency),
+          }) + approx(pr, period),
       )
       .join(' · ');
   const saving = prices[0] ? yearlySavingPercent(prices[0].price) : 0;

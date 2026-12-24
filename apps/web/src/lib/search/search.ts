@@ -1,6 +1,7 @@
 import 'server-only';
 import {
   RateLimiter,
+  SEARCH_CURRENCY,
   addDays,
   budgetSearchSchema,
   checkSearchDates,
@@ -11,6 +12,7 @@ import {
   type BudgetSearchParams,
   type BudgetSearchResult,
 } from '@travelapp/core';
+import { userMoney } from '@/lib/currency';
 import { getVisaProvider } from '@/lib/visa';
 import { getSearchCache } from './redis';
 
@@ -117,22 +119,52 @@ export function providersInfo() {
   return { flights, hotels, isMock: flights.name === 'mock' || hotels.name === 'mock' };
 }
 
+/**
+ * Runs the search in the provider currency (USD) and returns amounts in the user's display
+ * currency: the budget is typed in that currency, totals are converted at today's rate.
+ * `option.flight` / `option.hotel` keep the provider's own prices (used for partner links).
+ */
 export async function runBudgetSearch(
   passport: string,
   params: BudgetSearchParams,
+  preferredCurrency?: string | null,
 ): Promise<BudgetSearchResult & { isMock: boolean }> {
   const { flights, hotels, isMock } = providersInfo();
-  const result = await searchBudgetTrips(passport, params, {
-    visa: getVisaProvider(),
-    flights,
-    hotels,
-    cache: getSearchCache(),
-    cacheTtlSeconds: parseTtl(process.env.SEARCH_CACHE_TTL_SECONDS),
-    limiter: getLimiter(),
-    onError: (destination, error) =>
-      console.error(`[search] ${destination}:`, error instanceof Error ? error.message : error),
-  });
-  return { ...result, isMock };
+  const m = await userMoney(preferredCurrency);
+  const from = SEARCH_CURRENCY;
+  const converts = m.converts(from);
+  const providerBudget = converts
+    ? Math.max(1, Math.round(m.toStored(params.budget, from) / 100))
+    : params.budget;
+  const result = await searchBudgetTrips(
+    passport,
+    { ...params, budget: providerBudget },
+    {
+      visa: getVisaProvider(),
+      flights,
+      hotels,
+      cache: getSearchCache(),
+      cacheTtlSeconds: parseTtl(process.env.SEARCH_CACHE_TTL_SECONDS),
+      limiter: getLimiter(),
+      onError: (destination, error) =>
+        console.error(`[search] ${destination}:`, error instanceof Error ? error.message : error),
+    },
+  );
+  if (!converts || result.currency !== from) return { ...result, isMock };
+  const show = (c: number) => m.show(c, from);
+  return {
+    ...result,
+    isMock,
+    currency: m.currency,
+    budgetCents: params.budget * 100,
+    options: result.options.map((o) => ({
+      ...o,
+      flightTotalCents: show(o.flightTotalCents),
+      hotelTotalCents: show(o.hotelTotalCents),
+      totalCents: show(o.totalCents),
+      perPersonCents: show(o.perPersonCents),
+    })),
+  };
 }
 
 /** Link through our redirect so the click is logged and the affiliate marker added. */

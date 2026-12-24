@@ -10,7 +10,7 @@ import {
   type TripResult,
 } from '@/api-core';
 import { useI18n } from '@/i18n';
-import { format, formatDate, formatUsd, isoDayFromToday, plural } from '@/i18n-core';
+import { format, formatDate, formatMoney, isoDayFromToday, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { Button, Card, Chip, Notice, VisaBadge, styles } from '@/ui';
@@ -18,11 +18,19 @@ import { Button, Card, Chip, Notice, VisaBadge, styles } from '@/ui';
 const FLEX = [0, 1, 2, 3];
 const TRAVELERS = [1, 2, 3, 4];
 
-function TripCard({ trip, travelers }: { trip: TripResult; travelers: number }) {
+function TripCard({
+  trip,
+  travelers,
+  currency,
+}: {
+  trip: TripResult;
+  travelers: number;
+  currency: string;
+}) {
   const { t, locale } = useI18n();
   const router = useRouter();
   const r = t.search.results;
-  const money = (c: number) => formatUsd(locale, c);
+  const money = (c: number) => formatMoney(locale, c, currency);
   return (
     <Card style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -156,7 +164,9 @@ export default function SearchTab() {
         ) : (
           <Card style={{ gap: 6 }}>
             <Text style={{ fontWeight: '700', color: colors.text }}>
-              {format(ts.results.none, { budget: formatUsd(locale, result.budgetCents) })}
+              {format(ts.results.none, {
+                budget: formatMoney(locale, result.budgetCents, result.currency),
+              })}
             </Text>
             <Text style={styles.muted}>
               {result.options.length ? ts.results.noneHint : ts.results.noData}
@@ -164,7 +174,12 @@ export default function SearchTab() {
           </Card>
         )}
         {within.map((o) => (
-          <TripCard key={o.destinationCode} trip={o} travelers={result.travelers} />
+          <TripCard
+            key={o.destinationCode}
+            trip={o}
+            travelers={result.travelers}
+            currency={result.currency}
+          />
         ))}
         {over.length ? (
           <Text style={[styles.label, { marginTop: 8 }]} accessibilityRole="header">
@@ -172,7 +187,12 @@ export default function SearchTab() {
           </Text>
         ) : null}
         {over.map((o) => (
-          <TripCard key={o.destinationCode} trip={o} travelers={result.travelers} />
+          <TripCard
+            key={o.destinationCode}
+            trip={o}
+            travelers={result.travelers}
+            currency={result.currency}
+          />
         ))}
         <Text style={{ color: colors.muted, fontSize: 12 }}>{ts.results.priceNote}</Text>
       </ScrollView>
@@ -245,7 +265,7 @@ export default function SearchTab() {
           </View>
         </View>
         <View>
-          <Text style={styles.label}>{`${ts.form.budget} (USD)`}</Text>
+          <Text style={styles.label}>{`${ts.form.budget} (${session.me?.currency ?? 'AZN'})`}</Text>
           <TextInput
             value={q.budget}
             onChangeText={(v) => set('budget', v.replace(/[^\d]/g, ''))}

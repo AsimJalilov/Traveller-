@@ -30,7 +30,7 @@ export async function GET(req: Request) {
   );
   if (!parsed.ok) return apiJson({ error: 'invalid', errors: parsed.errors }, { status: 400 });
   const [result, destinations] = await Promise.all([
-    runBudgetSearch(passport, parsed.params),
+    runBudgetSearch(passport, parsed.params, user?.currency),
     getDestinations(passport, locale),
   ]);
   const byCode = new Map((destinations ?? []).map((d) => [d.code, d]));

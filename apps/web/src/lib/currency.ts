@@ -9,6 +9,11 @@ import {
   type DisplayCurrency,
 } from '@travelapp/core';
 
+/** The user's display currency (AZN for guests and unknown values). */
+export function displayCurrency(preferred: string | null | undefined): DisplayCurrency {
+  return isDisplayCurrency(preferred) ? preferred : DEFAULT_DISPLAY_CURRENCY;
+}
+
 const g = globalThis as unknown as { __travelRates?: CachedRates };
 
 function rates() {
@@ -23,9 +28,7 @@ function rates() {
  * they are converted for display only, so changing the currency never changes an alert.
  */
 export async function userMoney(preferred: string | null | undefined) {
-  const currency: DisplayCurrency = isDisplayCurrency(preferred)
-    ? preferred
-    : DEFAULT_DISPLAY_CURRENCY;
+  const currency = displayCurrency(preferred);
   const table = await rates().get();
   return {
     currency,

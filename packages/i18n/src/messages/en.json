@@ -552,7 +552,7 @@
       "date_invalid": "Pick a date",
       "return_before_depart": "Return must be after departure",
       "trip_too_long": "Trips can be at most 30 nights",
-      "budget_min": "Budget must be at least $50",
+      "budget_min": "Budget must be at least 50",
       "budget_invalid": "Enter the budget as a number",
       "date_in_past": "Departure can’t be in the past",
       "date_too_far": "You can search up to 1 year ahead",
@@ -655,7 +655,7 @@
       "date_in_past": "The date can’t be in the past",
       "date_too_far": "You can track up to 1 year ahead",
       "nights_invalid": "Choose 1–30 nights",
-      "price_invalid": "Enter a price between $10 and $20,000",
+      "price_invalid": "Enter a price between 10 and 20,000",
       "channels_required": "Choose at least one channel",
       "limit_reached": "You’ve reached your plan’s limit of active alerts. Premium allows more.",
       "generic": "Please check the form."

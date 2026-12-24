@@ -4,6 +4,7 @@ import { AlertTriangle, Compass, Info, SearchX } from 'lucide-react';
 import { flagEmoji, REQUEST_LIMITS } from '@travelapp/core';
 import {
   format,
+  currencySymbol,
   formatMoney,
   getMessages,
   isLocale,
@@ -16,6 +17,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SearchForm, type SearchFormValues } from '@/components/search/search-form';
 import { TripCard, type TripCountry } from '@/components/search/trip-card';
 import { getCurrentUser } from '@/lib/auth/session';
+import { displayCurrency } from '@/lib/currency';
 import {
   parseSearch,
   pickSearchParams,
@@ -85,11 +87,24 @@ export default async function SearchPage({ params, searchParams }: PageProps<'/[
         </div>
 
         <div className="mt-6">
-          <SearchForm t={t} locale={locale} values={values} errors={errors} today={today} />
+          <SearchForm
+            t={t}
+            locale={locale}
+            values={values}
+            errors={errors}
+            today={today}
+            currencySymbol={currencySymbol(locale, displayCurrency(user?.currency))}
+          />
         </div>
 
         {parsed?.ok ? (
-          <Results t={t} locale={locale} passport={passport} params={parsed.params} />
+          <Results
+            t={t}
+            locale={locale}
+            passport={passport}
+            params={parsed.params}
+            currency={user?.currency ?? null}
+          />
         ) : (
           !submitted && <EmptyState t={t} />
         )}
@@ -104,11 +119,13 @@ async function Results({
   locale,
   passport,
   params,
+  currency,
 }: {
   t: ReturnType<typeof getMessages>;
   locale: Locale;
   passport: string;
   params: Parameters<typeof runBudgetSearch>[1];
+  currency: string | null;
 }) {
   const r = t.search.results;
   if (!(await withinLimit(REQUEST_LIMITS.search, await clientIp()))) {
@@ -121,7 +138,7 @@ async function Results({
     );
   }
   const [result, destinations] = await Promise.all([
-    runBudgetSearch(passport, params).catch((error: unknown) => {
+    runBudgetSearch(passport, params, currency).catch((error: unknown) => {
       console.error('[search] failed:', error);
       return null;
     }),

@@ -9,12 +9,15 @@ export function Hero({
   stats,
   passport,
   origin,
+  currencySymbol,
 }: {
   t: Messages;
   locale: Locale;
   stats: { visaFree: number; easy: number };
   passport: { code: string; name: string };
   origin: string;
+  /** The budget is typed in the user's currency. */
+  currencySymbol: string;
 }) {
   const flag = flagEmoji(passport.code);
   return (
@@ -68,7 +71,7 @@ export function Hero({
           </Field>
           <Field icon={<Wallet className="size-5" />} label={t.hero.budgetLabel}>
             <div className="flex items-center gap-1">
-              <span className="font-semibold text-ink-500">$</span>
+              <span className="font-semibold text-ink-500">{currencySymbol}</span>
               <input
                 name="budget"
                 type="number"

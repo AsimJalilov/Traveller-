@@ -126,3 +126,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Sherpa visa refresh source (SherpaVisaRuleSource, Trips v3, x-api-key, sandbox URL) is the default; VISA_REFRESH_SOURCE=sherpa|evisas
 - [x] Public verification dates and staleness warnings removed from web and mobile (admin panel keeps the 30-day review flag)
 - [x] Price move alerts: notify on rises as well as drops (≥ X% vs the last notified price, notifyRise), amount + percent in the user's currency (AZN/USD/EUR profile setting, CurrencyRateProvider: CBAR + mock), web + mobile
+- [x] Budget search (web + mobile) in the user currency: budget typed and totals shown in AZN/USD/EUR; Premium shows an approximate amount in it

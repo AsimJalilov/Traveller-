@@ -1,11 +1,12 @@
 import { notFound } from 'next/navigation';
-import { getMessages, isLocale, regionName } from '@travelapp/i18n';
+import { currencySymbol, getMessages, isLocale, regionName } from '@travelapp/i18n';
 import { Features } from '@/components/features';
 import { Hero } from '@/components/hero';
 import { JsonLd } from '@/components/json-ld';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { getCurrentUser } from '@/lib/auth/session';
+import { displayCurrency } from '@/lib/currency';
 import { VisaCategoryList } from '@/components/visa-category-list';
 import { siteUrl } from '@/lib/seo';
 import { getDestinations } from '@/lib/visa';
@@ -49,6 +50,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
             name: regionName(locale, passport),
           }}
           origin={user?.homeAirport ?? 'GYD'}
+          currencySymbol={currencySymbol(locale, displayCurrency(user?.currency))}
         />
         <VisaCategoryList
           t={t}

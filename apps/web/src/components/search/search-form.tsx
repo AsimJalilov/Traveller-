@@ -20,12 +20,15 @@ export function SearchForm({
   values,
   errors,
   today,
+  currencySymbol,
 }: {
   t: Messages;
   locale: Locale;
   values: SearchFormValues;
   errors: Partial<Record<keyof SearchFormValues, string>>;
   today: string;
+  /** Symbol of the user's currency: the budget is typed in it. */
+  currencySymbol: string;
 }) {
   const f = t.search.form;
   const err = (k: keyof SearchFormValues) => {
@@ -139,7 +142,7 @@ export function SearchForm({
             aria-hidden
             className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-semibold text-ink-500"
           >
-            $
+            {currencySymbol}
           </span>
           <input
             id="budget"
