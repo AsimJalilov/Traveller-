@@ -62,6 +62,7 @@ const params = (over: Partial<BudgetSearchParams> = {}): BudgetSearchParams => (
 
 const fixedFlights = (prices: Record<string, number | null>): FlightProvider => ({
   name: 'fixed',
+  cheapestByDay: async () => [],
   async cheapestRoundTrip(q) {
     const p = prices[q.destination];
     if (p === undefined) throw new Error('boom');

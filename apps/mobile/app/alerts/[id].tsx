@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert as NativeAlert, ScrollView, Text, View } from 'react-native';
-import { ApiError, errorMessageKey, type AlertDetail } from '@/api-core';
+import { ApiError, errorMessageKey, nearestCalendarNights, type AlertDetail } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { format, formatDate, formatDateTime, formatMoney, formatSignedMoney } from '@/i18n-core';
 import { useSession } from '@/session';
@@ -135,6 +135,22 @@ export default function AlertDetailScreen() {
           to: formatDate(locale, a.departTo),
         })}
       </Text>
+      <Button
+        label={t.calendar.viewInCalendar}
+        kind="secondary"
+        onPress={() =>
+          router.push({
+            pathname: '/calendar',
+            params: {
+              origin: a.origin,
+              destination: a.destination,
+              month: a.departFrom.slice(0, 7),
+              nights: String(nearestCalendarNights(a.nights)),
+              ...(nearestCalendarNights(a.nights) !== a.nights ? { asked: String(a.nights) } : {}),
+            },
+          })
+        }
+      />
 
       <Card style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>

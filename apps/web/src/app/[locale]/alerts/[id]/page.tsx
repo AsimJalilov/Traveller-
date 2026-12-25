@@ -5,13 +5,14 @@ import {
   AlertTriangle,
   ArrowLeft,
   BellRing,
+  CalendarDays,
   PauseCircle,
   Pause,
   Play,
   Trash2,
   TrendingDown,
 } from 'lucide-react';
-import { flagEmoji } from '@travelapp/core';
+import { fareCalendarPath, flagEmoji } from '@travelapp/core';
 import { alertRepo, getPrisma } from '@travelapp/db';
 import {
   format,
@@ -167,7 +168,19 @@ export default async function AlertPage({
               </div>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={fareCalendarPath(locale, {
+                origin: alert.origin,
+                destination: alert.destination,
+                month: alert.departFrom.toISOString().slice(0, 7),
+                nights: alert.nights,
+              })}
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-brand-700 ring-1 ring-ink-200 transition hover:bg-ink-50"
+            >
+              <CalendarDays aria-hidden className="size-4" />
+              {t.calendar.viewInCalendar}
+            </Link>
             <form action={toggleAlertAction}>
               <input type="hidden" name="locale" value={locale} />
               <input type="hidden" name="id" value={alert.id} />

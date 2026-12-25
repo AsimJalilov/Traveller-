@@ -12,7 +12,7 @@ interface NavItem {
 }
 
 const link =
-  'inline-flex items-center gap-1.5 rounded-full px-3 py-2 whitespace-nowrap hover:bg-ink-100 hover:text-ink-900 aria-[current=page]:bg-brand-50 aria-[current=page]:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
+  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 whitespace-nowrap hover:bg-ink-100 hover:text-ink-900 aria-[current=page]:bg-brand-50 aria-[current=page]:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
 
 /**
  * Desktop header links on one line: the main sections, then "More" (a disclosure that closes on

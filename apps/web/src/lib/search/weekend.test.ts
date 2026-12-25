@@ -47,6 +47,7 @@ function countingFlights(fail = false) {
   let calls = 0;
   const flights: FlightProvider = {
     name: 'counting',
+    cheapestByDay: async () => [],
     async cheapestRoundTrip(q) {
       calls++;
       if (fail) throw new Error('down');

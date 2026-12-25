@@ -55,6 +55,7 @@ const counting = (prices: Record<string, number | null>, fail = false) => {
   const calls: string[] = [];
   const flights: FlightProvider = {
     name: 'fixed',
+    cheapestByDay: async () => [],
     async cheapestRoundTrip(q) {
       calls.push(`${q.destination}:${q.departDate}`);
       if (fail) throw new Error('down');

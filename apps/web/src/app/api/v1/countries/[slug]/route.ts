@@ -1,4 +1,4 @@
-import { altConditions, needsReview } from '@travelapp/core';
+import { DESTINATION_AIRPORTS, altConditions, needsReview } from '@travelapp/core';
 import { formatMoney, regionName } from '@travelapp/i18n';
 import { apiError, apiJson, apiLocale, apiOptionalUser, apiThrottle } from '@/lib/api';
 import { hasChecklist } from '@/lib/checklist';
@@ -40,6 +40,8 @@ export async function GET(req: Request, ctx: RouteContext<'/api/v1/countries/[sl
     flag: country.flag,
     name: regionName(locale, country.code),
     passport,
+    /** Arrival airport for the fare calendar (null: no calendar for this country). */
+    airport: country.code !== passport ? (DESTINATION_AIRPORTS[country.code] ?? null) : null,
     hasChecklist: checklist,
     rule: rule
       ? {

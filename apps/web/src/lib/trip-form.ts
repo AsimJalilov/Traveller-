@@ -4,6 +4,7 @@ import {
   TRIP_MAX_NIGHTS,
   WEEKEND_DEFAULT_ORIGIN,
   addDays,
+  isIataCode,
   type TravelStyle,
 } from '@travelapp/core';
 import type { Locale } from '@travelapp/i18n';
@@ -24,7 +25,10 @@ export async function tripFormDestinations(
 const isoOr = (v: unknown, fallback: string) =>
   typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : fallback;
 
-/** New-trip defaults, prefilled from `?destination=&start=&end=&travelers=&style=` links. */
+/**
+ * New-trip defaults, prefilled from `?destination=&start=&end=&travelers=&style=&origin=` links
+ * (invalid values are ignored).
+ */
 export function newTripValues(
   sp: Record<string, string | string[] | undefined>,
   today: string,
@@ -40,7 +44,10 @@ export function newTripValues(
     destinationCode: typeof sp.destination === 'string' ? sp.destination.toUpperCase() : '',
     startDate,
     endDate: end < startDate || end > addDays(startDate, TRIP_MAX_NIGHTS) ? startDate : end,
-    originAirport: homeAirport ?? WEEKEND_DEFAULT_ORIGIN,
+    originAirport:
+      typeof sp.origin === 'string' && isIataCode(sp.origin.toUpperCase())
+        ? sp.origin.toUpperCase()
+        : (homeAirport ?? WEEKEND_DEFAULT_ORIGIN),
     travelers,
     style,
   };

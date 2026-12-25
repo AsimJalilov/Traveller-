@@ -4,12 +4,13 @@ import {
   ArrowRight,
   BedDouble,
   BellPlus,
+  CalendarDays,
   ExternalLink,
   Plane,
   Ticket,
 } from 'lucide-react';
 import type { TripOption } from '@travelapp/core';
-import { addDays, roomsFor } from '@travelapp/core';
+import { addDays, fareCalendarPath, roomsFor } from '@travelapp/core';
 import {
   format,
   formatDate,
@@ -223,6 +224,18 @@ export function TripCard({
           >
             <Ticket aria-hidden className="size-4" />
             {t.book.cta}
+          </Link>
+          <Link
+            href={fareCalendarPath(locale, {
+              origin,
+              destination: o.airport,
+              month: o.departDate.slice(0, 7),
+              nights: o.nights,
+            })}
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"
+          >
+            <CalendarDays aria-hidden className="size-4" />
+            {t.calendar.otherDates}
           </Link>
           {country.slug && (
             <Link

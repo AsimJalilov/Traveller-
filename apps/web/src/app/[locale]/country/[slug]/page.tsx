@@ -19,12 +19,14 @@ import {
   ESTIMATE_DEFAULT_START_OFFSET_DAYS,
   ESTIMATE_DEFAULT_STYLE,
   ESTIMATE_DEFAULT_TRAVELERS,
+  DESTINATION_AIRPORTS,
   ESTIMATE_MAX_DAYS,
   MAX_TRAVELERS,
   STYLE_FACTORS,
   TRAVEL_STYLES,
   addDays,
   altConditions,
+  fareCalendarPath,
   flagEmoji,
 } from '@travelapp/core';
 import {
@@ -98,6 +100,7 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
   const passportName = regionName(locale, passport);
   const money = await userMoney(user?.currency);
   const today = todayUtc();
+  const airport = country.code !== passport ? DESTINATION_AIRPORTS[country.code] : undefined;
 
   return (
     <>
@@ -148,6 +151,18 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
               </span>
             </div>
           </div>
+          {airport && (
+            <Link
+              href={fareCalendarPath(locale, {
+                origin: user?.homeAirport ?? 'GYD',
+                destination: airport,
+              })}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
+            >
+              <CalendarDays aria-hidden className="size-4" />
+              {t.calendar.cta}
+            </Link>
+          )}
         </header>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-5">

@@ -92,6 +92,7 @@ describe('getTripEstimate', () => {
   it('guests get AZN; provider failure keeps daily costs', async () => {
     const broken: FlightProvider = {
       name: 'broken',
+      cheapestByDay: async () => [],
       cheapestRoundTrip: () => Promise.reject(new Error('down')),
     };
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);

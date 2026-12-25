@@ -1,7 +1,7 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
-import { errorMessageKey } from '@/api-core';
+import { errorMessageKey, safeAppPath } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { format } from '@/i18n-core';
 import { useSession } from '@/session';
@@ -13,6 +13,9 @@ export default function SignIn() {
   const { t } = useI18n();
   const session = useSession();
   const router = useRouter();
+  // `next`: the screen to return to after sign-in (e.g. the fare calendar with its route).
+  const next = safeAppPath(useLocalSearchParams<{ next?: string }>().next);
+  const done = () => (next ? router.dismissTo(next as never) : router.back());
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
@@ -41,7 +44,7 @@ export default function SignIn() {
     if (session.authMode === 'dev') {
       return void run(async () => {
         await session.devSignIn(value);
-        router.back();
+        done();
       }, t.auth.genericError);
     }
     void run(async () => {
@@ -53,7 +56,7 @@ export default function SignIn() {
   const submitCode = () =>
     void run(async () => {
       await session.verifyCode(email.trim().toLowerCase(), code.trim());
-      router.back();
+      done();
     }, ts.invalidCode);
 
   return (

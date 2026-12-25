@@ -11,7 +11,13 @@ export function MobileNav({ locale, t }: { locale: Locale; t: Messages['nav'] })
   const base = `/${locale}`;
   const tabs = [
     { href: base, label: t.tabs.explore, icon: Compass, active: path === base },
-    { href: `${base}/search`, label: t.tabs.search, icon: Search },
+    {
+      href: `${base}/search`,
+      label: t.tabs.search,
+      icon: Search,
+      // The fare calendar belongs to Search (no tab of its own).
+      active: path.startsWith(`${base}/search`) || path.startsWith(`${base}/calendar`),
+    },
     { href: `${base}/visa`, label: t.tabs.visa, icon: FileCheck2 },
     { href: `${base}/alerts`, label: t.tabs.alerts, icon: BellRing },
   ].map((tab) => ({ ...tab, active: tab.active ?? path.startsWith(tab.href) }));

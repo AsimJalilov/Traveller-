@@ -1,7 +1,13 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
-import { ApiError, errorMessageKey, type AlertOptions, type Channel } from '@/api-core';
+import {
+  ApiError,
+  alertPrefill,
+  errorMessageKey,
+  type AlertOptions,
+  type Channel,
+} from '@/api-core';
 import { useI18n } from '@/i18n';
 import { format, isoDayFromToday, plural } from '@/i18n-core';
 import { useSession } from '@/session';
@@ -10,20 +16,29 @@ import { DateField } from '@/date-field';
 import { Button, Card, Chip, ErrorState, Loading, Notice, Toggle, styles } from '@/ui';
 
 const NIGHTS = [3, 5, 7, 10, 14];
-
 export default function NewAlert() {
   const { t, locale } = useI18n();
   const session = useSession();
   const router = useRouter();
   const ta = t.alerts;
+  const prefill =
+    alertPrefill(
+      useLocalSearchParams<{
+        origin?: string;
+        destination?: string;
+        depart?: string;
+        nights?: string;
+        max?: string;
+      }>(),
+    );
   const [opts, setOpts] = useState<AlertOptions | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [origin, setOrigin] = useState('');
-  const [destination, setDestination] = useState('');
-  const [departFrom, setDepartFrom] = useState(isoDayFromToday(14));
-  const [departTo, setDepartTo] = useState(isoDayFromToday(44));
-  const [nights, setNights] = useState(5);
-  const [maxPrice, setMaxPrice] = useState('');
+  const [destination, setDestination] = useState(prefill.destination ?? '');
+  const [departFrom, setDepartFrom] = useState(prefill.depart ?? isoDayFromToday(14));
+  const [departTo, setDepartTo] = useState(prefill.depart ?? isoDayFromToday(44));
+  const [nights, setNights] = useState(prefill.nights ?? 5);
+  const [maxPrice, setMaxPrice] = useState(prefill.max ?? '');
   const [drop, setDrop] = useState<number | null>(15);
   const [notifyRise, setNotifyRise] = useState(true);
   const [channels, setChannels] = useState<Channel[]>([]);
@@ -36,7 +51,7 @@ export default function NewAlert() {
     try {
       const o = await session.features.alertOptions(locale);
       setOpts(o);
-      setOrigin(o.origin);
+      setOrigin(prefill.origin ?? o.origin);
       setChannels(
         (['push', 'telegram', 'email'] as Channel[]).filter((c) => o.channels[c]).slice(0, 1),
       );

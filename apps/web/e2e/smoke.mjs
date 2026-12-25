@@ -107,6 +107,36 @@ async function visit(page, path, width) {
   return status;
 }
 
+/** Site header boxes: logo, nav and the right-hand controls side by side, nav not clipped. */
+async function headerBoxes(page) {
+  return page.evaluate(() => {
+    const header =
+      document.querySelector('body > header, header.sticky') ?? document.querySelector('header');
+    const nav = header?.querySelector('nav');
+    const logo = header?.querySelector('a[href]');
+    const controls = nav?.nextElementSibling;
+    if (!header || !nav || !logo || !controls) return { ok: false, why: 'header parts not found' };
+    const box = (el) => el.getBoundingClientRect();
+    const [l, n, c] = [box(logo), box(nav), box(controls)];
+    const items = [...nav.querySelectorAll('a, button, summary')]
+      .map(box)
+      .filter((r) => r.width > 0);
+    const inside = items.every((r) => r.left >= n.left - 0.5 && r.right <= n.right + 0.5);
+    const oneLine = items.every((r) => Math.abs(r.top - (items[0]?.top ?? r.top)) < 2);
+    const ok =
+      n.width > 0 &&
+      l.right <= n.left &&
+      n.right <= c.left &&
+      inside &&
+      oneLine &&
+      nav.scrollWidth <= nav.clientWidth + 1;
+    return {
+      ok,
+      why: `logo ${Math.round(l.left)}-${Math.round(l.right)}, nav ${Math.round(n.left)}-${Math.round(n.right)} (${items.length} items${inside ? '' : ', clipped'}${oneLine ? '' : ', wraps'}), controls ${Math.round(c.left)}-${Math.round(c.right)}`,
+    };
+  });
+}
+
 /** Click a submit button and wait for the form's POST to finish. */
 async function submit(page, button) {
   await Promise.all([
@@ -186,6 +216,35 @@ try {
         );
         check(!/(^|\D)0 ₼/.test(card), `/az/country/${slug} calculator never shows a 0 ₼ total`);
       }
+    }
+    // Fare calendar, signed out: only the one-line sign-in card (return URL), no grid or prices.
+    await page.goto(`${BASE}/az/calendar?to=TBS`, { waitUntil: 'networkidle' });
+    const calGuest = await page.evaluate(() => {
+      const main = document.querySelector('main');
+      const link = main?.querySelector('a[href*="/sign-in?"]')?.getAttribute('href') ?? '';
+      return {
+        next: new URL(link || '/x', location.href).searchParams.get('next') ?? '',
+        grid: !!main?.querySelector('[role=grid], [data-farecal]'),
+        money: /[₼€$]|\bAZN\b|\d+\s?(₼|AZN|€)/.test(main?.textContent ?? ''),
+        prompt: (main?.textContent ?? '').includes('Ucuz tarixləri görmək üçün daxil olun'),
+        partner: document.querySelectorAll('a[href*="/go?"]').length,
+      };
+    });
+    check(
+      calGuest.prompt &&
+        calGuest.next.startsWith('/az/calendar?') &&
+        calGuest.next.includes('to=TBS'),
+      `signed-out /az/calendar shows the sign-in card returning to the calendar @${width} (${calGuest.next})`,
+    );
+    check(
+      !calGuest.grid && !calGuest.money && calGuest.partner === 0,
+      `signed-out /az/calendar shows no grid, prices or partner links @${width}`,
+    );
+    if (width === 1440) {
+      // Header nav spacing: in Russian (longest labels) logo, nav and controls never overlap.
+      await page.goto(`${BASE}/ru`, { waitUntil: 'networkidle' });
+      const hdr = await headerBoxes(page);
+      check(hdr.ok, `/ru header has no overlap @1440 signed out (${hdr.why})`);
     }
     await ctx.close();
   }
@@ -659,6 +718,177 @@ try {
       );
     } else check(false, 'checklist has items to tick');
   } else check(false, 'visa page lists checklists');
+
+  // ---------- Fare calendar ("Ucuz tarixlər") ----------
+  const calApi = (q, headers = wkAuth) =>
+    fetch(`${BASE}/api/v1/fare-calendar?${new URLSearchParams(q)}`, { headers });
+  const calNoAuth = await calApi({ destination: 'TBS' }, {});
+  check(
+    calNoAuth.status === 401,
+    `/api/v1/fare-calendar without token answers 401 (${calNoAuth.status})`,
+  );
+  // Default month: this month, or the next one when fewer than 10 bookable days are left
+  // (from 22 Dec on in December). Worked out from today's UTC date so it is never flaky;
+  // a request that straddles midnight UTC may see either day.
+  const ym = (d) => d.toISOString().slice(0, 7);
+  const defaultMonth = (now) => {
+    const y = now.getUTCFullYear();
+    const m = now.getUTCMonth();
+    const left = new Date(Date.UTC(y, m + 1, 0)).getUTCDate() - now.getUTCDate() + 1;
+    return left < 10 ? ym(new Date(Date.UTC(y, m + 1, 1))) : ym(now);
+  };
+  const t0 = new Date();
+  const calRes = await calApi({ origin: 'GYD', destination: 'TBS', nights: '7' });
+  const t1 = new Date();
+  const calData = calRes.status === 200 ? await calRes.json() : { weeks: [] };
+  check(calRes.status === 200, `/api/v1/fare-calendar GYD→TBS answers 200 (${calRes.status})`);
+  check(
+    [defaultMonth(t0), defaultMonth(t1)].includes(calData.month),
+    `calendar opens on the expected default month (${calData.month}, expected ${defaultMonth(t1)})`,
+  );
+  if (t1.getUTCMonth() === 11 && t1.getUTCDate() >= 25)
+    check(
+      calData.month === `${t1.getUTCFullYear() + 1}-01`,
+      `on ${t1.toISOString().slice(0, 10)} the calendar opens on January (${calData.month})`,
+    );
+  // Grid shape, cheapest marker, prices ≥ the cheapest, past days without a price.
+  const calCheck = (d, tag) => {
+    const weeks = d.weeks ?? [];
+    const cells = weeks.flat().filter((c) => c.inMonth);
+    const priced = cells.filter((c) => c.fare);
+    const cheapest = cells.filter((c) => c.cheapest);
+    check(
+      weeks.length >= 4 &&
+        weeks.length <= 6 &&
+        weeks.every((w) => w.length === 7) &&
+        new Date(`${weeks[0][0].date}T00:00:00Z`).getUTCDay() === 1,
+      `${tag}: Monday-first weeks of 7 days (${weeks.length})`,
+    );
+    check(
+      priced.length > 0 &&
+        cheapest.length >= 1 &&
+        cheapest.every((c) => c.fare?.priceCents === d.cheapestCents),
+      `${tag}: has a cheapest-day marker at the lowest price (${cheapest.length} day(s), ${d.cheapestCents})`,
+    );
+    check(
+      priced.every((c) => c.fare.priceCents >= d.cheapestCents && c.fare.priceText),
+      `${tag}: every priced day is ≥ the cheapest and has a price text (${priced.length} priced)`,
+    );
+    const past = cells.filter((c) => c.past);
+    check(
+      past.every((c) => c.fare === null && c.band === null && !c.cheapest),
+      `${tag}: past days carry no price (${past.length} past)`,
+    );
+    return past.length;
+  };
+  calCheck(calData, `default month ${calData.month}`);
+  // The current month has past days unless today is the 1st.
+  const thisMonth = ym(t1);
+  const curRes = await calApi({ origin: 'GYD', destination: 'GE', month: thisMonth, nights: '7' });
+  if (curRes.status === 200) {
+    const pastDays = calCheck(await curRes.json(), `current month ${thisMonth}`);
+    check(
+      t1.getUTCDate() === 1 || pastDays >= t1.getUTCDate() - 2,
+      `current month marks the days before today as past (${pastDays})`,
+    );
+  } else check(false, `/api/v1/fare-calendar for ${thisMonth} answers 200 (${curRes.status})`);
+  // Invalid params: 400 naming the field.
+  for (const [q, field] of [
+    [{ origin: 'G1', destination: 'TBS' }, 'origin'],
+    [{ destination: 'ZZZ' }, 'destination'],
+    [{ destination: 'TBS', month: '2020-01' }, 'month'],
+    [{ destination: 'TBS', nights: '4' }, 'nights'],
+  ]) {
+    const r = await calApi(q);
+    const body = r.status === 400 ? await r.json() : {};
+    check(
+      r.status === 400 && Array.isArray(body.fields) && body.fields.includes(field),
+      `fare calendar with a bad ${field} answers 400 with fields (${r.status} ${JSON.stringify(body.fields)})`,
+    );
+  }
+
+  // Web page, signed in, phone and desktop.
+  const calPath = '/az/calendar?to=TBS';
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: width < 768 ? 812 : 900 });
+    await visit(page, calPath, width);
+    await page
+      .locator('[data-farecal]')
+      .first()
+      .waitFor({ timeout: 15000 })
+      .catch(() => {});
+    const g = await page.evaluate(() => {
+      const grid = document.querySelector('[role=grid]');
+      const cells = [...(grid?.querySelectorAll('[data-farecal]') ?? [])];
+      const legend = document.querySelector('main')?.textContent ?? '';
+      return {
+        grid: !!grid,
+        cells: cells.length,
+        stops: [...(grid?.querySelectorAll('*') ?? [])].filter((el) => el.tabIndex >= 0).length,
+        cheapest: cells.filter((c) => /ən ucuz$/.test(c.getAttribute('aria-label') ?? '')).length,
+        legend: ['Ən ucuz', 'Ucuz', 'Orta', 'Baha'].every((w) => legend.includes(w)),
+        subtitle: legend.includes('GYD') && legend.includes('7 gecə'),
+        scroll: document.documentElement.scrollWidth,
+      };
+    });
+    check(g.grid && g.cells >= 28, `${calPath} @${width} shows the month grid (${g.cells} days)`);
+    check(
+      g.cheapest >= 1 && g.legend,
+      `${calPath} @${width} shows the "Ən ucuz" marker and legend`,
+    );
+    check(g.subtitle, `${calPath} @${width} says GYD and 7 nights`);
+    check(g.stops === 1, `${calPath} @${width} grid has exactly one Tab stop (${g.stops})`);
+    // Keyboard: Tab enters on that cell, a second Tab leaves the grid.
+    const stop = page.locator('[role=grid] [tabindex="0"]').first();
+    if (await stop.count()) {
+      await stop.focus();
+      await page.keyboard.press('ArrowRight');
+      const moved = await page.evaluate(() => document.activeElement?.getAttribute('data-farecal'));
+      await page.keyboard.press('Tab');
+      const out = await page.evaluate(() => !document.activeElement?.closest('[role=grid]'));
+      check(!!moved && out, `${calPath} @${width} arrows move inside the grid and Tab leaves it`);
+    }
+    // Click the cheapest day: phone sheet / desktop side panel with "create alert".
+    const day = page.locator('[data-farecal][aria-label$="ən ucuz"]').first();
+    if (await day.count()) {
+      const date = await day.getAttribute('data-farecal');
+      await day.click();
+      const panel = page.locator(width < 1024 ? 'dialog[open]' : 'aside');
+      const alertLink = panel.locator('a', { hasText: 'Bu tarix üçün qiymət izləməsi yarat' });
+      await alertLink.waitFor({ timeout: 5000 }).catch(() => {});
+      check(
+        (await alertLink.count()) === 1,
+        `${calPath} @${width} clicking a day opens the panel with "create alert"`,
+      );
+      if (width === 375 && (await alertLink.count())) {
+        await alertLink.click();
+        await page.waitForURL(/\/az\/alerts/, { timeout: 15000 }).catch(() => {});
+        await page.waitForLoadState('networkidle');
+        const form = await page.evaluate(() => ({
+          origin: document.querySelector('input[name=origin]')?.value,
+          destination: document.querySelector('select[name=destination]')?.value,
+          departFrom: document.querySelector('input[name=departFrom]')?.value,
+          departTo: document.querySelector('input[name=departTo]')?.value,
+          nights: document.querySelector('select[name=nights]')?.value,
+          maxPrice: Number(document.querySelector('input[name=maxPrice]')?.value),
+        }));
+        check(
+          form.origin === 'GYD' &&
+            form.destination === 'GE' &&
+            form.departFrom === date &&
+            form.departTo === date &&
+            form.nights === '7' &&
+            form.maxPrice > 0,
+          `"create alert" opens the prefilled alert form (${JSON.stringify(form)}, day ${date})`,
+        );
+      }
+    } else check(false, `${calPath} @${width} has a cheapest day to click`);
+  }
+  // Header in Russian, signed in (account menu instead of sign-in): no overlap.
+  await page.goto(`${BASE}/ru`, { waitUntil: 'networkidle' });
+  const hdrIn = await headerBoxes(page);
+  check(hdrIn.ok, `/ru header has no overlap @1440 signed in (${hdrIn.why})`);
+  await page.setViewportSize({ width: 375, height: 812 });
 
   // Mobile API with the same account (token from the weekend trips step; dev sign-in is
   // limited to 10 per 10 minutes per IP).

@@ -29,7 +29,10 @@ export function SiteHeader({
     <>
       <header className="sticky top-0 z-30 border-b border-ink-100/80 bg-white/75 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href={`/${locale}`} className="flex items-center gap-2.5 font-bold tracking-tight">
+          <Link
+            href={`/${locale}`}
+            className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" width={32} height={32} className="size-8" />
             <span className="text-lg">TravelApp</span>
@@ -37,7 +40,7 @@ export function SiteHeader({
 
           <nav
             aria-label={t.nav.tabs.label}
-            className="hidden items-center gap-1 text-sm font-medium text-ink-500 md:flex"
+            className="hidden min-w-0 items-center gap-0.5 text-sm font-medium whitespace-nowrap text-ink-500 md:flex"
           >
             <HeaderNav
               items={[
@@ -57,7 +60,7 @@ export function SiteHeader({
             />
           </nav>
 
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <LocaleSwitcher current={locale} label={t.nav.language} />
             {user ? (
               <details className="relative">

@@ -69,6 +69,27 @@ For every destination the passport can enter under the chosen filter, the engine
 - **Rate limits:** all provider calls go through one shared limiter: `PROVIDER_MAX_CONCURRENCY` (default 4) parallel calls, `PROVIDER_MIN_INTERVAL_MS` between call starts.
 - **Affiliate links:** "View flight / hotel" goes through `/go?p=…&k=…&d=…&u=…`. The route only redirects to allow-listed partner hosts over https (no open redirect), adds `TRAVELPAYOUTS_MARKER`, logs an `AffiliateClick` (user id if signed in, destination; no other personal data) and answers 404 for anything else. `/go` is disallowed in robots.txt and links carry `rel="sponsored nofollow"`.
 
+## Fare calendar
+
+Signed-in users only (`/[locale]/calendar?from=GYD&to=TBS&month=2027-01&nights=7`, mobile
+`app/calendar.tsx`, `GET /api/v1/fare-calendar?origin&destination&month&nights`, bearer auth).
+One route and one month: the cheapest round trip per departure day, per person, in the user's
+currency, shown as "from ~X" (cached fares are a guide, not a booking price).
+
+- Trip length chips 3 / 5 / 7 / 10 / 14 nights (default 7); months from the current one to
+  +11. With fewer than 10 bookable days left in the month, the next month opens by default.
+  Links with another length open the nearest chip and say so.
+- Bands by tertiles of the month's priced days (cheap / mid / high, all mid with fewer than 3),
+  "Ən ucuz" marker on the minimum; icon + word + accessible name, never colour alone.
+  Grid view by default, list view as a toggle; keyboard grid navigation.
+- Day actions: price alert (prefilled), add to Səfərlərim (plan limit applies), partner link via
+  `/go`. Non-visa-free destinations show the visa warning.
+- Entry points: country page, budget-search result cards, alert detail (web and mobile).
+- Data: `FlightProvider.cheapestByDay` — mock is deterministic; Travelpayouts uses the same
+  single `prices_for_dates` month request and groups by departure day. Cached in Redis per
+  provider, route, month and length (`SEARCH_CACHE_TTL_SECONDS`), shared provider limiter,
+  `REQUEST_LIMITS.search` on page and API. No data stored, no new env vars.
+
 ## Price alerts
 
 `/[locale]/alerts` (signed-in users; also "Track price" on every search result, which pre-fills the form). An alert is a route (origin IATA → destination country's main airport), a departure window (≤ 60 days), trip length, a target price (round trip, one person) and optionally "also notify when the price changes by X%" (drops, and rises too when "Also tell me when the price goes up" is on). Max 20 active alerts per user.

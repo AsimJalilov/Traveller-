@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 import { errorMessageKey, type CountryDetail } from '@/api-core';
@@ -22,6 +22,7 @@ export default function CountryScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { t, locale } = useI18n();
   const session = useSession();
+  const router = useRouter();
   const [data, setData] = useState<CountryDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,6 +53,21 @@ export default function CountryScreen() {
       <Text style={styles.h1} accessibilityRole="header">
         {`${data.flag} ${data.name}`}
       </Text>
+      {data.airport ? (
+        <Button
+          label={t.calendar.cta}
+          kind="secondary"
+          onPress={() =>
+            router.push({
+              pathname: '/calendar',
+              params: {
+                destination: data.airport ?? '',
+                ...(session.me?.homeAirport ? { origin: session.me.homeAirport } : {}),
+              },
+            })
+          }
+        />
+      ) : null}
 
       <Card style={{ gap: 12 }}>
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>

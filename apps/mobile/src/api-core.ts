@@ -37,6 +37,8 @@ export interface CountryDetail {
   flag: string;
   name: string;
   passport: string;
+  /** Arrival airport for the fare calendar (null: no calendar for this country). */
+  airport?: string | null;
   rule: {
     type: VisaType;
     maxStayDays: number | null;
@@ -358,6 +360,27 @@ export function appRouteForUrl(url: unknown): string | null {
     return '/buddy';
   }
   return null;
+}
+
+/** An in-app path to return to (`/calendar?…`); anything else (URLs, `//host`) is refused. */
+export function safeAppPath(next: unknown): string | null {
+  if (typeof next !== 'string' || !next.startsWith('/') || next.startsWith('//')) return null;
+  if (next.length > 300 || /[\s\\]/.test(next)) return null;
+  return next;
+}
+
+/** App path of the fare calendar with its query (sign-in `next`, entry buttons). */
+export function calendarAppPath(q: {
+  origin?: string;
+  destination?: string;
+  month?: string;
+  nights?: string | number;
+  asked?: string | number;
+}): string {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== '') p.set(k, String(v));
+  const qs = p.toString();
+  return qs ? `/calendar?${qs}` : '/calendar';
 }
 
 /** Message key under `mobile.common` for an error the user should see. */
@@ -809,6 +832,122 @@ export async function saveTrip(
   }
 }
 
+// ---------- fare calendar ----------
+
+/** Trip-length chips (nights) of the fare calendar; 7 by default. */
+export const FARE_CALENDAR_NIGHTS: readonly number[] = [3, 5, 7, 10, 14];
+export const FARE_CALENDAR_DEFAULT_NIGHTS = 7;
+
+export type FareBand = 'cheap' | 'mid' | 'high';
+
+export interface FareCalendarQuery {
+  origin?: string;
+  /** Airport (TBS) or its country (GE). */
+  destination: string;
+  month?: string;
+  nights?: number;
+}
+
+/** One day cell (`GET /fare-calendar`); texts are formatted by the server. */
+export interface FareCalendarCell {
+  date: string;
+  day: number;
+  inMonth: boolean;
+  past: boolean;
+  band: FareBand | null;
+  cheapest: boolean;
+  /** Accessible name: "8 yanvar, 142 ₼, ucuz". */
+  label: string;
+  bandText: string | null;
+  fare: {
+    returnDate: string;
+    priceCents: number;
+    priceText: string;
+    compactText: string;
+    fromText: string;
+    rangeText: string;
+    detailText: string;
+    airline: string | null;
+    transfers: number;
+    /** Partner link through the site's `/go` redirect. */
+    flightUrl: string;
+  } | null;
+}
+
+export interface FareCalendarResult {
+  origin: string;
+  destination: string;
+  countryCode: string;
+  countryName: string;
+  flag: string;
+  slug: string | null;
+  visaType: VisaType | null;
+  visaFree: boolean;
+  month: string;
+  nights: number;
+  minMonth: string;
+  maxMonth: string;
+  currency: string;
+  isMock: boolean;
+  pricedDays: number;
+  cheapestCents: number | null;
+  monthLabel: string;
+  weekdays: { short: string; long: string }[];
+  nightsText: string;
+  currencyNote: string;
+  weeks: FareCalendarCell[][];
+}
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Prefill from the fare calendar (`?origin&destination&depart&nights&max`); bad values are ignored. */
+export function alertPrefill(p: {
+  origin?: string;
+  destination?: string;
+  depart?: string;
+  nights?: string;
+  max?: string;
+}) {
+  const nights = Number(p.nights);
+  const max = Number(p.max);
+  return {
+    origin: p.origin && /^[A-Za-z]{3}$/.test(p.origin) ? p.origin.toUpperCase() : null,
+    destination:
+      p.destination && /^[A-Za-z]{2}$/.test(p.destination) ? p.destination.toUpperCase() : null,
+    depart: p.depart && ISO_DAY.test(p.depart) ? p.depart : null,
+    nights: FARE_CALENDAR_NIGHTS.includes(nights) ? nights : null,
+    max: Number.isFinite(max) && max > 0 ? String(Math.ceil(max)) : null,
+  };
+}
+
+/** The chip nearest to any trip length (search results with other lengths). */
+export function nearestCalendarNights(nights: number): number {
+  let best = FARE_CALENDAR_DEFAULT_NIGHTS;
+  for (const n of FARE_CALENDAR_NIGHTS)
+    if (Math.abs(n - nights) < Math.abs(best - nights)) best = n;
+  return best;
+}
+
+/** "2027-01" + n months. */
+export function shiftMonth(month: string, n: number): string {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const total = y * 12 + (m - 1) + n;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
+}
+
+/** Priced days of the month for the list view, by price (then date) or by date. */
+export function fareListRows(
+  weeks: FareCalendarCell[][],
+  sort: 'price' | 'date',
+): FareCalendarCell[] {
+  const days = weeks.flat().filter((c) => c.inMonth && c.fare);
+  return days.sort((a, b) =>
+    sort === 'price'
+      ? (a.fare?.priceCents ?? 0) - (b.fare?.priceCents ?? 0) || a.date.localeCompare(b.date)
+      : a.date.localeCompare(b.date),
+  );
+}
+
 export function createMoreApi(base: Api['raw']) {
   const json = (method: string, body: unknown) => ({
     method,
@@ -834,6 +973,17 @@ export function createMoreApi(base: Api['raw']) {
           passport,
         })}`,
         { auth: true, optionalAuth: true },
+      ),
+    fareCalendar: (q: FareCalendarQuery, locale: string) =>
+      base<FareCalendarResult>(
+        `/fare-calendar?${new URLSearchParams({
+          destination: q.destination,
+          ...(q.origin ? { origin: q.origin } : {}),
+          ...(q.month ? { month: q.month } : {}),
+          ...(q.nights ? { nights: String(q.nights) } : {}),
+          locale,
+        })}`,
+        { auth: true },
       ),
     weekendTrips: (locale: string) =>
       base<WeekendTripsResult>(`/weekend-trips?${new URLSearchParams({ locale })}`, {

@@ -105,7 +105,8 @@ const SEARCH_ERROR_CODES = new Set([
 
 const globalForLimiter = globalThis as unknown as { travelLimiter?: RateLimiter };
 
-function getLimiter(): RateLimiter {
+/** Shared provider limiter (search, fare calendar). */
+export function getLimiter(): RateLimiter {
   globalForLimiter.travelLimiter ??= new RateLimiter(
     Math.max(1, Number(process.env.PROVIDER_MAX_CONCURRENCY) || 4),
     Math.max(0, Number(process.env.PROVIDER_MIN_INTERVAL_MS) || 0),

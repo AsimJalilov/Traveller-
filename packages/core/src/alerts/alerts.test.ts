@@ -252,6 +252,7 @@ describe('checkAlert', () => {
   };
   const flights = (price: number | null): FlightProvider => ({
     name: 'fixed',
+    cheapestByDay: async () => [],
     cheapestRoundTrip: vi.fn(async (q) =>
       price === null
         ? null

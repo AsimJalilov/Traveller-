@@ -181,6 +181,7 @@ describe('estimateTrip', () => {
   it('provider failures degrade lines independently', async () => {
     const broken: FlightProvider = {
       name: 'broken',
+      cheapestByDay: async () => [],
       cheapestRoundTrip: () => Promise.reject(new Error('down')),
     };
     const errors: string[] = [];

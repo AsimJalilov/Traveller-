@@ -48,10 +48,37 @@ export interface HotelQuote {
   bookingUrl: string;
 }
 
+/** One month of round trips with a fixed length (fare calendar). */
+export interface DayFareQuery {
+  origin: string;
+  destination: string;
+  /** YYYY-MM */
+  month: string;
+  nights: number;
+  currency: string;
+}
+
+/** Cheapest known round trip departing on `date` (one adult). */
+export interface DayFare {
+  date: string;
+  returnDate: string;
+  pricePerPersonCents: Cents;
+  currency: string;
+  airline: string | null;
+  transfers: number;
+  /** Partner deep link without the affiliate marker. */
+  bookingUrl: string;
+}
+
 export interface FlightProvider {
   readonly name: string;
   /** Cheapest round trip in the window, or null when nothing is known. */
   cheapestRoundTrip(query: FlightQuery): Promise<FlightQuote | null>;
+  /**
+   * Cheapest round trip of exactly `nights` per departure day of the month, at most one per
+   * date, sorted by date. Days without data are left out.
+   */
+  cheapestByDay(query: DayFareQuery): Promise<DayFare[]>;
 }
 
 export interface HotelProvider {
@@ -124,6 +151,31 @@ export class MockFlightProvider implements FlightProvider {
       }
     }
     return best;
+  }
+
+  /** Same day prices as `cheapestRoundTrip`, weekends (Fri–Sun) dearer, ~1 in 6 days empty. */
+  async cheapestByDay(q: DayFareQuery): Promise<DayFare[]> {
+    if (q.origin === q.destination) return [];
+    const base = MOCK_FLIGHT_BASE_USD[q.destination] ?? 400;
+    const out: DayFare[] = [];
+    for (let date = `${q.month}-01`; date.startsWith(q.month); date = addDays(date, 1)) {
+      const route = `${q.origin}-${q.destination}-${date}`;
+      if (stableUnit(`${route}-${q.nights}-gap`) < 1 / 6) continue;
+      const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+      const weekend = weekday === 5 || weekday === 6 || weekday === 0 ? 1.15 : 1;
+      const factor = 0.75 + stableUnit(route) * 0.6;
+      const ret = addDays(date, q.nights);
+      out.push({
+        date,
+        returnDate: ret,
+        pricePerPersonCents: Math.round(base * factor * weekend) * 100,
+        currency: q.currency,
+        airline: null,
+        transfers: base > 450 ? 1 : 0,
+        bookingUrl: `${MOCK_BOOKING_HOST}/flights?from=${q.origin}&to=${q.destination}&depart=${date}&return=${ret}`,
+      });
+    }
+    return out;
   }
 }
 
@@ -225,6 +277,36 @@ export class TravelpayoutsFlightProvider implements FlightProvider {
       throw new ProviderNotConfiguredError('TravelpayoutsFlightProvider', 'TRAVELPAYOUTS_TOKEN');
   }
 
+  /** One `prices_for_dates` request: every cached round trip departing in the month. */
+  private async monthPrices(q: {
+    origin: string;
+    destination: string;
+    month: string;
+    currency: string;
+  }): Promise<TpPrice[]> {
+    const params = new URLSearchParams({
+      origin: q.origin,
+      destination: q.destination,
+      departure_at: q.month,
+      one_way: 'false',
+      currency: q.currency.toLowerCase(),
+      sorting: 'price',
+      limit: '1000',
+    });
+    const res = await this.fetchImpl(`${TravelpayoutsFlightProvider.API}?${params}`, {
+      headers: { 'X-Access-Token': this.token as string, 'Accept-Encoding': 'gzip' },
+    });
+    if (!res.ok) throw new Error(`Travelpayouts flights HTTP ${res.status}`);
+    const body = (await res.json()) as { success?: boolean; data?: TpPrice[] };
+    return body.data ?? [];
+  }
+
+  private link(p: TpPrice, origin: string, destination: string, depart: string, ret: string) {
+    return p.link
+      ? `${TravelpayoutsFlightProvider.SITE}${p.link}`
+      : `${TravelpayoutsFlightProvider.SITE}/search/${origin}${ddmm(depart)}${destination}${ddmm(ret)}1`;
+  }
+
   async cheapestRoundTrip(q: FlightQuery): Promise<FlightQuote | null> {
     // One request per month touched by the window; filter to the window locally.
     const lastDepart = addDays(q.departDate, q.flexDays);
@@ -232,21 +314,7 @@ export class TravelpayoutsFlightProvider implements FlightProvider {
     const tripNights = nightsBetween(q.departDate, q.returnDate);
     let best: FlightQuote | null = null;
     for (const month of months) {
-      const params = new URLSearchParams({
-        origin: q.origin,
-        destination: q.destination,
-        departure_at: month,
-        one_way: 'false',
-        currency: q.currency.toLowerCase(),
-        sorting: 'price',
-        limit: '1000',
-      });
-      const res = await this.fetchImpl(`${TravelpayoutsFlightProvider.API}?${params}`, {
-        headers: { 'X-Access-Token': this.token as string, 'Accept-Encoding': 'gzip' },
-      });
-      if (!res.ok) throw new Error(`Travelpayouts flights HTTP ${res.status}`);
-      const body = (await res.json()) as { success?: boolean; data?: TpPrice[] };
-      for (const p of body.data ?? []) {
+      for (const p of await this.monthPrices({ ...q, month })) {
         if (!p.return_at || typeof p.price !== 'number') continue;
         const depart = p.departure_at.slice(0, 10);
         const ret = p.return_at.slice(0, 10);
@@ -265,13 +333,38 @@ export class TravelpayoutsFlightProvider implements FlightProvider {
           currency: q.currency,
           airline: p.airline ?? null,
           transfers: Math.max(p.transfers ?? 0, p.return_transfers ?? 0),
-          bookingUrl: p.link
-            ? `${TravelpayoutsFlightProvider.SITE}${p.link}`
-            : `${TravelpayoutsFlightProvider.SITE}/search/${q.origin}${ddmm(depart)}${q.destination}${ddmm(ret)}1`,
+          bookingUrl: this.link(p, q.origin, q.destination, depart, ret),
         };
       }
     }
     return best;
+  }
+
+  /**
+   * The month's cached fares grouped by departure day (same single request as above; the
+   * month/calendar endpoints are not used until confirmed against the partner account).
+   */
+  async cheapestByDay(q: DayFareQuery): Promise<DayFare[]> {
+    const byDay = new Map<string, DayFare>();
+    for (const p of await this.monthPrices(q)) {
+      if (!p.return_at || typeof p.price !== 'number') continue;
+      const depart = p.departure_at.slice(0, 10);
+      const ret = p.return_at.slice(0, 10);
+      if (!depart.startsWith(q.month) || nightsBetween(depart, ret) !== q.nights) continue;
+      const cents = Math.round(p.price * 100);
+      const known = byDay.get(depart);
+      if (known && known.pricePerPersonCents <= cents) continue;
+      byDay.set(depart, {
+        date: depart,
+        returnDate: ret,
+        pricePerPersonCents: cents,
+        currency: q.currency,
+        airline: p.airline ?? null,
+        transfers: Math.max(p.transfers ?? 0, p.return_transfers ?? 0),
+        bookingUrl: this.link(p, q.origin, q.destination, depart, ret),
+      });
+    }
+    return [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date));
   }
 }
 

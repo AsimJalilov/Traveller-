@@ -5,6 +5,7 @@ import {
   ApiError,
   VISA_FILTERS,
   errorMessageKey,
+  nearestCalendarNights,
   type SearchQuery,
   type SearchResult,
   type TripResult,
@@ -23,10 +24,13 @@ function TripCard({
   trip,
   travelers,
   currency,
+  origin,
 }: {
   trip: TripResult;
   travelers: number;
   currency: string;
+  /** Departure airport of the search (fare calendar link). */
+  origin: string;
 }) {
   const { t, locale } = useI18n();
   const router = useRouter();
@@ -90,6 +94,24 @@ function TripCard({
       <Text
         style={{ color: colors.muted, fontSize: 12 }}
       >{`${r.sponsored} · ${t.mobile.search.openPartner}`}</Text>
+      <Button
+        label={t.calendar.otherDates}
+        kind="secondary"
+        onPress={() =>
+          router.push({
+            pathname: '/calendar',
+            params: {
+              origin,
+              destination: trip.destinationCode,
+              month: trip.departDate.slice(0, 7),
+              nights: String(nearestCalendarNights(trip.nights)),
+              ...(nearestCalendarNights(trip.nights) !== trip.nights
+                ? { asked: String(trip.nights) }
+                : {}),
+            },
+          })
+        }
+      />
       {trip.slug ? (
         <Button
           label={r.countryPage}
@@ -203,6 +225,7 @@ export default function SearchTab() {
             trip={o}
             travelers={result.travelers}
             currency={result.currency}
+            origin={q.origin}
           />
         ))}
         {over.length ? (
@@ -216,6 +239,7 @@ export default function SearchTab() {
             trip={o}
             travelers={result.travelers}
             currency={result.currency}
+            origin={q.origin}
           />
         ))}
         <Text style={{ color: colors.muted, fontSize: 12 }}>{ts.results.priceNote}</Text>

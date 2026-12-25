@@ -15,6 +15,9 @@ class StubFlights implements FlightProvider {
   readonly name = 'stub';
   price = 20_000;
   calls = 0;
+  async cheapestByDay() {
+    return [];
+  }
   async cheapestRoundTrip(q: FlightQuery) {
     this.calls++;
     return {

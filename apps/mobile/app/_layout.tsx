@@ -38,6 +38,7 @@ function Screens() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="country/[slug]" options={{ title: '' }} />
+      <Stack.Screen name="calendar" options={{ title: t.calendar.title }} />
       <Stack.Screen name="trips/index" options={{ title: t.trips.title }} />
       <Stack.Screen name="trips/[id]" options={{ title: t.trips.title }} />
       <Stack.Screen name="claims/index" options={{ title: t.mobile.menu.claims }} />

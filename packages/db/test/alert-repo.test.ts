@@ -72,6 +72,7 @@ describe.skipIf(!hasDb)('alert repository (integration)', () => {
     let i = 0;
     const flights: FlightProvider = {
       name: 'seq',
+      cheapestByDay: async () => [],
       cheapestRoundTrip: async (q) => {
         const p = prices[i++];
         return p == null
