@@ -219,3 +219,9 @@ Desktop (`lg`): inputs left column, sticky result block right column; same order
 - Stars are written as text ("3★" plus `sr-only` "3 ulduz"); missing prices are words, not grey
   colour only. Amounts use tabular figures so columns line up.
 - Focus order: date → days → travellers → style → result → buttons. Targets ≥ 44 px.
+
+## Visa warning (owner, 25 Dec 2026)
+
+When the country is not visa-free for the user's passport, the calculator card shows the visa
+warning above the result (`VisaBadge` + visa type + link to the visa helper), and e-visa / visa fees
+are not silently assumed to be zero: the breakdown notes "Viza rüsumu daxil deyil".
