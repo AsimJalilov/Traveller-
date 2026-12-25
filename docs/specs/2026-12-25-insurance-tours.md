@@ -1,175 +1,195 @@
-# Travel insurance and tours offers
+# Travel insurance comparison and tours offers
 
 ## Idea
 
 Owner (25 Dec 2026): "Sığorta və turlar" — travel insurance and tours/excursions partner offers
 on the trip page (Səfərlərim) and the country page, web and mobile, built like the existing eSIM
-offers. CLAUDE.md "Later phases" already lists "eSIM / insurance / tours affiliate offers in trip
-page"; eSIM is done, this spec covers the other two.
+offers. Owner decisions (25 Dec 2026): insurance is a **side-by-side comparison of local
+(Azerbaijani) and international insurers — "hansı uyğunsa sığortanı şəxs özü seçsin"** (the user
+chooses; we never pick); tours from international partners; offers also on visa-free
+destinations; signed-out visitors see offers on the country page.
 
 ## Problem and users
 
-Budget travellers (AZ passport first) who have a destination or a saved trip. Today they leave
-the app to find insurance (often needed for a Schengen visa application) and day tours, and do not
-know whether a policy meets the visa minimum. After this feature they see the 3 best insurance
-offers and 3 tours, priced in their currency, with a clear "required for the visa" note where our
-stored data says so, one tap from the partner via `/go`.
+Budget travellers (AZ passport first) with a destination or a saved trip. Today they leave the app
+to compare insurance (often needed for a Schengen visa application) across local and foreign
+insurers, and cannot easily tell which policy meets the visa minimum. After this feature they see
+one comparison table of local and international offers in their currency, filter by
+"Schengen-valid" and cover, sort by price or cover, and open the insurer they choose. Tours: the
+top 3 tours for the destination, one tap from the partner.
 
 ## Scope
 
-- **Insurance offers**: up to 3 quotes per destination and date range, cheapest first, with plan
-  name, medical cover amount, price "from" in the user currency, "meets the visa minimum" chip
-  where it can be checked, partner terms link and a buy button via `/go?k=insurance`.
-- **Tours offers**: up to 3 tours/excursions per destination, with title (partner text, not
-  translated), duration, rating if given, price "from" in the user currency, button via
-  `/go?k=tour`.
-- **Insurance disclaimer**, always visible above the insurance cards (not a tooltip): we are not
-  the insurer, the policy is sold by the partner, its terms and exclusions are the partner's.
-- **Visa insurance requirement**: when a stored `InsuranceRequirement` exists for the destination
-  and the user's visa rule is not `visa_free`, show one line, e.g. "Şengen vizası üçün ən azı
-  30 000 EUR tibbi sığorta tələb olunur" with the source link. The amount and text come from the
-  stored record only, never from code.
-- **Where**: web `/[locale]/country/[slug]` and `/[locale]/trips/[id]`, below the eSIM section;
-  mobile `app/country/[slug].tsx` and `app/trips/[id].tsx`. Trip page uses the trip's dates and
-  travellers; the country page uses a default 7-day window starting 14 days from today, labelled
-  "7 günlük səfər üçün".
+- **Insurance comparison** (all destinations, visa-free included):
+  - Several `InsuranceProvider` implementations run at once (local and international); results are
+    merged into **one comparison table** (cards on phone, table on desktop).
+  - Each offer shows: **insurer name** (from the provider), **Local / International** label, plan
+    name, **coverage amount**, **medical cover** and **Schengen-valid** flag (as stated by the
+    provider), **deductible** (or "—" when not given), **price in the user currency** ("from",
+    "≈" when converted), **policy terms link**, and a buy button via `/go?k=insurance`.
+  - **Filters**: "Schengen-valid only" (switch), minimum coverage amount (chips from the offers'
+    own cover values). **Sorting**: price (default, ascending) or coverage (descending).
+  - **No "recommended" or "best" badge.** The only highlight is a rule chip the user can read,
+    e.g. "Şengen minimumuna uyğundur", computed from the stored requirement. No default
+    pre-selection, no paid placement ordering.
+- **Visa insurance requirement line**: when a stored `InsuranceRequirement` exists and the user's
+  visa rule is not `visa_free`, one line, e.g. "Şengen vizası üçün ən azı 30 000 EUR tibbi sığorta
+  tələb olunur", with the source link. Visa-free destinations show the comparison **without** this
+  line. Amount and text come from the stored record only, never from code.
+- **Insurer disclaimer**, always visible above the comparison: we are not the insurer; each policy
+  is sold by the insurer/partner; terms, exclusions and claims are theirs; we do not recommend a
+  policy.
+- **Tours**: up to 3 tours/excursions from international partners via `TourProvider` (mock first):
+  title (partner text, not translated), duration, rating if given, price "from" in the user
+  currency, button via `/go?k=tour`.
+- **Where**: web `/[locale]/country/[slug]` (public, signed-out included) and
+  `/[locale]/trips/[id]`, below the eSIM section; mobile `app/country/[slug].tsx` and
+  `app/trips/[id].tsx`. Trip page uses the trip's dates and travellers; the country page uses a
+  default 7-day window starting 14 days from today, labelled "7 günlük səfər üçün".
 - Admin CRUD for `InsuranceRequirement` with source URL, verification date, verifier and the
   existing 30-day "needs review" flag (admin only).
 
 ## Out of scope
 
-- Selling, issuing or comparing policy clauses in the app; claims; refunds.
-- Collecting traveller names, ages, birth dates or passport data (the partner asks on its site).
+- Selling or issuing policies in the app, claims, refunds, comparing policy clauses beyond the
+  listed fields.
+- Choosing or recommending an insurer for the user; "best" or sponsored badges.
+- Collecting traveller names, ages, birth dates or passport data (the insurer asks on its site).
 - Tour booking or availability inside the app; tour translation.
 - Insurance or tour notifications and reminders.
-- AI recommendations about which policy to buy.
 
 ## Rules check
 
-- **Adapters + mocks**: new `InsuranceProvider` and `TourProvider`, each with a deterministic mock
-  and a Travelpayouts stub, chosen by env (`INSURANCE_PROVIDER`, `TOURS_PROVIDER`, default `mock`).
-- **No scraping**: offers only from providers; no partner site parsing.
-- **Personal data**: nothing new stored about the user. Only dates and traveller count (already on
-  the trip) go to the provider.
+- **Adapters + mocks**: `InsuranceProvider` (several at once: one local mock, one international
+  mock, real implementations per signed partner) and `TourProvider` (mock + Travelpayouts stub).
+  Mocks use clearly fake insurer names ("Test Sığorta A", "Test Insurance B"). No real insurer or
+  partner is named in code or this spec.
+- **No scraping**: offers only from partner APIs/feeds; no insurer site parsing.
+- **Personal data**: nothing new stored about the user; only dates and traveller count go to the
+  providers.
 - **Visa data rule**: `InsuranceRequirement` stores `sourceUrl`, `lastVerifiedAt`, `verifiedBy`;
-  stale after 30 days in admin only; users see the source link but no dates.
-- **Secrets**: `TRAVELPAYOUTS_TOKEN` / marker from env only; `.env.example` gets the two new
-  provider vars.
-- **i18n**: all labels, disclaimer and requirement text in az/en/ru/tr (requirement text is
-  localized JSON, az required).
-- **Visa warning (owner)**: unchanged; this section sits under it on both pages.
-- **Design**: mobile-first cards, 44 px targets, loading / empty / error states.
+  stale after 30 days in admin only; users see the source link, no dates.
+- **Secrets**: partner tokens from env only; `.env.example` gets `INSURANCE_PROVIDERS`,
+  `TOURS_PROVIDER`.
+- **i18n**: labels, filters, disclaimer and requirement text in az/en/ru/tr.
+- **Visa warning (owner)**: unchanged; the section sits under it.
+- **Design**: mobile-first, 44 px targets, loading / empty / error / partial states.
 
 ## What exists
 
-- `packages/core/src/travel/esim.ts` — `EsimProvider`, `MockEsimProvider`,
-  `TravelpayoutsEsimProvider` (stub), `createEsimProvider`, `pickEsimPlans`; tests in `esim.test.ts`.
-- `apps/web/src/lib/esim.ts` — `getEsimOffers` with Redis `cached`, returns `null` on failure.
+- `packages/core/src/travel/esim.ts` — `EsimProvider`, mock, Travelpayouts stub, factory,
+  `pickEsimPlans`; `esim.test.ts`.
+- `apps/web/src/lib/esim.ts` — `getEsimOffers` with Redis `cached`, `null` on failure.
 - `apps/web/src/components/esim-section.tsx`; trip page `apps/web/src/app/[locale]/trips/[id]`,
   country page `apps/web/src/app/[locale]/country/[slug]/page.tsx`.
 - `packages/core/src/travel/affiliate.ts` — `AFFILIATE_HOSTS`, `AffiliateKind`,
-  `buildAffiliateUrl`; `apps/web/src/app/go/route.ts` (kind parsing, `AffiliateClick`).
+  `buildAffiliateUrl`; `apps/web/src/app/go/route.ts`.
 - `apps/web/src/lib/currency.ts` (`userMoney`), CurrencyRateProvider (CBAR + mock).
-- `VisaRule`, `packages/core/src/visa/source.ts` (`isValidSourceUrl`),
-  `visa/freshness.ts` (`VISA_RECORD_MAX_AGE_DAYS = 30`), admin pages under
-  `apps/web/src/app/[locale]/admin`.
+- `VisaRule`, `visa/source.ts` (`isValidSourceUrl`), `visa/freshness.ts`
+  (`VISA_RECORD_MAX_AGE_DAYS = 30`), admin under `apps/web/src/app/[locale]/admin`.
 - Mobile: `apps/mobile/app/country/[slug].tsx`, `app/trips/[id].tsx`, `src/api-core.ts`.
 
 ## Changes
 
-- **Data model** (`schema.prisma`):
-  - `InsuranceRequirement { id, destinationCode (FK Country), required Boolean,
-    minMedicalCover Int (whole units), coverCurrency VarChar(3), appliesTo VisaType[]
-    (default [visa_required]), text Json (localized, az required), sourceUrl, lastVerifiedAt,
-    verifiedBy, createdAt, updatedAt }`, unique on `destinationCode`, index on `lastVerifiedAt`.
-  - Seed: rows for the Schengen destinations that already have checklists (DE, IT), marked
-    `verifiedBy = "seed-draft"` and dated so they show as "needs review" immediately. The admin
-    sets the real values and source.
+- **Data model**: `InsuranceRequirement { id, destinationCode (FK Country) unique, required,
+  minMedicalCover Int, coverCurrency VarChar(3), appliesTo VisaType[] default [visa_required],
+  text Json (az/en/ru/tr), sourceUrl, lastVerifiedAt, verifiedBy, createdAt, updatedAt }`.
+  Seed: draft rows for the 29 Schengen states (see the visa guide spec) with
+  `verifiedBy = "seed-draft"` so they show as "needs review" until an admin verifies them.
 - **Core** `packages/core/src/travel/insurance.ts`:
-  - `InsuranceQuery { destinationCode, startDate, endDate, travelers, currency }`,
-    `InsuranceQuote { id, provider, planName, medicalCover: number | null, coverCurrency,
-    priceCents, currency, termsUrl, bookingUrl }`, `InsuranceProvider.quotesFor(q)`.
-  - `MockInsuranceProvider` (deterministic via `stableUnit`, 4 plans, some below and some above
-    30 000 EUR so the chip logic is testable), `TravelpayoutsInsuranceProvider` stub
-    (`ProviderNotConfiguredError` / `ProviderNotImplementedError`), `createInsuranceProvider(env)`.
-  - `pickInsuranceQuotes(quotes, requirement | null, limit = 3)`: drops non-positive prices;
-    `meetsVisaMinimum` = true / false when cover currency equals the requirement currency, `null`
-    otherwise or when cover is unknown; if a requirement exists, quotes that meet it rank first,
-    then price ascending.
-- **Core** `packages/core/src/travel/tours.ts`:
-  - `TourQuery { countryCode, city?: IATA, currency }`, `TourOffer { id, provider, title,
-    durationHours | null, rating | null (0–5), reviewCount | null, priceCents, currency,
-    bookingUrl }`, `TourProvider.toursFor(q)`, `MockTourProvider`, `TravelpayoutsTourProvider`
-    stub, `createTourProvider(env)`.
-  - `pickTours(offers, limit = 3)`: positive prices only; rating desc (null last), then reviewCount
-    desc, then price asc; flags the cheapest.
-- **Affiliate**: `AffiliateKind` adds `'insurance' | 'tour'`; `/go` accepts `k=insurance|tour`.
-  Partner hosts are added to `AFFILIATE_HOSTS` only once the owner picks partners.
-- **Web lib** `apps/web/src/lib/insurance.ts`, `apps/web/src/lib/tours.ts`: like `getEsimOffers`,
-  Redis keys `ins:{provider}:{dest}:{start}:{end}:{travelers}` and `tours:{provider}:{dest}`,
-  TTL 6 h, `null` on failure; prices converted with `userMoney` (approximate "≈" when converted).
-- **Web UI**: `components/insurance-section.tsx` (disclaimer, requirement line, cards, mock
-  notice), `components/tours-section.tsx`; added to the trip and country pages.
-- **API**: `GET /api/v1/countries/[slug]/insurance?start&end&travelers` and
-  `GET /api/v1/countries/[slug]/tours`; public like the country page, `REQUEST_LIMITS.api`,
-  defaults as on the web country page; currency from the bearer user, else `USD`.
-- **Admin**: `/[locale]/admin/insurance` list (stale first) + form; included in the dashboard
-  "needs review" count.
-- **Mobile**: two sections on the country and trip screens; buttons open `/go` in the browser.
-- **i18n** (`insurance.*`, `tours.*`): title, disclaimer, termsLink, from, forDays, cover,
-  meetsMinimum, belowMinimum, checkMinimum, requiredForVisa, buy, empty, error, mockNotice;
-  tours: title, duration, rating, from, open, empty, error, mockNotice.
-- No worker job.
+  - `InsuranceQuery { destinationCode, startDate, endDate, travelers, currency }`.
+  - `InsuranceQuote { id, provider, market: 'local' | 'international', insurerName, planName,
+    coverAmount: number | null, coverCurrency, medical: boolean | null,
+    schengenValid: boolean | null, deductible: number | null, deductibleCurrency | null,
+    priceCents, currency, termsUrl, bookingUrl }`.
+  - `InsuranceProvider { name, market, quotesFor(q) }`; `MockLocalInsuranceProvider`
+    ("Test Sığorta A/B"), `MockInternationalInsuranceProvider` ("Test Insurance C/D"), deterministic
+    via `stableUnit`, covers above and below 30 000 EUR and some null deductibles.
+  - `createInsuranceProviders(env)`: `INSURANCE_PROVIDERS` comma list (default
+    `mock-local,mock-international`); unknown name throws; each partner adapter added when signed.
+  - `compareInsurance(results, { requirement, schengenOnly, minCover, sort })`: merges providers
+    (`Promise.allSettled`; failed ones reported in `failedMarkets`), drops non-positive prices and
+    quotes without `termsUrl`, sets `meetsRequirement` (true/false when cover currency matches,
+    `null` otherwise), applies filters, sorts by price asc or cover desc (ties: price), **never**
+    adds a recommendation flag.
+- **Core** `packages/core/src/travel/tours.ts`: `TourQuery`, `TourOffer { id, provider, title,
+  durationHours, rating, reviewCount, priceCents, currency, bookingUrl }`, `TourProvider`,
+  `MockTourProvider`, `TravelpayoutsTourProvider` stub, `createTourProvider(env)`,
+  `pickTours(offers, 3)` (rating desc, reviews desc, price asc).
+- **Affiliate**: `AffiliateKind` adds `'insurance' | 'tour'`; `/go` accepts them; partner hosts are
+  added to `AFFILIATE_HOSTS` per signed partner. `AffiliateClick.context` stores provider and
+  market, no personal data.
+- **Web lib** `lib/insurance.ts`, `lib/tours.ts`: per-provider Redis keys
+  `ins:{provider}:{dest}:{start}:{end}:{travelers}`, `tours:{provider}:{dest}`, TTL 6 h; filters
+  and sorting applied after cache; conversion via `userMoney`.
+- **Web UI**: `components/insurance-comparison.tsx` (disclaimer, requirement line, filter switch,
+  cover chips, sort control, rows with Local/International label, partial-failure note, mock
+  notice), `components/tours-section.tsx`.
+- **API**: `GET /api/v1/countries/[slug]/insurance?start&end&travelers&schengenOnly&minCover&sort`,
+  `GET /api/v1/countries/[slug]/tours`; public, `REQUEST_LIMITS.api`.
+- **Admin**: `/[locale]/admin/insurance` list (stale first) + form; counted in "needs review".
+- **Mobile**: comparison as cards with the same filters/sort in a sheet; tours list.
+- **i18n** (`insurance.*`, `tours.*`): title, disclaimer, local, international, insurer, cover,
+  medical, schengenValid, deductible, terms, from, forDays, filterSchengen, minCover, sortPrice,
+  sortCover, meetsRequirement, belowRequirement, checkRequirement, requiredForVisa, buy, empty,
+  noMatch, partialError, error, mockNotice; tours: title, duration, rating, from, open, empty,
+  error, mockNotice.
 
 ## Acceptance criteria
 
-1. `pickInsuranceQuotes` with a 30 000 EUR requirement returns quotes meeting it first, then by
-   price; a USD-cover quote gets `meetsVisaMinimum = null`; no requirement → plain price order
-   (unit tests).
-2. `pickTours` orders by rating, reviews, price and drops zero prices (unit test).
-3. `createInsuranceProvider({})` / `createTourProvider({})` return mocks; `travelpayouts` without
-   token throws `ProviderNotConfiguredError`; unknown name throws (unit tests).
-4. A signed-in user (EUR) on `/az/trips/<id>` for a Germany trip sees the disclaimer above at most
-   3 insurance cards, prices in EUR, and the stored requirement line with a source link
-   (screenshot 375 px and 1440 px).
-5. The requirement line text and amount change when an admin edits the record (integration test:
-   edit → page shows new amount); with no record no line is shown.
-6. For a destination whose visa rule is `visa_free`, no requirement line is shown even if a record
-   exists (unit/integration test).
-7. Country page for a visitor shows "7 günlük səfər üçün" and offers; the disclaimer is visible
-   without interaction (screenshot).
-8. Buy / tour buttons link to `/go?...&k=insurance|tour`; a click stores `AffiliateClick` with that
-   kind (integration test).
-9. Provider failure: both pages return 200, the section shows the error line, the rest of the page
-   renders (integration test with a throwing mock).
-10. No offers: empty text is shown, no empty cards (test).
-11. Second load within TTL makes no provider calls (counting mock).
-12. With mock providers the "sample prices" notice is shown.
-13. `GET /api/v1/countries/germany/insurance` returns the same quotes and requirement as web;
-    `.../tours` likewise; 121st call in 60 s → 429.
-14. Admin: a record older than 30 days appears as "needs review" in admin only; no date is shown on
-    user pages (screenshot of both).
-15. Mobile country and trip screens show both sections in az and en (screenshots).
-16. Lint, typecheck, i18n parity pass.
+1. `compareInsurance` merges local and international quotes; each keeps its `market`; sort by
+   price is ascending, by cover descending; no output field marks a quote as recommended (unit).
+2. "Schengen-valid only" removes quotes with `schengenValid` false or null; min cover removes
+   lower covers (unit).
+3. With a 30 000 EUR requirement, `meetsRequirement` is true/false for EUR covers and null for
+   other currencies; without a requirement it is null for all (unit).
+4. One provider throwing → the other market's offers are shown with the partial-error note (unit +
+   screenshot).
+5. `createInsuranceProviders({})` returns the two mocks; unknown name throws; tours factory as
+   eSIM (unit).
+6. A signed-in user (EUR) on a Germany trip page sees the disclaimer, the requirement line with a
+   source link, and a mixed list where every row shows insurer name, Local/International label,
+   cover, Schengen flag, deductible or "—", price in EUR and a terms link (screenshots 375/1440).
+7. On a visa-free destination (e.g. Georgia) the comparison shows and no requirement line appears.
+8. A signed-out visitor on `/az/country/germany` sees the comparison and tours (screenshot).
+9. No "recommended", "best" or star badge appears anywhere in the section (screenshot + test on
+   rendered text keys).
+10. Mock offers show only fake names ("Test Sığorta A" etc.) and the sample-prices notice.
+11. Editing the requirement amount in admin changes the page line (integration); a record older
+    than 30 days is flagged in admin only.
+12. Buy / tour buttons go to `/go?...&k=insurance|tour` and log `AffiliateClick` with that kind.
+13. Provider failure for all → section error line, page still 200; no offers → empty text; filters
+    with no match → `noMatch` text with "clear filters".
+14. Second load within TTL makes no provider calls (counting mocks).
+15. API endpoints return the same rows and order as web for the same filters; 121st call in 60 s →
+    429.
+16. Mobile country and trip screens show comparison (filters, sort) and tours in az and en
+    (screenshots).
+17. Lint, typecheck, i18n parity pass.
 
 ## Risks
 
-- **Legal**: insurance is a regulated product; wording must not suggest we sell or advise on cover.
-  Disclaimer copy and partner choice need the owner (and ideally a lawyer) to confirm. Partners
-  must accept buyers resident in Azerbaijan.
-- **Visa minimum accuracy**: wrong stored amount could cause a refused application → seed rows are
-  drafts with "needs review", source link always shown.
-- **Price accuracy**: quotes depend on age and exact dates on the partner site → always "from".
-- **Provider limits / cost**: cached 6 h; tours rarely change.
-- **Partner API availability**: real endpoints unknown until partners are chosen; stubs until then.
+- **Legal / neutrality**: insurance is regulated; the UI must not advise. No recommendation badge,
+  neutral default sort by price, disclaimer; wording reviewed by a lawyer.
+- **Comparable data**: insurers report cover, deductible and Schengen validity differently; unknown
+  values shown as "—" and excluded by the Schengen filter rather than guessed.
+- **Local partners**: Azerbaijani insurers may not have APIs; may need a feed or manual price table
+  (separate adapter). Partners must sell to AZ residents.
+- **Visa minimum accuracy**: seed rows are drafts; source link always shown.
+- **Price accuracy**: depends on age and dates → "from".
 
-## Owner decisions needed
+## Owner decisions
 
-1. Which insurance and which tours partners (and are they available via Travelpayouts)? —
-   **Recommend: choose partners that accept Azerbaijani residents and have an affiliate API or
-   feed; keep mocks until then. We do not name partners in this spec.**
-2. Show offers to signed-out visitors on the country page? — **Recommend yes, like eSIM (no
-   personal data involved); the trip page is signed-in by nature.**
-3. Who verifies the Schengen minimum cover record before launch? — **Recommend an admin checks it
-   against the official EU source and replaces the seed draft before the section goes live.**
-4. Show insurance for visa-free destinations too? — **Recommend yes, without the requirement line.**
+Decided (25 Dec 2026): comparison of local + international insurers, user chooses; offers on
+visa-free destinations too (no requirement line); signed-out visitors see offers on the country
+page; tours from international partners (mock first).
+
+Still open:
+
+1. Which local and international insurers and which tours partner to sign? — **Recommend partners
+   with an API or price feed that sell to AZ residents; mocks until contracts exist. No names in
+   code until signed.**
+2. Who verifies the Schengen minimum cover record before launch? — **Recommend an admin checks it
+   against the official EU source and replaces the seed drafts.**
+3. If a local insurer has no API: allow an admin-maintained price table as a provider? —
+   **Recommend yes, as a separate adapter with source and date per row and the 30-day review flag.**

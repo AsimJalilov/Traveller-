@@ -34,7 +34,9 @@ they see a whole month at once, spot the cheapest day, and act on it in one tap.
   tarixlər"), alert detail page ("Təqvimdə bax"). Mobile: same three screens.
 - Web page `/[locale]/calendar?from=GYD&to=TBS&month=2027-01&nights=7`; mobile screen
   `app/calendar.tsx` with the same params.
-- **Signed-in only** (see decisions); signed-out visitors get a sign-in prompt, no prices.
+- **Signed-in only** (owner, 25 Dec 2026). Signed-out visitors get a one-line sign-in card (title,
+  one line, "Daxil ol" with return URL), like `weekend-trips-teaser.tsx`; no prices, no provider
+  calls. Entry buttons stay visible to guests and lead to that card.
 
 ## Out of scope
 
@@ -138,7 +140,9 @@ account in a contract test. Cached prices are a guide, not a booking price → l
 11. A month with no data shows the empty text; provider failure shows the error line with retry and
     the page returns 200.
 12. A second load within TTL makes no provider calls (counting mock).
-13. Signed-out `/az/calendar` shows only the sign-in prompt, no provider calls;
+13. Signed-out `/az/calendar` (and the mobile screen) shows only the one-line sign-in card, no
+    prices and no provider calls (counting mock + screenshot); "Daxil ol" returns to the calendar
+    after sign-in;
     `GET /api/v1/fare-calendar` without token → 401; 31st request in 60 s → 429.
 14. Destination that needs a visa shows `VisaBadge` + warning line on the header.
 15. Mobile calendar screen in az and en (screenshots); the three entry points open it with the right
@@ -153,9 +157,12 @@ account in a contract test. Cached prices are a guide, not a booking price → l
   navigation fetches only the shown month (no prefetch of all 12).
 - **Price drift**: cached fare may differ from the partner page → "from" + the alert as follow-up.
 
-## Owner decisions needed
+## Owner decisions
 
-1. Signed-out visitors: see the calendar or only a sign-in prompt? — **Recommend sign-in only,
-   matching your choice for weekend trips and lowering provider load.**
-2. Trip-length chips 3/5/7/10/14 with default 7? — **Recommend yes.**
-3. How far ahead: 12 months? — **Recommend current + 11 months; cached data thins out beyond that.**
+Decided (25 Dec 2026): **signed-in users only**; signed-out visitors see a one-line sign-in card,
+as with weekend trips.
+
+Still open:
+
+1. Trip-length chips 3/5/7/10/14 with default 7? — **Recommend yes.**
+2. How far ahead: 12 months? — **Recommend current + 11 months; cached data thins out beyond that.**

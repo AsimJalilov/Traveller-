@@ -4,90 +4,117 @@
 
 Owner (25 Dec 2026): "visa müraciət üçün müraciət və visa üçün lazım olan sənəd siyahısı şengen
 amerikan ingiltərə və s və necə doldurmaq lazımdır hara nə yazmaq detallə real nümunə" — for
-visa-required destinations, starting with the Schengen area, the USA and the UK for Azerbaijani
-passport holders: the document list, the application steps, how to fill in the official form field
-by field with a worked example, common mistakes, fees and processing time, and a personal tracker.
+visa-required destinations (**all 29 Schengen states, the USA and the UK**) for Azerbaijani
+passport holders: the document list, the application steps, how to fill in the official form
+field by field with a worked example, common mistakes, fees and processing time, and a personal
+tracker. Owner decisions (25 Dec 2026): content comes **from official sites and official sources
+and is updated when they change**; guide in **az, ru, en and tr**; tracker limit 10; appointment
+date only.
 
 **Owner wording "real nümunə"**: the worked example uses a **fictional sample person**, clearly
 labelled as a sample, never a real person's data. This is the closest allowed version.
 
 ## Problem and users
 
-AZ passport holders applying for a Schengen, US or UK visitor visa for the first time. Today they
-piece together forum posts, agency advice and long official pages, and make form mistakes that
-cost a refusal or a new appointment. After this feature one page per destination and visa type
-tells them what to prepare, in which order, what each form field means and what to write, and lets
-them tick off their own progress with reminders.
+AZ passport holders applying for a Schengen, US or UK visitor visa, often for the first time.
+Today they piece together forum posts, agency advice and long official pages, and make form
+mistakes that cost a refusal or a new appointment. After this feature one page per destination and
+visa type tells them, in their language, what to prepare, in which order, what each form field
+means and what to write, with official sources, and lets them tick off their own progress.
 
 ## Scope
 
-- Destinations: Schengen states that already have checklists (DE, IT) plus others the admin adds,
-  US, GB. Visa type **tourist** first (`visaKind`), other kinds later via admin.
-- Sections on `/[locale]/visa/[slug]` (web) and `app/visa/[slug].tsx` (mobile), as tabs/anchors:
-  1. **Sənədlər** — the existing checklist, now per visa kind.
-  2. **Addımlar** — ordered application steps, each with an optional official link.
+- **Destinations**: all 29 Schengen states — AT, BE, BG, CH, CZ, DE, DK, EE, ES, FI, FR, GR, HR,
+  HU, IS, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SI, SK — plus US and GB. The member list
+  is stored data (`CountryGroupMember`, group `SCHENGEN`) with its own source, not a code constant.
+- **Shared vs per-country**: the Schengen application form guide and the common Schengen rules
+  (shared steps, shared documents, shared mistakes) are **one shared record set** for group
+  `SCHENGEN`. Per-country records hold the differences: embassy or visa centre (official link
+  only), extra documents, fees in local terms, local steps. The page shows shared + country
+  content together. US and GB have their own full records.
+- Visa type **tourist** first (`visaKind`); other kinds later via admin.
+- Sections on `/[locale]/visa/[slug]` (web) and `app/visa/[slug].tsx` (mobile):
+  1. **Sənədlər** — the existing checklist per visa kind (shared Schengen items + country extras).
+  2. **Addımlar** — ordered steps, each with an optional official link.
   3. **Formu necə doldurmaq** — field-by-field guide for the official form (Schengen harmonised
      application form, US DS-160, UK online visitor visa form): field reference, official label,
-     what it means, what to write, the **sample value** of the fictional person, and a field tip.
-  4. **Tez-tez edilən səhvlər** — common mistakes list.
-  5. **Rüsum və müddət** — fees per applicant category and typical processing time, with source
-     link.
+     meaning, what to write, **sample value** of the fictional person, tip.
+  4. **Tez-tez edilən səhvlər**.
+  5. **Rüsum və müddət** — fees per applicant category and processing time, with source link.
   6. **Mənim müraciətim** — tracker (signed-in).
-- **Tracker** steps: documents ready → appointment booked (via the official link) → applied →
-  decision (approved / refused / withdrawn). Each step stores status and an optional date only.
-- **Reminders** (optional): "check appointments weekly" creates an existing `Reminder` (prefilled
-  passport + destination, counts toward the plan limit); "appointment tomorrow" sends one notice at
-  09:00 Asia/Baku the day before the appointment date, via the existing notifier and channel
-  fallback, once only.
-- **Disclaimer** at the top of the guide: guidance, not legal advice; the official site and the
-  consulate's decision always win; link to the official source.
-- **AI helper** on the page answers from published guide data + checklist + VisaRule only, as
-  today (sources, disclaimer, fixed "I don't know").
-- **Admin**: structured editor for guides, steps, form fields, mistakes and fees; draft → publish.
-- Country page and Səfərlərim visa warning link to the guide when a published one exists.
+- **Languages**: az, en, ru and tr are **all required** for every published text.
+- **Content from official sources, kept up to date** (see "Content sourcing and updates").
+- **Tracker**: documents ready → appointment booked (via the official link) → applied → decision
+  (approved / refused / withdrawn). Step status and dates only; appointment **date** only.
+  Limit **10 active applications for every plan**.
+- **Reminders** (optional): "check appointments weekly" creates an existing `Reminder` (counts
+  toward the plan's reminder limit); "appointment tomorrow" sends one notice at 09:00 Asia/Baku the
+  day before, via the existing notifier, once only.
+- **Disclaimer** at the top: guidance, not legal advice; the official site and the consulate's
+  decision always win; official source linked.
+- **AI helper** answers from published guide data + checklist + VisaRule only (sources, disclaimer,
+  fixed "I don't know").
+- Country page and the Səfərlərim visa warning link to the guide when a published one exists.
 
 ## Out of scope
 
-- Scraping, monitoring or automating VFS Global, TLScontact, BLS, CEAC or any consulate site.
-- Auto-filling, pre-filling, generating or submitting official forms; storing form answers.
+- Scraping, monitoring or automating VFS Global, TLScontact, BLS, CEAC or any consulate booking
+  page; checking appointment availability.
+- Auto-filling, generating or submitting official forms; storing form answers.
+- Auto-publishing changed source content.
 - Booking appointments; storing application/reference numbers, passport numbers or documents.
-- Paid application services, agencies, document translation.
+- Agencies, paid application services, translation of user documents.
 - Visa types other than tourist in the first release; passports other than AZ (model supports it).
 
 ## Rules check
 
-- **No scraping / automation**: only official links stored by admins; no fetch of VFS, TLScontact,
-  BLS, CEAC or consulate pages by code. Tracker is manual.
-- **No auto-fill / submit**: the form guide is reading material; no "copy all answers" or export
-  of a filled form; sample values belong to the fictional person only.
-- **Visa record rule**: every guide, form guide and fee record stores `sourceUrl`,
-  `lastVerifiedAt`, `verifiedBy`; older than 30 days → "needs review" in admin only; users see the
-  source link but no dates.
-- **Personal data minimum**: tracker stores step status and dates only; included in data export
-  and deleted with the account.
-- **Adapters**: no new external provider. Reminders reuse `Reminder` and the notifier.
-- **AI helper**: grounded in stored, **published** data only; drafts never reach the model.
-- **i18n**: content JSON localized (az required, en/ru/tr optional with fallback); UI strings in
-  i18n files.
+- **No scraping / automation of application systems**: the CLAUDE.md rule stays. The source
+  watcher only reads **official information pages** on an allowlist (below); VFS, TLScontact, BLS,
+  CEAC application pages and consulate booking pages are refused by host and path rules, enforced
+  in code and tested.
+- **No auto-fill / submit**: the form guide is reading material; no copy-all, export or pre-fill.
+- **Visa record rule**: every guide, form, fee, group and checklist record stores `sourceUrl`,
+  `lastVerifiedAt`, `verifiedBy`; older than 30 days or changed at source → "needs review" in admin
+  only; users see source links but no dates or staleness warnings.
+- **Never auto-published**: a wrong rule can cost a traveller their visa, so changed source content
+  only flags the record; users keep seeing the last published (verified) text until an admin
+  re-verifies.
+- **Personal data minimum**: tracker = step status and dates; in export and account deletion.
+- **Adapters**: new `GuideSourceFetcher` interface (mock + HTTP + GOV.UK Content API); no other new
+  provider.
+- **i18n**: all four languages required for content; UI strings in i18n files.
 
-## Content sourcing (owner decision)
+## Content sourcing and updates
 
-This content must be accurate, and this environment cannot reach official government sites (most
-hosts are blocked by the network policy). Options:
+Built like the existing visa refresh (`VISA_REFRESH_DAYS`, Admin → Visa review queue):
 
-- **A. Admin editor + seeded draft skeleton.** Seed creates `draft` records: section structure,
-  field references and empty "what to write" texts marked `DRAFT — verify`. An admin fills and
-  checks them against the official source, then publishes. **Drafts are never shown to users or
-  the AI helper.**
-- **B. Owner supplies the texts** (e.g. a document per form) that the developer imports as drafts;
-  the admin still verifies and publishes.
-- **C. Allow official hosts** in the environment network policy (exact hosts chosen by the owner,
-  e.g. the EU, US State Department and GOV.UK information pages — never CEAC, VFS, TLScontact or
-  BLS) so an agent can prepare drafts from the official pages; the admin still verifies.
-
-**Recommendation: A, with C as an optional speed-up.** Ship the editor and empty draft skeletons;
-nothing is published until an admin verifies it. This spec does **not** contain the real
-field-by-field guidance; the developer must not invent it.
+- **Allowed source kinds** (stored per record as `sourceKind`): `gov_uk` (gov.uk), `us_state_dept`
+  (travel.state.gov), `eu_commission` (the European Commission's home-affairs pages), `national_mfa`
+  (national foreign-ministry pages of Schengen states, exact hosts entered by the admin and kept in
+  an admin-managed `GuideSourceHost` allowlist). `isAllowedGuideSource(url)` rejects anything else
+  and always rejects VFS, TLScontact, BLS and CEAC hosts and booking/application paths.
+- **Watcher job** `guide-source-check` every `GUIDE_SOURCE_CHECK_DAYS` (default 7):
+  - For each distinct `sourceUrl` of published or draft records: GOV.UK pages via the GOV.UK
+    Content API (`/api/content/<path>`, compare `public_updated_at` and a hash of the body);
+    others via one HTTP GET, readable text extracted, normalised, SHA-256 hashed.
+  - Respects robots.txt (cached per host for 24 h; disallowed → `blocked_by_robots`, no fetch), one
+    request per page per run, a few seconds between requests to the same host, `User-Agent:
+    TravelApp-guide-check/1.0` with no personal data, ETag / Last-Modified when offered. Results
+    stored in `GuideSourceSnapshot` (hash, fetchedAt, status).
+  - Hash changed → every record using that URL gets `reviewReason = source_changed`, shows first in
+    the admin review queue, and admins get the existing admin notice (email/Telegram). Fetch errors
+    3 runs in a row → `source_unreachable` in the queue.
+  - Nothing is published or edited by the job.
+- **Admin flow**: open the record, see "source changed on …" with a link to the source (and the
+  old/new text excerpt where available), update the text in all 4 language tabs, tick "checked
+  against the official source", re-verify → new `lastVerifiedAt`, `verifiedBy`, published.
+- **First content**: seed creates **draft** skeletons (structure, field references, `DRAFT —
+  verify` texts) for the shared Schengen set, 29 country records, US and GB. Admins (or the owner)
+  write the texts from the official pages; drafts are never shown to users or the AI helper.
+- **Network**: this environment cannot reach most official hosts; the production worker needs
+  outbound access to the allowlisted hosts. Drafting with an agent here needs those exact hosts
+  allowed (owner decision).
+- This spec does **not** contain real field-by-field guidance; the developer must not invent it.
 
 ### Structure of one form field (illustrative only — not verified content)
 
@@ -95,138 +122,147 @@ field-by-field guidance; the developer must not invent it.
 >
 > - Form: Schengen harmonised application form · Field ref: `1` · Official label: "Surname
 >   (Family name)"
-> - Meaning (az): "Pasportda yazılan soyad."
+> - Meaning (az): "Pasportda yazılan soyad." (en/ru/tr tabs also required)
 > - What to write (az): "Pasportdakı kimi, eyni latın hərfləri ilə."
 > - Sample value: `NÜMUNƏOVA` (fictional sample person "Aysel Nümunəova")
 > - Tip: "Pasportdakı yazılışdan fərqli yazmayın."
 
 ## What exists
 
-- `VisaChecklist`, `ChecklistItem`, `ChecklistProgress` (`schema.prisma`);
-  `packages/core/src/checklist/checklist.ts` (`checklistInputSchema`, `pickLocalized`, localized
-  JSON with az required, `MAX_CHECKLIST_ITEMS`).
-- Seed checklists: `packages/db/src/fixtures/seed-data.ts` (DE, IT Schengen, GB, …, marked SAMPLE).
-- Admin checklist CRUD with language tabs: `apps/web/src/app/[locale]/admin/checklists`;
-  stale-first lists; `packages/core/src/visa/freshness.ts` (`VISA_RECORD_MAX_AGE_DAYS`),
+- `VisaChecklist`, `ChecklistItem`, `ChecklistProgress`; `packages/core/src/checklist/checklist.ts`
+  (`checklistInputSchema`, `pickLocalized`, `LocalizedText`).
+- Seed checklists `packages/db/src/fixtures/seed-data.ts` (DE, IT Schengen, GB, …, marked SAMPLE).
+- Admin checklist CRUD with language tabs `apps/web/src/app/[locale]/admin/checklists`; Admin →
+  Visa review `admin/visa-review`; `visa/freshness.ts` (`VISA_RECORD_MAX_AGE_DAYS`),
   `visa/source.ts` (`isValidSourceUrl`).
+- Visa refresh pattern: `packages/core/src/visa/refresh.ts` (sources, `User-Agent`),
+  `apps/worker/src/visa-refresh.ts` (+ test), `VISA_REFRESH_DAYS`, admin notices.
 - Visa pages `apps/web/src/app/[locale]/visa/[slug]/page.tsx`, `components/visa`,
-  `assistant-action.ts`; `packages/core/src/assistant/assistant.ts` (`AssistantContext`).
-- Reminders: `Reminder`, `packages/core/src/reminders/schedule.ts`, `/[locale]/reminders`,
-  `/api/v1/reminders`; one-off notice pattern: `TripReminderLog` + worker trip-reminders.
-- Data export and `deleteUserEverywhere`; plan limits `billing/plans.ts`.
-- Mobile: `apps/mobile/app/visa/[slug].tsx`, `app/(tabs)/visa.tsx`, `src/api-core.ts`.
+  `assistant-action.ts`; `packages/core/src/assistant/assistant.ts`.
+- Reminders: `Reminder`, `reminders/schedule.ts`; once-only pattern `TripReminderLog`.
+- Data export, `deleteUserEverywhere`, `billing/plans.ts`.
+- Mobile: `apps/mobile/app/visa/[slug].tsx`, `src/api-core.ts`.
 
 ## Changes
 
 - **Data model** (`schema.prisma`):
-  - `VisaChecklist.visaKind String @default("tourist") @db.VarChar(20)`; unique becomes
-    `[passportCountryCode, destinationCode, visaKind]` (existing rows = tourist).
-  - `enum GuideStatus { draft published }`.
-  - `VisaFormGuide { id, code unique (e.g. "schengen_c", "us_ds160", "uk_visitor"), name Json,
-    officialFormUrl, status, sourceUrl, lastVerifiedAt, verifiedBy, publishedAt?, publishedBy? }`
-    — shared by all destinations using that form.
-  - `VisaFormField { id, formGuideId, order, section Json?, fieldRef VarChar(20), officialLabel
-    String, meaning Json, whatToWrite Json, sampleValue String, tip Json?, sourceUrl? }`.
-  - `VisaGuide { id, passportCountryCode, destinationCode, visaKind, formGuideId?, status,
-    intro Json?, officialApplyUrl?, sourceUrl, lastVerifiedAt, verifiedBy, publishedAt?,
-    publishedBy? }`, unique `[passport, destination, visaKind]`.
-  - `VisaGuideStep { id, guideId, order, title Json, body Json, officialUrl? }`;
-    `VisaGuideMistake { id, guideId, order, text Json }`.
-  - `VisaFee { id, guideId, order, category Json, amount Int?, currency VarChar(3)?,
-    processingText Json, sourceUrl, lastVerifiedAt, verifiedBy }`.
+  - `VisaChecklist.visaKind` (default `tourist`), unique `[passport, destination, visaKind]`;
+    checklists may also belong to group `SCHENGEN` (`groupCode` nullable, destination nullable,
+    one of the two set).
+  - `CountryGroup { code, name Json, sourceUrl, lastVerifiedAt, verifiedBy }`,
+    `CountryGroupMember { groupCode, countryCode }` (seed: 29 codes above, draft verification).
+  - `enum GuideStatus { draft published }`; `enum ReviewReason { stale source_changed
+    source_unreachable }`.
+  - `VisaFormGuide { id, code unique (schengen_c, us_ds160, uk_visitor), name Json,
+    officialFormUrl, ... }`, `VisaFormField { id, formGuideId, order, section Json?, fieldRef,
+    officialLabel, meaning Json, whatToWrite Json, sampleValue, tip Json? }`.
+  - `VisaGuide { id, passportCountryCode, destinationCode?, groupCode?, visaKind, formGuideId?,
+    intro Json?, officialApplyUrl?, ... }` (shared Schengen guide = `groupCode SCHENGEN`; country
+    guides hold differences).
+  - `VisaGuideStep`, `VisaGuideMistake`, `VisaFee { category Json, amount?, currency?,
+    processingText Json }` under a guide.
+  - Common columns on every guide record: `status`, `sourceUrl`, `sourceKind`, `lastVerifiedAt`,
+    `verifiedBy`, `reviewReason?`, `publishedAt?`, `publishedBy?`, and `published Json` — the last
+    published snapshot that users see while a newer edit is unverified.
+  - `GuideSourceHost { host unique, sourceKind, addedBy }`, `GuideSourceSnapshot { url unique,
+    contentHash, etag?, lastModified?, status, fetchedAt, failCount }`.
   - `VisaApplication { id, userId, passportCountryCode, destinationCode, visaKind, tripId?,
-    documentsReadyAt Date?, appointmentBookedAt Date?, appointmentDate Date?, appliedAt Date?,
-    decision ('pending'|'approved'|'refused'|'withdrawn') default pending, decisionAt Date?,
-    remindAppointment Boolean default true, createdAt, updatedAt }`, cascade on user delete; max
-    10 non-final per user. No free-text fields.
-  - `VisaApplicationReminderLog { applicationId, kind, step, sentAt }` (once-only, like
-    `TripReminderLog`).
+    documentsReadyAt?, appointmentBookedAt?, appointmentDate? (date only), appliedAt?, decision
+    default pending, decisionAt?, remindAppointment default true, createdAt, updatedAt }`;
+    `VisaApplicationReminderLog`.
 - **Core** `packages/core/src/visa-guide/`:
-  - zod schemas for each admin form (localized, az required; URLs via `isValidSourceUrl`; limits
-    e.g. 80 fields per form, 30 steps, 20 mistakes).
-  - `canPublish(record)` → errors when sourceUrl/verifiedBy missing, `verifiedBy == "seed-draft"`,
-    any required text still has the `DRAFT` marker, or the admin did not tick "checked against the
-    official source".
-  - `validateSampleValue(value)` → rejects emails not on `example.com`, phone numbers not in the
-    reserved fictional pattern, and values matching an AZ passport number pattern.
-  - `trackerStep(app)` → current step + next action; `applicationInputSchema` (dates not in the
-    far past, decision date ≥ applied date).
-  - `dueApplicationReminders(app, today)` → "appointment tomorrow" once.
-  - Assistant: `AssistantContext` gains published steps, form fields, mistakes, fees (with sources).
-- **Seed**: draft `VisaFormGuide` for the three forms and draft `VisaGuide` for DE, IT, US, GB with
-  `verifiedBy = "seed-draft"`, field rows with references only and `DRAFT — verify` texts.
-- **Web**: visa page tabs/anchors for the six sections; only `published` content rendered; if no
-  published guide, the page looks as today plus "Bələdçi hazırlanır". Sample blocks carry a
-  "NÜMUNƏ — uydurma şəxs" label on every block. Tracker card with step buttons, date pickers,
-  reminder switches.
-- **Admin**: `/[locale]/admin/visa-guides` (stale first, draft/published filter), editors for
-  guide, steps, mistakes, fees; `/admin/visa-forms` for form guides and fields (reorder, language
-  tabs); Publish / Unpublish actions recording `publishedBy`; counted in the "needs review" total.
-- **API**: `GET /api/v1/visa/[slug]/guide?kind=tourist` (published only);
-  `GET/POST /api/v1/visa-applications`, `PATCH/DELETE /api/v1/visa-applications/[id]` (bearer,
-  `REQUEST_LIMITS.trips`).
-- **Worker**: `visa-application-reminders` daily at 09:00 Asia/Baku.
-- **Mobile**: same sections on `visa/[slug]` (accordion), tracker card, reminder switches.
-- **Export / deletion**: `VisaApplication` included in the JSON export and removed with the account.
-- **i18n** (`visaGuide.*`): section titles, disclaimer, sampleLabel, fieldRef, meaning,
-  whatToWrite, sample, tip, fees, processing, source, preparing, tracker steps and decisions,
-  remindWeekly, remindAppointment, notify.appointmentTomorrow, limitReached, empty, error.
+  - zod schemas per admin form with `localizedAllRequired` (az, en, ru, tr all non-empty).
+  - `canPublish(record)` → errors for missing language, `DRAFT` marker, `seed-draft` verifier,
+    source not allowed, unticked confirmation.
+  - `isAllowedGuideSource(url, hosts)`; `validateSampleValue(value)` (emails only `example.com`,
+    no passport-number-like values, reserved fictional phone pattern).
+  - `mergeGuide(shared, country)` → page content (country extras after shared items; country fee
+    overrides shared).
+  - `GuideSourceFetcher` interface: `MockGuideSourceFetcher`, `HttpGuideSourceFetcher` (robots,
+    UA, conditional GET), `GovUkContentApiFetcher`; `detectSourceChange(prev, next)`.
+  - `trackerStep(app)`, `applicationInputSchema`, `dueApplicationReminders(app, today)`;
+    `MAX_ACTIVE_VISA_APPLICATIONS = 10` (not in plan entitlements).
+  - Assistant context gains published guide content with sources.
+- **Worker**: `guide-source-check` (every `GUIDE_SOURCE_CHECK_DAYS`, default 7, locked so one run
+  at a time) and `visa-application-reminders` (daily 09:00 Asia/Baku).
+- **Web**: visa page sections from `published` snapshots only; if none, "Bələdçi hazırlanır".
+  Sample blocks labelled "NÜMUNƏ — uydurma şəxs". Tracker card.
+- **Admin**: `/admin/visa-guides` (shared Schengen + per country, US, GB; draft/published;
+  queue order source_changed → unreachable → stale), editors with **4 language tabs** and a
+  missing-language indicator per tab; `/admin/visa-forms`; `/admin/guide-sources` (allowlisted
+  hosts, last check status per URL); Publish / Re-verify actions.
+- **API**: `GET /api/v1/visa/[slug]/guide?kind=tourist` (published snapshots only);
+  `GET/POST /api/v1/visa-applications`, `PATCH/DELETE /api/v1/visa-applications/[id]`.
+- **Mobile**: sections as accordions, tracker card, reminder switches.
+- **Env**: `GUIDE_SOURCE_CHECK_DAYS`, `.env.example` updated.
+- **i18n** (`visaGuide.*`, `admin.visaGuide.*`): sections, disclaimer, sampleLabel, field labels,
+  fees, processing, source, preparing, tracker steps/decisions, reminders, limitReached, admin
+  review reasons, language-missing errors.
 
 ## Acceptance criteria
 
-1. Existing checklists become `visaKind = tourist` and their ticks survive the migration
-   (integration test).
-2. A signed-in user on `/az/visa/germany` with a published guide sees the six sections, the
-   disclaimer at the top and source links; no verification dates (screenshots 375 / 1440 px).
-3. A draft guide or draft form guide is not rendered, not returned by
-   `GET /api/v1/visa/[slug]/guide`, and not sent to the AI helper (tests).
-4. `canPublish` fails for seed drafts, missing source, `DRAFT` text left, or unticked confirmation;
-   passes once all are set (unit tests). The admin Publish button shows those errors.
-5. Every sample block shows "NÜMUNƏ — uydurma şəxs" (screenshot); `validateSampleValue` rejects a
-   non-example.com email and a passport-number-like value (unit tests).
-6. The form guide has no "copy", "fill" or "submit" action and no link to auto-fill; official
-   links point to the stored `officialFormUrl` / `officialApplyUrl` only (screenshot + test).
-7. The fees section shows amount, currency, category and processing text from `VisaFee` with its
-   source link; editing a fee in admin changes the page (integration test).
-8. Tracker: marking "documents ready", "appointment booked" with a date, "applied" and "decision:
-   approved" stores only those fields (DB assertion: no other columns written) and shows the next
-   step (test).
-9. With `remindAppointment` on and appointment date tomorrow, the worker sends one notice at 09:00
-   Baku and none on a second run (unit test with fake clock + log).
-10. "Remind me weekly" creates a `Reminder` for that passport + destination; at the plan limit the
-    existing limit message appears (test).
-11. The 11th active application → limit error (test). Signed-out users see the guide but the
-    tracker shows a sign-in prompt.
-12. Data export contains the user's applications; account deletion removes them (integration test).
-13. Admin lists guides, form guides and fees older than 30 days as "needs review"; users see no
-    date (screenshots).
-14. AI helper asked a question not covered by published data answers the fixed "I don't know,
-    check the official site" with the source link (test with mock assistant).
-15. No code path fetches a VFS, TLScontact, BLS, CEAC or consulate host (static test over the
-    adapters / grep in CI).
-16. Mobile visa screen shows the sections and tracker in az and en (screenshots).
-17. Lint, typecheck, i18n parity pass.
+1. Existing checklists become `visaKind = tourist`; ticks survive the migration (integration).
+2. Seed creates the `SCHENGEN` group with exactly the 29 listed codes, all as drafts (test).
+3. `/az/visa/france` with published shared Schengen + France records shows shared steps, form guide
+   and mistakes plus France's own visa centre link, extra documents and fees (screenshots
+   375 / 1440 px); `/az/visa/united-states` and `/az/visa/united-kingdom` show their own guides.
+4. Drafts are not rendered, not in the API, not sent to the AI helper (tests).
+5. Publishing fails when any of az/en/ru/tr is empty for any text field; the admin tab shows which
+   language is missing (unit + screenshot).
+6. `isAllowedGuideSource` accepts gov.uk, travel.state.gov, EU Commission home-affairs and
+   allowlisted ministry hosts; rejects VFS, TLScontact, BLS, CEAC and any non-allowlisted host
+   (unit).
+7. Watcher with a mock fetcher: unchanged hash → no flag; changed hash → every record with that URL
+   gets `source_changed`, appears first in the admin queue and one admin notice is sent; 3 failures
+   → `source_unreachable` (unit/integration).
+8. Watcher makes one request per URL per run, sends `TravelApp-guide-check/1.0` and no personal
+   data, skips URLs disallowed by robots.txt (test with fake HTTP).
+9. GOV.UK URLs are checked through the Content API and a change in `public_updated_at` flags the
+   record (adapter test with recorded response).
+10. After a source change and an unverified admin edit, users still see the last published text;
+    after re-verify they see the new text (integration).
+11. Every sample block shows "NÜMUNƏ — uydurma şəxs"; `validateSampleValue` rejects a
+    non-example.com email and a passport-number-like value (unit + screenshot).
+12. No "copy", "fill" or "submit" action exists; official links use stored URLs only.
+13. Fees section shows category, amount, currency and processing text with source link; no dates
+    shown to users (screenshot).
+14. Tracker stores only the listed fields (DB assertion); next step shown; 11th active application
+    → limit error for free and Premium users alike (tests).
+15. Appointment-tomorrow notice sent once at 09:00 Baku (fake clock); weekly reminder creates a
+    `Reminder` and respects its limit.
+16. Signed-out users see the guide; the tracker shows a sign-in prompt.
+17. Export contains applications; account deletion removes them (integration).
+18. AI helper with uncovered question returns the fixed "I don't know, check the official site"
+    with the source link (mock assistant).
+19. Mobile visa screen in az, en, ru, tr (screenshots).
+20. Lint, typecheck, i18n parity pass.
 
 ## Risks
 
-- **Accuracy / liability**: wrong guidance can cause refusals. Drafts hidden, admin verification
-  required, disclaimer and source link on every section, 30-day admin review.
-- **Content effort**: three forms × many fields × four languages is substantial editorial work;
-  az + en first, ru/tr fall back.
-- **Form changes**: official forms change without notice → review flag, `officialFormUrl` always
-  shown.
-- **Privacy**: users may want to type answers into the app — deliberately not offered.
-- **Legal**: field guidance close to "advice"; disclaimer wording should be lawyer-reviewed with the
-  privacy policy.
+- **Accuracy / liability**: wrong guidance can cause refusals → drafts hidden, admin verification,
+  no auto-publish, disclaimer and source links, 30-day and source-change review.
+- **Content effort**: 31 destinations × 4 required languages × three form guides is a large
+  editorial job; the shared Schengen set reduces it, but launch waits for all four languages.
+- **Change detection noise**: page layout changes alter hashes → false alarms; mitigate by hashing
+  extracted main text only; admins dismiss "no real change" with one click (re-verify).
+- **Source access**: some ministry sites block bots or disallow paths in robots.txt → marked
+  `blocked_by_robots`, falls back to the 30-day manual review.
+- **Network**: worker needs outbound access to allowlisted hosts in production.
+- **Legal**: field guidance close to "advice"; disclaimer to be lawyer-reviewed.
 
-## Owner decisions needed
+## Owner decisions
 
-1. Content sourcing: A (admin editor + draft skeleton), B (you supply texts) or C (allow official
-   hosts)? — **Recommend A, optionally plus C for drafting; nothing published without admin
-   verification.**
-2. Which Schengen states first? — **Recommend the two with checklists (DE, IT) plus the ones most
-   used by AZ applicants that you name; one shared Schengen form guide covers all.**
-3. Languages for the first release of guide content? — **Recommend az + en, ru/tr fall back.**
-4. Tracker limit: 10 active applications for everyone, no Premium difference? — **Recommend yes.**
-5. Store an appointment date in the tracker (needed for the "tomorrow" reminder)? — **Recommend yes,
-   date only, no time, no location, no reference number.**
+Decided (25 Dec 2026): content from official sites and sources, flagged for admin review when the
+source changes, never auto-published; all 29 Schengen states + US + UK; az, en, ru, tr all required
+to publish; tracker limit 10 for every plan; appointment date only.
+
+Still open:
+
+1. Who writes and verifies the first texts in four languages (admin team, owner, translator)? —
+   **Recommend admins write az + en from the official pages, a translator does ru + tr, an admin
+   verifies all four before publishing.**
+2. Allow the official hosts in this development environment so an agent can draft texts? —
+   **Recommend yes, exact hosts only (gov.uk, travel.state.gov, the EU Commission home-affairs
+   host, named ministry hosts); still admin-verified.**
+3. Launch per destination as soon as its four languages are verified, or all at once? —
+   **Recommend per destination (US, GB and shared Schengen first).**
