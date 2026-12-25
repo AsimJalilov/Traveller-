@@ -40,11 +40,11 @@ export function ProfileForm({
 
       <fieldset>
         <legend className="text-sm font-medium text-ink-700">{t.passportLabel}</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {passports.map((p) => (
             <label
               key={p.code}
-              className="relative flex cursor-pointer items-center gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-ink-200 transition hover:ring-ink-400 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500"
+              className="relative flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl bg-white py-3 pr-9 pl-3.5 ring-1 ring-ink-200 transition hover:ring-ink-400 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500"
             >
               <input
                 type="radio"
@@ -56,17 +56,22 @@ export function ProfileForm({
               <span className="text-2xl" aria-hidden>
                 {p.flag}
               </span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold">{p.name}</span>
-                {!p.hasData && <span className="block text-[11px] text-ink-500">{t.noData}</span>}
-              </span>
+              <span className="min-w-0 flex-1 text-sm font-semibold">{p.name}</span>
+              {!p.hasData && (
+                <span className="shrink-0 rounded-full bg-ink-100 px-2 py-0.5 text-xs font-medium text-ink-600">
+                  {t.soon}
+                </span>
+              )}
               <Check
-                className="absolute top-2 right-2 hidden size-4 text-brand-600 peer-checked:block"
+                className="absolute top-1/2 right-3 hidden size-4 -translate-y-1/2 text-brand-600 peer-checked:block"
                 aria-hidden
               />
             </label>
           ))}
         </div>
+        {passports.some((p) => !p.hasData) && (
+          <p className="mt-2 text-xs text-ink-500">{t.noData}</p>
+        )}
         <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-500">
           <ShieldCheck className="size-3.5 text-emerald-600" aria-hidden /> {t.passportHint}
         </p>

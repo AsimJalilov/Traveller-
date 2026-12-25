@@ -50,7 +50,9 @@ export default async function SignInPage({ params, searchParams }: PageProps<'/[
         </Link>
         <div className="rounded-[1.75rem] bg-white p-6 shadow-lift ring-1 ring-ink-100 sm:p-8">
           <h1 className="text-2xl font-bold tracking-tight">{t.auth.title}</h1>
-          <p className="mt-1.5 mb-6 text-ink-500">{t.auth.subtitle}</p>
+          <p className="mt-1.5 mb-6 text-ink-500">
+            {methods.testPassword ? t.auth.subtitleTest : t.auth.subtitle}
+          </p>
           <SignInForm
             t={t.auth}
             methods={methods}

@@ -69,7 +69,7 @@ export function EsimSection({
                     target="_blank"
                     rel="sponsored nofollow noopener"
                     title={e.sponsored}
-                    className="inline-flex items-center gap-1 rounded-xl bg-ink-900 px-3 py-2 text-sm font-semibold text-white hover:bg-ink-700"
+                    className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-700"
                   >
                     {e.buy}
                     <ExternalLink className="size-3.5" aria-hidden />

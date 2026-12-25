@@ -55,7 +55,7 @@ export function VisaCategoryList({
           {t.destinations.error}
         </p>
       ) : (
-        <div className="mt-6 grid gap-3">
+        <div className="mt-6 grid grid-cols-1 gap-3">
           {groups.map(({ type, items: list }) => (
             <Group
               key={type}
@@ -66,7 +66,7 @@ export function VisaCategoryList({
               desc={v.desc[type]}
             >
               {list.length > 0 && (
-                <ul className="grid gap-x-6 border-t border-ink-100 px-5 py-4 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="grid grid-cols-1 gap-x-6 border-t border-ink-100 px-5 py-4 sm:grid-cols-2 lg:grid-cols-3">
                   {list.map((d) => (
                     <CountryLink key={d.code} d={d} locale={locale}>
                       {d.maxStayDays ? format(v.stay, { count: d.maxStayDays }) : null}
@@ -85,7 +85,7 @@ export function VisaCategoryList({
               count={plural(locale, v.count, thirdCountry.length)}
               desc={v.third.desc}
             >
-              <ul className="grid gap-x-6 border-t border-ink-100 px-5 py-4 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-x-6 border-t border-ink-100 px-5 py-4 sm:grid-cols-2">
                 {thirdCountry.map((d) => (
                   <CountryLink key={d.code} d={d} locale={locale}>
                     {format(v.third.visas, { visas: visaNames(d) })}
@@ -174,7 +174,7 @@ function CountryLink({
     <li>
       <Link
         href={`/${locale}/country/${d.slug}`}
-        className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-ink-50"
+        className="flex min-h-11 items-center gap-3 rounded-xl px-2 py-2 hover:bg-ink-50"
       >
         <span aria-hidden className="text-2xl leading-none">
           {d.flag}

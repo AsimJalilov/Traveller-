@@ -18,7 +18,15 @@
     "claims": "Taleplerim",
     "buddy": "Seyahat arkadaşı",
     "premium": "Premium",
-    "bookings": "Rezervasyonlarım"
+    "bookings": "Rezervasyonlarım",
+    "tabs": {
+      "label": "Ana bölümler",
+      "explore": "Keşfet",
+      "search": "Arama",
+      "alerts": "Fiyatlar",
+      "visa": "Vize",
+      "more": "Daha fazla"
+    }
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -31,9 +39,9 @@
     "cta": "Seyahat bul"
   },
   "stats": {
-    "visaFree": "vizesiz ülke",
-    "evisa": "e-vize",
-    "verified": "resmi kaynaklı"
+    "visaFree": "vizesiz",
+    "onArrival": "kapıda vize",
+    "evisa": "e-vize / ETA"
   },
   "features": {
     "title": "Seyahat planlamak için her şey tek yerde",
@@ -47,16 +55,17 @@
     },
     "alerts": {
       "title": "Fiyat alarmı",
-      "text": "Fiyat düşünce Telegram veya bildirimle haber al."
+      "text": "Fiyat düştüğünde veya yükseldiğinde Telegram, bildirim veya e-postayla haber alırsın."
     },
     "visa": {
       "title": "Vize asistanı",
       "text": "Belge listeleri, resmi randevu linkleri ve hatırlatıcılar."
-    }
+    },
+    "open": "Aç"
   },
   "trust": {
     "title": "Güvenilir bilgi",
-    "text": "Her vize kuralı resmi kaynak linki ve son doğrulama tarihiyle saklanır. 30 günden eski veriler uyarıyla gösterilir."
+    "text": "Vize kuralları partner kaynaktan otomatik güncellenir ve ekibimiz tarafından kontrol edilir. Her kuralın yanında resmi kaynak bağlantısı var."
   },
   "visaType": {
     "visa_free": "Vizesiz",
@@ -115,7 +124,8 @@
     "testSiteNotice": "Test sitesi: e-posta gönderilmez. E-postanızı ve test şifresini girin.",
     "testPasswordLabel": "Test şifresi",
     "wrongTestPassword": "Test şifresi yanlış.",
-    "tooManyAttempts": "Çok fazla deneme. 10 dakika sonra tekrar deneyin."
+    "tooManyAttempts": "Çok fazla deneme. 10 dakika sonra tekrar deneyin.",
+    "subtitleTest": "Giriş yap veya hesap oluştur."
   },
   "profile": {
     "title": "Profilim",
@@ -123,7 +133,7 @@
     "signedInAs": "Giriş yapılan hesap:",
     "passportLabel": "Pasaportum",
     "passportHint": "Yalnızca ülke saklanır — pasaport numarası asla istenmez.",
-    "noData": "Bu pasaport için vize verileri yakında eklenecek.",
+    "noData": "“Yakında” yazan pasaportlar için vize verileri hâlâ hazırlanıyor.",
     "homeAirportLabel": "Ana havalimanı",
     "homeAirportHint": "3 harfli IATA kodu, örn. GYD",
     "homeAirportError": "3 harfli kod girin (örn. GYD).",
@@ -147,7 +157,8 @@
       "AZN": "Azerbaycan manatı",
       "USD": "ABD doları",
       "EUR": "Euro"
-    }
+    },
+    "soon": "Yakında"
   },
   "admin": {
     "nav": {

@@ -13,7 +13,7 @@ export function Hero({
 }: {
   t: Messages;
   locale: Locale;
-  stats: { visaFree: number; easy: number };
+  stats: { visaFree: number; onArrival: number; easy: number };
   passport: { code: string; name: string };
   origin: string;
   /** The budget is typed in the user's currency. */
@@ -94,8 +94,8 @@ export function Hero({
 
         <dl className="mx-auto mt-10 grid max-w-2xl grid-cols-3 gap-4 text-center">
           <Stat value={stats.visaFree} label={t.stats.visaFree} />
+          <Stat value={stats.onArrival} label={t.stats.onArrival} />
           <Stat value={stats.easy} label={t.stats.evisa} />
-          <Stat value="100%" label={t.stats.verified} />
         </dl>
       </div>
     </section>

@@ -18,7 +18,15 @@
     "claims": "My claims",
     "buddy": "Travel buddy",
     "premium": "Premium",
-    "bookings": "My bookings"
+    "bookings": "My bookings",
+    "tabs": {
+      "label": "Main sections",
+      "explore": "Explore",
+      "search": "Search",
+      "alerts": "Prices",
+      "visa": "Visa",
+      "more": "More"
+    }
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -31,9 +39,9 @@
     "cta": "Find a trip"
   },
   "stats": {
-    "visaFree": "visa-free countries",
-    "evisa": "eVisa",
-    "verified": "with official sources"
+    "visaFree": "visa-free",
+    "onArrival": "visa on arrival",
+    "evisa": "e-visa / ETA"
   },
   "features": {
     "title": "Everything you need to plan a trip",
@@ -47,16 +55,17 @@
     },
     "alerts": {
       "title": "Price alerts",
-      "text": "Get notified on Telegram or push when prices drop."
+      "text": "Get a Telegram message, notification or email when the price drops or rises."
     },
     "visa": {
       "title": "Visa helper",
       "text": "Document checklists, official appointment links and reminders."
-    }
+    },
+    "open": "Open"
   },
   "trust": {
     "title": "Information you can trust",
-    "text": "Every visa rule is stored with an official source link and last-verified date. Data older than 30 days is shown with a warning."
+    "text": "Visa rules are updated automatically from a partner source and checked by our team. Every rule links to its official source."
   },
   "visaType": {
     "visa_free": "Visa-free",
@@ -115,7 +124,8 @@
     "testSiteNotice": "Test site: no email is sent. Enter your email and the test password.",
     "testPasswordLabel": "Test password",
     "wrongTestPassword": "The test password is wrong.",
-    "tooManyAttempts": "Too many attempts. Try again in 10 minutes."
+    "tooManyAttempts": "Too many attempts. Try again in 10 minutes.",
+    "subtitleTest": "Sign in or create an account."
   },
   "profile": {
     "title": "My profile",
@@ -123,7 +133,7 @@
     "signedInAs": "Signed in as",
     "passportLabel": "My passport",
     "passportHint": "We only store the country — never your passport number.",
-    "noData": "Visa data for this passport is coming soon.",
+    "noData": "Visa data for passports marked “Soon” is still being prepared.",
     "homeAirportLabel": "Home airport",
     "homeAirportHint": "3-letter IATA code, e.g. GYD",
     "homeAirportError": "Enter a 3-letter code (e.g. GYD).",
@@ -147,7 +157,8 @@
       "AZN": "Azerbaijani manat",
       "USD": "US dollar",
       "EUR": "Euro"
-    }
+    },
+    "soon": "Soon"
   },
   "admin": {
     "nav": {

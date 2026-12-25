@@ -129,3 +129,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Budget search (web + mobile) in the user currency: budget typed and totals shown in AZN/USD/EUR; Premium shows an approximate amount in it
 - [x] Test deploy on Vercel + Neon Postgres (docs/deploy-vercel.md), shared test password sign-in (DEV_AUTH_PASSWORD; production dev auth needs a 32+ char DEV_AUTH_SECRET): apps/web/vercel.json, db:deploy (push + seed only when empty), SITE_NOINDEX, Vercel URL fallback
 - [x] Price alert deal cards (web + mobile): ±% vs the usual price (median of earlier checks, priceTrend), "usually ~X", cheapest day, visa type badge, ticket-style card
+- [x] Design review fixes (web): phone tab bar (Explore, Search, Prices, Visa, More), no sideways scroll on search and the country list, 44px touch targets, honest home stats (visa-free / on arrival / e-visa), trust and alert copy updated, compact passport picker, feature cards link to their pages

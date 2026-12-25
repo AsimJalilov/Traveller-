@@ -62,27 +62,25 @@ export function TripCard({
       aria-labelledby={headingId}
       className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 transition hover:shadow-lift"
     >
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span aria-hidden className="text-4xl leading-none">
-            {country.flag}
-          </span>
-          <div className="min-w-0">
-            <h3 id={headingId} className="truncate text-lg font-bold">
-              {country.name}
-            </h3>
-            <p className="text-sm text-ink-500">
-              {date(o.departDate)} – {date(o.returnDate)} · {plural(locale, r.nights, o.nights)}
-            </p>
+      <header className="flex min-w-0 items-start gap-3">
+        <span aria-hidden className="text-4xl leading-none">
+          {country.flag}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 id={headingId} className="truncate text-lg font-bold">
+            {country.name}
+          </h3>
+          <p className="text-sm text-ink-500">
+            {date(o.departDate)} – {date(o.returnDate)} · {plural(locale, r.nights, o.nights)}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <VisaBadge type={o.visa.type} label={t.visaType[o.visa.type]} />
+            {rank === 1 && o.withinBudget && (
+              <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+                {r.cheapest}
+              </span>
+            )}
           </div>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1.5">
-          {rank === 1 && o.withinBudget && (
-            <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-xs font-semibold text-white">
-              {r.cheapest}
-            </span>
-          )}
-          <VisaBadge type={o.visa.type} label={t.visaType[o.visa.type]} />
         </div>
       </header>
 

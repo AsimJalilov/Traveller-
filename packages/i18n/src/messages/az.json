@@ -18,7 +18,15 @@
     "claims": "İddialarım",
     "buddy": "Səyahət yoldaşı",
     "premium": "Premium",
-    "bookings": "Bronlarım"
+    "bookings": "Bronlarım",
+    "tabs": {
+      "label": "Əsas bölmələr",
+      "explore": "Kəşf et",
+      "search": "Axtarış",
+      "alerts": "Qiymətlər",
+      "visa": "Viza",
+      "more": "Daha çox"
+    }
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -31,9 +39,9 @@
     "cta": "Səyahət tap"
   },
   "stats": {
-    "visaFree": "vizasız ölkə",
-    "evisa": "elektron viza",
-    "verified": "rəsmi mənbə ilə"
+    "visaFree": "vizasız",
+    "onArrival": "gəlişdə viza",
+    "evisa": "e-viza / ETA"
   },
   "features": {
     "title": "Səyahəti planlamaq üçün hər şey bir yerdə",
@@ -47,16 +55,17 @@
     },
     "alerts": {
       "title": "Qiymət xəbərdarlığı",
-      "text": "Qiymət düşəndə Telegram və ya bildirişlə xəbər alırsan."
+      "text": "Qiymət düşəndə və ya qalxanda Telegram, bildiriş və ya e-poçtla xəbər alırsan."
     },
     "visa": {
       "title": "Viza köməkçisi",
       "text": "Sənəd siyahısı, rəsmi növbə linkləri və xatırlatmalar."
-    }
+    },
+    "open": "Aç"
   },
   "trust": {
     "title": "Etibarlı məlumat",
-    "text": "Hər viza qaydası rəsmi mənbə linki və son yoxlama tarixi ilə saxlanılır. 30 gündən köhnə məlumat xəbərdarlıqla göstərilir."
+    "text": "Viza qaydaları partnyor mənbədən avtomatik yenilənir və komandamız tərəfindən yoxlanılır. Hər qaydanın yanında rəsmi mənbə linki var."
   },
   "visaType": {
     "visa_free": "Vizasız",
@@ -115,7 +124,8 @@
     "testSiteNotice": "Test saytı: e-poçt göndərilmir. E-poçtunuzu və test şifrəsini yazın.",
     "testPasswordLabel": "Test şifrəsi",
     "wrongTestPassword": "Test şifrəsi səhvdir.",
-    "tooManyAttempts": "Çox cəhd edildi. 10 dəqiqədən sonra yenidən yoxlayın."
+    "tooManyAttempts": "Çox cəhd edildi. 10 dəqiqədən sonra yenidən yoxlayın.",
+    "subtitleTest": "Hesabına daxil ol və ya yenisini yarat."
   },
   "profile": {
     "title": "Profilim",
@@ -123,7 +133,7 @@
     "signedInAs": "Daxil olmusan:",
     "passportLabel": "Pasportum",
     "passportHint": "Yalnız ölkə saxlanılır — pasport nömrəsi heç vaxt soruşulmur.",
-    "noData": "Bu pasport üçün viza məlumatı tezliklə əlavə olunacaq.",
+    "noData": "«Tezliklə» yazılan pasportlar üçün viza məlumatı hələ hazırlanır.",
     "homeAirportLabel": "Ev aeroportu",
     "homeAirportHint": "3 hərfli IATA kodu, məs. GYD",
     "homeAirportError": "3 hərfli kod daxil edin (məs. GYD).",
@@ -147,7 +157,8 @@
       "AZN": "Azərbaycan manatı",
       "USD": "ABŞ dolları",
       "EUR": "Avro"
-    }
+    },
+    "soon": "Tezliklə"
   },
   "admin": {
     "nav": {

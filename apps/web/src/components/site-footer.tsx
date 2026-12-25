@@ -10,11 +10,17 @@ export function SiteFooter({ t, locale }: { t: Messages; locale: Locale }) {
         <p className="max-w-xl">{t.footer.disclaimer}</p>
         <div className="flex flex-col gap-1 sm:items-end">
           <nav aria-label={t.footer.privacy} className="flex flex-wrap gap-x-4 gap-y-1">
-            <Link href={`/${locale}/privacy`} className="font-medium text-ink-700 hover:underline">
+            <Link
+              href={`/${locale}/privacy`}
+              className="inline-flex min-h-11 items-center font-medium text-ink-700 hover:underline"
+            >
               {t.footer.privacy}
             </Link>
             {email ? (
-              <a href={`mailto:${email}`} className="font-medium text-ink-700 hover:underline">
+              <a
+                href={`mailto:${email}`}
+                className="inline-flex min-h-11 items-center font-medium text-ink-700 hover:underline"
+              >
                 {t.footer.contact}
               </a>
             ) : null}

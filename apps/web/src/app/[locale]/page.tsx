@@ -22,8 +22,8 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const passport = user?.passports[0]?.countryCode ?? 'AZ';
   const all = await getDestinations(passport, locale);
   const stats = {
-    visaFree:
-      all?.filter((d) => d.type === 'visa_free' || d.type === 'visa_on_arrival').length ?? 0,
+    visaFree: all?.filter((d) => d.type === 'visa_free').length ?? 0,
+    onArrival: all?.filter((d) => d.type === 'visa_on_arrival').length ?? 0,
     easy: all?.filter((d) => d.type === 'evisa' || d.type === 'eta').length ?? 0,
   };
 
@@ -58,7 +58,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           items={all}
           passportName={regionName(locale, passport)}
         />
-        <Features t={t} />
+        <Features t={t} locale={locale} />
       </main>
       <SiteFooter t={t} locale={locale} />
     </>
