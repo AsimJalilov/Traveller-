@@ -266,3 +266,107 @@ Still open:
    host, named ministry hosts); still admin-verified.**
 3. Launch per destination as soon as its four languages are verified, or all at once? —
    **Recommend per destination (US, GB and shared Schengen first).**
+
+## Design
+
+### Where it lives
+
+- **Web**: existing `/[locale]/visa/[slug]` (Visa tab in `mobile-nav.tsx` and header). Guide
+  sections are added to that page; form guide gets its own sub-route
+  `/[locale]/visa/[slug]/form` so the long field list has a clean URL and back button. Links in:
+  country page ("Viza bələdçisi"), Səfərlərim `TripVisaWarning`, Visa tab list (a "Bələdçi" chip
+  on destinations with a published guide).
+- **Mobile**: `app/visa/[slug].tsx` (sections as accordions) + new `app/visa/[slug]/form.tsx`.
+- **Admin**: `/admin/visa-guides`, `/admin/visa-forms`, `/admin/guide-sources` in the admin nav.
+
+### Guide page (phone first; desktop = content 2/3 + sticky "Bu səhifədə" index 1/3)
+
+Main action: **work through the documents checklist**. Order:
+
+1. Header: flag + h1 `visaGuide.title` ("Fransa — turist vizası"), `VisaBadge`, visa-kind chip
+   (only "Turist" for now), disclaimer note (Info icon, `ink-50`, always visible) with the official
+   source link.
+2. **Tracker card** "Mənim müraciətim" (signed-in) near the top — progress through
+   Sənədlər hazır → Görüş təyin edildi → Müraciət edildi → Qərar, as an ordered list with step
+   icons (Check / current dot / empty circle) + text "Addım 2/4"; next-step button; appointment
+   date via the existing date field (date only). Signed out: one-line sign-in card.
+3. Sections (each h2, anchor id, collapsible on phone with first two open):
+   **Sənədlər** — reuse `visa/checklist.tsx` (`Checklist`) with shared Schengen items first, then a
+   sub-heading "{country} üçün əlavə" for extras. **Addımlar** — numbered `<ol>`, each step: title,
+   text, optional official link (ExternalLink, opens new tab, `aria-label` says so).
+   **Formu necə doldurmaq** — summary card (form name, number of fields, "Formu bələdçi ilə aç"
+   → `/form`) + official form link. **Tez-tez edilən səhvlər** — list with AlertTriangle icon +
+   "Səhv" / "Düzgün" text pairs (never red/green alone). **Rüsum və müddət** — table (phone:
+   stacked rows) Kateqoriya / Rüsum / Müddət + "Mənbə" link; no dates. Official appointment link
+   and existing slots/reminder sections stay below. AI helper (`assistant.tsx`) at the end.
+
+### Form guide page (`/form`) — must work on a phone
+
+Main action: **find a field and read what to write**.
+
+- **Sticky section index**: phone = horizontal chip row stuck under the header ("1. Şəxsi məlumat",
+  "2. Pasport", "3. Səfər"…; scrolls inside its row; current section `aria-current`, updates on
+  scroll); desktop = sticky left column list. "Bütün sahələri aç / bağla" text button.
+- **Field list**: each field is a disclosure row (`<details>`/button with `aria-expanded`, 44 px+):
+  closed = field ref badge ("12") + official label (original language, `lang="en"`) + az meaning
+  one line. Open = Mənası → Nə yazmalı → **sample block** → İpucu.
+- **Sample block** ("NÜMUNƏ"): dashed border `ink-300`, `ink-50` bg, label chip
+  `visaGuide.sampleLabel` "NÜMUNƏ — uydurma şəxs" with UserRound icon, value in mono font, no
+  copy button (no copy/fill/submit per spec). Header of the page introduces the fictional person
+  once ("Aysel Nümunəova — uydurma şəxs, real məlumat deyil").
+- Search-in-page field ("Sahə axtar: məs. soyad") filters the list; empty → `visaGuide.noField`.
+- Back to top button after scrolling 2 screens.
+
+### Unverified destinations
+
+No published guide → page shows the existing checklist + official links only, plus a neutral note
+`visaGuide.preparing` ("Bu ölkə üçün ətraflı bələdçi hazırlanır"); no "Formu necə doldurmaq",
+no empty sections, `/form` returns 404. No dates or staleness wording.
+
+### States
+
+| State | Guide / form | Tracker |
+|---|---|---|
+| Loading | Section skeletons; index visible. | Card skeleton. |
+| Error | `visaGuide.error` + retry; checklist still renders if loaded. | Inline error + retry. |
+| Empty section | Section hidden (not "no items"). | No application → `visaGuide.trackerEmpty` + "Müraciəti izləməyə başla". |
+| Limit (10) | — | `visaGuide.limitReached` with link to "Müraciətlərim" to close old ones. |
+| Signed out | Full guide visible. | Sign-in card, return URL. |
+| Long text | ru/tr labels wrap; field refs never wrap; long official labels wrap under the badge. | Step names wrap. |
+| Many fields (DS-160 ~100+) | Index + search + collapsed rows; no infinite scroll. | — |
+
+### Admin editor
+
+List: tabs Shared Schengen / countries / US / GB, columns status (Qaralama / Dərc edilib text
+pill), review reason pill (`FreshnessPill` extended: "Mənbə dəyişib", "Mənbəyə çatmaq olmur",
+"Köhnəlib"), queue sorted as spec. Editor reuses `admin/checklist-form.tsx` language tabs:
+4 tabs az/en/ru/tr, each with a "boş sahə var" dot + text count; side panel "Mənbə dəyişib"
+with source link and old/new excerpt; footer: "Qaralama kimi saxla", checkbox
+"Rəsmi mənbə ilə yoxladım", "Dərc et" (disabled with listed reasons from `canPublish`).
+
+### Accessibility
+
+Accordions keyboard-operable; index chips 44 px; focus moves to the section heading on index
+tap; tracker step state in text; sample label is real text (read by screen readers before the
+value); contrast ≥ 4.5:1.
+
+### Copy (az → en / ru / tr)
+
+- `visaGuide.disclaimer`: "Bu, hüquqi məsləhət deyil. Rəsmi sayt və konsulluğun qərarı həmişə
+  əsasdır." / "This is guidance, not legal advice. The official site and the consulate's decision
+  always prevail." / "Это не юридическая консультация. Официальный сайт и решение консульства
+  всегда главнее." / "Bu hukuki tavsiye değildir. Resmî site ve konsolosluk kararı her zaman
+  esastır."
+- `visaGuide.sampleLabel`: "NÜMUNƏ — uydurma şəxs" / "SAMPLE — fictional person" / "ОБРАЗЕЦ —
+  вымышленное лицо" / "ÖRNEK — kurgusal kişi"
+- `visaGuide.sections.*`: "Sənədlər, Addımlar, Formu necə doldurmaq, Tez-tez edilən səhvlər,
+  Rüsum və müddət, Mənim müraciətim" (en "Documents, Steps, How to fill in the form, Common
+  mistakes, Fees and processing time, My application"; ru "Документы, Шаги, Как заполнить анкету,
+  Частые ошибки, Сбор и сроки, Моя заявка"; tr "Belgeler, Adımlar, Form nasıl doldurulur, Sık
+  yapılan hatalar, Ücret ve süre, Başvurum")
+- `visaGuide.preparing`: "Bu ölkə üçün ətraflı bələdçi hazırlanır. Hələlik sənəd siyahısı və
+  rəsmi keçidlər." / "A detailed guide is being prepared. For now: document list and official
+  links." / "Подробный гид готовится. Пока — список документов и официальные ссылки." /
+  "Ayrıntılı rehber hazırlanıyor. Şimdilik belge listesi ve resmî bağlantılar."
+- `visaGuide.limitReached`: "Ən çox 10 aktiv müraciət izləyə bilərsiniz." (en/ru/tr same meaning)
+- `visaGuide.trackerNext`: "Növbəti addım: {step}"

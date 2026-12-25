@@ -166,3 +166,99 @@ Still open:
 
 1. Trip-length chips 3/5/7/10/14 with default 7? — **Recommend yes.**
 2. How far ahead: 12 months? — **Recommend current + 11 months; cached data thins out beyond that.**
+
+## Design
+
+### Where it lives
+
+- **Web**: `/[locale]/calendar`, no new tab (Search tab stays active in `mobile-nav.tsx`). Entry
+  buttons: country page header ("Ucuz tarixlər", CalendarDays icon, secondary button), each
+  `search/trip-card.tsx` ("Başqa tarixlər", text button), alert detail ("Təqvimdə bax").
+- **Mobile**: stack screen `app/calendar.tsx` pushed from `country/[slug].tsx`, the Search tab
+  result card and `alerts/[id].tsx`; header back button returns to the source.
+
+### Screen (phone 375 px first, desktop 1440 px)
+
+Main action: **pick a day → create a price alert**. Content order:
+
+1. Header: h1 `calendar.title`, subtitle `calendar.subtitle` ("GYD → TBS, 7 gecə, 1 nəfər"),
+   `VisaBadge` + `TripVisaWarning`-style line with link to `/visa/[slug]` when not visa-free.
+2. Controls row: origin field (3-letter IATA, `inputCls`, label visible), nights chips 3/5/7/10/14
+   (`Pill`-style on web, `Chip` on mobile, 44 px, `aria-pressed`), currency note `calendar.perPerson`
+   ("Qiymətlər AZN, bir nəfər üçün, təxmini").
+3. Month bar: `‹` month name year `›` (icon buttons with `aria-label` prev/next month,
+   disabled states per spec) + view toggle **Təqvim / Siyahı** (segmented, `role="radiogroup"`).
+4. **Grid** (`month-grid.tsx`, `role="grid"`, Monday first, weekday headers from Intl): 7 columns.
+   Phone: cells ≥ 46×56 px (343 px / 7); day number top-left, price below in compact form
+   ("142", "1,2k" via `Intl.NumberFormat` compact), currency only in the note above. Desktop
+   (`lg`): grid max 720 px left, **day sheet becomes a sticky side panel** on the right.
+5. **Legend** (`legend.tsx`) directly under the grid, always visible: swatch + icon + word.
+6. Day sheet (`day-sheet.tsx`): web = bottom sheet on phone (`<dialog>`, focus trapped, Esc
+   closes, focus returns to the cell), side panel on desktop; mobile = `@expo/ui` BottomSheet.
+   Content: "Cü 8 yan → Cü 15 yan", "7 gecə", price large `calendar.from` ("~142 AZN-dən"),
+   airline + transfers line, buttons: primary `calendar.createAlert`, secondary
+   `calendar.addTrip`, text `calendar.searchFlight` (ExternalLink icon).
+7. `calendar.mockNotice` amber note when `isMock`.
+
+### Colour scale (colourblind-safe, never colour alone)
+
+Blue → orange is safe for protan/deutan/tritan; each band also has an icon and a word.
+
+| Band | Web tokens (bg / text) | Mobile | Extra signal |
+|---|---|---|---|
+| Ən ucuz | `brand-700` / white (6.4:1) | `colors.brand` / white | Star icon + bold, ring-2 |
+| Ucuz | `brand-100` / `brand-900` | `brandSoft` / `brand` | TrendingDown icon |
+| Orta | `ink-50` / `ink-700` | `bg` / `text` | none |
+| Baha | `amber-50` / `amber-900` | `warnBg` / `warnText` | TrendingUp icon |
+| Yoxdur / keçmiş | white / `ink-400`, "—", not focusable as action | `card` / `muted` | `aria-disabled` |
+
+Cell accessible name `calendar.cellLabel` ("8 yanvar, 142 AZN, ucuz"; cheapest adds "ən ucuz").
+Grayscale check: cheapest = filled dark + star; cheap/high differ by arrow icon.
+
+### List fallback ("Siyahı")
+
+Same data as a sortable list/table: phone = rows (date range, weekday, price, band word + icon,
+chevron → day sheet); desktop = `<table>` with `<caption>`, columns Gediş / Qayıdış / Qiymət /
+Səviyyə, sort by price (default) or date (`aria-sort`). Screen-reader users get the list as the
+simpler path; the choice is remembered in `localStorage` (web) and in screen state (mobile).
+
+### Keyboard and focus
+
+Arrow keys move between days, Home/End row start/end, PageUp/PageDown month, Enter opens sheet;
+roving `tabIndex`; focus order: origin → nights → month bar → toggle → grid → legend.
+
+### States
+
+| State | Web | Mobile |
+|---|---|---|
+| Signed out | One-line card like `WeekendTripsTeaser`: `calendar.signInPrompt` + "Daxil ol" (`/az/sign-in?next=…`). No grid skeleton. | One-line `Card` + secondary `Button` → `/sign-in`. |
+| Loading | Grid skeleton with same cell sizes (`animate-pulse`, `aria-busy`), controls usable. | `Loading` inside the grid area. |
+| Month empty | Grid shows "—" cells + dashed note `calendar.empty` with next step: "Növbəti ay" button and other nights chips. | Same in `Card`. |
+| Sparse (< 3 priced) | All `mid`, no "Ən ucuz" unless a minimum exists; legend stays. | Same. |
+| Error | Line `calendar.error` + `RetryButton`; header stays. | `ErrorState` with retry. |
+| Rate limited | `calendar.rateLimited` + retry after 1 min. | Same. |
+| Add trip: limit | `TripLimitCard` inside the sheet. | `Notice` + "Premium" button. |
+| Long text | ru/tr month names wrap in the month bar; prices never wrap; airline names wrap in sheet. | Same; no `numberOfLines` on names. |
+
+### Copy (az → en / ru / tr)
+
+- `calendar.title`: "Ucuz tarixlər" / "Cheap dates" / "Дешёвые даты" / "Ucuz tarihler"
+- `calendar.perPerson`: "Qiymətlər {currency}, bir nəfər üçün, təxmini" / "Prices in {currency},
+  per person, estimated" / "Цены в {currency}, за человека, ориентировочно" / "Fiyatlar
+  {currency}, kişi başı, tahmini"
+- `calendar.viewGrid` / `viewList`: "Təqvim" / "Siyahı" · "Calendar" / "List" · "Календарь" /
+  "Список" · "Takvim" / "Liste"
+- `calendar.legend.cheapest|cheap|mid|high|none`: "Ən ucuz", "Ucuz", "Orta", "Baha", "Məlumat yoxdur"
+  (en "Cheapest, Cheap, Mid, High, No data"; ru "Самая низкая, Дёшево, Средне, Дорого, Нет данных";
+  tr "En ucuz, Ucuz, Orta, Pahalı, Veri yok")
+- `calendar.createAlert`: "Bu tarix üçün qiymət izləməsi yarat" / "Track this date's price" /
+  "Следить за ценой на эту дату" / "Bu tarihin fiyatını takip et"
+- `calendar.addTrip`: "Səfərlərimə əlavə et" / "Add to My trips" / "Добавить в мои поездки" /
+  "Seyahatlerime ekle"
+- `calendar.searchFlight`: "Bileti partnyorda axtar" / "Find ticket at partner" / "Искать билет у
+  партнёра" / "Bileti partnerde ara"
+- `calendar.empty`: "Bu ay üçün qiymət tapılmadı. Başqa ayı və ya gecə sayını yoxlayın." (en/ru/tr
+  same meaning)
+- `calendar.signInPrompt`: "Ucuz tarixləri görmək üçün daxil olun." / "Sign in to see cheap
+  dates." / "Войдите, чтобы увидеть дешёвые даты." / "Ucuz tarihleri görmek için giriş yapın."
+- `calendar.from`: "~{amount}-dan" (en "from ~{amount}", ru "от ~{amount}", tr "~{amount}'dan başlayan")

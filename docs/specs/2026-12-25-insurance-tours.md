@@ -193,3 +193,95 @@ Still open:
    against the official EU source and replaces the seed drafts.**
 3. If a local insurer has no API: allow an admin-maintained price table as a provider? —
    **Recommend yes, as a separate adapter with source and date per row and the 30-day review flag.**
+
+## Design
+
+### Where it lives
+
+- **Web**: country page `/[locale]/country/[slug]` (public) and trip page `/[locale]/trips/[id]`,
+  directly **below `EsimSection`**: `InsuranceComparison` then `ToursSection`, each an anchored
+  card (`#insurance`, `#tours`) in the same `rounded-[1.75rem] bg-white shadow-soft` shell as
+  `EsimSection`. The trip page's side column uses the `stacked` layout. `TripVisaWarning` on the
+  trip page links to `#insurance` when a requirement exists.
+- **Mobile**: `app/country/[slug].tsx` and `app/trips/[id].tsx`, below the eSIM block; filters
+  and sort in a BottomSheet. No new tab.
+
+### Insurance comparison (phone first)
+
+Main action: **open the insurer the user chose** (`/go?k=insurance`). We never pre-select.
+
+1. Header: ShieldCheck icon tile (`bg-emerald-50 text-emerald-700`), h2 `insurance.title`,
+   subtitle `insurance.forDays` ("7 günlük səfər üçün, 1 nəfər" or the trip's dates/travellers).
+2. **Disclaimer** — always visible, not collapsible: Info icon, `bg-ink-50 ring-ink-100` note,
+   `insurance.disclaimer`. Placed above everything users can tap.
+3. **Requirement line** (only if a record exists and the visa rule is not `visa_free`): FileCheck
+   icon + `insurance.requiredForVisa` + "Mənbə" link (stored `sourceUrl`). No dates.
+4. **Controls**: switch `insurance.filterSchengen` (reuse `Switch` from `trips/trip-controls.tsx`;
+   mobile `Toggle`), min-cover chips from offer values ("Hamısı", "30 000 €+", "50 000 €+"…;
+   `Pill`/`Chip`, `aria-pressed`), sort segmented control `insurance.sortPrice` /
+   `insurance.sortCover` (`role="radiogroup"`). Result count line `insurance.count` ("6 təklif")
+   in an `aria-live="polite"` region. Mobile: one "Süzgəc və sıralama (2)" button opens the sheet.
+5. **Offers** — phone: stacked cards; desktop (`lg`, main column): `<table>` with `<caption>`.
+   Card order (and table columns): insurer name (h3) + **market label** text chip
+   "Yerli" (MapPin icon) / "Beynəlxalq" (Globe icon), neutral `ink-100` bg for both so neither
+   looks preferred → plan name → **Teminat** amount → Tibbi: Bəli/Xeyr/— → Şengen: icon + word
+   (Check "Bəli" / X "Xeyr" / "—" "Məlum deyil") → Françiza amount or "—" → rule chip
+   `meetsRequirement` true: "Şengen minimumuna uyğundur" (Check, outline style, not a badge),
+   false: "Minimumdan aşağıdır" (AlertTriangle, amber text) → price large `insurance.from`
+   ("~24 €-dan", "≈" when converted) → buttons: primary `insurance.buy` ("{insurer} saytında
+   bax"), text link `insurance.terms` ("Şərtlər", ExternalLink).
+   No stars, ranks, "best", "recommended" or highlighted row; all rows the same style.
+6. Under the list: partial-failure note, `insurance.mockNotice` (amber) when mocks are active.
+
+### Tours
+
+Main action: open a tour at the partner. Header Map icon tile, h2 `tours.title`. Up to 3 cards
+(phone stacked, desktop 3 columns, trip side column stacked): title (partner text, `lang`
+attribute not set to UI locale, 3 lines max then wraps — no truncation of meaning, full title in
+`title`), Clock + duration ("3 saat"), rating as text "4,6 / 5 (120 rəy)" with Star icon only
+when given, price `tours.from`, secondary button `tours.open` ("Partnyorda bax"). Mobile reuses
+`Card` + `Button`; web cards reuse the eSIM plan card markup (extract `OfferCard` shell from
+`esim-section.tsx` so eSIM, insurance cards and tours share one component).
+
+### States
+
+| State | Insurance | Tours |
+|---|---|---|
+| Loading | Skeleton: disclaimer shown real (static), 3 card skeletons, controls disabled; `aria-busy`. | 3 card skeletons. |
+| Empty | `insurance.empty` + link "Səfər tarixlərini dəyiş" (trip) / nothing else (country). Disclaimer stays. | `tours.empty`, section stays short. |
+| No match (filters) | `insurance.noMatch` + button `insurance.clearFilters`. | — |
+| Partial | Offers of the working market + `insurance.partialError` ("Yerli təkliflər hazırda yüklənmədi") + retry. | — |
+| Error | `insurance.error` + `RetryButton`; page 200. | `tours.error` + retry. |
+| Signed out | Same as signed in on the country page (trip page requires sign-in already). | Same. |
+| Many offers | Show 6, then "Daha çox göstər ({n})"; sort/filter apply to all. | Max 3. |
+| Long text | Insurer/plan names wrap; amounts `whitespace-nowrap`; ru/tr chip labels wrap to 2 lines, chips row scrolls inside itself, page never scrolls sideways. | Titles wrap. |
+
+### Accessibility
+
+Contrast ≥ 4.5:1 (amber text uses `amber-800`+ on white); Schengen/medical/market never shown by
+colour or icon alone — always a word; switch has a visible label; buttons name the insurer
+(`aria-label` "Test Sığorta A saytında bax, yeni pəncərədə"); 44 px targets; focus order:
+filters → sort → first offer; table header cells `scope="col"`.
+
+### Copy (az → en / ru / tr)
+
+- `insurance.title`: "Səyahət sığortası müqayisəsi" / "Compare travel insurance" / "Сравнение
+  туристических страховок" / "Seyahat sigortası karşılaştırması"
+- `insurance.disclaimer`: "Biz sığortaçı deyilik və polis tövsiyə etmirik. Polisi sığorta şirkəti
+  satır; şərtlər, istisnalar və ödənişlər onundur. Seçim sizindir." / "We are not an insurer and
+  do not recommend a policy. Policies are sold by the insurer; terms, exclusions and claims are
+  theirs. The choice is yours." / "Мы не страховщик и не рекомендуем полис. Полис продаёт
+  страховая компания; условия, исключения и выплаты — её. Выбор за вами." / "Sigortacı değiliz ve
+  poliçe önermiyoruz. Poliçeyi sigorta şirketi satar; koşullar, istisnalar ve tazminatlar onundur.
+  Seçim sizin."
+- `insurance.local` / `international`: "Yerli" / "Beynəlxalq" · "Local" / "International" ·
+  "Местная" / "Международная" · "Yerel" / "Uluslararası"
+- `insurance.filterSchengen`: "Yalnız Şengen üçün etibarlı" / "Schengen-valid only" / "Только
+  для Шенгена" / "Yalnızca Schengen için geçerli"
+- `insurance.sortPrice` / `sortCover`: "Qiymətə görə" / "Teminata görə" (en "By price / By
+  cover", ru "По цене / По покрытию", tr "Fiyata göre / Teminata göre")
+- `insurance.noMatch`: "Bu süzgəclərə uyğun təklif yoxdur." + `clearFilters` "Süzgəcləri sıfırla"
+- `insurance.buy`: "{insurer} saytında bax" / "View at {insurer}" / "Смотреть на сайте {insurer}"
+  / "{insurer} sitesinde gör"
+- `tours.title`: "Turlar və ekskursiyalar" / "Tours and excursions" / "Туры и экскурсии" /
+  "Turlar ve geziler"
