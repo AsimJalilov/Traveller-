@@ -118,3 +118,84 @@ any visa, one tap from the partner link.
 
 1. Signed-out home page: nothing, or a one-line sign-in prompt? — **Recommend the one-line prompt
    (no data), so guests know the feature exists; remove it if you prefer nothing.**
+
+## Design
+
+### Where it lives
+
+- **Web**: section on `/[locale]` right below `Hero`, above the visa category list. No new tab;
+  the Explore tab in `mobile-nav.tsx` already points here. Anchor `#weekend` so "Save trip"
+  return flows and links from Səfərlərim's empty state can land on it.
+- **Mobile**: first block on the Explore tab (`app/(tabs)/index.tsx`), above the country list;
+  pull-to-refresh on the screen reloads it with the list.
+
+### Screen (phone 375 px first, desktop 1440 px)
+
+Main action: **open the flight partner link** of a trip. Secondary: Save trip, See more.
+
+1. Heading row: `weekend.title` (h2) + subtitle `weekend.subtitle` ("{origin} çıxışlı, 2 gecə,
+   1 nəfər"), and a small `VisaBadge type="visa_free"` with `weekend.visaFreeOnly` so the rule is
+   visible once, not guessed.
+2. **Weekend picker**: 4 chips in one row ("1–3 yan", "8–10 yan", …, from `formatDate` short
+   range). One weekend shown at a time keeps the home page short (12 cards stacked would push the
+   country list off screen). Web: `role="tablist"`, chips as `role="tab"` with arrow-key
+   movement; mobile: `Chip` (44 px, `accessibilityState.selected`). First weekend selected.
+   Chips scroll sideways inside their own row only if the locale text is long — never the page.
+3. **Cards** for the selected weekend, sorted by total:
+   - Web: reuse `components/search/trip-card.tsx` with a new `compact` prop that hides the
+     budget bar, "under budget" text and rank (there is no budget here). Phone: stacked, full
+     width. Desktop (`lg`): 3-column grid, equal heights, buttons pinned to the card bottom.
+   - Mobile: a new `TripOptionCard` in `src/trip-card.tsx` built from `Card`, `VisaBadge`,
+     `flagEmoji` and `Button` (no existing mobile card shows a flight + hotel breakdown;
+     `DealCard` is for alerts and has no hotel line). The search tab can adopt it later.
+   - Card order: flag + country name (h3) → `VisaBadge` → dates "Cü 1 yan → B 3 yan" →
+     **total** large ("~{amount}-dan", `weekend.totalFrom`) → breakdown lines with icons
+     (Plane: flight, BedDouble: hotel, 2 nights) → buttons: primary `weekend.flight`
+     ("Aviabilet axtar"), secondary `weekend.hotel` ("Otel bax"), text button with Bookmark
+     icon `weekend.saveTrip` ("Səfərlərimə əlavə et").
+   - After save: button becomes "Əlavə edildi · Bax" (`weekend.saved`) linking to the trip;
+     limit reached → inline `Notice` (see below), button stays enabled for retry later.
+4. Footer row: `weekend.seeMore` ("Bu həftə sonu üçün bütün variantlar") → `/search` prefilled.
+5. `weekend.mockNotice` (existing warn `Notice` / web amber note) under the cards when any
+   provider is mock.
+
+### States
+
+| State | Web | Mobile |
+|---|---|---|
+| Signed out | `WeekendTripsTeaser`: one-line card, Luggage icon, `weekend.signInPrompt` + link `weekend.signIn` (`/az/sign-in?next=/az#weekend`). No chips, no prices. | One-line `Card` with the same text + secondary `Button` → `/sign-in`. Not the full-screen `SignInPrompt`. |
+| Loading | `Suspense` skeleton: heading, 4 grey chips, 3 card skeletons (`animate-pulse`, `aria-busy`), same heights as cards → no layout jump. | `Loading` inside the section only; list below stays usable. |
+| Empty weekend | Text `weekend.empty` in a dashed card + "See more" as button. Chip still selectable. | Same in `Card`. |
+| All weekends empty | One card `weekend.emptyAll` + "See more" for weekend 1. | Same. |
+| Error | Line `weekend.error` + `RetryButton`; rest of home page renders. | `ErrorState` with retry, inside the section. |
+| Rate limited (429) | Same as error, text `weekend.rateLimited`. | Same. |
+| Save: limit reached | Inline note `trips.limitReached` + link "Premium" (`/az/premium`). | `Notice` + `Button` "Premium". |
+| Long text | Country names wrap to 2 lines (no truncation); amounts never wrap (`whitespace-nowrap`). | `numberOfLines` not set on names. |
+
+### Copy (i18n keys, az → en / ru / tr)
+
+- `weekend.title`: Həftə sonu səfərləri → Weekend trips / Поездки на выходные / Hafta sonu gezileri
+- `weekend.subtitle`: {origin} çıxışlı, 2 gecə → From {origin}, 2 nights / Из {origin}, 2 ночи / {origin} çıkışlı, 2 gece
+- `weekend.visaFreeOnly`: Yalnız vizasız ölkələr → Visa-free only / Только без визы / Yalnızca vizesiz
+- `weekend.totalFrom`: {amount}-dan → from {amount} / от {amount} / {amount}'den başlayan
+- `weekend.flight`: Aviabilet axtar → Find flight / Найти билет / Uçuş bul
+- `weekend.hotel`: Otelə bax → See hotel / Смотреть отель / Otele bak
+- `weekend.saveTrip`: Səfərlərimə əlavə et → Add to My trips / Добавить в Мои поездки / Seyahatlerime ekle
+- `weekend.saved`: Əlavə edildi · Bax → Added · View / Добавлено · Открыть / Eklendi · Gör
+- `weekend.seeMore`: Bu həftə sonu üçün bütün variantlar → All options for this weekend / Все варианты на эти выходные / Bu hafta sonu için tüm seçenekler
+- `weekend.empty`: Bu həftə sonu üçün vizasız qiymət tapılmadı. → No visa-free prices for this weekend yet. / На эти выходные цен без визы пока нет. / Bu hafta sonu için vizesiz fiyat bulunamadı.
+- `weekend.emptyAll`: Növbəti 4 həftə sonu üçün qiymət tapılmadı. → No prices for the next 4 weekends. / …
+- `weekend.error`: Qiymətləri yükləmək alınmadı. → Couldn't load prices. / Не удалось загрузить цены. / Fiyatlar yüklenemedi.
+- `weekend.rateLimited`: Çox sorğu. Bir dəqiqə sonra yenidən cəhd edin. → Too many requests. Try again in a minute. / …
+- `weekend.signInPrompt`: Daxil olun — vizasız həftə sonu səfərlərini görün. → Sign in to see visa-free weekend trips. / Войдите, чтобы увидеть поездки на выходные без визы. / Vizesiz hafta sonu gezilerini görmek için giriş yapın.
+- `weekend.signIn`: Daxil ol → Sign in / Войти / Giriş yap
+- `weekend.mockNotice`: reuse `search.results.mockNotice`.
+
+### Accessibility
+
+- Section is a `<section aria-labelledby>`; chip row is a tablist with a visible focus ring
+  (`ring-brand-600`); the card panel has `role="tabpanel"`.
+- Visa type is shown as text in the badge, never colour alone. Buttons say where they go;
+  partner buttons have the ExternalLink icon + `sr-only` "(opens partner site)".
+- Focus order: heading → chips → card 1 (name, flight, hotel, save) → … → See more.
+- All buttons and chips ≥ 44 px; text on brand buttons meets 4.5:1 (`brand-600` on white).

@@ -132,3 +132,90 @@ of travel, so they can decide quickly and go to partner links, full search or "S
 
 None open. (Hotel tier rule — 3★ / 4–5★ with price-position fallback — is the analyst's
 proposal; change it if you want a different split.)
+
+## Design
+
+### Where it lives
+
+- **Web**: `components/budget-calculator.tsx` card on `/[locale]/country/[slug]`, directly below
+  the daily-budget line (which now shows the user currency). Not rendered without `CountryGuide`.
+- **Mobile**: `BudgetCalculator` block in `app/country/[slug].tsx` at the same place.
+- No nav change; reached from country links on Explore, weekend cards and search results.
+
+### Screen (phone first; desktop two columns)
+
+Main action: **see the total**; it updates as inputs change (debounced ~400 ms, no submit button).
+Next action: "Search exact dates".
+
+Phone (single column, in this order):
+
+1. Heading `calculator.title` + `Pill` "Təxmini" (`calculator.estimateBadge`, always visible).
+2. **Start date**: web `input type="date"` (`.input`, `min=today`, no max); mobile `DateField`
+   with `minimumDate = today` (iOS/Android pickers block past days; web fallback validates and
+   shows `calculator.errorPastDate`). Below it a muted line "{n} gün · {start} → {end}".
+3. **Days** and **Travellers**: two steppers side by side (− value +). New small `Stepper`
+   component (web `components/stepper.tsx`, mobile in `src/ui.tsx`) because the search form uses a
+   `<select>` and a 1–30 select is slow on phones. Buttons 44 × 44, `aria-label` "Günləri azalt" /
+   "Günləri artır", value has `aria-live="polite"`; − disabled at the minimum, + at the maximum.
+4. **Style**: segmented control, always in this order Qənaətcil · Standart · Komfort. Web:
+   radio group styled as chips (`role="radiogroup"`, arrow keys); mobile: three `Chip`s. Under the
+   control one muted line explains the choice: "Gündəlik xərc ×2, 3★ otel".
+5. **Result block** (`aria-live="polite"`, updates announced once after the debounce):
+   - Total large + "nəfər başına {amount}" muted.
+   - Breakdown rows (icon, label, amount, right-aligned, tabular numbers):
+     Plane "Aviabilet (gediş-dönüş) × {n}"; BedDouble hotel tier label + hotel name + stars as text
+     ("3★") · "{nights} gecə"; Wallet "Gündəlik xərclər (×2, standart)".
+   - Disclaimer `calculator.disclaimer` in muted small text, always shown.
+6. Buttons: primary `calculator.search` ("Dəqiq tarixlərlə axtar"), secondary flight / hotel
+   partner links (ExternalLink icon), text button `calculator.saveTrip` (signed in only; guests
+   see "Səfər kimi saxlamaq üçün daxil olun" link to sign-in with return URL).
+
+Desktop (`lg`): inputs left column, sticky result block right column; same order for keyboard.
+
+### States
+
+- **Loading** (first load and while recalculating): previous numbers stay, dimmed
+  (`opacity-60`) with a small spinner next to the total — no jumping skeleton on every tap.
+  First load only: skeleton rows of the same height.
+- **Flight or hotel missing** (no airport, beyond provider horizon, provider down): that row
+  shows "Hələ qiymət yoxdur" in muted text instead of an amount; total label changes to
+  `calculator.totalWithout` ("Cəmi, aviabiletsiz"). Daily costs always shown.
+- **All prices failed**: daily row + total of daily costs only, plus line `calculator.error` with
+  retry (web `RetryButton` pattern, mobile `ErrorState` compact).
+- **Validation**: inline under the field (`calculator.errorPastDate`), result keeps last good value.
+- **Rate limited**: `calculator.rateLimited` line, inputs stay usable.
+- **Save: limit reached**: inline `trips.limitReached` + Premium link (same as weekend cards).
+- **Signed out**: calculator works fully (public), amounts in AZN; only Save asks to sign in.
+- **Mock providers**: `search.results.mockNotice` under the breakdown.
+- **Long text**: hotel names wrap to 2 lines; ru/tr style labels fit because chips are flexible
+  width and wrap to a second row below 340 px.
+
+### Copy (i18n keys, az → en / ru / tr)
+
+- `calculator.title`: Büdcə kalkulyatoru → Budget calculator / Калькулятор бюджета / Bütçe hesaplayıcı
+- `calculator.estimateBadge`: Təxmini → Estimate / Примерно / Tahmini
+- `calculator.startDate`: Başlanğıc tarixi → Start date / Дата начала / Başlangıç tarihi
+- `calculator.days` / `travelers`: Gün / Nəfər → Days / Travellers; Дней / Путешественников; Gün / Kişi
+- `calculator.styleBudget|Standard|Comfort`: Qənaətcil / Standart / Komfort → Budget / Standard / Comfort; Эконом / Стандарт / Комфорт; Ekonomik / Standart / Konfor
+- `calculator.styleHint`: Gündəlik xərc ×{factor}, {hotel} → Daily costs ×{factor}, {hotel} / Ежедневно ×{factor}, {hotel} / Günlük ×{factor}, {hotel}
+- `calculator.hotelCheapest|Mid|Upper`: Ən ucuz otel / Orta səviyyəli otel (3★) / Yuxarı səviyyəli otel (4–5★)
+- `calculator.hotelMidByPrice|UpperByPrice`: Orta səviyyə (qiymətə görə) / Yuxarı səviyyə (qiymətə görə)
+- `calculator.daily`: Gündəlik xərclər (×{factor}, {style}) → Daily costs (×{factor}, {style}) / …
+- `calculator.total` / `totalWithout`: Cəmi / Cəmi, {missing} olmadan → Total / Total without {missing}
+- `calculator.perPerson`: nəfər başına {amount} → {amount} per person / {amount} на человека / kişi başı {amount}
+- `calculator.noPriceYet`: Hələ qiymət yoxdur → No price yet / Цены пока нет / Henüz fiyat yok
+- `calculator.disclaimer`: Bu təxmini hesabdır: qiymətlər dəyişə bilər, viza rüsumu daxil deyil. → This is an estimate: prices change and visa fees are not included. / …
+- `calculator.search`: Dəqiq tarixlərlə axtar → Search these dates / Искать на эти даты / Bu tarihlerle ara
+- `calculator.saveTrip`: Səfər kimi saxla → Save as trip / Сохранить как поездку / Seyahat olarak kaydet
+- `calculator.signInToSave`: Səfər kimi saxlamaq üçün daxil olun → Sign in to save as a trip / …
+- `calculator.errorPastDate`: Bu gündən sonrakı tarix seçin. → Choose today or a later date. / …
+- `calculator.error`: Aviabilet və otel qiymətlərini yükləmək alınmadı. → Couldn't load flight and hotel prices. / …
+- `calculator.rateLimited`: reuse `weekend.rateLimited`.
+
+### Accessibility
+
+- Every input has a visible label; steppers announce the new value; style group has a legend
+  (`calculator.style`, "Səyahət tərzi").
+- Stars are written as text ("3★" plus `sr-only` "3 ulduz"); missing prices are words, not grey
+  colour only. Amounts use tabular figures so columns line up.
+- Focus order: date → days → travellers → style → result → buttons. Targets ≥ 44 px.
