@@ -4,120 +4,117 @@
 
 Owner: "Həftə sonu səfərləri" — the cheapest flight + hotel trips from the user's home airport
 (default GYD) for the next few weekends, only to destinations the user's passport can enter
-easily, on the web home page and in the mobile app.
+easily, on the web home page and in the mobile app. Owner decisions (25 Dec 2026): signed-in users
+only, 4 weekends Fri→Sun, **visa-free destinations only**, 3 trips per weekend.
 
 ## Problem and users
 
-Budget travellers with an AZ passport who have a free weekend but no destination in mind. Today
-they must fill in the budget search form once per weekend (dates, budget, visa filter) and compare
-by hand. With this feature they open the home page / Explore tab and see, per weekend, the few
-cheapest trips they can take without a visa, one tap from the partner link.
+Signed-in budget travellers (AZ passport first) who have a free weekend but no destination in
+mind. Today they fill in the budget search form once per weekend and compare by hand. With this
+feature the home page / Explore tab shows, per weekend, the 3 cheapest trips they can take without
+any visa, one tap from the partner link.
 
 ## Scope
 
+- **Signed-in users only.** Signed-out visitors see no trips and no prices; only a one-line
+  sign-in prompt card (see decisions).
 - Next **4 weekends**, each **Friday → Sunday (2 nights)**. First weekend = first Friday strictly
   after today (today 2026-12-25 is a Friday → 1, 8, 15, 22 Jan 2027).
-- Origin = `User.homeAirport`, else `GYD`. Passport = viewer passport, else `AZ`. 1 traveller.
-- Visa filter default **visa-free + on arrival** (`visa_free` filter); a toggle adds e-visa/ETA
-  (`easy` filter).
+- Origin = `User.homeAirport`, else `GYD`. Passport = user's primary passport, else `AZ`.
+  1 traveller.
+- Visa: **only `VisaRule.type = visa_free`**. No visa on arrival, no e-visa/ETA, no `altEntry`,
+  no toggle.
 - Per weekend: top **3** options by total (flight + hotel), with flag, country name, visa badge,
-  dates, total and per-part breakdown in the user currency (AZN/USD/EUR), flight and hotel partner
-  buttons via `/go`.
-- "See more" per weekend opens `/[locale]/search` prefilled with that weekend's dates and filter.
-- Web: a section on `/[locale]` home (below the hero). Mobile: a section at the top of the Explore
-  tab, same data via `/api/v1`.
+  dates, total and breakdown in the user currency (AZN/USD/EUR), flight and hotel buttons via `/go`,
+  and "Save trip" (→ Səfərlərim, spec `2026-12-25-trip-plan.md`).
+- "See more" per weekend opens `/[locale]/search` prefilled with that weekend's dates.
+- Web: section on `/[locale]` home below the hero. Mobile: section at the top of Explore.
 
 ## Out of scope
 
-- Budget input, traveller count, custom weekend shape (Thu–Sun, Sat–Mon) — use the full search.
-- Third-country visa entry (`altEntry`) destinations; visa_required destinations.
-- Notifications / alerts for weekend deals (could reuse price alerts later).
-- Public holidays calendar.
+- Any guest version with prices; budget input, traveller count, other weekend shapes.
+- Visa on arrival, e-visa, ETA and third-country-visa destinations.
+- Weekend-deal notifications; public holiday calendar.
 
 ## Rules check
 
-- **Adapters + mocks**: only the existing FlightProvider / HotelProvider (mock works without keys).
-  No new provider. `TravelpayoutsHotelProvider.cheapestStay` is still a stub → in non-mock setups
-  hotel prices are missing (see Risks).
-- **No scraping**: none; prices come from providers only.
-- **Personal data**: nothing new is stored. Home airport and passport are already on the profile.
-- **i18n**: all strings in az/en/ru/tr; weekday/date formatting through existing Intl helpers.
-- **Visa data**: badges show type only; no verification dates for users (owner decision Dec 2026).
-- **Design**: mobile-first cards, 44 px touch targets, loading/empty/error states.
+- **Adapters + mocks**: only existing FlightProvider / HotelProvider (mocks work without keys).
+  `TravelpayoutsHotelProvider` is still a stub (see Risks).
+- **No scraping**: prices come from providers only.
+- **Personal data**: nothing new stored; home airport, passport and currency are on the profile.
+- **i18n**: all strings in az/en/ru/tr; dates via existing Intl helpers.
+- **Visa data**: badge shows type only; no verification dates for users.
+- **Design**: mobile-first cards, 44 px targets, loading/empty/error states.
 
 ## What exists
 
 - `packages/core/src/travel/budget-search.ts` — `searchBudgetTrips`, `budgetSearchSchema`
-  (budget required, min 50), `TripOption`, ranking (exceedsMaxStay, then total).
-- `packages/core/src/travel/providers.ts` — Mock/Travelpayouts flight, Mock/stub hotel providers.
-- `packages/core/src/travel/airports.ts` — `DESTINATION_AIRPORTS` (19 countries).
-- `packages/core/src/visa/types.ts` — `matchesVisaFilter` (`visa_free` = free + on arrival).
-- `apps/web/src/lib/search/search.ts` — `runBudgetSearch` (currency conversion, Redis cache via
-  `getSearchCache`, shared `RateLimiter`), `providersInfo().isMock`.
-- `apps/web/src/lib/currency.ts` — `userMoney`; `REQUEST_LIMITS.search` in
-  `packages/core/src/cache/request-limit.ts`; `/go` route (`apps/web/src/app/go/route.ts`).
-- Web home `apps/web/src/app/[locale]/page.tsx`; search result cards in
-  `apps/web/src/components/search`; `visa-badge.tsx`.
-- Mobile: `apps/mobile/app/(tabs)/index.tsx` (Explore), `(tabs)/search.tsx`, `src/api-core.ts`,
-  `/api/v1/search/route.ts`.
+  (budget required, min 50), `TripOption`, ranking.
+- `packages/core/src/visa/types.ts` — `matchesVisaFilter`; note its `visa_free` filter **also
+  includes visa_on_arrival**, so it cannot be reused as-is.
+- `packages/core/src/travel/providers.ts`, `airports.ts` (`DESTINATION_AIRPORTS`, 19 countries).
+- `apps/web/src/lib/search/search.ts` — `runBudgetSearch`, cache (`getSearchCache`), shared
+  `RateLimiter`, `providersInfo().isMock`; `apps/web/src/lib/currency.ts` (`userMoney`);
+  `REQUEST_LIMITS.search`; `/go` route; `getCurrentUser`.
+- Web home `apps/web/src/app/[locale]/page.tsx`; `components/search`, `visa-badge.tsx`.
+- Mobile: `apps/mobile/app/(tabs)/index.tsx`, `src/api-core.ts`, `src/session.tsx`.
 
 ## Changes
 
 - **Core** (`packages/core/src/travel/weekend.ts`):
-  - `nextWeekends(today: string, count = 4): { departDate; returnDate }[]` (pure, UTC dates).
-  - `searchWeekendTrips(passport, { origin, visaFilter, today }, deps)` → for each weekend call
-    `searchBudgetTrips` with `flexDays: 0`, `travelers: 1` and no budget cap; drop
-    `exceedsMaxStay` options; return `{ weekends: [{ departDate, returnDate, options: top 3 }],
-    failed, noPrice }`. Make the budget optional in the engine (internal param, e.g. `budget:
-    null` → `withinBudget` always true) rather than passing a fake large number.
-- **Web lib**: `getWeekendTrips(user)` in `apps/web/src/lib/search/weekend.ts` — reuses
-  providers, cache, limiter and `userMoney`; result cached in Redis per
-  `origin:passport:filter:currency:firstFriday` (TTL `SEARCH_CACHE_TTL_SECONDS`). Never throws:
-  returns `null` on failure so the home page still renders.
-- **Web UI**: `components/weekend-trips.tsx` on the home page, streamed with `Suspense` + skeleton
-  so the home page is not blocked by provider calls. Filter toggle as a link with `?weekend=easy`.
-- **API**: `GET /api/v1/weekend-trips?visa=visa_free|easy` (public; bearer token optional for
-  home airport/passport/currency), limited by `REQUEST_LIMITS.search`, `429 rate_limited`.
-- **Mobile**: `WeekendTrips` section on Explore (horizontal list per weekend), partner buttons
-  open `/go` links; pull-to-refresh.
-- **i18n keys** (`weekend.*`): title, subtitle ("from {origin}"), weekendLabel ("{fri} – {sun}"),
-  visaFreeOnly, includeEvisa, total, flight, hotel, seeMore, empty, error, mockNotice, estimateNote.
-- No data model change. No worker job.
+  - `nextWeekends(today, count = 4)` (pure, UTC dates).
+  - New visa filter value `visa_free_strict` (only `visa_free`) in `matchesVisaFilter`, not
+    exposed in the search form.
+  - `searchWeekendTrips(passport, { origin, today }, deps)` → per weekend `searchBudgetTrips` with
+    `flexDays: 0`, `travelers: 1`, filter `visa_free_strict`, no budget cap (make budget optional
+    internally: `null` → `withinBudget` true); drop `exceedsMaxStay`; top 3 per weekend.
+- **Web lib** `apps/web/src/lib/search/weekend.ts`: `getWeekendTrips(user)`; Redis key
+  `weekend:origin:passport:currency:firstFriday`, TTL `SEARCH_CACHE_TTL_SECONDS`; returns `null`
+  on failure.
+- **Web UI** `components/weekend-trips.tsx`: rendered only when `user` exists, streamed with
+  `Suspense` + skeleton; for guests `components/weekend-trips-teaser.tsx` (title + one line +
+  "Sign in" link with return URL, no data fetched).
+- **API** `GET /api/v1/weekend-trips` — **bearer auth required** (401 otherwise),
+  `REQUEST_LIMITS.search`, 429 `rate_limited`.
+- **Mobile**: section on Explore when signed in (horizontal list per weekend, pull-to-refresh);
+  signed out → the same one-line prompt opening sign-in.
+- **i18n** (`weekend.*`): title, subtitle ("from {origin}"), weekendLabel, visaFreeOnly, total,
+  flight, hotel, seeMore, saveTrip, empty, error, mockNotice, signInPrompt, signIn.
+- No data model change, no worker job.
 
 ## Acceptance criteria
 
-1. `nextWeekends('2026-12-25', 4)` returns 2027-01-01→03, 08→10, 15→17, 22→24; for a Thursday
+1. `nextWeekends('2026-12-25', 4)` → 2027-01-01→03, 08→10, 15→17, 22→24; from Thursday
    `2026-12-24` the first is 2026-12-25→27 (unit test).
-2. A guest opening `/az` sees "Həftə sonu səfərləri" with 4 weekend groups from GYD, each with ≤ 3
-   cards sorted by total ascending, amounts in AZN (screenshot 375 px and 1440 px, mock providers).
+2. A signed-in user (home airport empty, AZN) opening `/az` sees "Həftə sonu səfərləri" from GYD
+   with 4 weekend groups, each ≤ 3 cards sorted by total ascending (screenshots 375 / 1440 px).
 3. A signed-in user with home airport `IST` and currency `EUR` sees "from IST" and EUR amounts.
-4. With the default filter no card shows an e-visa/ETA badge; after "include e-visa" cards may show
-   them; no card ever shows `visa_required` (unit test on `searchWeekendTrips` with mock data).
+4. Every card shows a visa-free badge; destinations with visa_on_arrival, evisa, eta or
+   visa_required are never returned (unit test on `searchWeekendTrips` with mock rules of each type).
 5. No option whose 3 stay days exceed `maxStayDays` is shown (unit test).
-6. Flight and hotel buttons link to `/go?...kind=flight|hotel`; clicking one logs an `AffiliateClick`.
-7. "See more" opens `/az/search` with `departDate`, `returnDate`, `flexDays=0`, `visa` filled.
-8. Second load within TTL makes no provider calls (integration test with a counting mock).
-9. Empty: a weekend with no priced options shows "No trips found for this weekend" + see more.
-10. Error: if all providers fail, the home page still returns 200 and shows the error text with a
-    retry; the rest of the home page renders.
-11. `GET /api/v1/weekend-trips` returns the same weekends as the web; 31st request within 60 s from
-    one IP returns 429.
-12. Mobile Explore shows the section in all 4 languages (screenshot az + en); signed-out works.
-13. When mock providers are active, the "sample prices" notice is shown (same as search).
-14. Lint, typecheck, all strings present in az/en/ru/tr (i18n parity test).
+6. A signed-out visitor on `/az` sees only the sign-in prompt card: no prices, no destinations, and
+   no flight/hotel provider calls are made (integration test with a counting mock + screenshot).
+7. `GET /api/v1/weekend-trips` without token → 401; with token → same weekends as web; 31st request
+   within 60 s from one IP → 429.
+8. Flight/hotel buttons link to `/go?...kind=flight|hotel`; a click logs an `AffiliateClick`.
+9. "See more" opens `/az/search` with `departDate`, `returnDate`, `flexDays=0` filled.
+10. A second load within TTL makes no provider calls (counting mock).
+11. A weekend with no priced visa-free option shows the empty text + "See more".
+12. All providers failing: home page still returns 200 and shows the error line with retry.
+13. Mobile Explore: signed in shows the section (screenshots az + en); signed out shows the prompt.
+14. With mock providers the "sample prices" notice is visible.
+15. Lint, typecheck and i18n parity pass.
 
 ## Risks
 
-- **Provider cost/limits**: 4 weekends × up to 19 destinations × 2 calls on a cold cache. Mitigate
-  with cache, shared limiter, and caching the whole weekend result; consider a worker warm-up later.
-- **Hotel prices**: real hotel provider is a stub; with a real flight provider and mock hotels the
-  totals mix real and sample data — must show the mock notice whenever either provider is mock.
-- **Price accuracy**: Data API prices are cached fares, not live → label totals "from / approx.".
-- **e-visa on short notice**: processing may take longer than a week; the toggle copy must say so.
+- **Provider cost/limits**: 4 weekends × visa-free destinations × 2 calls on a cold cache; cache,
+  shared limiter and whole-result caching. Signed-in only also lowers load.
+- **Hotel prices**: real hotel provider is a stub → mock notice whenever either provider is mock.
+- **Few results**: strict visa-free + 19 mapped airports may give few options for some weekends;
+  empty state + "See more" covers it.
+- **Price accuracy**: cached fares → label totals "from".
 
 ## Owner decisions needed
 
-1. How many weekends and which shape? — **Recommend 4 weekends, Fri→Sun.**
-2. Default visa filter? — **Recommend visa-free + on arrival; e-visa as an opt-in toggle.**
-3. Options per weekend? — **Recommend 3.**
-4. Should the home page show it to guests (default GYD/AZ)? — **Recommend yes.**
+1. Signed-out home page: nothing, or a one-line sign-in prompt? — **Recommend the one-line prompt
+   (no data), so guests know the feature exists; remove it if you prefer nothing.**
