@@ -276,7 +276,8 @@
       "altTitle": "Üçüncü ölkə vizası ilə giriş",
       "altHint": "Viza tələb olunan ölkə başqa ölkənin qüvvədə olan vizasını qəbul edirsə, həmin vizaları seçin. Boş qalırsa, bu bölmə göstərilmir.",
       "altMaxStayDays": "Belə girişdə qalma (gün)",
-      "altConditions": "Şərtlər"
+      "altConditions": "Şərtlər",
+      "sharedChecklist": "— Ümumi Şengen siyahısı (bütün üzvlər) —"
     },
     "toast": {
       "saved": "Yadda saxlanıldı",
@@ -515,6 +516,169 @@
         "minMedicalCover": "Müsbət tam ədəd yazın.",
         "appliesTo": "Ən azı bir viza növü seçin."
       }
+    },
+    "visaGuide": {
+      "nav": {
+        "guides": "Viza bələdçiləri",
+        "forms": "Viza formaları",
+        "sources": "Bələdçi mənbələri"
+      },
+      "title": "Viza müraciəti bələdçiləri",
+      "intro": "Mətnlər yalnız rəsmi mənbələrdən yazılır və 4 dildə yoxlanandan sonra dərc edilir. Mənbə dəyişəndə heç nə avtomatik dərc edilmir — istifadəçilər son dərc olunmuş mətni görür.",
+      "formsTitle": "Viza formalarının bələdçiləri",
+      "tabs": {
+        "all": "Hamısı",
+        "shared": "Ümumi Şengen",
+        "countries": "Şengen ölkələri",
+        "us": "ABŞ",
+        "gb": "Böyük Britaniya"
+      },
+      "columns": {
+        "record": "Qeyd",
+        "status": "Status",
+        "review": "Yoxlama",
+        "site": "Saytda",
+        "content": "Məzmun"
+      },
+      "status": {
+        "draft": "Qaralama",
+        "published": "Dərc edilib"
+      },
+      "site": {
+        "live": "Son dərc olunmuş versiya görünür",
+        "hidden": "Görünmür"
+      },
+      "review": {
+        "source_changed": "Mənbə dəyişib",
+        "source_unreachable": "Mənbəyə çatmaq olmur",
+        "stale": "Köhnəlib",
+        "none": "Qaydasındadır"
+      },
+      "counts": "{steps} addım · {mistakes} səhv · {fees} rüsum",
+      "fieldsCount": "{count} sahə",
+      "edit": "Redaktə et",
+      "sharedName": "Ümumi Şengen (bütün üzv ölkələr)",
+      "editor": {
+        "languagesHint": "Dərc üçün 4 dilin hamısı doldurulmalıdır.",
+        "missing": "{count} boş sahə",
+        "complete": "tam",
+        "intro": "Giriş mətni",
+        "officialApplyUrl": "Rəsmi müraciət / səfirlik səhifəsi",
+        "linkOnly": "Yalnız keçid — heç vaxt oxunmur və avtomatlaşdırılmır.",
+        "sourceUrl": "Rəsmi mənbə (izlənir)",
+        "sourceHint": "gov.uk, travel.state.gov, home-affairs.ec.europa.eu və ya icazəli nazirlik saytı. VFS, TLScontact, BLS, CEAC qəbul edilmir.",
+        "feesSourceUrl": "Rüsum mənbəyi",
+        "formCode": "Forma",
+        "noForm": "Yoxdur (ümumi qeyddən götürülür)",
+        "steps": "Addımlar",
+        "stepTitle": "Başlıq",
+        "stepText": "Mətn",
+        "stepUrl": "Rəsmi keçid (istəyə bağlı)",
+        "addStep": "Addım əlavə et",
+        "mistakes": "Tez-tez edilən səhvlər",
+        "wrong": "Səhv",
+        "right": "Düzgün",
+        "addMistake": "Səhv əlavə et",
+        "fees": "Rüsum və müddət",
+        "category": "Kateqoriya",
+        "amount": "Məbləğ",
+        "currency": "Valyuta",
+        "processing": "Müddət",
+        "addFee": "Rüsum əlavə et",
+        "name": "Formanın adı",
+        "officialFormUrl": "Rəsmi forma səhifəsi",
+        "fields": "Sahələr",
+        "section": "Bölmə",
+        "fieldRef": "Sahə nömrəsi",
+        "officialLabel": "Formdakı rəsmi ad (orijinal dildə)",
+        "meaning": "Mənası",
+        "whatToWrite": "Nə yazmalı",
+        "sampleValue": "Nümunə dəyəri (uydurma şəxs)",
+        "sampleHint": "E-poçt yalnız example.com; pasport nömrəsinə bənzər dəyər olmaz; telefon yalnız +994 00 …",
+        "tip": "İpucu (istəyə bağlı)",
+        "addField": "Sahə əlavə et",
+        "remove": "Sil",
+        "moveUp": "Yuxarı",
+        "moveDown": "Aşağı",
+        "item": "#{n}",
+        "confirm": "Rəsmi mənbə ilə yoxladım",
+        "saveDraft": "Qaralama kimi saxla",
+        "publish": "Dərc et",
+        "reverify": "Yenidən təsdiqlə və dərc et",
+        "unpublish": "Saytdan götür",
+        "confirmUnpublish": "Bələdçi saytdan götürülsün? İstifadəçilər yalnız sənəd siyahısını görəcək.",
+        "cannotPublish": "Hələ dərc etmək olmaz:",
+        "back": "Siyahıya qayıt",
+        "lastVerified": "Son təsdiq: {date}, {by}"
+      },
+      "problems": {
+        "missingLanguage": "{field}: {lang} boşdur",
+        "draftMarker": "{field}: “DRAFT” işarəsi qalıb",
+        "seedVerifier": "Yoxlayan admin göstərilməyib",
+        "sourceNotAllowed": "{field}: mənbə icazəli rəsmi saytlardan deyil",
+        "notConfirmed": "“Rəsmi mənbə ilə yoxladım” işarələnməyib",
+        "sample": "{field}: nümunə dəyəri real məlumata bənzəyir ({problem})",
+        "empty": "Ən azı bir addım, səhv, rüsum və ya sahə lazımdır",
+        "email": "e-poçt example.com deyil",
+        "passportNumber": "pasport nömrəsinə bənzəyir",
+        "phone": "telefon uydurma nömrə deyil"
+      },
+      "changed": {
+        "title": "Mənbə dəyişib",
+        "unreachable": "Mənbəyə 3 dəfə ardıcıl çatmaq olmayıb",
+        "since": "{date} tarixindən",
+        "hint": "Mətni rəsmi səhifə ilə müqayisə edin, 4 dildə yeniləyin, sonra yenidən təsdiqləyin. Dəyişiklik yoxdursa, sadəcə yenidən təsdiqləyin.",
+        "old": "Əvvəlki mətn",
+        "new": "Yeni mətn",
+        "open": "Mənbəni aç"
+      },
+      "toast": {
+        "saved": "Qaralama saxlanıldı",
+        "published": "Dərc edildi",
+        "unpublished": "Saytdan götürüldü",
+        "hostAdded": "Host əlavə edildi",
+        "hostRemoved": "Host silindi"
+      },
+      "sources": {
+        "title": "Bələdçi mənbələri",
+        "intro": "Hər {days} gündən bir rəsmi səhifələr yoxlanılır (robots.txt-ə əməl olunur, səhifəyə bir sorğu). Dəyişiklik qeydi yoxlamaya göndərir, heç nə dərc etmir.",
+        "hostsTitle": "İcazəli hostlar",
+        "builtin": "Daxili",
+        "addedBy": "Əlavə edən: {by}",
+        "hostLabel": "Xarici işlər nazirliyinin hostu",
+        "hostPlaceholder": "məs. www.example.gov",
+        "add": "Əlavə et",
+        "remove": "Sil",
+        "hostInvalid": "Yalnız host adı yazın (https:// və yol olmadan).",
+        "hostBlocked": "Müraciət və görüş sistemləri (VFS, TLScontact, BLS, CEAC) əlavə edilə bilməz.",
+        "urlsTitle": "İzlənən səhifələr",
+        "urlsEmpty": "Hələ yoxlama olmayıb.",
+        "notAllowed": "icazəli deyil — yoxlanmır",
+        "checkedAt": "Yoxlanılıb: {date}",
+        "failCount": "Ardıcıl xəta: {count}",
+        "lastRun": "Son yoxlama: {date}",
+        "never": "Hələ işə düşməyib",
+        "status": {
+          "ok": "Dəyişməyib",
+          "changed": "Dəyişib",
+          "not_modified": "Dəyişməyib (304)",
+          "blocked_by_robots": "robots.txt icazə vermir",
+          "rejected": "Qəbul edilməyən host",
+          "error": "Xəta"
+        }
+      },
+      "message": {
+        "subject": "Viza bələdçisi: {count} qeyd yoxlanmalıdır",
+        "text": "Rəsmi mənbə dəyişib: {changed}. Mənbəyə çatmaq olmur: {unreachable}. Heç nə avtomatik dərc edilməyib — istifadəçilər son dərc olunmuş mətni görür.",
+        "link": "Admin panelində aç"
+      },
+      "langNames": {
+        "az": "Azərbaycan dili",
+        "en": "İngilis dili",
+        "ru": "Rus dili",
+        "tr": "Türk dili"
+      },
+      "neverVerified": "Yoxlanmayıb"
     }
   },
   "map": {
@@ -1012,7 +1176,8 @@
       "invalid": "Yanlış sorğu.",
       "signIn": "Sual vermək üçün daxil olun.",
       "tooFast": "Qısa müddətdə çox sorğu göndərildi. Bir azdan yenidən cəhd edin."
-    }
+    },
+    "guideSource": "Viza bələdçisinin mənbəyi"
   },
   "offline": {
     "title": "İnternet bağlantısı yoxdur",
@@ -2361,5 +2526,120 @@
     "retry": "Yenidən cəhd et",
     "mockNotice": "Nümunə turlar — partnyor hələ qoşulmayıb.",
     "sponsored": "Partnyor linki"
+  },
+  "visaGuide": {
+    "title": "{country} — turist vizası",
+    "metaDescription": "{country} turist vizası üçün sənədlər, addımlar, formun doldurulması, rüsum və müddət — rəsmi mənbələrlə.",
+    "kindTourist": "Turist",
+    "disclaimer": "Bu, hüquqi məsləhət deyil. Rəsmi sayt və konsulluğun qərarı həmişə əsasdır.",
+    "officialSource": "Rəsmi mənbə",
+    "sampleLabel": "NÜMUNƏ — uydurma şəxs",
+    "samplePerson": "Nümunələr uydurma şəxsə aiddir: Aysel Nümunəova — real məlumat deyil.",
+    "illustrative": "İnkişaf üçün uydurma nümunə — real bələdçi deyil.",
+    "onThisPage": "Bu səhifədə",
+    "sections": {
+      "documents": "Sənədlər",
+      "steps": "Addımlar",
+      "form": "Formu necə doldurmaq",
+      "mistakes": "Tez-tez edilən səhvlər",
+      "fees": "Rüsum və müddət",
+      "tracker": "Mənim müraciətim"
+    },
+    "countryExtras": "{country} üçün əlavə",
+    "preparing": "Ətraflı bələdçi hazırlanır. Hələlik rəsmi səhifəyə baxın.",
+    "error": "Bələdçini yükləmək alınmadı.",
+    "retry": "Yenidən cəhd et",
+    "officialLink": "Rəsmi keçid",
+    "opensNewTab": "yeni pəncərədə açılır",
+    "officialApply": "Rəsmi müraciət səhifəsi",
+    "fieldCount": {
+      "one": "{count} sahə",
+      "other": "{count} sahə"
+    },
+    "formOpen": "Formu bələdçi ilə aç",
+    "officialForm": "Rəsmi forma",
+    "mistakeWrong": "Səhv",
+    "mistakeRight": "Düzgün",
+    "feeCategory": "Kateqoriya",
+    "feeAmount": "Rüsum",
+    "feeProcessing": "Müddət",
+    "feeNotStated": "Göstərilməyib",
+    "feeSource": "Mənbə",
+    "countryLink": "Viza bələdçisi",
+    "countryLinkText": "Sənədlər, addımlar, formun doldurulması, rüsum və müddət.",
+    "chip": "Bələdçi",
+    "form": {
+      "title": "{form}: necə doldurmaq",
+      "back": "Bələdçiyə qayıt",
+      "searchLabel": "Sahə axtar",
+      "searchPlaceholder": "məs. soyad",
+      "noField": "Belə sahə tapılmadı.",
+      "expandAll": "Bütün sahələri aç",
+      "collapseAll": "Bütün sahələri bağla",
+      "sectionsLabel": "Formun bölmələri",
+      "meaning": "Mənası",
+      "whatToWrite": "Nə yazmalı",
+      "tip": "İpucu",
+      "backToTop": "Yuxarı qayıt",
+      "noCopy": "Formu yalnız rəsmi saytda özünüz doldurun. TravelApp formu doldurmur və göndərmir.",
+      "fieldRef": "Sahə {ref}"
+    },
+    "tracker": {
+      "steps": {
+        "documents": "Sənədlər hazır",
+        "appointment": "Görüş təyin edildi",
+        "applied": "Müraciət edildi",
+        "decision": "Qərar"
+      },
+      "stepOf": "Addım {n}/{total}",
+      "next": "Növbəti addım: {step}",
+      "markDone": "Tamamlandı kimi qeyd et",
+      "done": "Tamamlandı",
+      "current": "İndiki addım",
+      "todo": "Gözləyir",
+      "empty": "Müraciətinizi addım-addım izləyin: sənədlər, görüş, müraciət və qərar.",
+      "start": "Müraciəti izləməyə başla",
+      "signIn": "Müraciətinizi izləmək üçün daxil olun.",
+      "signInCta": "Daxil ol",
+      "appointmentDate": "Görüş tarixi",
+      "appointmentHint": "Yalnız tarix saxlanılır — saat, yer və müraciət nömrəsi yox.",
+      "bookOfficial": "Görüşü rəsmi saytda təyin edin",
+      "decisions": {
+        "pending": "Gözlənilir",
+        "approved": "Təsdiq edildi",
+        "refused": "İmtina edildi",
+        "withdrawn": "Geri götürüldü"
+      },
+      "decisionLabel": "Qərar",
+      "remindAppointment": "Görüşdən bir gün əvvəl xatırlat (09:00)",
+      "weekly": "Hər bazar ertəsi 09:00-da növbəni yoxlamağı xatırlat",
+      "weeklyCreated": "Həftəlik xatırlatma yaradıldı.",
+      "reminderLimit": "Xatırlatma limitinə çatdınız.",
+      "limitReached": "Ən çox 10 aktiv müraciət izləyə bilərsiniz.",
+      "limitLink": "Müraciətlərim",
+      "save": "Yadda saxla",
+      "saved": "Yadda saxlanıldı.",
+      "saveError": "Yadda saxlamaq alınmadı, yenidən cəhd edin.",
+      "remove": "İzləməni dayandır",
+      "confirmRemove": "Bu müraciətin izlənməsi silinsin?",
+      "privacy": "Yalnız addımlar və tarixlər saxlanılır — müraciət nömrəsi, pasport məlumatı və sənəd yox.",
+      "reminderMessage": {
+        "subject": "{country}: viza görüşü sabahdır",
+        "text": "Viza görüşünüz sabah, {date}. Sənəd siyahısını yoxlayın və rəsmi təsdiq məktubundakı tələblərə əməl edin.",
+        "link": "Sənəd siyahısını aç"
+      },
+      "needChannel": "Əvvəlcə profildə Telegram, push və ya e-poçt bildirişini qoşun.",
+      "change": "Dəyiş",
+      "decisionAfterApplied": "Qərarı müraciət etdikdən sonra qeyd edin."
+    },
+    "applications": {
+      "title": "Müraciətlərim",
+      "subtitle": "Aktiv müraciətlər: {count}/{max}",
+      "empty": "Hələ izlədiyiniz müraciət yoxdur.",
+      "open": "Aç"
+    },
+    "preparingList": "Ətraflı bələdçi hazırlanır. Hələlik aşağıdakı sənəd siyahısına və rəsmi səhifəyə baxın.",
+    "documentsPreparing": "Sənəd siyahısı hazırlanır. Tələb olunan sənədləri rəsmi səhifədə yoxlayın.",
+    "officialPage": "Rəsmi səhifə"
   }
 }

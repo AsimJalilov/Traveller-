@@ -82,6 +82,7 @@ export function ChecklistForm({
         <option value="" disabled>
           {t.form.select}
         </option>
+        {name === 'destinationCode' && <option value="SCHENGEN">{t.form.sharedChecklist}</option>}
         {countries.map((c) => (
           <option key={c.code} value={c.code}>
             {c.flag} {c.name}

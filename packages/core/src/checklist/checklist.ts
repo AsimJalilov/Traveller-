@@ -57,10 +57,24 @@ const countryCode = z
 
 const officialUrl = z.string().trim().refine(isValidSourceUrl, 'sourceUrl');
 
+/** Shared lists belong to a group instead of one country (e.g. Schengen documents). */
+export const CHECKLIST_GROUPS = ['SCHENGEN'] as const;
+
+/** A destination country code, or a group code (the admin form offers both in one select). */
+const destinationOrGroup = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .refine(
+    (v) => /^[A-Z]{2}$/.test(v) || (CHECKLIST_GROUPS as readonly string[]).includes(v),
+    'country',
+  );
+
 export const checklistInputSchema = z
   .object({
     passportCountryCode: countryCode,
-    destinationCode: countryCode,
+    destinationCode: destinationOrGroup,
+    visaKind: z.enum(['tourist']).default('tourist'),
     intro: localizedOptional(600),
     sourceUrl: officialUrl,
     appointmentUrl: z
@@ -91,6 +105,14 @@ export const checklistInputSchema = z
   .refine((v) => v.passportCountryCode !== v.destinationCode, {
     message: 'sameCountry',
     path: ['destinationCode'],
+  })
+  .transform(({ destinationCode, ...v }) => {
+    const group = (CHECKLIST_GROUPS as readonly string[]).includes(destinationCode);
+    return {
+      ...v,
+      destinationCode: group ? null : destinationCode,
+      groupCode: group ? destinationCode : null,
+    };
   });
 
 export type ChecklistInput = z.output<typeof checklistInputSchema>;

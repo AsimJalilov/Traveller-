@@ -48,6 +48,7 @@ import { SiteHeader } from '@/components/site-header';
 import { VisaBadge } from '@/components/visa-badge';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { hasChecklist } from '@/lib/checklist';
+import { guideDestinations } from '@/lib/visa-guide';
 import { getCountryBySlug, getGuide } from '@/lib/country';
 import { userMoney } from '@/lib/currency';
 import { todayUtc } from '@/lib/search/search';
@@ -67,12 +68,16 @@ async function load(localeParam: string, slug: string) {
   const country = await getCountryBySlug(slug);
   if (!country) notFound();
   const passport = await getViewerPassport();
-  const [rule, guide, checklist] = await Promise.all([
+  const [rule, guide, hasList, guides] = await Promise.all([
     getVisaRule(passport, country.code),
     getGuide(country.code, localeParam),
     hasChecklist(passport, country.code),
+    guideDestinations(passport),
   ]);
-  return { locale: localeParam as Locale, country, passport, rule, guide, checklist };
+  const visaGuide = guides.has(country.code);
+  // A published application guide also makes the visa page worth linking.
+  const checklist = hasList || visaGuide;
+  return { locale: localeParam as Locale, country, passport, rule, guide, checklist, visaGuide };
 }
 
 export async function generateMetadata({
@@ -95,7 +100,7 @@ export async function generateMetadata({
 
 export default async function CountryPage({ params }: PageProps<'/[locale]/country/[slug]'>) {
   const { locale: l, slug } = await params;
-  const { locale, country, passport, rule, guide, checklist } = await load(l, slug);
+  const { locale, country, passport, rule, guide, checklist, visaGuide } = await load(l, slug);
   const t = getMessages(locale);
   const user = await getCurrentUser().catch(() => null);
   const esim = await getEsimOffers(country.code, undefined, user?.currency);
@@ -264,8 +269,12 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
                   <FileCheck2 className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold text-ink-900">{t.visa.countryCta}</span>
-                  <span className="block text-sm text-ink-500">{t.visa.countryCtaText}</span>
+                  <span className="block font-semibold text-ink-900">
+                    {visaGuide ? t.visaGuide.countryLink : t.visa.countryCta}
+                  </span>
+                  <span className="block text-sm text-ink-500">
+                    {visaGuide ? t.visaGuide.countryLinkText : t.visa.countryCtaText}
+                  </span>
                 </span>
                 <ChevronRight
                   className="size-5 shrink-0 text-brand-600 transition group-hover:translate-x-0.5"

@@ -23,7 +23,12 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       affiliateClicks: { select: { provider: true, kind: true, targetUrl: true, createdAt: true } },
       pushSubscriptions: { select: { createdAt: true } },
       checklistProgress: {
-        include: { item: { select: { checklist: { select: { destinationCode: true } } } } },
+        include: {
+          item: { select: { checklist: { select: { destinationCode: true, groupCode: true } } } },
+        },
+      },
+      visaApplications: {
+        include: { reminderLogs: { select: { kind: true, step: true, sentAt: true } } },
       },
       slotWatches: true,
       slotReports: true,
@@ -104,7 +109,14 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
     checklistProgress: user.checklistProgress.map((p) => ({
       itemId: p.itemId,
       destinationCode: p.item.checklist.destinationCode,
+      groupCode: p.item.checklist.groupCode,
       checkedAt: p.checkedAt,
+    })),
+    // Visa application tracker: step dates and the appointment date only.
+    visaApplications: strip(user.visaApplications).map(({ reminderLogs, ...a }) => ({
+      ...a,
+      appointmentDate: a.appointmentDate?.toISOString().slice(0, 10) ?? null,
+      remindersSent: reminderLogs,
     })),
     assistantQuestions: strip(user.assistantQuestions),
     // Səfərlərim: notes decrypted; the hidden price watch with its checks; reminders sent.

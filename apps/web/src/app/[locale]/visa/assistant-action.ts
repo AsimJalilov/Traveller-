@@ -13,6 +13,7 @@ import { isLocale, regionName, type Locale } from '@travelapp/i18n';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { getChecklistView } from '@/lib/checklist';
 import { getVisaRule } from '@/lib/visa';
+import { assistantGuide, getGuideView } from '@/lib/visa-guide';
 
 export type AssistantState =
   | null
@@ -25,8 +26,10 @@ export type AssistantState =
       status: 'answered' | 'unknown';
       answer: string;
       demo: boolean;
-      sources: { kind: 'checklist' | 'visa' | 'appointment'; url: string }[];
+      sources: { kind: SourceKind; url: string }[];
     };
+
+type SourceKind = 'checklist' | 'visa' | 'appointment' | 'guide';
 
 let assistant: VisaAssistant | null = null;
 const getAssistant = () => (assistant ??= createVisaAssistant());
@@ -60,10 +63,13 @@ export async function askAssistant(_prev: AssistantState, form: FormData): Promi
     return { error: 'limit', question };
 
   const passport = await getViewerPassport();
-  const [checklist, rule] = await Promise.all([
+  // Published guide snapshots only: drafts and unverified edits never reach the model.
+  const [checklist, rule, guideView] = await Promise.all([
     getChecklistView(passport, destination, locale, null),
     getVisaRule(passport, destination),
+    getGuideView(passport, destination, locale),
   ]);
+  const guide = assistantGuide(guideView, locale);
   // Note: verifiedBy (often an admin e-mail) is deliberately left out of what the model sees.
   const context: AssistantContext = {
     locale,
@@ -94,6 +100,7 @@ export async function askAssistant(_prev: AssistantState, form: FormData): Promi
           lastVerifiedAt: checklist.lastVerifiedAt,
         }
       : null,
+    guide,
   };
 
   const a = getAssistant();
@@ -107,13 +114,14 @@ export async function askAssistant(_prev: AssistantState, form: FormData): Promi
   try {
     const result = await a.ask(context, question);
     await log(result.status);
-    const sources: { kind: 'checklist' | 'visa' | 'appointment'; url: string }[] = [];
-    const add = (kind: 'checklist' | 'visa' | 'appointment', url: string | null | undefined) => {
+    const sources: { kind: SourceKind; url: string }[] = [];
+    const add = (kind: SourceKind, url: string | null | undefined) => {
       if (url && !sources.some((s) => s.url === url)) sources.push({ kind, url });
     };
     add('checklist', checklist?.sourceUrl);
     add('visa', rule?.sourceUrl);
     add('appointment', checklist?.appointmentUrl);
+    for (const u of guide?.sources ?? []) add('guide', u);
     return {
       question,
       status: result.status,

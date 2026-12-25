@@ -37,6 +37,7 @@ import {
 } from '@/components/trips/trip-controls';
 import { TripActionsMenu } from '@/components/trips/trip-actions';
 import { CountdownPill, TripVisaWarning, tripRange } from '@/components/trips/trip-ui';
+import { guideDestinations } from '@/lib/visa-guide';
 import { VisaBadge } from '@/components/visa-badge';
 import { Checklist } from '@/components/visa/checklist';
 import { requireUser } from '@/lib/auth/session';
@@ -99,11 +100,16 @@ export default async function TripPage({
   const insuranceDates = upcoming
     ? { startDate: trip.startDate, endDate: trip.endDate }
     : defaultInsuranceWindow(todayUtc());
+  const hasGuide =
+    !!trip.slug &&
+    (await guideDestinations(user.passports[0]?.countryCode ?? 'AZ')).has(trip.destinationCode);
   const visaHref = trip.checklist
     ? `/${locale}/visa/${trip.checklist.slug}`
-    : trip.slug
-      ? `/${locale}/country/${trip.slug}`
-      : `/${locale}/visa`;
+    : hasGuide
+      ? `/${locale}/visa/${trip.slug}`
+      : trip.slug
+        ? `/${locale}/country/${trip.slug}`
+        : `/${locale}/visa`;
   const money = (cents: number | null) =>
     cents !== null && trip.savedCurrency ? formatMoney(locale, cents, trip.savedCurrency) : null;
   const styleName = {

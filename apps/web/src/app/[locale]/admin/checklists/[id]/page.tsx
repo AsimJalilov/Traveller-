@@ -25,7 +25,7 @@ export default async function EditChecklistPage({
         initial={{
           id: c.id,
           passportCountryCode: c.passportCountryCode,
-          destinationCode: c.destinationCode,
+          destinationCode: c.destinationCode ?? c.groupCode ?? '',
           intro: toL10n(c.intro),
           sourceUrl: c.sourceUrl,
           appointmentUrl: c.appointmentUrl ?? '',

@@ -1,5 +1,6 @@
 import {
   dispatchNotification,
+  type NotificationMessage,
   type Notifier,
   type Recipient,
   type VisaRuleSource,
@@ -39,18 +40,21 @@ export async function runVisaRefreshIfDue(deps: VisaRefreshDeps) {
   return { runs: results, notified };
 }
 
-/** Tells every admin (Telegram → push → e-mail) about runs that need a person. */
-export async function announceVisaReview(deps: VisaRefreshDeps): Promise<number> {
-  const runs = await visaRefreshRepo.runsToAnnounce(deps.db);
-  if (runs.length === 0) return 0;
-  const failed = runs.every((r) => r.status === 'failed');
-  const input = {
-    failed,
-    error: failed ? (runs.at(-1)?.error ?? null) : null,
-    conflicts: runs.reduce((n, r) => n + r.conflicts, 0),
-    missing: runs.reduce((n, r) => n + r.missing, 0),
-  };
+export interface AdminNoticeDeps {
+  db: PrismaClient;
+  notifiers: readonly Notifier[];
+  adminEmails: ReadonlySet<string>;
+}
 
+/**
+ * Sends one notice to every admin (Telegram → push → e-mail), in each admin's language, and to
+ * ADMIN_EMAILS addresses that never signed in. Returns how many admins were reached.
+ */
+export async function notifyAdmins(
+  deps: AdminNoticeDeps,
+  build: (locale: Locale) => NotificationMessage,
+  tag = 'admin',
+): Promise<number> {
   const targets: { locale: Locale; recipient: Recipient }[] = [];
   const seenEmails = new Set<string>();
   for (const id of await visaRefreshRepo.adminUserIds(deps.db)) {
@@ -66,20 +70,41 @@ export async function announceVisaReview(deps: VisaRefreshDeps): Promise<number>
       recipient: { email, telegramChatId: null, pushSubscriptions: [] },
     });
   }
-
   let sent = 0;
   for (const t of targets) {
-    const url = `${deps.siteUrl}/${t.locale}/admin/visa-review`;
     const result = await dispatchNotification(
       ['telegram', 'push', 'email'],
       t.recipient,
-      buildVisaReviewMessage(t.locale, { ...input, url }),
+      build(t.locale),
       deps.notifiers,
     );
     if (result.sent) sent++;
-    else if (result.errors.length)
-      console.warn('[visa-refresh] admin notice failed:', result.errors);
+    else if (result.errors.length) console.warn(`[${tag}] admin notice failed:`, result.errors);
   }
+  return sent;
+}
+
+/** Tells every admin (Telegram → push → e-mail) about runs that need a person. */
+export async function announceVisaReview(deps: VisaRefreshDeps): Promise<number> {
+  const runs = await visaRefreshRepo.runsToAnnounce(deps.db);
+  if (runs.length === 0) return 0;
+  const failed = runs.every((r) => r.status === 'failed');
+  const input = {
+    failed,
+    error: failed ? (runs.at(-1)?.error ?? null) : null,
+    conflicts: runs.reduce((n, r) => n + r.conflicts, 0),
+    missing: runs.reduce((n, r) => n + r.missing, 0),
+  };
+
+  const sent = await notifyAdmins(
+    deps,
+    (locale) =>
+      buildVisaReviewMessage(locale, {
+        ...input,
+        url: `${deps.siteUrl}/${locale}/admin/visa-review`,
+      }),
+    'visa-refresh',
+  );
   // The review page shows every open item, so a run is announced once even if nobody was reachable.
   await visaRefreshRepo.markAnnounced(
     deps.db,

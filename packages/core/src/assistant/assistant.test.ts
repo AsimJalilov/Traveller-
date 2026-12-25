@@ -5,6 +5,7 @@ import {
   MockVisaAssistant,
   assistantQuestionSchema,
   buildGroundingText,
+  hasGroundingData,
   createVisaAssistant,
   type AssistantClient,
   type AssistantContext,
@@ -151,5 +152,39 @@ describe('createVisaAssistant', () => {
     expect(() => createVisaAssistant({ ASSISTANT_PROVIDER: 'gpt' })).toThrow(
       /Unknown ASSISTANT_PROVIDER/,
     );
+  });
+});
+
+describe('published visa guide in the grounding', () => {
+  const withGuide: AssistantContext = {
+    ...ctx,
+    checklist: null,
+    guide: {
+      steps: [{ title: 'Book the appointment', text: 'Use the official visa centre link.' }],
+      mistakes: [{ wrong: 'Handwritten form', right: 'Type the answers' }],
+      fees: [{ category: 'Adult', amount: '€90', processing: '15 days' }],
+      formName: 'Harmonised Schengen visa application form',
+      sources: [
+        'https://home-affairs.ec.europa.eu/policies/schengen-borders-and-visa/visa-policy_en',
+      ],
+    },
+  };
+
+  it('adds steps, mistakes, fees and sources to the grounding text', () => {
+    const text = buildGroundingText(withGuide);
+    expect(text).toContain('Step 1: Book the appointment');
+    expect(text).toContain('Common mistake: Handwritten form → Correct: Type the answers');
+    expect(text).toContain('Fee: Adult: €90; processing: 15 days');
+    expect(text).toContain('Source: https://home-affairs.ec.europa.eu/');
+    expect(hasGroundingData({ ...withGuide, visa: null })).toBe(true);
+  });
+
+  it('answers from the guide and says "I don\'t know" for anything else', async () => {
+    const a = new MockVisaAssistant();
+    expect((await a.ask(withGuide, 'How do I book the appointment?')).status).toBe('answered');
+    expect(await a.ask(withGuide, 'Can I bring my cat?')).toEqual({
+      status: 'unknown',
+      answer: '',
+    });
   });
 });

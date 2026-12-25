@@ -28,6 +28,7 @@ export function VisaAssistantCard({
   const sourceLabel = {
     checklist: t.checklistSource,
     visa: t.visaSource,
+    guide: t.guideSource,
     appointment: t.officialSite,
   };
 
@@ -81,7 +82,7 @@ export function VisaAssistantCard({
                         <p className="text-xs font-semibold text-ink-500">{t.sources}</p>
                         <ul className="mt-1 space-y-1">
                           {answer.sources.map((s) => (
-                            <li key={s.kind}>
+                            <li key={s.url}>
                               <a
                                 href={s.url}
                                 target="_blank"

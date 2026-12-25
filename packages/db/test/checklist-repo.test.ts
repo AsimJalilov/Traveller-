@@ -9,6 +9,8 @@ const hasDb = !!process.env.DATABASE_URL;
 const input = (items: ChecklistInput['items']): ChecklistInput => ({
   passportCountryCode: 'KZ',
   destinationCode: 'DE',
+  groupCode: null,
+  visaKind: 'tourist',
   intro: { az: 'Giriş' },
   sourceUrl: 'https://example.gov/visa',
   appointmentUrl: null,
@@ -101,5 +103,45 @@ describe.skipIf(!hasDb)('checklist repository (integration)', () => {
     await repo.deleteChecklist(db, checklistId);
     expect(await db.checklistItem.count({ where: { checklistId } })).toBe(0);
     expect(await db.checklistProgress.count({ where: { userId } })).toBe(0);
+  });
+
+  it('stores visa kind tourist by default and supports shared group lists', async () => {
+    const plain = await db.visaChecklist.create({
+      data: {
+        passportCountryCode: 'KZ',
+        destinationCode: 'DE',
+        sourceUrl: 'https://example.gov/visa',
+        lastVerifiedAt: new Date('2026-01-01T00:00:00Z'),
+        verifiedBy: 'test',
+      },
+    });
+    expect(plain.visaKind).toBe('tourist');
+    await db.visaChecklist.delete({ where: { id: plain.id } });
+
+    await db.countryGroup.upsert({
+      where: { code: 'SCHENGEN' },
+      create: {
+        code: 'SCHENGEN',
+        name: { en: 'Schengen area' },
+        sourceUrl: 'https://home-affairs.ec.europa.eu/',
+        lastVerifiedAt: new Date(),
+        verifiedBy: 'seed-draft',
+      },
+      update: {},
+    });
+    const shared = await repo.saveChecklist(db, {
+      ...input([item('Shared A')]),
+      destinationCode: null,
+      groupCode: 'SCHENGEN',
+    });
+    try {
+      const g = await repo.getGroupChecklist(db, 'KZ', 'SCHENGEN');
+      expect(g?.items.map((i) => (i.label as { az: string }).az)).toEqual(['Shared A']);
+      // Group lists are not listed as destinations.
+      const listed = await repo.listChecklistsForPassport(db, 'KZ');
+      expect(listed.some((c) => c.id === shared.id)).toBe(false);
+    } finally {
+      await db.visaChecklist.delete({ where: { id: shared.id } });
+    }
   });
 });

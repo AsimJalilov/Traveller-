@@ -1035,6 +1035,165 @@ try {
       await insuranceSection(page, `/${l}/trips/${tripA.id}`, 375, { labels: l === 'az' });
   }
 
+  // ---------- Visa application guide ----------
+  {
+    const DRAFT = /DRAFT|verify:/;
+    // Unpublished destinations (seeded drafts): no draft text on the page or in the API.
+    for (const slug of ['germany', 'italy', 'united-states', 'united-kingdom']) {
+      const html = await (await fetch(`${BASE}/az/visa/${slug}`)).text();
+      check(!DRAFT.test(html), `/az/visa/${slug} shows no draft guide text`);
+      const api = await fetch(`${BASE}/api/v1/visa/${slug}/guide?kind=tourist&locale=en`);
+      const body = await api.text();
+      check(api.status === 200 && !DRAFT.test(body), `guide API for ${slug} returns no drafts`);
+      const parsed = JSON.parse(body);
+      check(
+        parsed.guide === null && parsed.form === null,
+        `guide API for unpublished ${slug} returns guide: null (preparing ${parsed.preparing})`,
+      );
+      const form = await fetch(`${BASE}/az/visa/${slug}/form`);
+      check(form.status === 404, `/az/visa/${slug}/form answers 404 while unpublished`);
+    }
+    const badKind = await fetch(`${BASE}/api/v1/visa/germany/guide?kind=student`);
+    check(badKind.status === 400, `guide API refuses an unknown visa kind (${badKind.status})`);
+
+    // The fictional dev sample (GUIDE_DEV_SAMPLE=1 seed + GUIDE_SHOW_ILLUSTRATIVE=1 server).
+    const fr = await fetch(`${BASE}/az/visa/france/form`);
+    if (fr.status === 200) {
+      for (const width of [375, 1440]) {
+        await page.setViewportSize({ width, height: width < 768 ? 812 : 900 });
+        await visit(page, '/az/visa/france', width);
+        await visit(page, '/az/visa/france/form', width);
+        await page.locator('button', { hasText: 'Bütün sahələri aç' }).first().click();
+        const f = await page.evaluate(() => ({
+          samples: [...document.querySelectorAll('main p')].filter(
+            (p) => p.textContent?.trim() === 'NÜMUNƏ — uydurma şəxs',
+          ).length,
+          copy: [...document.querySelectorAll('main button, main a')].some((b) =>
+            /kopyala|copy|köçür/i.test(b.textContent ?? ''),
+          ),
+          disclaimer: (document.querySelector('main')?.textContent ?? '').includes(
+            'hüquqi məsləhət deyil',
+          ),
+          illustrative: (document.querySelector('main')?.textContent ?? '').includes(
+            'uydurma nümunə',
+          ),
+          scroll: document.documentElement.scrollWidth,
+        }));
+        check(f.samples > 0, `France form shows NÜMUNƏ sample blocks @${width} (${f.samples})`);
+        check(!f.copy, `France form has no copy button @${width}`);
+        check(
+          f.disclaimer && f.illustrative,
+          `France form shows the disclaimer and sample label @${width}`,
+        );
+        check(f.scroll <= width, `France form has no sideways scroll @${width} (${f.scroll}px)`);
+      }
+      await page.setViewportSize({ width: 375, height: 812 });
+      const search = page.locator('input[type=search]');
+      await search.fill('Surname');
+      const shown = await page.locator('main button[aria-expanded]').count();
+      check(shown === 1, `form field search narrows the list (${shown} field)`);
+    } else
+      console.log(
+        `skip illustrative form checks (France form answered ${fr.status}; seed with GUIDE_DEV_SAMPLE=1)`,
+      );
+    await visit(page, '/az/visa/germany', 375);
+
+    // Admin guide pages need an admin.
+    for (const path of [
+      '/az/admin/visa-guides',
+      '/az/admin/visa-forms',
+      '/az/admin/guide-sources',
+    ]) {
+      const guestAdmin = await fetch(BASE + path, { redirect: 'manual' });
+      check(guestAdmin.status !== 200, `${path} is closed to guests (${guestAdmin.status})`);
+      const userAdmin = await page.request.get(BASE + path, { maxRedirects: 0 });
+      check(
+        userAdmin.status() !== 200,
+        `${path} is closed to a normal user (${userAdmin.status()})`,
+      );
+    }
+
+    // Tracker API with its own throwaway account.
+    const vEmail = `smoke-visa-${Date.now()}@travelapp.test`;
+    const vTok = (
+      await (
+        await fetch(`${BASE}/api/v1/auth/dev`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email: vEmail, password: PASSWORD }),
+        })
+      ).json()
+    ).token;
+    const vAuth = { authorization: `Bearer ${vTok}`, 'content-type': 'application/json' };
+    const apps = (path = '', init = {}) =>
+      fetch(`${BASE}/api/v1/visa-applications${path}`, { headers: vAuth, ...init });
+    check(
+      (await fetch(`${BASE}/api/v1/visa-applications`)).status === 401,
+      'tracker API needs a token',
+    );
+    const created = await apps('', {
+      method: 'POST',
+      body: JSON.stringify({ destinationCode: 'FR' }),
+    });
+    const app = await created.json();
+    check(
+      created.status === 201 && app.position?.next === 'documents',
+      `tracker creates an application (${created.status})`,
+    );
+    const patched = await apps(`/${app.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        documentsReady: true,
+        appointmentBooked: true,
+        appointmentDate: '2027-04-02',
+      }),
+    });
+    const pj = await patched.json();
+    check(
+      patched.status === 200 &&
+        pj.appointmentDate === '2027-04-02' &&
+        pj.position.next === 'applied',
+      `tracker PATCH stores steps and the date only (${patched.status})`,
+    );
+    const extra = await apps(`/${app.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ reference: 'X1' }),
+    });
+    check(extra.status === 400, `tracker refuses extra fields (${extra.status})`);
+    for (const c of ['AT', 'BE', 'BG', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI'])
+      await apps('', { method: 'POST', body: JSON.stringify({ destinationCode: c }) });
+    const eleventh = await apps('', {
+      method: 'POST',
+      body: JSON.stringify({ destinationCode: 'GR' }),
+    });
+    check(eleventh.status === 403, `the 11th active application is refused (${eleventh.status})`);
+    const vCtx = await browser.newContext();
+    await vCtx.addCookies([{ name: 'dev_session', value: vTok, url: BASE }]);
+    const vExp = await vCtx.request.get(`${BASE}/api/me/export?l=az`);
+    const vData = vExp.ok() ? await vExp.json() : {};
+    check(
+      Array.isArray(vData.visaApplications) &&
+        vData.visaApplications.some((a) => a.appointmentDate === '2027-04-02'),
+      `data export includes visa applications (${vData.visaApplications?.length ?? 0})`,
+    );
+    await vCtx.close();
+    const del = await apps(`/${app.id}`, { method: 'DELETE' });
+    check(del.status === 204, `tracker DELETE removes the application (${del.status})`);
+    const vMe = await (await fetch(`${BASE}/api/v1/me`, { headers: vAuth })).json();
+    const vGone = await fetch(`${BASE}/api/v1/me`, {
+      method: 'DELETE',
+      headers: vAuth,
+      body: JSON.stringify({ confirm: 'DELETE' }),
+    });
+    check(vGone.status === 204, `tracker test account is deleted (${vGone.status})`);
+    if (hasDb && vMe.id) {
+      const left = sql(`SELECT count(*) FROM "VisaApplication" WHERE "userId" = :'u'`, {
+        u: vMe.id,
+      });
+      check(left === '0', `account deletion removes visa applications (${left} left)`);
+    }
+  }
+
   // Account deletion removes the throwaway account.
   await page.goto(`${BASE}/az/profile`, { waitUntil: 'networkidle' });
   const confirm = page.locator('input[name=confirm]');

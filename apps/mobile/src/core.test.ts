@@ -4,7 +4,9 @@ import {
   appRouteForUrl,
   createApi,
   createFeatureApi,
+  createGuideApi,
   createMoreApi,
+  filterGuideFields,
   errorMessageKey,
   saveTrip,
 } from './api-core';
@@ -398,5 +400,47 @@ describe('insurance comparison and tours endpoints', () => {
       expect(MESSAGES[l].insurance.disclaimer.length).toBeGreaterThan(20);
       expect(MESSAGES[l].tours.title.length).toBeGreaterThan(3);
     }
+  });
+});
+
+describe('visa guide API (mobile)', () => {
+  it('asks for the published tourist guide and filters form fields', async () => {
+    const calls: string[] = [];
+    const api = createApi({
+      baseUrl: 'https://site.test',
+      getToken: async () => 'tok',
+      fetch: async (url) => {
+        calls.push(String(url));
+        return new Response(JSON.stringify({ guide: null, preparing: true }), { status: 200 });
+      },
+    });
+    const g = createGuideApi(api.raw);
+    const r = await g.guide('germany', 'az', 'AZ');
+    expect(r.preparing).toBe(true);
+    expect(calls[0]).toBe(
+      'https://site.test/api/v1/visa/germany/guide?kind=tourist&locale=az&passport=AZ',
+    );
+    const fields = [
+      {
+        section: null,
+        fieldRef: '1',
+        officialLabel: 'Surname',
+        meaning: 'Soyad',
+        whatToWrite: 'x',
+        sampleValue: null,
+        tip: null,
+      },
+      {
+        section: null,
+        fieldRef: '2',
+        officialLabel: 'Date of birth',
+        meaning: 'Doğum tarixi',
+        whatToWrite: 'y',
+        sampleValue: null,
+        tip: null,
+      },
+    ];
+    expect(filterGuideFields(fields, 'dogum').map((f) => f.fieldRef)).toEqual(['2']);
+    expect(filterGuideFields(fields, '').length).toBe(2);
   });
 });

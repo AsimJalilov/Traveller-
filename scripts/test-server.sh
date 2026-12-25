@@ -14,5 +14,7 @@ export DEV_AUTH_PASSWORD="${DEV_AUTH_PASSWORD:-local-test}"
 export FIELD_ENCRYPTION_KEY="${FIELD_ENCRYPTION_KEY:-$(head -c 32 /dev/urandom | base64)}"
 export PHONE_VERIFIER=mock ALLOW_MOCK_PHONE=1 KYC_PROVIDER=mock ALLOW_MOCK_KYC=1
 export ALLOW_MOCK_PAYMENTS=1 ALLOW_MOCK_BOOKING=1
+# Show the fictional visa-guide dev sample (seeded with GUIDE_DEV_SAMPLE=1). Local test server only.
+export GUIDE_SHOW_ILLUSTRATIVE=1
 if [ "${1:-}" = build ]; then npx next build; fi
 exec npx next start --port "${PORT:-3000}"

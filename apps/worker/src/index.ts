@@ -9,6 +9,8 @@ import {
   RedisCache,
   createAvailabilityProvider,
   createFlightProvider,
+  createGuideSourceFetcher,
+  parseGuideCheckDays,
   parseTtl,
 } from '@travelapp/core';
 import { TelegramClient, createNotifiers } from '@travelapp/core/notify';
@@ -23,6 +25,8 @@ import { createClaimMailer } from '@travelapp/core/compensation';
 import { QUEUES, parseRedisUrl } from './queues';
 import { parseRefreshDays, runVisaRefreshIfDue } from './visa-refresh';
 import { flushMonitoring, initMonitoring, reportError } from './monitoring';
+import { runGuideSourceCheck } from './guide-sources';
+import { runApplicationReminders } from './visa-applications';
 
 const monitoring = initMonitoring();
 
@@ -57,6 +61,10 @@ const claimsReplyTo = process.env.CLAIMS_REPLY_TO || null;
 const visaSource = createVisaRuleSource(process.env);
 const visaRefreshDays = parseRefreshDays(process.env.VISA_REFRESH_DAYS);
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+// Visa guide sources: allowlisted official pages only (GOV.UK via its Content API), robots.txt
+// respected; a change flags records for admins and never publishes anything.
+const guideFetcher = createGuideSourceFetcher(process.env);
+const guideCheckDays = parseGuideCheckDays(process.env.GUIDE_SOURCE_CHECK_DAYS);
 
 const systemWorker = new Worker(
   QUEUES.system,
@@ -74,6 +82,25 @@ const systemWorker = new Worker(
       });
       if (result.runs.length || result.notified)
         console.log('[visa-refresh]', JSON.stringify(result));
+      return result;
+    }
+    if (job.name === 'guide-source-check') {
+      // Checked hourly; runs every GUIDE_SOURCE_CHECK_DAYS (default 7), one run at a time.
+      const result = await runGuideSourceCheck({
+        db: getPrisma(),
+        fetcher: guideFetcher,
+        notifiers,
+        siteUrl,
+        intervalDays: guideCheckDays,
+        adminEmails: parseAdminEmails(process.env.ADMIN_EMAILS),
+      });
+      if (result.ran || result.notified) console.log('[guide-sources]', JSON.stringify(result));
+      return result;
+    }
+    if (job.name === 'visa-application-reminders') {
+      // Hourly; "appointment tomorrow" from 09:00 Asia/Baku, once per application.
+      const result = await runApplicationReminders({ db: getPrisma(), notifiers, siteUrl });
+      if (result.due) console.log('[visa-applications]', JSON.stringify(result));
       return result;
     }
     if (job.name === 'trip-reminders') {
@@ -186,6 +213,18 @@ await systemQueue.upsertJobScheduler(
   'trip-reminders',
   { every: 60 * 60_000 },
   { name: 'trip-reminders', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+);
+if (process.env.GUIDE_SOURCE_CHECK !== 'off')
+  await systemQueue.upsertJobScheduler(
+    'guide-source-check',
+    { every: 60 * 60_000 },
+    { name: 'guide-source-check', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+  );
+else await systemQueue.removeJobScheduler('guide-source-check');
+await systemQueue.upsertJobScheduler(
+  'visa-application-reminders',
+  { every: 60 * 60_000 },
+  { name: 'visa-application-reminders', opts: { removeOnComplete: 50, removeOnFail: 50 } },
 );
 // The tick is frequent; each alert is still checked only every ALERT_CHECK_INTERVAL_HOURS.
 const tickMinutes = Math.max(1, Number(process.env.ALERT_TICK_MINUTES) || 15);

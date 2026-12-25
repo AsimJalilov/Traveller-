@@ -37,6 +37,19 @@ export interface AssistantContext {
     sourceUrl: string;
     lastVerifiedAt: Date;
   } | null;
+  /**
+   * Published visa application guide only (never drafts): steps, common mistakes, fees and
+   * processing time, with its official sources. Optional so older callers keep working.
+   */
+  guide?: AssistantGuide | null;
+}
+
+export interface AssistantGuide {
+  steps: { title: string; text: string }[];
+  mistakes: { wrong: string; right: string }[];
+  fees: { category: string; amount: string | null; processing: string }[];
+  formName: string | null;
+  sources: string[];
 }
 
 export type AssistantStatus = 'answered' | 'unknown';
@@ -72,7 +85,7 @@ export const assistantQuestionSchema = z
   .max(ASSISTANT_MAX_QUESTION, 'tooLong');
 
 export function hasGroundingData(c: AssistantContext): boolean {
-  return !!c.visa || !!c.checklist;
+  return !!c.visa || !!c.checklist || !!c.guide;
 }
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
@@ -110,6 +123,16 @@ export function buildGroundingText(c: AssistantContext): string {
       `Last verified: ${day(c.checklist.lastVerifiedAt)}`,
     );
   }
+  if (c.guide) {
+    lines.push('', '## Application guide (published)');
+    c.guide.steps.forEach((s, i) => lines.push(`Step ${i + 1}: ${s.title} — ${s.text}`));
+    c.guide.mistakes.forEach((m) => lines.push(`Common mistake: ${m.wrong} → Correct: ${m.right}`));
+    c.guide.fees.forEach((f) =>
+      lines.push(`Fee: ${f.category}: ${f.amount ?? 'not stated'}; processing: ${f.processing}`),
+    );
+    if (c.guide.formName) lines.push(`Official form: ${c.guide.formName}`);
+    for (const u of c.guide.sources) lines.push(`Source: ${u}`);
+  }
   return lines.join('\n');
 }
 
@@ -125,10 +148,24 @@ export class MockVisaAssistant implements VisaAssistant {
   readonly name = 'mock' as const;
 
   async ask(c: AssistantContext, question: string): Promise<AssistantAnswer> {
-    if (!c.checklist) return { status: 'unknown', answer: '' };
+    const facts = [
+      ...(c.checklist?.items ?? []).map((i) => ({
+        match: `${i.label} ${i.description ?? ''}`,
+        line: `${i.label}${i.description ? ` — ${i.description}` : ''}`,
+      })),
+      ...(c.guide?.steps ?? []).map((s) => ({
+        match: `${s.title} ${s.text}`,
+        line: `${s.title} — ${s.text}`,
+      })),
+      ...(c.guide?.mistakes ?? []).map((m) => ({
+        match: `${m.wrong} ${m.right}`,
+        line: `${m.wrong} → ${m.right}`,
+      })),
+    ];
+    if (facts.length === 0) return { status: 'unknown', answer: '' };
     const q = words(question);
-    const hits = c.checklist.items.filter((item) => {
-      const w = words(`${item.label} ${item.description ?? ''}`);
+    const hits = facts.filter((f) => {
+      const w = words(f.match);
       return [...q].some((x) => w.has(x));
     });
     if (hits.length === 0) return { status: 'unknown', answer: '' };
@@ -136,7 +173,7 @@ export class MockVisaAssistant implements VisaAssistant {
       status: 'answered',
       answer: hits
         .slice(0, 3)
-        .map((i) => `• ${i.label}${i.description ? ` — ${i.description}` : ''}`)
+        .map((f) => `• ${f.line}`)
         .join('\n'),
     };
   }

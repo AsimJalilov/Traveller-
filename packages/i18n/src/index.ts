@@ -16,3 +16,4 @@ export function getMessages(locale: string | undefined | null): Messages {
 }
 export * from './alert-message';
 export * from './trip-message';
+export * from './guide-message';

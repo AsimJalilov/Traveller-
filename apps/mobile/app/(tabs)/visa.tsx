@@ -54,6 +54,13 @@ export default function VisaTab() {
               onPress={() => router.push('/reminders')}
             />
           ) : null}
+          {session.me ? (
+            <Button
+              label={t.visaGuide.applications.title}
+              kind="secondary"
+              onPress={() => router.push('/visa/applications')}
+            />
+          ) : null}
         </View>
       }
       ListEmptyComponent={<Text style={styles.muted}>{t.visa.indexEmpty}</Text>}

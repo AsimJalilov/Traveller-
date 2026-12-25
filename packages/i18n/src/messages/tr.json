@@ -276,7 +276,8 @@
       "altTitle": "Başka ülke vizesiyle giriş",
       "altHint": "Bu ülke başka bir ülkenin geçerli vizesini kabul ediyorsa o vizeleri işaretleyin. Boş bırakılırsa bölüm gösterilmez.",
       "altMaxStayDays": "Bu girişte kalış (gün)",
-      "altConditions": "Koşullar"
+      "altConditions": "Koşullar",
+      "sharedChecklist": "— Ortak Schengen listesi (tüm üyeler) —"
     },
     "toast": {
       "saved": "Kaydedildi",
@@ -515,6 +516,169 @@
         "minMedicalCover": "Pozitif bir tam sayı girin.",
         "appliesTo": "En az bir vize türü seçin."
       }
+    },
+    "visaGuide": {
+      "nav": {
+        "guides": "Vize rehberleri",
+        "forms": "Vize formları",
+        "sources": "Rehber kaynakları"
+      },
+      "title": "Vize başvuru rehberleri",
+      "intro": "Metinler yalnızca resmî kaynaklardan yazılır ve 4 dilde kontrol edildikten sonra yayımlanır. Kaynak değiştiğinde hiçbir şey otomatik yayımlanmaz — kullanıcılar son yayımlanan metni görür.",
+      "formsTitle": "Vize formu rehberleri",
+      "tabs": {
+        "all": "Tümü",
+        "shared": "Ortak Schengen",
+        "countries": "Schengen ülkeleri",
+        "us": "ABD",
+        "gb": "Birleşik Krallık"
+      },
+      "columns": {
+        "record": "Kayıt",
+        "status": "Durum",
+        "review": "İnceleme",
+        "site": "Sitede",
+        "content": "İçerik"
+      },
+      "status": {
+        "draft": "Taslak",
+        "published": "Yayımlandı"
+      },
+      "site": {
+        "live": "Son yayımlanan sürüm görünüyor",
+        "hidden": "Görünmüyor"
+      },
+      "review": {
+        "source_changed": "Kaynak değişti",
+        "source_unreachable": "Kaynağa ulaşılamıyor",
+        "stale": "Eskidi",
+        "none": "Sorun yok"
+      },
+      "counts": "{steps} adım · {mistakes} hata · {fees} ücret",
+      "fieldsCount": "{count} alan",
+      "edit": "Düzenle",
+      "sharedName": "Ortak Schengen (tüm üye ülkeler)",
+      "editor": {
+        "languagesHint": "Yayımlamak için 4 dilin tümü doldurulmalıdır.",
+        "missing": "{count} boş",
+        "complete": "tam",
+        "intro": "Giriş metni",
+        "officialApplyUrl": "Resmî başvuru / büyükelçilik sayfası",
+        "linkOnly": "Yalnızca bağlantı — asla okunmaz ve otomatikleştirilmez.",
+        "sourceUrl": "Resmî kaynak (izlenir)",
+        "sourceHint": "gov.uk, travel.state.gov, home-affairs.ec.europa.eu veya izinli bakanlık sitesi. VFS, TLScontact, BLS, CEAC kabul edilmez.",
+        "feesSourceUrl": "Ücret kaynağı",
+        "formCode": "Form",
+        "noForm": "Yok (ortak kayıttan alınır)",
+        "steps": "Adımlar",
+        "stepTitle": "Başlık",
+        "stepText": "Metin",
+        "stepUrl": "Resmî bağlantı (isteğe bağlı)",
+        "addStep": "Adım ekle",
+        "mistakes": "Sık yapılan hatalar",
+        "wrong": "Yanlış",
+        "right": "Doğru",
+        "addMistake": "Hata ekle",
+        "fees": "Ücret ve süre",
+        "category": "Kategori",
+        "amount": "Tutar",
+        "currency": "Para birimi",
+        "processing": "Süre",
+        "addFee": "Ücret ekle",
+        "name": "Form adı",
+        "officialFormUrl": "Resmî form sayfası",
+        "fields": "Alanlar",
+        "section": "Bölüm",
+        "fieldRef": "Alan no",
+        "officialLabel": "Resmî etiket (orijinal dilde)",
+        "meaning": "Anlamı",
+        "whatToWrite": "Ne yazmalı",
+        "sampleValue": "Örnek değer (kurgusal kişi)",
+        "sampleHint": "E-posta yalnızca example.com; pasaport numarasına benzer değer olmaz; telefon yalnızca +994 00 …",
+        "tip": "İpucu (isteğe bağlı)",
+        "addField": "Alan ekle",
+        "remove": "Kaldır",
+        "moveUp": "Yukarı",
+        "moveDown": "Aşağı",
+        "item": "#{n}",
+        "confirm": "Resmî kaynakla kontrol ettim",
+        "saveDraft": "Taslak olarak kaydet",
+        "publish": "Yayımla",
+        "reverify": "Yeniden doğrula ve yayımla",
+        "unpublish": "Siteden kaldır",
+        "confirmUnpublish": "Rehber siteden kaldırılsın mı? Kullanıcılar yalnızca belge listesini görecek.",
+        "cannotPublish": "Henüz yayımlanamaz:",
+        "back": "Listeye dön",
+        "lastVerified": "Son doğrulama: {date}, {by}"
+      },
+      "problems": {
+        "missingLanguage": "{field}: {lang} boş",
+        "draftMarker": "{field}: hâlâ “DRAFT” işaretli",
+        "seedVerifier": "Doğrulayan yönetici yok",
+        "sourceNotAllowed": "{field}: izinli resmî kaynak değil",
+        "notConfirmed": "“Resmî kaynakla kontrol ettim” işaretlenmedi",
+        "sample": "{field}: örnek değer gerçek veriye benziyor ({problem})",
+        "empty": "En az bir adım, hata, ücret veya alan gerekli",
+        "email": "e-posta example.com değil",
+        "passportNumber": "pasaport numarasına benziyor",
+        "phone": "telefon kurgusal numara değil"
+      },
+      "changed": {
+        "title": "Kaynak değişti",
+        "unreachable": "Kaynağa art arda 3 kez ulaşılamadı",
+        "since": "{date} tarihinden beri",
+        "hint": "Metni resmî sayfayla karşılaştırın, 4 dili güncelleyin, sonra yeniden doğrulayın. Gerçek bir değişiklik yoksa yalnızca yeniden doğrulayın.",
+        "old": "Önceki metin",
+        "new": "Yeni metin",
+        "open": "Kaynağı aç"
+      },
+      "toast": {
+        "saved": "Taslak kaydedildi",
+        "published": "Yayımlandı",
+        "unpublished": "Siteden kaldırıldı",
+        "hostAdded": "Host eklendi",
+        "hostRemoved": "Host silindi"
+      },
+      "sources": {
+        "title": "Rehber kaynakları",
+        "intro": "Resmî sayfalar her {days} günde bir kontrol edilir (robots.txt'ye uyulur, sayfa başına bir istek). Değişiklik kaydı incelemeye gönderir, hiçbir şey yayımlamaz.",
+        "hostsTitle": "İzinli hostlar",
+        "builtin": "Yerleşik",
+        "addedBy": "Ekleyen: {by}",
+        "hostLabel": "Dışişleri bakanlığı hostu",
+        "hostPlaceholder": "örn. www.example.gov",
+        "add": "Ekle",
+        "remove": "Kaldır",
+        "hostInvalid": "Yalnızca host adı yazın (https:// ve yol olmadan).",
+        "hostBlocked": "Başvuru ve randevu sistemleri (VFS, TLScontact, BLS, CEAC) eklenemez.",
+        "urlsTitle": "İzlenen sayfalar",
+        "urlsEmpty": "Henüz kontrol yapılmadı.",
+        "notAllowed": "izinli değil — kontrol edilmiyor",
+        "checkedAt": "Kontrol: {date}",
+        "failCount": "Art arda hata: {count}",
+        "lastRun": "Son çalışma: {date}",
+        "never": "Henüz çalışmadı",
+        "status": {
+          "ok": "Değişmedi",
+          "changed": "Değişti",
+          "not_modified": "Değişmedi (304)",
+          "blocked_by_robots": "robots.txt engelliyor",
+          "rejected": "Reddedilen host",
+          "error": "Hata"
+        }
+      },
+      "message": {
+        "subject": "Vize rehberi: {count} kayıt incelenmeli",
+        "text": "Resmî kaynak değişti: {changed}. Kaynağa ulaşılamıyor: {unreachable}. Hiçbir şey otomatik yayımlanmadı — kullanıcılar son yayımlanan metni görüyor.",
+        "link": "Yönetim panelinde aç"
+      },
+      "langNames": {
+        "az": "Azerbaycanca",
+        "en": "İngilizce",
+        "ru": "Rusça",
+        "tr": "Türkçe"
+      },
+      "neverVerified": "Henüz doğrulanmadı"
     }
   },
   "map": {
@@ -1012,7 +1176,8 @@
       "invalid": "Geçersiz istek.",
       "signIn": "Soru sormak için giriş yapın.",
       "tooFast": "Kısa sürede çok fazla istek gönderildi. Lütfen biraz sonra tekrar deneyin."
-    }
+    },
+    "guideSource": "Vize rehberi kaynağı"
   },
   "offline": {
     "title": "İnternet bağlantısı yok",
@@ -2361,5 +2526,120 @@
     "retry": "Tekrar dene",
     "mockNotice": "Örnek turlar — ortak henüz bağlı değil.",
     "sponsored": "Ortak bağlantısı"
+  },
+  "visaGuide": {
+    "title": "{country} — turist vizesi",
+    "metaDescription": "{country} turist vizesi için belgeler, adımlar, formun doldurulması, ücret ve süre — resmî kaynaklarla.",
+    "kindTourist": "Turist",
+    "disclaimer": "Bu hukuki tavsiye değildir. Resmî site ve konsolosluk kararı her zaman esastır.",
+    "officialSource": "Resmî kaynak",
+    "sampleLabel": "ÖRNEK — kurgusal kişi",
+    "samplePerson": "Örnekler kurgusal bir kişiye aittir: Aysel Nümunəova — gerçek veri değildir.",
+    "illustrative": "Geliştirme için uydurma örnek — gerçek rehber değildir.",
+    "onThisPage": "Bu sayfada",
+    "sections": {
+      "documents": "Belgeler",
+      "steps": "Adımlar",
+      "form": "Form nasıl doldurulur",
+      "mistakes": "Sık yapılan hatalar",
+      "fees": "Ücret ve süre",
+      "tracker": "Başvurum"
+    },
+    "countryExtras": "{country} için ek",
+    "preparing": "Ayrıntılı rehber hazırlanıyor. Şimdilik resmi sayfaya bakın.",
+    "error": "Rehber yüklenemedi.",
+    "retry": "Tekrar dene",
+    "officialLink": "Resmî bağlantı",
+    "opensNewTab": "yeni sekmede açılır",
+    "officialApply": "Resmî başvuru sayfası",
+    "fieldCount": {
+      "one": "{count} alan",
+      "other": "{count} alan"
+    },
+    "formOpen": "Form rehberini aç",
+    "officialForm": "Resmî form",
+    "mistakeWrong": "Yanlış",
+    "mistakeRight": "Doğru",
+    "feeCategory": "Kategori",
+    "feeAmount": "Ücret",
+    "feeProcessing": "Süre",
+    "feeNotStated": "Belirtilmemiş",
+    "feeSource": "Kaynak",
+    "countryLink": "Vize rehberi",
+    "countryLinkText": "Belgeler, adımlar, form, ücret ve süre.",
+    "chip": "Rehber",
+    "form": {
+      "title": "{form}: nasıl doldurulur",
+      "back": "Rehbere dön",
+      "searchLabel": "Alan ara",
+      "searchPlaceholder": "örn. soyadı",
+      "noField": "Alan bulunamadı.",
+      "expandAll": "Tüm alanları aç",
+      "collapseAll": "Tüm alanları kapat",
+      "sectionsLabel": "Form bölümleri",
+      "meaning": "Anlamı",
+      "whatToWrite": "Ne yazmalı",
+      "tip": "İpucu",
+      "backToTop": "Başa dön",
+      "noCopy": "Formu yalnızca resmî sitede kendiniz doldurun. TravelApp formu doldurmaz ve göndermez.",
+      "fieldRef": "Alan {ref}"
+    },
+    "tracker": {
+      "steps": {
+        "documents": "Belgeler hazır",
+        "appointment": "Randevu alındı",
+        "applied": "Başvuru yapıldı",
+        "decision": "Karar"
+      },
+      "stepOf": "Adım {n}/{total}",
+      "next": "Sonraki adım: {step}",
+      "markDone": "Tamamlandı olarak işaretle",
+      "done": "Tamamlandı",
+      "current": "Şu anki adım",
+      "todo": "Bekliyor",
+      "empty": "Başvurunuzu adım adım takip edin: belgeler, randevu, başvuru ve karar.",
+      "start": "Başvuruyu takip etmeye başla",
+      "signIn": "Başvurunuzu takip etmek için giriş yapın.",
+      "signInCta": "Giriş yap",
+      "appointmentDate": "Randevu tarihi",
+      "appointmentHint": "Yalnızca tarih saklanır — saat, yer veya başvuru numarası yok.",
+      "bookOfficial": "Randevuyu resmî siteden alın",
+      "decisions": {
+        "pending": "Bekleniyor",
+        "approved": "Onaylandı",
+        "refused": "Reddedildi",
+        "withdrawn": "Geri çekildi"
+      },
+      "decisionLabel": "Karar",
+      "remindAppointment": "Randevudan bir gün önce hatırlat (09:00)",
+      "weekly": "Her pazartesi 09:00'da randevuları kontrol etmeyi hatırlat",
+      "weeklyCreated": "Haftalık hatırlatma oluşturuldu.",
+      "reminderLimit": "Hatırlatma sınırına ulaştınız.",
+      "limitReached": "En fazla 10 aktif başvuruyu takip edebilirsiniz.",
+      "limitLink": "Başvurularım",
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "saveError": "Kaydedilemedi, tekrar deneyin.",
+      "remove": "Takibi bırak",
+      "confirmRemove": "Bu başvurunun takibi silinsin mi?",
+      "privacy": "Yalnızca adımlar ve tarihler saklanır — başvuru numarası, pasaport bilgisi veya belge yok.",
+      "reminderMessage": {
+        "subject": "{country}: vize randevusu yarın",
+        "text": "Vize randevunuz yarın, {date}. Belge listenizi kontrol edin ve resmî onaydaki talimatlara uyun.",
+        "link": "Belge listesini aç"
+      },
+      "needChannel": "Önce profilinizde Telegram, anlık bildirim veya e-postayı bağlayın.",
+      "change": "Değiştir",
+      "decisionAfterApplied": "Kararı başvurduktan sonra işaretleyin."
+    },
+    "applications": {
+      "title": "Başvurularım",
+      "subtitle": "Aktif başvurular: {count}/{max}",
+      "empty": "Henüz takip ettiğiniz başvuru yok.",
+      "open": "Aç"
+    },
+    "preparingList": "Ayrıntılı rehber hazırlanıyor. Şimdilik aşağıdaki belge listesini ve resmi sayfayı kullanın.",
+    "documentsPreparing": "Belge listesi hazırlanıyor. Gerekli belgeleri resmi sayfada kontrol edin.",
+    "officialPage": "Resmi sayfa"
   }
 }

@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, CheckCircle2, FileCheck2 } from 'lucide-react';
-import { flagEmoji } from '@travelapp/core';
+import { MAX_ACTIVE_VISA_APPLICATIONS, flagEmoji } from '@travelapp/core';
 import { format, getMessages, isLocale, plural, regionName, type Locale } from '@travelapp/i18n';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { listChecklistSummaries } from '@/lib/checklist';
+import { listApplicationViews } from '@/lib/visa-applications';
+import { guideDestinations, slugsFor } from '@/lib/visa-guide';
 import { pageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +35,16 @@ export default async function VisaIndexPage({ params }: PageProps<'/[locale]/vis
     getViewerPassport(),
     getCurrentUser().catch(() => null),
   ]);
-  const lists = await listChecklistSummaries(passport, user?.id ?? null);
+  const g = t.visaGuide;
+  const [lists, guides, applications] = await Promise.all([
+    listChecklistSummaries(passport, user?.id ?? null),
+    guideDestinations(passport),
+    user ? listApplicationViews(user.id).catch(() => []) : Promise.resolve([]),
+  ]);
+  const appSlugs = await slugsFor(applications.map((a) => a.destinationCode)).catch(
+    () => new Map<string, string>(),
+  );
+  const activeApps = applications.filter((a) => a.decision === 'pending').length;
   const sorted = (lists ?? [])
     .map((c) => ({ ...c, name: regionName(locale, c.destinationCode) }))
     .sort((a, b) => a.name.localeCompare(b.name, locale));
@@ -55,6 +66,63 @@ export default async function VisaIndexPage({ params }: PageProps<'/[locale]/vis
             </p>
           </div>
         </div>
+
+        {user && (
+          <section
+            id="applications"
+            aria-labelledby="applications-title"
+            className="mt-8 scroll-mt-24 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="applications-title" className="text-lg font-bold">
+                {g.applications.title}
+              </h2>
+              <p className="text-sm text-ink-500">
+                {format(g.applications.subtitle, {
+                  count: activeApps,
+                  max: MAX_ACTIVE_VISA_APPLICATIONS,
+                })}
+              </p>
+            </div>
+            {applications.length === 0 ? (
+              <p className="mt-3 text-sm text-ink-500">{g.applications.empty}</p>
+            ) : (
+              <ul className="mt-3 divide-y divide-ink-100">
+                {applications.map((a) => {
+                  const slug = appSlugs.get(a.destinationCode);
+                  const status =
+                    a.decision !== 'pending'
+                      ? g.tracker.decisions[a.decision]
+                      : `${format(g.tracker.stepOf, { n: a.position.number, total: a.position.total })} · ${
+                          a.position.next ? g.tracker.steps[a.position.next] : ''
+                        }`;
+                  return (
+                    <li
+                      key={a.id}
+                      className="flex min-h-14 items-center justify-between gap-3 py-2"
+                    >
+                      <span className="min-w-0">
+                        <span className="font-semibold">
+                          <span aria-hidden>{flagEmoji(a.destinationCode)} </span>
+                          {regionName(locale, a.destinationCode)}
+                        </span>
+                        <span className="block text-sm text-ink-500">{status}</span>
+                      </span>
+                      {slug && (
+                        <Link
+                          href={`/${locale}/visa/${slug}#tracker`}
+                          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+                        >
+                          {g.applications.open} <ArrowRight className="size-4" aria-hidden />
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        )}
 
         {lists === null && (
           <p
@@ -115,7 +183,13 @@ export default async function VisaIndexPage({ params }: PageProps<'/[locale]/vis
                     )}
 
                     <div className="mt-auto flex items-center justify-between gap-2">
-                      <span />
+                      {guides.has(c.destinationCode) ? (
+                        <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 ring-1 ring-brand-200">
+                          {g.chip}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
                       <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
                         {v.open}
                         <ArrowRight

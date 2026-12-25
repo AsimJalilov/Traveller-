@@ -276,7 +276,8 @@
       "altTitle": "Entry with another country’s visa",
       "altHint": "If this destination accepts a valid visa of another country, tick those visas. Leave empty to hide this section.",
       "altMaxStayDays": "Stay with such entry (days)",
-      "altConditions": "Conditions"
+      "altConditions": "Conditions",
+      "sharedChecklist": "— Shared Schengen list (all members) —"
     },
     "toast": {
       "saved": "Saved",
@@ -515,6 +516,169 @@
         "minMedicalCover": "Enter a positive whole number.",
         "appliesTo": "Choose at least one visa type."
       }
+    },
+    "visaGuide": {
+      "nav": {
+        "guides": "Visa guides",
+        "forms": "Visa forms",
+        "sources": "Guide sources"
+      },
+      "title": "Visa application guides",
+      "intro": "Texts come only from official sources and are published after all 4 languages are checked. A changed source never publishes anything automatically — users keep seeing the last published text.",
+      "formsTitle": "Visa form guides",
+      "tabs": {
+        "all": "All",
+        "shared": "Shared Schengen",
+        "countries": "Schengen states",
+        "us": "US",
+        "gb": "UK"
+      },
+      "columns": {
+        "record": "Record",
+        "status": "Status",
+        "review": "Review",
+        "site": "On the site",
+        "content": "Content"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "site": {
+        "live": "Last published version is shown",
+        "hidden": "Not shown"
+      },
+      "review": {
+        "source_changed": "Source changed",
+        "source_unreachable": "Source unreachable",
+        "stale": "Stale",
+        "none": "OK"
+      },
+      "counts": "{steps} steps · {mistakes} mistakes · {fees} fees",
+      "fieldsCount": "{count} fields",
+      "edit": "Edit",
+      "sharedName": "Shared Schengen (all member states)",
+      "editor": {
+        "languagesHint": "All 4 languages must be filled in to publish.",
+        "missing": "{count} empty",
+        "complete": "complete",
+        "intro": "Intro",
+        "officialApplyUrl": "Official application / embassy page",
+        "linkOnly": "Link only — never read or automated.",
+        "sourceUrl": "Official source (watched)",
+        "sourceHint": "gov.uk, travel.state.gov, home-affairs.ec.europa.eu or an allowlisted ministry host. VFS, TLScontact, BLS and CEAC are refused.",
+        "feesSourceUrl": "Fees source",
+        "formCode": "Form",
+        "noForm": "None (taken from the shared record)",
+        "steps": "Steps",
+        "stepTitle": "Title",
+        "stepText": "Text",
+        "stepUrl": "Official link (optional)",
+        "addStep": "Add step",
+        "mistakes": "Common mistakes",
+        "wrong": "Wrong",
+        "right": "Right",
+        "addMistake": "Add mistake",
+        "fees": "Fees and processing time",
+        "category": "Category",
+        "amount": "Amount",
+        "currency": "Currency",
+        "processing": "Processing time",
+        "addFee": "Add fee",
+        "name": "Form name",
+        "officialFormUrl": "Official form page",
+        "fields": "Fields",
+        "section": "Section",
+        "fieldRef": "Field ref",
+        "officialLabel": "Official label (original language)",
+        "meaning": "Meaning",
+        "whatToWrite": "What to write",
+        "sampleValue": "Sample value (fictional person)",
+        "sampleHint": "E-mail only example.com; nothing like a passport number; phone only +994 00 …",
+        "tip": "Tip (optional)",
+        "addField": "Add field",
+        "remove": "Remove",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "item": "#{n}",
+        "confirm": "I checked this against the official source",
+        "saveDraft": "Save as draft",
+        "publish": "Publish",
+        "reverify": "Re-verify and publish",
+        "unpublish": "Take off the site",
+        "confirmUnpublish": "Take the guide off the site? Users will see the document list only.",
+        "cannotPublish": "Cannot publish yet:",
+        "back": "Back to the list",
+        "lastVerified": "Last verified: {date}, {by}"
+      },
+      "problems": {
+        "missingLanguage": "{field}: {lang} is empty",
+        "draftMarker": "{field}: still marked “DRAFT”",
+        "seedVerifier": "No verifying admin",
+        "sourceNotAllowed": "{field}: not an allowed official source",
+        "notConfirmed": "“I checked this against the official source” is not ticked",
+        "sample": "{field}: sample value looks like real data ({problem})",
+        "empty": "At least one step, mistake, fee or field is needed",
+        "email": "e-mail is not example.com",
+        "passportNumber": "looks like a passport number",
+        "phone": "phone is not the fictional number"
+      },
+      "changed": {
+        "title": "Source changed",
+        "unreachable": "The source failed 3 checks in a row",
+        "since": "since {date}",
+        "hint": "Compare the text with the official page, update all 4 languages, then re-verify. If nothing really changed, just re-verify.",
+        "old": "Previous text",
+        "new": "New text",
+        "open": "Open the source"
+      },
+      "toast": {
+        "saved": "Draft saved",
+        "published": "Published",
+        "unpublished": "Taken off the site",
+        "hostAdded": "Host added",
+        "hostRemoved": "Host removed"
+      },
+      "sources": {
+        "title": "Guide sources",
+        "intro": "Official pages are checked every {days} days (robots.txt respected, one request per page). A change sends the record for review and publishes nothing.",
+        "hostsTitle": "Allowed hosts",
+        "builtin": "Built-in",
+        "addedBy": "Added by {by}",
+        "hostLabel": "Foreign ministry host",
+        "hostPlaceholder": "e.g. www.example.gov",
+        "add": "Add",
+        "remove": "Remove",
+        "hostInvalid": "Enter a host name only (no https:// or path).",
+        "hostBlocked": "Application and appointment systems (VFS, TLScontact, BLS, CEAC) cannot be added.",
+        "urlsTitle": "Watched pages",
+        "urlsEmpty": "No checks yet.",
+        "notAllowed": "not allowed — not checked",
+        "checkedAt": "Checked: {date}",
+        "failCount": "Errors in a row: {count}",
+        "lastRun": "Last run: {date}",
+        "never": "Not run yet",
+        "status": {
+          "ok": "Unchanged",
+          "changed": "Changed",
+          "not_modified": "Unchanged (304)",
+          "blocked_by_robots": "Blocked by robots.txt",
+          "rejected": "Refused host",
+          "error": "Error"
+        }
+      },
+      "message": {
+        "subject": "Visa guide: {count} records need review",
+        "text": "Official source changed: {changed}. Source unreachable: {unreachable}. Nothing was published automatically — users still see the last published text.",
+        "link": "Open in the admin panel"
+      },
+      "langNames": {
+        "az": "Azerbaijani",
+        "en": "English",
+        "ru": "Russian",
+        "tr": "Turkish"
+      },
+      "neverVerified": "Not verified yet"
     }
   },
   "map": {
@@ -1012,7 +1176,8 @@
       "invalid": "Invalid request.",
       "signIn": "Sign in to ask a question.",
       "tooFast": "Too many requests in a short time. Please try again in a moment."
-    }
+    },
+    "guideSource": "Visa guide source"
   },
   "offline": {
     "title": "You're offline",
@@ -2361,5 +2526,120 @@
     "retry": "Try again",
     "mockNotice": "Sample tours — the partner is not connected yet.",
     "sponsored": "Partner link"
+  },
+  "visaGuide": {
+    "title": "{country} — tourist visa",
+    "metaDescription": "Documents, steps, how to fill in the form, fees and processing time for a {country} tourist visa — with official sources.",
+    "kindTourist": "Tourist",
+    "disclaimer": "This is guidance, not legal advice. The official site and the consulate's decision always prevail.",
+    "officialSource": "Official source",
+    "sampleLabel": "SAMPLE — fictional person",
+    "samplePerson": "Samples belong to a fictional person: Aysel Nümunəova — not real data.",
+    "illustrative": "Made-up development sample — not real guidance.",
+    "onThisPage": "On this page",
+    "sections": {
+      "documents": "Documents",
+      "steps": "Steps",
+      "form": "How to fill in the form",
+      "mistakes": "Common mistakes",
+      "fees": "Fees and processing time",
+      "tracker": "My application"
+    },
+    "countryExtras": "Extra for {country}",
+    "preparing": "A detailed guide is being prepared. Until then, check the official page.",
+    "error": "The guide could not be loaded.",
+    "retry": "Try again",
+    "officialLink": "Official link",
+    "opensNewTab": "opens in a new tab",
+    "officialApply": "Official application page",
+    "fieldCount": {
+      "one": "{count} field",
+      "other": "{count} fields"
+    },
+    "formOpen": "Open the form guide",
+    "officialForm": "Official form",
+    "mistakeWrong": "Wrong",
+    "mistakeRight": "Right",
+    "feeCategory": "Category",
+    "feeAmount": "Fee",
+    "feeProcessing": "Processing time",
+    "feeNotStated": "Not stated",
+    "feeSource": "Source",
+    "countryLink": "Visa guide",
+    "countryLinkText": "Documents, steps, the form, fees and processing time.",
+    "chip": "Guide",
+    "form": {
+      "title": "{form}: how to fill it in",
+      "back": "Back to the guide",
+      "searchLabel": "Find a field",
+      "searchPlaceholder": "e.g. surname",
+      "noField": "No field found.",
+      "expandAll": "Expand all fields",
+      "collapseAll": "Collapse all fields",
+      "sectionsLabel": "Form sections",
+      "meaning": "Meaning",
+      "whatToWrite": "What to write",
+      "tip": "Tip",
+      "backToTop": "Back to top",
+      "noCopy": "Fill in the form yourself on the official site only. TravelApp never fills in or submits it.",
+      "fieldRef": "Field {ref}"
+    },
+    "tracker": {
+      "steps": {
+        "documents": "Documents ready",
+        "appointment": "Appointment booked",
+        "applied": "Applied",
+        "decision": "Decision"
+      },
+      "stepOf": "Step {n}/{total}",
+      "next": "Next step: {step}",
+      "markDone": "Mark as done",
+      "done": "Done",
+      "current": "Current step",
+      "todo": "Not yet",
+      "empty": "Track your application step by step: documents, appointment, application and decision.",
+      "start": "Start tracking the application",
+      "signIn": "Sign in to track your application.",
+      "signInCta": "Sign in",
+      "appointmentDate": "Appointment date",
+      "appointmentHint": "Only the date is stored — no time, place or reference number.",
+      "bookOfficial": "Book the appointment on the official site",
+      "decisions": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "refused": "Refused",
+        "withdrawn": "Withdrawn"
+      },
+      "decisionLabel": "Decision",
+      "remindAppointment": "Remind me the day before the appointment (09:00)",
+      "weekly": "Remind me to check appointments every Monday at 09:00",
+      "weeklyCreated": "Weekly reminder created.",
+      "reminderLimit": "You reached your reminder limit.",
+      "limitReached": "You can track at most 10 active applications.",
+      "limitLink": "My applications",
+      "save": "Save",
+      "saved": "Saved.",
+      "saveError": "Could not save, please try again.",
+      "remove": "Stop tracking",
+      "confirmRemove": "Delete this application tracker?",
+      "privacy": "Only steps and dates are stored — no reference numbers, passport details or documents.",
+      "reminderMessage": {
+        "subject": "{country}: visa appointment tomorrow",
+        "text": "Your visa appointment is tomorrow, {date}. Check your document list and follow the official confirmation.",
+        "link": "Open the document list"
+      },
+      "needChannel": "Connect Telegram, push or e-mail notifications in your profile first.",
+      "change": "Change",
+      "decisionAfterApplied": "Record the decision after you have applied."
+    },
+    "applications": {
+      "title": "My applications",
+      "subtitle": "Active applications: {count}/{max}",
+      "empty": "You are not tracking any applications yet.",
+      "open": "Open"
+    },
+    "preparingList": "A detailed guide is being prepared. Until then, use the document list below and the official page.",
+    "documentsPreparing": "The document list is being prepared. Check the required documents on the official page.",
+    "officialPage": "Official page"
   }
 }

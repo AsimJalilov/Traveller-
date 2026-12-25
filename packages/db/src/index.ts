@@ -33,3 +33,6 @@ export { TripLimitError } from './repositories/trips';
 export type { TripRecord } from './repositories/trips';
 export * as insuranceRepo from './repositories/insurance';
 export { SCHENGEN_STATES } from './fixtures/insurance-requirements';
+export * as visaGuideRepo from './repositories/visa-guides';
+export * as visaApplicationRepo from './repositories/visa-applications';
+export { ApplicationLimitError } from './repositories/visa-applications';

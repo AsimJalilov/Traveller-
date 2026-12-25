@@ -14,6 +14,7 @@ import {
   createApi,
   createFeatureApi,
   createMoreApi,
+  createGuideApi,
   type Api,
   type ApiConfig,
   type Me,
@@ -31,6 +32,7 @@ interface Session {
   api: Api;
   features: ReturnType<typeof createFeatureApi>;
   more: ReturnType<typeof createMoreApi>;
+  guide: ReturnType<typeof createGuideApi>;
   /** Absolute link to a page of the website, e.g. webUrl('/buddy/verify'). */
   webUrl: (path: string, locale: string) => string;
   /** This phone's push token once registered with the server. */
@@ -83,6 +85,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const features = useMemo(() => createFeatureApi(api.raw), [api]);
   const more = useMemo(() => createMoreApi(api.raw), [api]);
+  const guide = useMemo(() => createGuideApi(api.raw), [api]);
 
   const loadMe = useCallback(async () => {
     try {
@@ -139,6 +142,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       api,
       features,
       more,
+      guide,
       webUrl: (path, locale) => `${apiBaseUrl()}/${locale}${path}`,
       pushToken,
       turnOnPush: async () => {
@@ -207,6 +211,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       api,
       features,
       more,
+      guide,
       pushToken,
       config,
       configError,

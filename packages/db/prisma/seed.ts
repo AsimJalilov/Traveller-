@@ -10,6 +10,7 @@ import {
   azPassportChecklists,
 } from '../src/fixtures/seed-data';
 import { insuranceRequirementDrafts } from '../src/fixtures/insurance-requirements';
+import { seedVisaGuides } from './seed-visa-guides';
 
 const prisma = createPrismaClient();
 
@@ -71,9 +72,10 @@ async function main() {
   // Checklists: created only when missing, so admin edits and users' ticks are never overwritten.
   for (const c of azPassportChecklists) {
     const where = {
-      passportCountryCode_destinationCode: {
+      passportCountryCode_destinationCode_visaKind: {
         passportCountryCode: 'AZ',
         destinationCode: c.destination,
+        visaKind: 'tourist',
       },
     };
     if (await prisma.visaChecklist.findUnique({ where })) continue;
@@ -108,6 +110,11 @@ async function main() {
     await prisma.insuranceRequirement.create({ data: r });
   }
 
+  const guideSeed = await seedVisaGuides(prisma);
+
+  console.log(
+    `Visa guide: ${guideSeed.groupMembers} Schengen members, ${guideSeed.guides} guides, ${guideSeed.forms} forms (drafts)${guideSeed.devSample ? ', dev sample published' : ''}`,
+  );
   console.log(
     `Seeded ${countries.length} countries, ${azPassportRules.length} visa rules (AZ passport), ${guides.length} guides, ${azPassportChecklists.length} checklists, ${insuranceRequirementDrafts.length} insurance requirement drafts.`,
   );

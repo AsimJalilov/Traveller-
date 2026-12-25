@@ -60,13 +60,15 @@ export default async function ChecklistsPage({
                       className="grid size-11 place-items-center rounded-xl bg-ink-50 text-2xl"
                       aria-hidden
                     >
-                      {flagEmoji(c.destinationCode)}
+                      {c.destinationCode ? flagEmoji(c.destinationCode) : '🇪🇺'}
                     </span>
                     <div>
                       <h2 className="flex items-center gap-1.5 font-semibold">
                         {flagEmoji(c.passportCountryCode)}
                         <ArrowRight className="size-3.5 text-ink-500" aria-hidden />
-                        {regionName(locale, c.destinationCode)}
+                        {c.destinationCode
+                          ? regionName(locale, c.destinationCode)
+                          : t.form.sharedChecklist}
                       </h2>
                       <p className="text-sm text-ink-500">
                         {plural(locale, t.table.itemCount, c._count.items)}
@@ -110,7 +112,7 @@ export default async function ChecklistsPage({
                   >
                     <ExternalLink className="size-4" aria-hidden /> {t.table.source}
                   </a>
-                  {c.passportCountryCode === 'AZ' && (
+                  {c.passportCountryCode === 'AZ' && c.destination && (
                     <Link
                       href={`/${locale}/visa/${c.destination.slug}`}
                       className={`${action} text-brand-600`}

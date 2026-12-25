@@ -1179,3 +1179,143 @@ export function createMoreApi(base: Api['raw']) {
 
 /** Claim amounts: whole units for the claimed sum, minor units (cents) for money moved. */
 export const minorToMajor = (minor: number) => Math.round(minor) / 100;
+
+// ---------- Visa application guide + tracker ----------
+
+export type Localized4 = string;
+
+export interface GuideFormField {
+  section: string | null;
+  fieldRef: string;
+  officialLabel: string;
+  meaning: string;
+  whatToWrite: string;
+  sampleValue: string | null;
+  tip: string | null;
+}
+
+export interface VisaGuideResult {
+  destinationCode: string;
+  slug: string;
+  name: string;
+  flag: string;
+  kind: string;
+  title: string;
+  disclaimer: string;
+  /** A guide is planned for this destination but not published yet. */
+  preparing: boolean;
+  /** Official page of a guide still being prepared (link only). */
+  officialUrl: string | null;
+  sharedChecklist: {
+    id: string;
+    intro: string | null;
+    items: { id: string; label: string; description: string | null; required: boolean }[];
+    checked: string[];
+  } | null;
+  guide: {
+    intro: string | null;
+    officialApplyUrl: string | null;
+    steps: { title: string; text: string; officialUrl: string | null; scope: string }[];
+    mistakes: { wrong: string; right: string; scope: string }[];
+    fees: {
+      category: string;
+      amountCents: number | null;
+      currency: string | null;
+      processing: string;
+    }[];
+    feesSourceUrl: string | null;
+    sources: string[];
+    illustrative: boolean;
+  } | null;
+  form: {
+    code: string;
+    name: string;
+    intro: string | null;
+    officialFormUrl: string | null;
+    sourceUrl: string;
+    sections: { title: string; index: number; count: number }[];
+    fields: GuideFormField[];
+    illustrative: boolean;
+  } | null;
+}
+
+export type TrackerStepName = 'documents' | 'appointment' | 'applied' | 'decision';
+export type VisaDecisionName = 'pending' | 'approved' | 'refused' | 'withdrawn';
+
+export interface VisaApplicationItem {
+  id: string;
+  destinationCode: string;
+  visaKind: string;
+  documentsReady: boolean;
+  appointmentBooked: boolean;
+  /** YYYY-MM-DD only: no time, place or reference number. */
+  appointmentDate: string | null;
+  applied: boolean;
+  decision: VisaDecisionName;
+  remindAppointment: boolean;
+  position: {
+    next: TrackerStepName | null;
+    number: number;
+    total: number;
+    done: Record<TrackerStepName, boolean>;
+  };
+}
+
+export interface VisaApplicationPatch {
+  documentsReady?: boolean;
+  appointmentBooked?: boolean;
+  appointmentDate?: string | null;
+  applied?: boolean;
+  decision?: VisaDecisionName;
+  remindAppointment?: boolean;
+}
+
+export function createGuideApi(base: Api['raw']) {
+  const id = encodeURIComponent;
+  const json = (method: string, body: unknown) => ({
+    method,
+    body: JSON.stringify(body),
+    auth: true,
+  });
+  return {
+    /** Published guide only; `guide: null` while it is being prepared. */
+    guide: (slug: string, locale: string, passport: string) =>
+      base<VisaGuideResult>(
+        `/visa/${id(slug)}/guide?${new URLSearchParams({ kind: 'tourist', locale, passport })}`,
+        { auth: true, optionalAuth: true },
+      ),
+    applications: () =>
+      base<{
+        items: (VisaApplicationItem & { slug: string | null })[];
+        active: number;
+        maxActive: number;
+      }>('/visa-applications', { auth: true }),
+    startApplication: (destinationCode: string) =>
+      base<VisaApplicationItem & { existing: boolean }>(
+        '/visa-applications',
+        json('POST', { destinationCode, visaKind: 'tourist' }),
+      ),
+    updateApplication: (appId: string, patch: VisaApplicationPatch) =>
+      base<VisaApplicationItem>(`/visa-applications/${id(appId)}`, json('PATCH', patch)),
+    deleteApplication: (appId: string) =>
+      base<null>(`/visa-applications/${id(appId)}`, { method: 'DELETE', auth: true }),
+  };
+}
+
+/** Field search on the form guide screen (accent- and case-insensitive). */
+export function filterGuideFields<T extends GuideFormField>(fields: readonly T[], query: string) {
+  const norm = (s: string) =>
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('en')
+      .replace(/ı/g, 'i')
+      .replace(/ə/g, 'e');
+  const q = norm(query.trim());
+  if (!q) return [...fields];
+  return fields.filter((f) =>
+    [f.fieldRef, f.officialLabel, f.meaning, f.whatToWrite, f.section ?? '']
+      .map(norm)
+      .some((s) => s.includes(q)),
+  );
+}

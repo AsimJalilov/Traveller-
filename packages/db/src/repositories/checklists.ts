@@ -1,4 +1,4 @@
-import { staleCutoff, type ChecklistInput } from '@travelapp/core';
+import { DEFAULT_VISA_KIND, staleCutoff, type ChecklistInput } from '@travelapp/core';
 import { Prisma, type PrismaClient } from '../generated/prisma/client';
 
 type Db = PrismaClient;
@@ -6,6 +6,7 @@ type Db = PrismaClient;
 const withItems = {
   items: { orderBy: { order: 'asc' } },
   destination: true,
+  group: { select: { code: true, name: true } },
 } satisfies Prisma.VisaChecklistInclude;
 
 export type ChecklistWithItems = Prisma.VisaChecklistGetPayload<{ include: typeof withItems }>;
@@ -22,18 +23,51 @@ const jsonOrNull = (v: unknown) =>
 
 // ---------- Public ----------
 
-/** Checklists available for one passport, with destination names (for the index page). */
-export function listChecklistsForPassport(db: Db, passportCountryCode: string) {
-  return db.visaChecklist.findMany({
-    where: { passportCountryCode },
+/**
+ * Country checklists available for one passport, with destination names (for the index page).
+ * Shared group lists (Schengen documents) are shown on each member's page, not listed here.
+ */
+export async function listChecklistsForPassport(
+  db: Db,
+  passportCountryCode: string,
+  visaKind = DEFAULT_VISA_KIND,
+) {
+  const rows = await db.visaChecklist.findMany({
+    where: { passportCountryCode, visaKind, destinationCode: { not: null } },
     include: { destination: true, items: { select: { id: true, required: true } } },
     orderBy: { destination: { nameEn: 'asc' } },
   });
+  return rows.flatMap((r) =>
+    r.destination && r.destinationCode
+      ? [{ ...r, destination: r.destination, destinationCode: r.destinationCode }]
+      : [],
+  );
 }
 
-export function getChecklist(db: Db, passportCountryCode: string, destinationCode: string) {
-  return db.visaChecklist.findUnique({
-    where: { passportCountryCode_destinationCode: { passportCountryCode, destinationCode } },
+export async function getChecklist(
+  db: Db,
+  passportCountryCode: string,
+  destinationCode: string,
+  visaKind = DEFAULT_VISA_KIND,
+) {
+  const c = await db.visaChecklist.findFirst({
+    where: { passportCountryCode, destinationCode, visaKind },
+    include: withItems,
+  });
+  return c?.destination && c.destinationCode
+    ? { ...c, destination: c.destination, destinationCode: c.destinationCode }
+    : null;
+}
+
+/** The shared list of a group (e.g. Schengen documents), or null. */
+export function getGroupChecklist(
+  db: Db,
+  passportCountryCode: string,
+  groupCode: string,
+  visaKind = DEFAULT_VISA_KIND,
+) {
+  return db.visaChecklist.findFirst({
+    where: { passportCountryCode, groupCode, visaKind },
     include: withItems,
   });
 }
@@ -72,7 +106,12 @@ export async function resetProgress(db: Db, userId: string, checklistId: string)
 /** Oldest verification first, so what needs review is on top. */
 export function adminListChecklists(db: Db) {
   return db.visaChecklist.findMany({
-    include: { destination: true, passportCountry: true, _count: { select: { items: true } } },
+    include: {
+      destination: true,
+      group: { select: { code: true, name: true } },
+      passportCountry: true,
+      _count: { select: { items: true } },
+    },
     orderBy: [{ lastVerifiedAt: 'asc' }, { destinationCode: 'asc' }],
   });
 }
@@ -89,6 +128,8 @@ export async function saveChecklist(db: Db, input: ChecklistInput, id?: string) 
   const data = {
     passportCountryCode: input.passportCountryCode,
     destinationCode: input.destinationCode,
+    groupCode: input.groupCode,
+    visaKind: input.visaKind,
     intro: jsonOrNull(input.intro),
     sourceUrl: input.sourceUrl,
     appointmentUrl: input.appointmentUrl,

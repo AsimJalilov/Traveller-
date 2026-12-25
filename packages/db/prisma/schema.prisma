@@ -91,6 +91,7 @@ model User {
   ratingsGiven       MemberRating[]        @relation("RatingRater")
   ratingsReceived    MemberRating[]        @relation("RatingRatee")
   verifiedVisaRules  VisaRule[]            @relation("VisaRuleVerifier")
+  visaApplications   VisaApplication[]
 }
 
 model Passport {
@@ -125,6 +126,7 @@ model Country {
   checklistsAsPassport    VisaChecklist[]       @relation("ChecklistPassport")
   checklistsAsDestination VisaChecklist[]       @relation("ChecklistDestination")
   insuranceRequirement    InsuranceRequirement?
+  groupMemberships        CountryGroupMember[]
 }
 
 model VisaRule {
@@ -260,7 +262,12 @@ model PriceSnapshot {
 model VisaChecklist {
   id                  String   @id @default(cuid())
   passportCountryCode String   @db.VarChar(2)
-  destinationCode     String   @db.VarChar(2)
+  /// One of destinationCode / groupCode is set: a country's checklist, or the shared list of a
+  /// group (e.g. SCHENGEN documents every member state asks for).
+  destinationCode     String?  @db.VarChar(2)
+  groupCode           String?  @db.VarChar(20)
+  /// tourist first; other kinds later via admin.
+  visaKind            String   @default("tourist") @db.VarChar(20)
   intro               Json? // localized short intro: { az, en, ru, tr }
   sourceUrl           String // official page the checklist is based on
   appointmentUrl      String? // official VFS/TLS/BLS/embassy page only — never scraped or automated
@@ -272,10 +279,12 @@ model VisaChecklist {
   updatedAt           DateTime @updatedAt
 
   passportCountry Country         @relation("ChecklistPassport", fields: [passportCountryCode], references: [code])
-  destination     Country         @relation("ChecklistDestination", fields: [destinationCode], references: [code])
+  destination     Country?        @relation("ChecklistDestination", fields: [destinationCode], references: [code], onDelete: Restrict)
+  group           CountryGroup?   @relation(fields: [groupCode], references: [code])
   items           ChecklistItem[]
 
-  @@unique([passportCountryCode, destinationCode])
+  @@unique([passportCountryCode, destinationCode, visaKind])
+  @@unique([passportCountryCode, groupCode, visaKind])
   @@index([lastVerifiedAt])
 }
 
@@ -908,4 +917,259 @@ model VisaReviewItem {
 
   @@index([resolvedAt, createdAt])
   @@index([passportCountryCode, destinationCode, kind])
+}
+
+// ---------- Visa application guide ----------
+
+/// A group of destinations with shared visa rules (SCHENGEN). Members are stored data with a source.
+model CountryGroup {
+  code           String   @id @db.VarChar(20)
+  name           Json // { az, en, ru, tr }
+  sourceUrl      String
+  lastVerifiedAt DateTime
+  verifiedBy     String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  members    CountryGroupMember[]
+  checklists VisaChecklist[]
+  guides     VisaGuide[]
+}
+
+model CountryGroupMember {
+  groupCode   String   @db.VarChar(20)
+  countryCode String   @db.VarChar(2)
+  createdAt   DateTime @default(now())
+
+  group   CountryGroup @relation(fields: [groupCode], references: [code], onDelete: Cascade)
+  country Country      @relation(fields: [countryCode], references: [code])
+
+  @@id([groupCode, countryCode])
+  @@index([countryCode])
+}
+
+enum GuideStatus {
+  draft // the working copy has changes nobody verified (users see `published`, if any)
+  published // the working copy is what users see
+}
+
+enum ReviewReason {
+  stale
+  source_changed
+  source_unreachable
+}
+
+enum GuideSourceKind {
+  gov_uk
+  us_state_dept
+  eu_commission
+  national_mfa
+}
+
+/// One official form (Schengen harmonised form, US DS-160, UK visitor form) and its field guide,
+/// shared by every guide that uses the form. Users only ever see `published`.
+model VisaFormGuide {
+  id              String           @id @default(cuid())
+  code            String           @unique @db.VarChar(30) // schengen_c | us_ds160 | uk_visitor
+  name            Json // { az, en, ru, tr }
+  intro           Json?
+  /// Official page with the form; a link only (never fetched, filled or submitted).
+  officialFormUrl String?
+  status          GuideStatus      @default(draft)
+  sourceUrl       String
+  sourceKind      GuideSourceKind?
+  lastVerifiedAt  DateTime
+  verifiedBy      String
+  reviewReason    ReviewReason?
+  reviewSince     DateTime?
+  publishedAt     DateTime?
+  publishedBy     String?
+  /// Last published snapshot (FormSnapshot): what users and the AI helper see.
+  published       Json?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  fields VisaFormField[]
+  guides VisaGuide[]
+
+  @@index([reviewReason])
+}
+
+model VisaFormField {
+  id            String  @id @default(cuid())
+  formGuideId   String
+  order         Int
+  section       Json? // { az, en, ru, tr } section heading
+  fieldRef      String  @db.VarChar(20) // number or id on the official form
+  officialLabel String  @db.VarChar(300) // label as printed on the form (original language)
+  meaning       Json
+  whatToWrite   Json
+  /// Value of the fictional sample person (validated: no real-looking e-mail or passport number).
+  sampleValue   String? @db.VarChar(200)
+  tip           Json?
+
+  formGuide VisaFormGuide @relation(fields: [formGuideId], references: [id], onDelete: Cascade)
+
+  @@index([formGuideId, order])
+}
+
+/// Guide for one passport + destination (or group) + visa kind. The shared Schengen guide has
+/// groupCode SCHENGEN; country guides hold the differences. Users only ever see `published`.
+model VisaGuide {
+  id                  String           @id @default(cuid())
+  passportCountryCode String           @db.VarChar(2)
+  destinationCode     String?          @db.VarChar(2)
+  groupCode           String?          @db.VarChar(20)
+  visaKind            String           @default("tourist") @db.VarChar(20)
+  formGuideId         String?
+  intro               Json?
+  /// Official embassy / visa centre / application information page (link only).
+  officialApplyUrl    String?
+  feesSourceUrl       String?
+  status              GuideStatus      @default(draft)
+  sourceUrl           String
+  sourceKind          GuideSourceKind?
+  lastVerifiedAt      DateTime
+  verifiedBy          String
+  reviewReason        ReviewReason?
+  reviewSince         DateTime?
+  publishedAt         DateTime?
+  publishedBy         String?
+  /// Last published snapshot (GuideSnapshot): what users and the AI helper see.
+  published           Json?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  group     CountryGroup?      @relation(fields: [groupCode], references: [code])
+  formGuide VisaFormGuide?     @relation(fields: [formGuideId], references: [id], onDelete: SetNull)
+  steps     VisaGuideStep[]
+  mistakes  VisaGuideMistake[]
+  fees      VisaFee[]
+
+  @@unique([passportCountryCode, destinationCode, visaKind])
+  @@unique([passportCountryCode, groupCode, visaKind])
+  @@index([reviewReason])
+}
+
+model VisaGuideStep {
+  id          String  @id @default(cuid())
+  guideId     String
+  order       Int
+  title       Json
+  text        Json
+  officialUrl String?
+
+  guide VisaGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
+
+  @@index([guideId, order])
+}
+
+model VisaGuideMistake {
+  id      String @id @default(cuid())
+  guideId String
+  order   Int
+  wrong   Json
+  right   Json
+
+  guide VisaGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
+
+  @@index([guideId, order])
+}
+
+model VisaFee {
+  id             String  @id @default(cuid())
+  guideId        String
+  order          Int
+  category       Json
+  amountCents    Int?
+  currency       String? @db.VarChar(3)
+  processingText Json
+
+  guide VisaGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
+
+  @@index([guideId, order])
+}
+
+/// Admin-managed allowlist of national foreign-ministry hosts (exact host names).
+model GuideSourceHost {
+  host       String          @id @db.VarChar(200)
+  sourceKind GuideSourceKind @default(national_mfa)
+  addedBy    String
+  createdAt  DateTime        @default(now())
+}
+
+/// Last check of one official source URL by the guide-source-check job.
+model GuideSourceSnapshot {
+  url             String    @id
+  /// ok | changed | not_modified | blocked_by_robots | rejected | error
+  status          String    @db.VarChar(30)
+  contentHash     String?   @db.VarChar(64)
+  publicUpdatedAt String?   @db.VarChar(40) // GOV.UK Content API
+  etag            String?   @db.VarChar(200)
+  lastModified    String?   @db.VarChar(100)
+  excerpt         String?   @db.VarChar(1000)
+  previousExcerpt String?   @db.VarChar(1000)
+  error           String?   @db.VarChar(300)
+  failCount       Int       @default(0)
+  fetchedAt       DateTime
+  changedAt       DateTime?
+}
+
+/// One run of guide-source-check; also the lock (one unfinished run at a time).
+model GuideSourceRun {
+  id              String    @id @default(cuid())
+  startedAt       DateTime  @default(now())
+  lockedUntil     DateTime
+  finishedAt      DateTime?
+  checked         Int       @default(0)
+  changed         Int       @default(0)
+  failed          Int       @default(0)
+  adminNotifiedAt DateTime?
+
+  @@index([startedAt])
+}
+
+enum VisaDecision {
+  pending
+  approved
+  refused
+  withdrawn
+}
+
+/// A user's own visa application tracker: step dates only. No reference numbers, passport
+/// numbers, form answers or documents; appointment date only (no time or place).
+model VisaApplication {
+  id                  String       @id @default(cuid())
+  userId              String
+  passportCountryCode String       @db.VarChar(2)
+  destinationCode     String       @db.VarChar(2)
+  visaKind            String       @default("tourist") @db.VarChar(20)
+  tripId              String?
+  documentsReadyAt    DateTime?
+  appointmentBookedAt DateTime?
+  appointmentDate     DateTime?    @db.Date
+  appliedAt           DateTime?
+  decision            VisaDecision @default(pending)
+  decisionAt          DateTime?
+  remindAppointment   Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  user         User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reminderLogs VisaApplicationReminderLog[]
+
+  @@index([userId, decision])
+  @@index([appointmentDate])
+}
+
+/// One row per sent application notice (once only per application, kind and step).
+model VisaApplicationReminderLog {
+  applicationId String
+  kind          String   @db.VarChar(30) // appointment_tomorrow
+  step          String   @db.VarChar(20) // the appointment date
+  sentAt        DateTime @default(now())
+
+  application VisaApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@id([applicationId, kind, step])
 }

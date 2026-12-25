@@ -38,3 +38,4 @@ export * from './visa/sherpa-source';
 export * from './visa/source-factory';
 export * from './trips/trips';
 export * from './trips/reminders';
+export * from './visa-guide';
