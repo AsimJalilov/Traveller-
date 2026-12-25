@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n';
 import { isoDayFromToday } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
+import { DateField } from '@/date-field';
 import { Button, Card, Chip, Loading, Notice, SignInPrompt, styles } from '@/ui';
 
 const SPOTS = [1, 2, 3, 4, 5];
@@ -107,33 +108,24 @@ export default function NewPlanScreen() {
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>{f.start}</Text>
-            <TextInput
+            <DateField
+              label={f.start}
               value={plan.startDate}
-              onChangeText={(v) => set('startDate', v)}
-              style={styles.input}
-              maxLength={10}
-              accessibilityLabel={f.start}
-              accessibilityHint={t.mobile.buddy.datesHint}
+              onChange={(v) => set('startDate', v)}
+              hint={t.mobile.buddy.datesHint}
             />
             {err('startDate')}
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>{f.end}</Text>
-            <TextInput
+            <DateField
+              label={f.end}
               value={plan.endDate}
-              onChangeText={(v) => set('endDate', v)}
-              style={styles.input}
-              maxLength={10}
-              accessibilityLabel={f.end}
-              accessibilityHint={t.mobile.buddy.datesHint}
+              onChange={(v) => set('endDate', v)}
+              hint={t.mobile.buddy.datesHint}
             />
             {err('endDate')}
           </View>
         </View>
-        <Text style={[styles.muted, { fontSize: 13, marginTop: -8 }]}>
-          {t.mobile.buddy.datesHint}
-        </Text>
         <View>
           <Text style={styles.label}>{f.spots}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

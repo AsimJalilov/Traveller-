@@ -6,6 +6,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from './locales';
 
 export * from './locales';
 export * from './format';
+export * from './names';
 
 export type Messages = typeof az;
 export const messages: Record<Locale, Messages> = { az, en, ru, tr };

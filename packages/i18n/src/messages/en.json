@@ -560,7 +560,12 @@
       },
       "visa": "Visa",
       "submit": "Search",
-      "searching": "Searching…"
+      "searching": "Searching…",
+      "flexShort": {
+        "one": "+{count} day",
+        "other": "+{count} days"
+      },
+      "flexHint": "How many days later you could leave"
     },
     "errors": {
       "origin_invalid": "Enter a 3-letter code, e.g. GYD",

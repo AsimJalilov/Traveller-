@@ -1,4 +1,5 @@
-import { format, formatDate, formatMoney, regionName } from './format';
+import { format, formatDate, formatMoney } from './format';
+import { regionName } from './names';
 import { getMessages } from './index';
 import { isLocale, negotiateLocale, type Locale } from './locales';
 

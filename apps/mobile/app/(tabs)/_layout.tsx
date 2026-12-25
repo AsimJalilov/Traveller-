@@ -1,11 +1,24 @@
 import { Tabs } from 'expo-router';
-import { Text, type ColorValue } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ComponentProps } from 'react';
+import type { ColorValue } from 'react-native';
 import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 
-const icon = (glyph: string) =>
-  function TabIcon({ color }: { color: ColorValue }) {
-    return <Text style={{ fontSize: 20, color }}>{glyph}</Text>;
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+/** Outline icon, filled when the tab is open. */
+const icon = (name: IconName, focusedName: IconName) =>
+  function TabIcon({
+    color,
+    focused,
+    size,
+  }: {
+    color: ColorValue;
+    focused: boolean;
+    size: number;
+  }) {
+    return <Ionicons name={focused ? focusedName : name} size={size} color={color as string} />;
   };
 
 export default function TabsLayout() {
@@ -21,20 +34,29 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: t.mobile.tabs.explore, tabBarIcon: icon('🧭') }}
+        options={{ title: t.mobile.tabs.explore, tabBarIcon: icon('compass-outline', 'compass') }}
       />
       <Tabs.Screen
         name="search"
-        options={{ title: t.mobile.tabs.search, tabBarIcon: icon('🔎') }}
+        options={{ title: t.mobile.tabs.search, tabBarIcon: icon('search-outline', 'search') }}
       />
-      <Tabs.Screen name="visa" options={{ title: t.mobile.tabs.visa, tabBarIcon: icon('📋') }} />
+      <Tabs.Screen
+        name="visa"
+        options={{
+          title: t.mobile.tabs.visa,
+          tabBarIcon: icon('document-text-outline', 'document-text'),
+        }}
+      />
       <Tabs.Screen
         name="alerts"
-        options={{ title: t.mobile.tabs.alerts, tabBarIcon: icon('🔔') }}
+        options={{
+          title: t.mobile.tabs.alerts,
+          tabBarIcon: icon('notifications-outline', 'notifications'),
+        }}
       />
       <Tabs.Screen
         name="profile"
-        options={{ title: t.mobile.tabs.profile, tabBarIcon: icon('👤') }}
+        options={{ title: t.mobile.tabs.profile, tabBarIcon: icon('person-outline', 'person') }}
       />
     </Tabs>
   );

@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n';
 import { format, isoDayFromToday, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
+import { DateField } from '@/date-field';
 import { Button, Card, Chip, ErrorState, Loading, Notice, Toggle, styles } from '@/ui';
 
 const NIGHTS = [3, 5, 7, 10, 14];
@@ -123,33 +124,24 @@ export default function NewAlert() {
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>{ta.form.departFrom}</Text>
-            <TextInput
+            <DateField
+              label={ta.form.departFrom}
               value={departFrom}
-              onChangeText={setDepartFrom}
-              style={styles.input}
-              maxLength={10}
-              accessibilityLabel={ta.form.departFrom}
-              accessibilityHint={t.mobile.alerts.datesHint}
+              onChange={setDepartFrom}
+              hint={t.mobile.alerts.datesHint}
             />
             {err('departFrom')}
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>{ta.form.departTo}</Text>
-            <TextInput
+            <DateField
+              label={ta.form.departTo}
               value={departTo}
-              onChangeText={setDepartTo}
-              style={styles.input}
-              maxLength={10}
-              accessibilityLabel={ta.form.departTo}
-              accessibilityHint={t.mobile.alerts.datesHint}
+              onChange={setDepartTo}
+              hint={t.mobile.alerts.datesHint}
             />
             {err('departTo')}
           </View>
         </View>
-        <Text style={[styles.muted, { fontSize: 13, marginTop: -8 }]}>
-          {t.mobile.alerts.datesHint}
-        </Text>
         <View>
           <Text style={styles.label}>{ta.form.nights}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

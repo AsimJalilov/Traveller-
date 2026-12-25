@@ -130,7 +130,7 @@ export const styles = StyleSheet.create({
   buttonSecondary: { backgroundColor: colors.brandSoft },
   buttonText: { fontSize: 16, fontWeight: '600' },
   chip: {
-    minHeight: 40,
+    minHeight: 44,
     justifyContent: 'center',
     borderRadius: 999,
     paddingHorizontal: 14,

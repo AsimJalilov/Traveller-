@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./messages/*": "./src/messages/*.json"
+    "./messages/*": "./src/messages/*.json",
+    "./names": "./src/names.ts"
   },
   "scripts": {
     "lint": "eslint .",

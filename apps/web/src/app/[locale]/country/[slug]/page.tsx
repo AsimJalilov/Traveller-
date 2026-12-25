@@ -23,6 +23,7 @@ import {
   plural,
   regionName,
   type Locale,
+  languageName,
 } from '@travelapp/i18n';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -257,7 +258,7 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
                     {guide.currency}
                   </Fact>
                   <Fact icon={Languages} label={t.country.language}>
-                    {guide.language}
+                    {languageName(locale, guide.language)}
                   </Fact>
                   <Fact icon={Plug} label={t.country.plug}>
                     {guide.plugType}

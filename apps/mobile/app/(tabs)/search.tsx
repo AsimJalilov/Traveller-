@@ -13,6 +13,7 @@ import { useI18n } from '@/i18n';
 import { format, formatDate, formatMoney, isoDayFromToday, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
+import { DateField } from '@/date-field';
 import { Button, Card, Chip, Notice, VisaBadge, styles } from '@/ui';
 
 const FLEX = [0, 1, 2, 3];
@@ -224,40 +225,32 @@ export default function SearchTab() {
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>{ts.form.depart}</Text>
-            <TextInput
+            <DateField
+              label={ts.form.depart}
               value={q.departDate}
-              onChangeText={(v) => set('departDate', v)}
-              style={styles.input}
-              maxLength={10}
-              accessibilityLabel={ts.form.depart}
-              accessibilityHint={t.mobile.alerts.datesHint}
+              onChange={(v) => set('departDate', v)}
+              hint={t.mobile.alerts.datesHint}
             />
             {err('departDate')}
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>{ts.form.return}</Text>
-            <TextInput
+            <DateField
+              label={ts.form.return}
               value={q.returnDate}
-              onChangeText={(v) => set('returnDate', v)}
-              style={styles.input}
-              maxLength={10}
-              accessibilityLabel={ts.form.return}
-              accessibilityHint={t.mobile.alerts.datesHint}
+              onChange={(v) => set('returnDate', v)}
+              hint={t.mobile.alerts.datesHint}
             />
             {err('returnDate')}
           </View>
         </View>
-        <Text style={[styles.muted, { fontSize: 13, marginTop: -8 }]}>
-          {t.mobile.alerts.datesHint}
-        </Text>
         <View>
           <Text style={styles.label}>{ts.form.flex}</Text>
+          <Text style={[styles.muted, { fontSize: 13, marginBottom: 8 }]}>{ts.form.flexHint}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {FLEX.map((n) => (
               <Chip
                 key={n}
-                label={n === 0 ? ts.form.flexExact : plural(locale, ts.form.flexDays, n)}
+                label={n === 0 ? ts.form.flexExact : plural(locale, ts.form.flexShort, n)}
                 selected={q.flexDays === String(n)}
                 onPress={() => set('flexDays', String(n))}
               />

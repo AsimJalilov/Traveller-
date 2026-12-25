@@ -13,6 +13,8 @@
     "bundle:check": "expo export --platform android --output-dir .expo-export"
   },
   "dependencies": {
+    "@expo/vector-icons": "^15.1.1",
+    "@react-native-community/datetimepicker": "9.2.1",
     "@supabase/supabase-js": "^2.120.0",
     "@travelapp/i18n": "workspace:*",
     "expo": "~58.1.3",

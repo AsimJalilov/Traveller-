@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  languageName,
   format,
   formatDate,
   formatDaysAgo,
@@ -101,5 +102,26 @@ describe('formatTimeAgo', () => {
     expect(formatTimeAgo('en', new Date('2027-01-04T09:00:00Z'), now)).toBe('3 hours ago');
     expect(formatTimeAgo('en', new Date('2027-01-03T10:00:00Z'), now)).toBe('yesterday');
     expect(formatTimeAgo('ru', new Date('2027-01-04T11:58:00Z'), now)).toBe('2 минуты назад');
+  });
+});
+
+describe('built-in names', () => {
+  it('names countries without Intl.DisplayNames', () => {
+    const intl = Intl as { DisplayNames?: typeof Intl.DisplayNames };
+    const original = intl.DisplayNames;
+    delete intl.DisplayNames; // as on Hermes
+    try {
+      expect(regionName('az', 'KG')).toBe('Qırğızıstan');
+      expect(regionName('ru', 'az')).toBe('Азербайджан');
+      expect(regionName('en', 'XX')).toBe('XX');
+    } finally {
+      intl.DisplayNames = original;
+    }
+  });
+  it('translates guide languages typed in English or as codes', () => {
+    expect(languageName('az', 'Georgian')).toBe('Gürcü');
+    expect(languageName('tr', 'ka')).toBe('Gürcüce');
+    expect(languageName('ru', 'Turkish, English')).toBe('Турецкий, Английский');
+    expect(languageName('en', 'Local dialect')).toBe('Local dialect');
   });
 });

@@ -560,7 +560,12 @@
       },
       "visa": "Viza",
       "submit": "Axtar",
-      "searching": "Axtarılır…"
+      "searching": "Axtarılır…",
+      "flexShort": {
+        "one": "+{count} gün",
+        "other": "+{count} gün"
+      },
+      "flexHint": "Gediş neçə gün gec ola bilər"
     },
     "errors": {
       "origin_invalid": "3 hərfli kod yazın, məs. GYD",

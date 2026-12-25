@@ -12,8 +12,8 @@ export function MobileNav({ locale, t }: { locale: Locale; t: Messages['nav'] })
   const tabs = [
     { href: base, label: t.tabs.explore, icon: Compass, active: path === base },
     { href: `${base}/search`, label: t.tabs.search, icon: Search },
-    { href: `${base}/alerts`, label: t.tabs.alerts, icon: BellRing },
     { href: `${base}/visa`, label: t.tabs.visa, icon: FileCheck2 },
+    { href: `${base}/alerts`, label: t.tabs.alerts, icon: BellRing },
   ].map((tab) => ({ ...tab, active: tab.active ?? path.startsWith(tab.href) }));
   const more = [
     { href: `${base}/compensation`, label: t.compensation, icon: Plane },

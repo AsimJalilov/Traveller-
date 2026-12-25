@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 import { errorMessageKey, type CountryDetail } from '@/api-core';
 import { useI18n } from '@/i18n';
-import { countryName, format, plural } from '@/i18n-core';
+import { countryName, format, languageName, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { Button, Card, ErrorState, Loading, Notice, VisaBadge, styles } from '@/ui';
@@ -124,7 +124,7 @@ export default function CountryScreen() {
               <Fact label={tc.currency} value={guide.currency} />
               <Fact label={tc.safety} value={format(tc.safetyValue, { value: guide.safety })} />
               <Fact label={tc.plug} value={guide.plugType} />
-              <Fact label={tc.language} value={guide.language} />
+              <Fact label={tc.language} value={languageName(locale, guide.language)} />
             </View>
             {guide.tips.length ? (
               <View style={{ gap: 6 }}>

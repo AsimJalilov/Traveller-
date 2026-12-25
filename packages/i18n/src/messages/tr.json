@@ -560,7 +560,12 @@
       },
       "visa": "Vize",
       "submit": "Ara",
-      "searching": "Aranıyor…"
+      "searching": "Aranıyor…",
+      "flexShort": {
+        "one": "+{count} gün",
+        "other": "+{count} gün"
+      },
+      "flexHint": "Kaç gün sonra yola çıkabilirsin"
     },
     "errors": {
       "origin_invalid": "3 harfli bir kod girin, örn. GYD",

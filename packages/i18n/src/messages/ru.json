@@ -570,7 +570,14 @@
       },
       "visa": "Виза",
       "submit": "Найти",
-      "searching": "Ищем…"
+      "searching": "Ищем…",
+      "flexShort": {
+        "one": "+{count} день",
+        "few": "+{count} дня",
+        "many": "+{count} дней",
+        "other": "+{count} дня"
+      },
+      "flexHint": "На сколько дней позже можно вылететь"
     },
     "errors": {
       "origin_invalid": "Введите код из 3 букв, напр. GYD",

@@ -2,6 +2,7 @@ import az from '@travelapp/i18n/messages/az';
 import en from '@travelapp/i18n/messages/en';
 import ru from '@travelapp/i18n/messages/ru';
 import tr from '@travelapp/i18n/messages/tr';
+import { languageName, regionName } from '@travelapp/i18n/names';
 
 export const LOCALES = ['az', 'en', 'ru', 'tr'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -52,13 +53,12 @@ export function plural(locale: Locale, msg: PluralMessage, count: number, vars =
 }
 
 /** Country name in the UI language; falls back to the code where Intl is missing. */
+/** Country name from the shared built-in table (Hermes has no Intl.DisplayNames). */
 export function countryName(locale: Locale, code: string): string {
-  try {
-    return new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? code;
-  } catch {
-    return code;
-  }
+  return regionName(locale, code);
 }
+
+export { languageName };
 
 /** Some engines ship without Azerbaijani month names and print "2026 M12 13"; use our own. */
 const AZ_MONTHS = [

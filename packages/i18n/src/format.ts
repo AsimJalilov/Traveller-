@@ -78,16 +78,6 @@ export function formatDaysAgo(locale: Locale, days: number): string {
   );
 }
 
-export function regionName(locale: Locale, countryCode: string): string {
-  try {
-    return (
-      new Intl.DisplayNames(intlLocale(locale), { type: 'region' }).of(countryCode) ?? countryCode
-    );
-  } catch {
-    return countryCode;
-  }
-}
-
 /** "5 minutes ago", "2 hours ago", "yesterday" — for recent events. */
 export function formatTimeAgo(locale: Locale, date: Date, now: Date = new Date()): string {
   const rtf = new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' });
