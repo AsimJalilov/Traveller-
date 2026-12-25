@@ -13,6 +13,7 @@ import {
 import { DateField } from './date-field';
 import { useI18n } from './i18n';
 import { format, isoDayFromToday } from './i18n-core';
+import { SaveTripButton } from './save-trip';
 import { useSession } from './session';
 import { colors } from './theme';
 import { Button, Card, Chip, Notice, Stepper, VisaBadge, styles } from './ui';
@@ -46,11 +47,14 @@ type Status = 'loading' | 'ok' | 'error' | 'rateLimited';
  */
 export function BudgetCalculator({
   slug,
+  countryCode,
   visaType,
   hasChecklist,
   hasGuide,
 }: {
   slug: string;
+  /** For "Save as trip" (Səfərlərim); without it the button is not shown. */
+  countryCode?: string;
   visaType: VisaType | null;
   hasChecklist: boolean;
   hasGuide: boolean;
@@ -359,6 +363,32 @@ export function BudgetCalculator({
           <Text style={{ color: colors.muted, fontSize: 12 }}>
             {`${t.search.results.sponsored} · ${t.mobile.search.openPartner}`}
           </Text>
+          {countryCode && !stale ? (
+            session.me ? (
+              <SaveTripButton
+                label={c.saveTrip}
+                trip={{
+                  destinationCode: countryCode,
+                  startDate: result.startDate,
+                  endDate: result.endDate,
+                  travelers: result.travelers,
+                  style: result.style,
+                  originAirport: result.origin,
+                  flightUrl: result.flight?.href ?? null,
+                  hotelUrl: result.hotel?.href ?? null,
+                  savedPriceCents: result.flight?.totalCents ?? null,
+                  savedHotelCents: result.hotel?.totalCents ?? null,
+                  savedCurrency: result.currency,
+                }}
+              />
+            ) : (
+              <Button
+                label={c.signInToSave}
+                kind="secondary"
+                onPress={() => router.push('/sign-in')}
+              />
+            )
+          ) : null}
         </View>
       ) : null}
     </Card>

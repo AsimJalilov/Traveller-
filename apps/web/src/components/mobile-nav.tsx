@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BellRing, Compass, FileCheck2, Menu, Plane, Search, Users } from 'lucide-react';
+import { BellRing, Compass, FileCheck2, Luggage, Menu, Plane, Search, Users } from 'lucide-react';
 import type { Locale, Messages } from '@travelapp/i18n';
 
 /** Phone-only tab bar: the header links are hidden below md. */
@@ -16,6 +16,7 @@ export function MobileNav({ locale, t }: { locale: Locale; t: Messages['nav'] })
     { href: `${base}/alerts`, label: t.tabs.alerts, icon: BellRing },
   ].map((tab) => ({ ...tab, active: tab.active ?? path.startsWith(tab.href) }));
   const more = [
+    { href: `${base}/trips`, label: t.trips, icon: Luggage },
     { href: `${base}/compensation`, label: t.compensation, icon: Plane },
     { href: `${base}/buddy`, label: t.buddy, icon: Users },
   ];

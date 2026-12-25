@@ -59,7 +59,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         <div id={WEEKEND_ANCHOR} className="scroll-mt-20">
           {user ? (
             <Suspense fallback={<WeekendTripsSkeleton t={t} origin={weekendOrigin(user)} />}>
-              <WeekendTrips t={t} locale={locale} user={user} destinations={all} />
+              <WeekendTrips t={t} locale={locale} user={user} userId={user.id} destinations={all} />
             </Suspense>
           ) : (
             <WeekendTripsTeaser t={t} locale={locale} />

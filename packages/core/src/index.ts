@@ -33,3 +33,5 @@ export * from './travel/esim';
 export * from './billing/plans';
 export * from './visa/sherpa-source';
 export * from './visa/source-factory';
+export * from './trips/trips';
+export * from './trips/reminders';

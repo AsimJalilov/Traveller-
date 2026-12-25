@@ -6,6 +6,8 @@
 // Needs the app running in dev sign-in mode (AUTH_PROVIDER=dev) and the `playwright`
 // package with a Chromium browser. Exits 1 if any check fails.
 /* global process, console, URL */
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 // require() so a global install (NODE_PATH) is found as well as a local one.
@@ -21,6 +23,39 @@ const check = (ok, what) => {
   if (!ok) failures.push(what);
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
 };
+// Database checks (stored notes, past trips, deletion) run only when DATABASE_URL points at the
+// app's database and `psql` is installed; values are passed as psql variables, never inlined.
+// Read from the environment, else from the repo's .env (the test server uses the same file).
+const envDb = (() => {
+  try {
+    const line = readFileSync(new URL('../../../.env', import.meta.url), 'utf8')
+      .split('\n')
+      .find((l) => l.startsWith('DATABASE_URL='));
+    return (
+      line
+        ?.slice('DATABASE_URL='.length)
+        .trim()
+        .replace(/^["']|["']$/g, '') ?? ''
+    );
+  } catch {
+    return '';
+  }
+})();
+const DB = (process.env.DATABASE_URL || envDb).replace(/\?.*$/, '');
+const sql = (query, vars = {}) =>
+  execFileSync(
+    'psql',
+    [DB, '-X', '-q', '-tA', ...Object.entries(vars).flatMap(([k, v]) => ['-v', `${k}=${v}`])],
+    { input: query, encoding: 'utf8' },
+  ).trim();
+const hasDb = (() => {
+  try {
+    return !!DB && sql('SELECT 1') === '1';
+  } catch {
+    return false;
+  }
+})();
+if (!hasDb) console.log('note: DATABASE_URL/psql not available, database checks skipped');
 
 const PUBLIC = [
   '/az',
@@ -105,6 +140,15 @@ try {
       !guest.section && guest.partner === 0 && !guest.money,
       `signed-out /az shows no weekend trips or prices @${width}`,
     );
+    // Səfərlərim, signed out: list, form and trip pages go to sign-in with a return URL.
+    for (const path of ['/az/trips', '/az/trips/new', '/az/trips/no-such-trip']) {
+      await page.goto(BASE + path, { waitUntil: 'networkidle' });
+      const u = new URL(page.url());
+      check(
+        u.pathname === '/az/sign-in' && (u.searchParams.get('next') ?? '').startsWith('/az/trips'),
+        `signed-out ${path} redirects to sign-in @${width} (${u.pathname}${u.search})`,
+      );
+    }
     const miss = await page.goto(`${BASE}/az/no-such-page`);
     check(miss?.status() === 404, `unknown page answers 404 @${width}`);
     // Budget calculator on a guide country: card, "Təxmini" badge, a total, no sideways scroll.
@@ -316,6 +360,268 @@ try {
     );
   }
 
+  // ---------- Səfərlərim ----------
+  const tripIds = [];
+  const tripsNoAuth = await fetch(`${BASE}/api/v1/trips`);
+  check(
+    tripsNoAuth.status === 401,
+    `/api/v1/trips without token answers 401 (${tripsNoAuth.status})`,
+  );
+  const noAuthOne = await fetch(`${BASE}/api/v1/trips/x`, { method: 'DELETE' });
+  check(noAuthOne.status === 401, `DELETE /api/v1/trips/:id without token answers 401`);
+
+  // Save from a weekend card (UI) → the trip page; switches off; /go buttons.
+  await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+  const saveBtn = page
+    .locator('[role=tabpanel]:not([hidden]) button', { hasText: 'Səfərlərimə əlavə et' })
+    .first();
+  if (await saveBtn.count()) {
+    await saveBtn.click();
+    await page.waitForURL(/\/az\/trips\/[^/]+$/, { timeout: 20000 }).catch(() => {});
+    await page.waitForLoadState('networkidle');
+    const tp = new URL(page.url()).pathname;
+    const savedId = /\/az\/trips\/([^/]+)$/.exec(tp)?.[1] ?? '';
+    check(!!savedId, `"Save trip" on a weekend card opens the trip page (${tp})`);
+    if (savedId) tripIds.push(savedId);
+    const tpInfo = await page.evaluate(() => ({
+      h1: document.querySelector('h1')?.textContent ?? '',
+      text: document.querySelector('main')?.textContent ?? '',
+      go: document.querySelectorAll('main a[href*="/go?"]').length,
+      raw: [...document.querySelectorAll('main a[href^="http"]')].filter(
+        (a) => !a.href.startsWith(location.origin),
+      ).length,
+      switches: [...document.querySelectorAll('main [role=switch]')].map((s) => ({
+        label: s.getAttribute('aria-labelledby') ? '' : (s.textContent ?? ''),
+        on: s.getAttribute('aria-checked') === 'true',
+      })),
+    }));
+    check(tpInfo.h1.trim().length > 0, `trip page shows the destination (${tpInfo.h1.trim()})`);
+    check(/\d+ gün qalıb/.test(tpInfo.text), 'trip page shows the countdown');
+    check(tpInfo.go >= 1, `trip page partner buttons go via /go (${tpInfo.go})`);
+    check(tpInfo.raw === 0, `trip page has no direct partner links (${tpInfo.raw})`);
+    check(tpInfo.text.includes('Bilet alınıb'), 'trip page shows the "Bilet alınıb" switch');
+    // Flight bought / hotel booked start off (the first two switches on the page).
+    check(
+      tpInfo.switches.length >= 2 && !tpInfo.switches[0].on && !tpInfo.switches[1].on,
+      `flight / hotel switches start off (${tpInfo.switches.length} switches)`,
+    );
+    await page.goto(`${BASE}/az/trips`, { waitUntil: 'networkidle' });
+    check(
+      (await page.locator(`a[href="/az/trips/${savedId}"]`).count()) === 1,
+      'the saved weekend trip appears in /az/trips',
+    );
+    // Saving the same card again links to the saved trip instead of a second copy.
+    await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+    check(
+      (await page
+        .locator(`[role=tabpanel]:not([hidden]) a[href="/az/trips/${savedId}"]`)
+        .count()) === 1,
+      'the saved weekend card shows "Saved" with a link to the trip',
+    );
+  } else check(false, 'weekend cards have a "Səfərlərimə əlavə et" button');
+
+  // API: create, list, get, patch, notes, limit, delete.
+  const tripsApi = (path = '', init = {}) =>
+    fetch(`${BASE}/api/v1/trips${path}`, {
+      ...init,
+      headers: { ...wkAuth, 'content-type': 'application/json', ...(init.headers ?? {}) },
+    });
+  const NOTE = `smoke secret note ${Date.now()}`;
+  const tripBody = (start, nights = 3, over = {}) => ({
+    destinationCode: 'GE',
+    startDate: isoDay(start),
+    endDate: isoDay(start + nights),
+    travelers: 2,
+    style: 'standard',
+    notes: NOTE,
+    ...over,
+  });
+  const created = await tripsApi('', { method: 'POST', body: JSON.stringify(tripBody(60)) });
+  const tripA = created.status === 201 ? await created.json() : {};
+  check(
+    created.status === 201 && !!tripA.id,
+    `POST /api/v1/trips creates a trip (${created.status})`,
+  );
+  if (tripA.id) tripIds.push(tripA.id);
+  const list = await tripsApi();
+  const listed = list.status === 200 ? await list.json() : {};
+  check(
+    (listed.upcoming ?? []).some((x) => x.id === tripA.id) && listed.usage?.limit === 3,
+    `GET /api/v1/trips lists it with the free limit (used ${listed.usage?.used} / ${listed.usage?.limit})`,
+  );
+  check(!JSON.stringify(listed).includes(NOTE), 'the trip list never contains the notes (private)');
+  const one = await tripsApi(`/${tripA.id}`);
+  const detail = one.status === 200 ? await one.json() : {};
+  check(
+    one.status === 200 && detail.notes === NOTE && detail.countdown?.kind === 'upcoming',
+    `GET /api/v1/trips/:id returns the trip with notes and countdown (${one.status})`,
+  );
+  check(
+    detail.visa?.visaFree === true && detail.travelers === 2,
+    `trip detail has visa and travellers (${detail.visa?.type}, ${detail.travelers})`,
+  );
+  const patched = await tripsApi(`/${tripA.id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ flightBought: true, priceEveryDays: 4 }),
+  });
+  const pj = patched.status === 200 ? await patched.json() : {};
+  check(
+    pj.flightBought === true && pj.priceEveryDays === 4,
+    `PATCH "flight bought" is saved (${patched.status})`,
+  );
+  if (hasDb && tripA.id)
+    check(
+      sql(`SELECT active FROM "PriceAlert" WHERE "tripId" = :'id'`, { id: tripA.id }) === 'f',
+      'flight bought pauses the hidden price watch at once',
+    );
+  const badNotes = await tripsApi(`/${tripA.id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ notes: 'x'.repeat(1001) }),
+  });
+  check(badNotes.status === 400, `PATCH notes over 1000 chars answers 400 (${badNotes.status})`);
+  const badCreate = await tripsApi('', {
+    method: 'POST',
+    body: JSON.stringify(tripBody(70, 3, { notes: 'x'.repeat(1001) })),
+  });
+  check(badCreate.status === 400, `POST notes over 1000 chars answers 400 (${badCreate.status})`);
+  const okNotes = await tripsApi(`/${tripA.id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ notes: 'x'.repeat(1000) }),
+  });
+  check(okNotes.status === 200, `notes of exactly 1000 chars are saved (${okNotes.status})`);
+  await tripsApi(`/${tripA.id}`, { method: 'PATCH', body: JSON.stringify({ notes: NOTE }) });
+  const pastStart = await tripsApi('', {
+    method: 'POST',
+    body: JSON.stringify(tripBody(-5)),
+  });
+  check(pastStart.status === 400, `a trip starting in the past is refused (${pastStart.status})`);
+  const badHost = await tripsApi('', {
+    method: 'POST',
+    body: JSON.stringify(tripBody(80, 3, { flightUrl: 'https://evil.example.com/x' })),
+  });
+  check(
+    badHost.status === 400,
+    `a partner URL outside AFFILIATE_HOSTS is refused (${badHost.status})`,
+  );
+  if (hasDb && tripA.id) {
+    const stored = sql(`SELECT coalesce(notes, '') FROM "Trip" WHERE id = :'id'`, { id: tripA.id });
+    check(
+      stored.length > 0 && !stored.includes(NOTE) && !stored.includes('smoke secret'),
+      'trip notes are not stored as plain text',
+    );
+  }
+
+  // Free plan: 3 upcoming trips (weekend + A + B); the 4th is refused; past trips don't count.
+  const createdB = await tripsApi('', { method: 'POST', body: JSON.stringify(tripBody(90)) });
+  const tripB = createdB.status === 201 ? await createdB.json() : {};
+  if (tripB.id) tripIds.push(tripB.id);
+  const fourth = await tripsApi('', { method: 'POST', body: JSON.stringify(tripBody(100)) });
+  const fourthBody = await fourth.json().catch(() => ({}));
+  check(
+    createdB.status === 201 && fourth.status === 403 && fourthBody.error === 'trip_limit',
+    `the 4th upcoming trip is refused with 403 trip_limit (${createdB.status}, ${fourth.status} ${fourthBody.error})`,
+  );
+  if (hasDb && tripA.id) {
+    const userId = sql(`SELECT "userId" FROM "Trip" WHERE id = :'id'`, { id: tripA.id });
+    const pastId = `smoke-past-${Date.now()}`;
+    sql(
+      `INSERT INTO "Trip" (id, "userId", "destinationCode", "originAirport", "startDate", "endDate", "updatedAt")
+       VALUES (:'id', :'user', 'TR', 'GYD', :'start', :'end', now())`,
+      { id: pastId, user: userId, start: isoDay(-20), end: isoDay(-17) },
+    );
+    tripIds.push(pastId);
+    const del = await tripsApi(`/${tripB.id}`, { method: 'DELETE' });
+    const again = await tripsApi('', { method: 'POST', body: JSON.stringify(tripBody(100)) });
+    const tripC = again.status === 201 ? await again.json() : {};
+    if (tripC.id) tripIds.push(tripC.id);
+    check(
+      del.status === 204 && again.status === 201,
+      `with 2 upcoming + 1 past trip a new one is allowed (${del.status}, ${again.status})`,
+    );
+    const l2 = await (await tripsApi()).json();
+    check(
+      l2.upcoming?.length === 3 && l2.past?.some((x) => x.id === pastId) && l2.usage?.used === 3,
+      `past trips stay listed and are not counted (${l2.upcoming?.length} upcoming, ${l2.past?.length} past)`,
+    );
+    const gone = await tripsApi(`/${tripB.id}`);
+    check(gone.status === 404, `a deleted trip answers 404 (${gone.status})`);
+    if (tripB.id)
+      check(
+        sql(`SELECT count(*) FROM "PriceAlert" WHERE "tripId" = :'id'`, { id: tripB.id }) === '0',
+        'deleting a trip removes its price watch',
+      );
+  } else console.log('skip past-trip and limit checks (no database access)');
+
+  // Another account cannot see or change the trip (404, not 403).
+  const otherEmail = `smoke-other-${Date.now()}@travelapp.test`;
+  const otherTok = await (
+    await fetch(`${BASE}/api/v1/auth/dev`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: otherEmail, password: PASSWORD }),
+    })
+  ).json();
+  const otherAuth = { authorization: `Bearer ${otherTok.token}` };
+  const peek = await fetch(`${BASE}/api/v1/trips/${tripA.id}`, { headers: otherAuth });
+  const poke = await fetch(`${BASE}/api/v1/trips/${tripA.id}`, {
+    method: 'DELETE',
+    headers: otherAuth,
+  });
+  check(
+    peek.status === 404 && poke.status === 404,
+    `another user's trip answers 404 in the API (${peek.status}, ${poke.status})`,
+  );
+  const otherCtx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const otherPage = await otherCtx.newPage();
+  await otherPage.goto(`${BASE}/az/sign-in?next=%2Faz%2Ftrips`, { waitUntil: 'networkidle' });
+  await otherPage.fill('input[type=email]', otherEmail);
+  if (await otherPage.locator('input[name=password]').count())
+    await otherPage.fill('input[name=password]', PASSWORD);
+  await otherPage.locator('form:has(input[type=email]) button[type=submit]').first().click();
+  await otherPage
+    .waitForURL((u) => !u.pathname.includes('sign-in'), { timeout: 15000 })
+    .catch(() => {});
+  const peekWeb = await otherPage.goto(`${BASE}/az/trips/${tripA.id}`);
+  check(peekWeb?.status() === 404, `another user's trip page answers 404 (${peekWeb?.status()})`);
+  // The empty state for a user without trips.
+  await otherPage.goto(`${BASE}/az/trips`, { waitUntil: 'networkidle' });
+  const empty = (await otherPage.locator('main').textContent()) ?? '';
+  check(
+    empty.includes('Hələ səfəriniz yoxdur') &&
+      (await otherPage.locator('main a[href="/az/search"]').count()) > 0,
+    'empty /az/trips shows "Hələ səfəriniz yoxdur" with a search link',
+  );
+  await otherCtx.close();
+  const otherGone = await fetch(`${BASE}/api/v1/me`, {
+    method: 'DELETE',
+    headers: { ...otherAuth, 'content-type': 'application/json' },
+    body: JSON.stringify({ confirm: 'DELETE' }),
+  });
+  check(otherGone.status === 204, `second test account is deleted (${otherGone.status})`);
+
+  // List and trip page on phone and desktop: no sideways scroll, no console errors.
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: width < 768 ? 812 : 900 });
+    await visit(page, '/az/trips', width);
+    if (tripA.id) await visit(page, `/az/trips/${tripA.id}`, width);
+    await visit(page, '/az/trips/new', width);
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+
+  // Data export: the trip with decrypted notes, switches and reminder log.
+  const exp = await page.request.get(`${BASE}/api/me/export?l=az`);
+  const data = exp.status() === 200 ? await exp.json() : {};
+  const expTrip = (data.trips ?? []).find((x) => x.id === tripA.id);
+  check(
+    !!expTrip && expTrip.notes === NOTE && expTrip.flightBought === true,
+    `data export has the trip with decrypted notes and switches (${exp.status()})`,
+  );
+  check(
+    !!expTrip && Array.isArray(expTrip.reminderLog) && 'priceWatch' in expTrip,
+    'data export has the trip reminder log and price watch',
+  );
+  const exportUserId = data.profile?.id ?? '';
+
   // Price alert: create one from the form.
   await page.goto(`${BASE}/az/alerts`, { waitUntil: 'networkidle' });
   const before = await page.locator('a[href*="/az/alerts/"]').count();
@@ -379,6 +685,15 @@ try {
     await submit(page, page.locator('form:has(input[name=confirm]) button[type=submit]'));
     const gone = await fetch(`${BASE}/api/v1/me`, { headers: auth });
     check(gone.status === 401, `deleted account is signed out (got ${gone.status})`);
+    if (hasDb && exportUserId) {
+      const left = sql(
+        `SELECT (SELECT count(*) FROM "Trip" WHERE "userId" = :'u' OR id = ANY(string_to_array(:'ids', ',')))
+              + (SELECT count(*) FROM "PriceAlert" WHERE "tripId" = ANY(string_to_array(:'ids', ',')))
+              + (SELECT count(*) FROM "TripReminderLog" WHERE "tripId" = ANY(string_to_array(:'ids', ',')))`,
+        { u: exportUserId, ids: tripIds.join(',') || 'none' },
+      );
+      check(left === '0', `account deletion removes trips, price watches and logs (${left} left)`);
+    } else console.log('skip deletion database check (no database access)');
     await new Promise((r) => setTimeout(r, 20));
     const again = await (
       await fetch(`${BASE}/api/v1/auth/dev`, {

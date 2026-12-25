@@ -143,6 +143,7 @@ export default function CountryScreen() {
 
       <BudgetCalculator
         slug={data.slug}
+        countryCode={data.code}
         visaType={rule?.type ?? null}
         hasChecklist={data.hasChecklist}
         hasGuide={guide !== null}

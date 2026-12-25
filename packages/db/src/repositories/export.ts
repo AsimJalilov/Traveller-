@@ -14,7 +14,12 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       savedSearches: true,
       priceAlerts: { include: { snapshots: { orderBy: { capturedAt: 'asc' } } } },
       reminders: true,
-      trips: true,
+      trips: {
+        include: {
+          reminderLogs: { select: { kind: true, step: true, sentAt: true } },
+          priceAlert: { include: { snapshots: { orderBy: { capturedAt: 'asc' } } } },
+        },
+      },
       affiliateClicks: { select: { provider: true, kind: true, targetUrl: true, createdAt: true } },
       pushSubscriptions: { select: { createdAt: true } },
       checklistProgress: {
@@ -85,10 +90,13 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       pushDevices: user.pushSubscriptions.map((p) => ({ createdAt: p.createdAt })),
     },
     savedSearches: strip(user.savedSearches),
-    priceAlerts: strip(user.priceAlerts).map(({ snapshots, ...a }) => ({
-      ...a,
-      snapshots: snapshots.map(({ alertId: _a, ...s }) => s),
-    })),
+    // Trip price watches are exported with their trip below.
+    priceAlerts: strip(user.priceAlerts.filter((a) => a.tripId === null)).map(
+      ({ snapshots, ...a }) => ({
+        ...a,
+        snapshots: snapshots.map(({ alertId: _a, ...s }) => s),
+      }),
+    ),
     reminders: strip(user.reminders),
     slotWatches: strip(user.slotWatches),
     slotReports: user.slotReports.map(({ reporterId: _r, ...r }) => r),
@@ -99,7 +107,24 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       checkedAt: p.checkedAt,
     })),
     assistantQuestions: strip(user.assistantQuestions),
-    trips: strip(user.trips),
+    // Səfərlərim: notes decrypted; the hidden price watch with its checks; reminders sent.
+    trips: strip(user.trips).map(({ priceAlert, reminderLogs, notes, ...trip }) => ({
+      ...trip,
+      notes: cipher.decryptNullable(notes),
+      reminderLog: reminderLogs,
+      priceWatch: priceAlert
+        ? {
+            active: priceAlert.active,
+            origin: priceAlert.origin,
+            destination: priceAlert.destination,
+            currency: priceAlert.currency,
+            lastPriceCents: priceAlert.lastPriceCents,
+            lastNotifiedPriceCents: priceAlert.lastNotifiedPriceCents,
+            lastNotifiedAt: priceAlert.lastNotifiedAt,
+            snapshots: priceAlert.snapshots.map(({ alertId: _a, ...s }) => s),
+          }
+        : null,
+    })),
     affiliateClicks: user.affiliateClicks,
     claims: strip(user.claims).map(({ events, ...c }) => ({
       ...c,

@@ -10,6 +10,8 @@ export interface Entitlements {
   alertCheckHours: number;
   maxReminders: number;
   assistantPerDay: number;
+  /** Səfərlərim: trips with endDate >= today at the same time (past trips never count). */
+  maxUpcomingTrips: number;
 }
 
 /** Free tier: enough to try every feature. Premium: more of each, and faster price checks. */
@@ -19,6 +21,7 @@ export const FREE: Entitlements = {
   alertCheckHours: 6,
   maxReminders: 3,
   assistantPerDay: 10,
+  maxUpcomingTrips: 3,
 };
 export const PREMIUM: Entitlements = {
   premium: true,
@@ -26,6 +29,7 @@ export const PREMIUM: Entitlements = {
   alertCheckHours: 1,
   maxReminders: 20,
   assistantPerDay: 100,
+  maxUpcomingTrips: 30,
 };
 
 /** A card payment that failed keeps Premium for a few days while the provider retries. */

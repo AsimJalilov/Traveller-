@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AlertTriangle, Compass, Info, SearchX } from 'lucide-react';
-import { flagEmoji, REQUEST_LIMITS } from '@travelapp/core';
+import { flagEmoji, REQUEST_LIMITS, type TripOption } from '@travelapp/core';
+import { getPrisma, tripRepo } from '@travelapp/db';
 import {
   format,
   currencySymbol,
@@ -16,6 +17,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { SearchForm, type SearchFormValues } from '@/components/search/search-form';
 import { TripCard, type TripCountry } from '@/components/search/trip-card';
+import { saveTripLabels } from '@/components/trips/trip-ui';
 import { getCurrentUser } from '@/lib/auth/session';
 import { displayCurrency } from '@/lib/currency';
 import {
@@ -104,6 +106,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<'/[
             passport={passport}
             params={parsed.params}
             currency={user?.currency ?? null}
+            userId={user?.id ?? null}
           />
         ) : (
           !submitted && <EmptyState t={t} />
@@ -120,12 +123,15 @@ async function Results({
   passport,
   params,
   currency,
+  userId,
 }: {
   t: ReturnType<typeof getMessages>;
   locale: Locale;
   passport: string;
   params: Parameters<typeof runBudgetSearch>[1];
   currency: string | null;
+  /** Signed in: cards get "Save trip" (Səfərlərim); guests a sign-in link. */
+  userId: string | null;
 }) {
   const r = t.search.results;
   if (!(await withinLimit(REQUEST_LIMITS.search, await clientIp()))) {
@@ -168,6 +174,15 @@ async function Results({
     .filter((o) => !within.includes(o) && o.totalCents <= result.budgetCents * OVER_BUDGET_SLACK)
     .slice(0, MAX_OVER_BUDGET);
   const budgetLabel = formatMoney(locale, result.budgetCents, result.currency);
+  const saved = userId
+    ? await tripRepo.savedTripKeys(getPrisma(), userId, todayUtc()).catch(() => new Map())
+    : new Map<string, string>();
+  const saveFor = (o: TripOption) => ({
+    labels: saveTripLabels(t),
+    signedIn: userId !== null,
+    savedId: saved.get(tripRepo.tripKey(o.destinationCode, o.departDate, o.returnDate)) ?? null,
+    returnPath: '/search',
+  });
   const cardProps = {
     t,
     locale,
@@ -208,6 +223,7 @@ async function Results({
               option={o}
               country={countryOf(o.destinationCode)}
               rank={i + 1}
+              save={saveFor(o)}
             />
           ))}
         </div>
@@ -231,6 +247,7 @@ async function Results({
                 option={o}
                 country={countryOf(o.destinationCode)}
                 rank={within.length + i + 1}
+                save={saveFor(o)}
               />
             ))}
           </div>

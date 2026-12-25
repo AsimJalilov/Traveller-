@@ -137,7 +137,7 @@ export function WeekendSection({ reloadToken }: { reloadToken: number }) {
             >
               {week.options.map((o) => (
                 <View key={o.destinationCode} style={{ width: cardWidth }}>
-                  <TripOptionCard trip={o} currency={data.currency} />
+                  <TripOptionCard trip={o} currency={data.currency} origin={data.origin} />
                 </View>
               ))}
             </ScrollView>

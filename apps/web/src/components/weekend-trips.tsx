@@ -10,6 +10,8 @@ import {
   type Messages,
 } from '@travelapp/i18n';
 import { RetryButton } from '@/components/retry-button';
+import { saveTripLabels } from '@/components/trips/trip-ui';
+import { getPrisma, tripRepo } from '@travelapp/db';
 import { TripCard, type TripCountry } from '@/components/search/trip-card';
 import { VisaBadge } from '@/components/visa-badge';
 import { WeekendTabs } from '@/components/weekend-tabs';
@@ -123,11 +125,14 @@ export async function WeekendTrips({
   t,
   locale,
   user,
+  userId,
   destinations,
 }: {
   t: Messages;
   locale: Locale;
   user: WeekendUser;
+  /** Signed-in user's id: "Save trip" shows "In My trips" for trips already saved. */
+  userId?: string;
   destinations: Destination[] | null;
 }) {
   const origin = weekendOrigin(user);
@@ -147,6 +152,12 @@ export async function WeekendTrips({
     );
   }
   const { trips } = data;
+  const saved = userId
+    ? await tripRepo
+        .savedTripKeys(getPrisma(), userId, new Date().toISOString().slice(0, 10))
+        .catch(() => new Map<string, string>())
+    : new Map<string, string>();
+  const labels = saveTripLabels(t, t.weekend.saveTrip);
   const byCode = new Map((destinations ?? []).map((d) => [d.code, d]));
   const countryOf = (code: string): TripCountry => {
     const d = byCode.get(code);
@@ -215,6 +226,19 @@ export async function WeekendTrips({
                     rank={i + 1}
                     origin={trips.origin}
                     compact
+                    save={
+                      userId
+                        ? {
+                            labels,
+                            signedIn: true,
+                            savedId:
+                              saved.get(
+                                tripRepo.tripKey(o.destinationCode, o.departDate, o.returnDate),
+                              ) ?? null,
+                            returnPath: '#weekend',
+                          }
+                        : undefined
+                    }
                   />
                 ))}
               </div>

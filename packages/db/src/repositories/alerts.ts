@@ -29,7 +29,7 @@ export async function createAlert(
   limit = MAX_ACTIVE_ALERTS,
 ) {
   return db.$transaction(async (tx) => {
-    const active = await tx.priceAlert.count({ where: { userId, active: true } });
+    const active = await tx.priceAlert.count({ where: { userId, active: true, tripId: null } });
     if (active >= limit) throw new AlertLimitError(limit);
     return tx.priceAlert.create({
       data: {
@@ -52,8 +52,9 @@ export async function createAlert(
 /** All of a user's alerts, active first, newest first. */
 /** The user's alerts with their latest checks (newest first), enough for the price trend. */
 export function listAlerts(db: Db, userId: string, recentChecks = 30) {
+  // Trip price watches (Səfərlərim) are hidden: they live on the trip page.
   return db.priceAlert.findMany({
-    where: { userId },
+    where: { userId, tripId: null },
     orderBy: [{ active: 'desc' }, { createdAt: 'desc' }],
     include: {
       snapshots: {
@@ -69,7 +70,7 @@ export function listAlerts(db: Db, userId: string, recentChecks = 30) {
 export function getAlert(db: Db, userId: string, id: string, historyLimit = 120) {
   return db.priceAlert
     .findFirst({
-      where: { id, userId },
+      where: { id, userId, tripId: null },
       include: { snapshots: { orderBy: { capturedAt: 'desc' }, take: historyLimit } },
     })
     .then((a) => (a ? { ...a, snapshots: a.snapshots.reverse() } : null));
@@ -83,15 +84,20 @@ export async function setAlertActive(
   limit = MAX_ACTIVE_ALERTS,
 ) {
   if (active) {
-    const count = await db.priceAlert.count({ where: { userId, active: true, NOT: { id } } });
+    const count = await db.priceAlert.count({
+      where: { userId, active: true, tripId: null, NOT: { id } },
+    });
     if (count >= limit) throw new AlertLimitError(limit);
   }
-  const r = await db.priceAlert.updateMany({ where: { id, userId }, data: { active } });
+  const r = await db.priceAlert.updateMany({
+    where: { id, userId, tripId: null },
+    data: { active },
+  });
   return r.count === 1;
 }
 
 export async function deleteAlert(db: Db, userId: string, id: string) {
-  const r = await db.priceAlert.deleteMany({ where: { id, userId } });
+  const r = await db.priceAlert.deleteMany({ where: { id, userId, tripId: null } });
   return r.count === 1;
 }
 
@@ -112,6 +118,8 @@ export function dueAlerts(
   return db.priceAlert.findMany({
     where: {
       active: true,
+      // Trip price watches run on their own schedule (worker trips job, every 3–4 days).
+      tripId: null,
       OR: [
         { lastCheckedAt: null },
         { lastCheckedAt: { lt: cut(intervalHours) } },

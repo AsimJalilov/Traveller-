@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Alert as NativeAlert,
   Linking,
@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { ApiError, errorMessageKey } from '@/api-core';
+import { ApiError, errorMessageKey, type TripUsage } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { LOCALES, countryName, format, isLocale } from '@/i18n-core';
 import { useSession } from '@/session';
@@ -81,6 +81,8 @@ export default function Profile() {
       contentContainerStyle={{ padding: 16, gap: 16 }}
       keyboardShouldPersistTaps="handled"
     >
+      <TripsRow />
+
       <Card style={{ gap: 6 }}>
         <Text style={{ color: colors.muted, fontSize: 13 }}>{t.profile.signedInAs}</Text>
         <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{me.email}</Text>
@@ -226,6 +228,50 @@ function DeleteAccount() {
         }
       />
     </Card>
+  );
+}
+
+/** "Səfərlərim" at the top of Profile, with the upcoming count ("2 / 3"). */
+function TripsRow() {
+  const { t, locale } = useI18n();
+  const router = useRouter();
+  const session = useSession();
+  const [usage, setUsage] = useState<TripUsage | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      session.more
+        .trips(locale)
+        .then((r) => live && setUsage(r.usage))
+        .catch(() => undefined);
+      return () => {
+        live = false;
+      };
+    }, [session.more, locale]),
+  );
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={
+        usage ? `${t.trips.title}, ${usage.used} / ${usage.limit}` : t.trips.title
+      }
+      onPress={() => router.push('/trips')}
+    >
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontSize: 24 }} accessibilityElementsHidden importantForAccessibility="no">
+          {'🧳'}
+        </Text>
+        <Text style={{ flex: 1, color: colors.text, fontSize: 17, fontWeight: '700' }}>
+          {t.trips.title}
+        </Text>
+        {usage ? (
+          <Text style={{ color: usage.full ? colors.warnText : colors.muted, fontWeight: '600' }}>
+            {`${usage.used} / ${usage.limit}`}
+          </Text>
+        ) : null}
+        <Text style={{ color: colors.muted }}>→</Text>
+      </Card>
+    </Pressable>
   );
 }
 

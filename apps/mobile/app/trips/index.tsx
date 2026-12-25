@@ -1,0 +1,140 @@
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, SectionList, Text, View } from 'react-native';
+import { errorMessageKey, type TripList, type TripSummary } from '@/api-core';
+import { useI18n } from '@/i18n';
+import { format } from '@/i18n-core';
+import { useSession } from '@/session';
+import { colors } from '@/theme';
+import { countdownColors } from '@/trip-status';
+import { Button, Card, ErrorState, Loading, SignInPrompt, styles } from '@/ui';
+
+function TripRow({ trip, onPress }: { trip: TripSummary; onPress: () => void }) {
+  const { t } = useI18n();
+  const tr = t.trips;
+  const c = countdownColors(trip.countdown.kind);
+  const chip = (on: boolean, onText: string, offText: string) => (
+    <View
+      style={[
+        styles.badge,
+        { backgroundColor: on ? '#e3f6ea' : '#eef0f3', flexDirection: 'row', gap: 4 },
+      ]}
+    >
+      <Text style={[styles.badgeText, { color: on ? colors.success : colors.muted }]}>
+        {`${on ? '✓' : '×'} ${on ? onText : offText}`}
+      </Text>
+    </View>
+  );
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${trip.name}, ${trip.display.range}, ${trip.display.countdown}`}
+      onPress={onPress}
+    >
+      <Card style={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+          <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
+            {trip.flag}
+          </Text>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>{trip.name}</Text>
+            <Text style={styles.muted}>{`${trip.display.range} · ${trip.display.nights}`}</Text>
+          </View>
+          <View style={[styles.badge, { backgroundColor: c.bg }]}>
+            <Text style={[styles.badgeText, { color: c.text }]}>{trip.display.countdown}</Text>
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {chip(trip.flightBought, tr.flightBought, tr.flightNotBought)}
+          {chip(trip.hotelBooked, tr.hotelBooked, tr.hotelNotBooked)}
+        </View>
+      </Card>
+    </Pressable>
+  );
+}
+
+export default function Trips() {
+  const { t, locale } = useI18n();
+  const session = useSession();
+  const router = useRouter();
+  const tr = t.trips;
+  const [data, setData] = useState<TripList | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!session.me) return;
+    setError(null);
+    try {
+      setData(await session.more.trips(locale));
+    } catch (e) {
+      setError(t.mobile.common[errorMessageKey(e) ?? 'networkError']);
+    }
+  }, [session.more, session.me, locale, t]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
+  if (!session.me) return <SignInPrompt />;
+  if (error && !data) return <ErrorState message={error} onRetry={() => void load()} />;
+  if (!data) return <Loading />;
+
+  const open = (id: string) => router.push({ pathname: '/trips/[id]', params: { id } });
+  const links = (
+    <View style={{ gap: 10 }}>
+      <Button label={tr.weekendLink} onPress={() => router.push('/')} />
+      <Button label={tr.searchLink} kind="secondary" onPress={() => router.push('/search')} />
+    </View>
+  );
+  const empty = data.upcoming.length === 0 && data.past.length === 0;
+  const sections = [
+    { key: 'upcoming', title: tr.upcoming, data: data.upcoming },
+    ...(data.past.length > 0 ? [{ key: 'past', title: tr.past, data: data.past }] : []),
+  ];
+
+  return (
+    <SectionList
+      sections={empty ? [] : sections}
+      keyExtractor={(trip) => trip.id}
+      contentContainerStyle={{ padding: 16, gap: 10 }}
+      stickySectionHeadersEnabled={false}
+      ListHeaderComponent={
+        <View style={{ gap: 6, paddingBottom: 6 }}>
+          <Text style={styles.muted}>{tr.subtitle}</Text>
+          <Text
+            style={{
+              color: data.usage.full ? colors.warnText : colors.text,
+              fontWeight: '600',
+            }}
+          >
+            {format(tr.usage, { used: data.usage.used, total: data.usage.limit }) +
+              (data.usage.full ? ` · ${tr.usageFull}` : '')}
+          </Text>
+        </View>
+      }
+      ListEmptyComponent={
+        <Card style={{ gap: 12 }}>
+          <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>{tr.empty}</Text>
+          <Text style={styles.muted}>{tr.emptyHint}</Text>
+          {links}
+        </Card>
+      }
+      renderSectionHeader={({ section }) => (
+        <View style={{ gap: 10, paddingTop: 8 }}>
+          <Text accessibilityRole="header" style={styles.label}>
+            {section.title}
+          </Text>
+          {section.key === 'upcoming' && section.data.length === 0 ? (
+            <Card style={{ gap: 12 }}>
+              <Text style={styles.muted}>{tr.emptyUpcoming}</Text>
+              {links}
+            </Card>
+          ) : null}
+        </View>
+      )}
+      renderItem={({ item }) => <TripRow trip={item} onPress={() => open(item.id)} />}
+    />
+  );
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   BedDouble,
@@ -18,8 +19,10 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import type { TravelStyle, VisaType } from '@travelapp/core';
 import { format, type Locale, type Messages } from '@travelapp/i18n';
 import { estimateAction } from '@/app/[locale]/country/[slug]/actions';
+import { saveTripBudgetAction } from '@/app/[locale]/trips/actions';
 import type { EstimateView } from '@/lib/search/estimate';
 import { Stepper } from './stepper';
+import { SaveTripButton, type SaveTripLabels } from './trips/save-trip-button';
 import { VisaBadge } from './visa-badge';
 
 export interface CalculatorLabels {
@@ -62,13 +65,22 @@ export function BudgetCalculator({
   labels,
   config,
   visa,
+  save,
+  saveToTrip,
+  embedded = false,
 }: {
   locale: Locale;
   slug: string;
   labels: CalculatorLabels;
   config: CalculatorConfig;
+  /** "Save as trip" (Səfərlərim) with these inputs; guests get a sign-in link. */
+  save?: { countryCode: string; signedIn: boolean; labels: SaveTripLabels };
   /** Visa rule type for the viewer's passport (null = unknown) and the visa helper link. */
   visa: { type: VisaType | null; helperHref: string | null };
+  /** On a trip page: "Save to trip" writes the inputs back to that trip. */
+  saveToTrip?: { tripId: string; labels: SaveToTripLabels };
+  /** Inside another card (trip page): no own card, title or visa box; one column. */
+  embedded?: boolean;
 }) {
   const c = labels.c;
   const [startDate, setStartDate] = useState(config.defaultStartDate);
@@ -145,22 +157,29 @@ export function BudgetCalculator({
   // The result matches the inputs on screen only when the last request for them succeeded.
   const fresh = status === 'ok' && !dateError;
 
+  const Wrapper = embedded ? 'div' : 'section';
   return (
-    <section
-      aria-labelledby="calculator-title"
-      className="rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 lg:col-span-5"
+    <Wrapper
+      aria-labelledby={embedded ? undefined : 'calculator-title'}
+      className={
+        embedded
+          ? ''
+          : 'rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 lg:col-span-5'
+      }
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 id="calculator-title" className="text-lg font-bold">
-          {c.title}
-        </h2>
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200 ring-inset">
-          <Sparkles aria-hidden className="size-3.5" />
-          {c.estimateBadge}
-        </span>
-      </div>
+      {!embedded && (
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="calculator-title" className="text-lg font-bold">
+            {c.title}
+          </h2>
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200 ring-inset">
+            <Sparkles aria-hidden className="size-3.5" />
+            {c.estimateBadge}
+          </span>
+        </div>
+      )}
 
-      {!visaFree && (
+      {!visaFree && !embedded && (
         <div className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
           <div className="flex flex-wrap items-center gap-2">
             <AlertTriangle aria-hidden className="size-4 shrink-0" />
@@ -183,7 +202,7 @@ export function BudgetCalculator({
         </div>
       )}
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-2 lg:items-start">
+      <div className={`grid gap-6 ${embedded ? '' : 'mt-5 lg:grid-cols-2 lg:items-start'}`}>
         {/* Inputs */}
         <div className="space-y-5">
           <div>
@@ -273,7 +292,7 @@ export function BudgetCalculator({
         </div>
 
         {/* Result */}
-        <div className="lg:sticky lg:top-24">
+        <div className={embedded ? '' : 'lg:sticky lg:top-24'}>
           <ResultBlock
             labels={labels}
             result={result}
@@ -282,9 +301,96 @@ export function BudgetCalculator({
             visaFree={visaFree}
             onRetry={() => setRetry((n) => n + 1)}
           />
+          {save && result && fresh && (
+            <SaveTripButton
+              className="mt-3"
+              locale={locale}
+              labels={save.labels}
+              signedIn={save.signedIn}
+              returnPath={`/country/${slug}`}
+              payload={{
+                destinationCode: save.countryCode,
+                startDate: result.startDate,
+                endDate: result.endDate,
+                travelers: result.travelers,
+                style: result.style,
+                originAirport: result.origin,
+                flightUrl: result.flight?.href ?? null,
+                hotelUrl: result.hotel?.href ?? null,
+                savedPriceCents: result.flight?.totalCents ?? null,
+                savedHotelCents: result.hotel?.totalCents ?? null,
+                savedCurrency: result.currency,
+              }}
+            />
+          )}
+          {saveToTrip && result && fresh && (
+            <SaveToTripButton
+              tripId={saveToTrip.tripId}
+              labels={saveToTrip.labels}
+              values={{
+                startDate: result.startDate,
+                days: result.days,
+                travelers: result.travelers,
+                style: result.style,
+              }}
+            />
+          )}
         </div>
       </div>
-    </section>
+    </Wrapper>
+  );
+}
+
+export interface SaveToTripLabels {
+  save: string;
+  saved: string;
+  limit: string;
+  error: string;
+}
+
+/** Event the trip page listens for to close the inline calculator. */
+export const TRIP_BUDGET_SAVED = 'trip-budget-saved';
+
+function SaveToTripButton({
+  tripId,
+  labels,
+  values,
+}: {
+  tripId: string;
+  labels: SaveToTripLabels;
+  values: { startDate: string; days: number; travelers: number; style: TravelStyle };
+}) {
+  const router = useRouter();
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'limit' | 'error'>('idle');
+  return (
+    <div className="mt-3">
+      <button
+        type="button"
+        disabled={state === 'saving'}
+        onClick={async () => {
+          setState('saving');
+          const r = await saveTripBudgetAction(tripId, values).catch(() => null);
+          if (r?.ok) {
+            setState('saved');
+            router.refresh();
+            window.dispatchEvent(new Event(TRIP_BUDGET_SAVED));
+          } else setState(r && r.reason === 'limit' ? 'limit' : 'error');
+        }}
+        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-70"
+      >
+        {state === 'saving' && <Loader2 aria-hidden className="size-4 animate-spin" />}
+        {labels.save}
+      </button>
+      <p role="status" className="mt-2 text-sm font-medium empty:hidden">
+        {state === 'saved' ? (
+          <span className="text-emerald-700">{labels.saved}</span>
+        ) : state === 'limit' ? (
+          <span className="text-amber-800">{labels.limit}</span>
+        ) : state === 'error' ? (
+          <span className="text-rose-700">{labels.error}</span>
+        ) : null}
+      </p>
+    </div>
   );
 }
 

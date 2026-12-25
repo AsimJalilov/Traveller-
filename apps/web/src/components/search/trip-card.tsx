@@ -19,6 +19,7 @@ import {
   type Messages,
 } from '@travelapp/i18n';
 import { VisaBadge } from '@/components/visa-badge';
+import { SaveTripButton, type SaveTripLabels } from '@/components/trips/save-trip-button';
 import { partnerHref } from '@/lib/search/search';
 
 export interface TripCountry {
@@ -40,6 +41,7 @@ export function TripCard({
   origin,
   compact = false,
   headingLevel = 'h3',
+  save,
 }: {
   t: Messages;
   locale: Locale;
@@ -56,6 +58,8 @@ export function TripCard({
    */
   compact?: boolean;
   headingLevel?: 'h3' | 'h4';
+  /** "Save trip" (Səfərlərim): labels, sign-in state and the id when already saved. */
+  save?: { labels: SaveTripLabels; signedIn: boolean; savedId: string | null; returnPath: string };
 }) {
   const Heading = headingLevel;
   const r = t.search.results;
@@ -230,6 +234,28 @@ export function TripCard({
             </Link>
           )}
         </div>
+      )}
+      {save && (
+        <SaveTripButton
+          locale={locale}
+          labels={save.labels}
+          signedIn={save.signedIn}
+          savedId={save.savedId}
+          returnPath={save.returnPath}
+          payload={{
+            destinationCode: o.destinationCode,
+            startDate: o.departDate,
+            endDate: o.returnDate,
+            travelers,
+            style: 'budget',
+            originAirport: origin,
+            flightUrl: o.flight.bookingUrl,
+            hotelUrl: o.hotel.bookingUrl,
+            savedPriceCents: o.flightTotalCents,
+            savedHotelCents: o.hotelTotalCents,
+            savedCurrency: currency,
+          }}
+        />
       )}
     </article>
   );

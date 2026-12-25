@@ -6,6 +6,7 @@ import {
   createFeatureApi,
   createMoreApi,
   errorMessageKey,
+  saveTrip,
 } from './api-core';
 import {
   MESSAGES,
@@ -291,5 +292,63 @@ describe('budget calculator inputs', () => {
     await api.estimate('india', { ...q, dailyCustom: '' }, 'az', 'AZ');
     expect(seen[0]).toContain('dailyCustom=40');
     expect(seen[1]).not.toContain('dailyCustom');
+  });
+});
+
+describe('trips (Səfərlərim)', () => {
+  it('calls /trips with the bearer token and maps the trip limit', async () => {
+    const seen: { url: string; method?: string; body?: string }[] = [];
+    const api = createApi({
+      baseUrl: 'https://x.test',
+      getToken: async () => 'tok',
+      fetch: async (url, init) => {
+        seen.push({ url, method: init?.method, body: init?.body as string | undefined });
+        if (init?.method === 'POST') return json(403, { error: 'trip_limit', limit: 3 });
+        if (init?.method === 'DELETE') return new Response(null, { status: 204 });
+        return json(200, {
+          upcoming: [],
+          past: [],
+          usage: { used: 3, limit: 3, premium: false, full: true },
+        });
+      },
+    });
+    const more = createMoreApi(api.raw);
+    expect((await more.trips('az')).usage.full).toBe(true);
+    const trip = {
+      destinationCode: 'GE',
+      startDate: '2027-01-08',
+      endDate: '2027-01-10',
+      travelers: 1,
+      style: 'budget' as const,
+    };
+    const r = await saveTrip(more.createTrip, trip, async () => (await more.trips('az')).usage);
+    expect(r).toEqual({ status: 'limit', limit: 3, premium: false });
+    await more.updateTrip('t1', { flightBought: true });
+    await more.deleteTrip('t1');
+    expect(seen.map((s) => `${s.method ?? 'GET'} ${s.url}`)).toEqual([
+      'GET https://x.test/api/v1/trips?locale=az',
+      'POST https://x.test/api/v1/trips',
+      'GET https://x.test/api/v1/trips?locale=az',
+      'PATCH https://x.test/api/v1/trips/t1',
+      'DELETE https://x.test/api/v1/trips/t1',
+    ]);
+    expect(JSON.parse(seen[3]?.body ?? '{}')).toEqual({ flightBought: true });
+  });
+
+  it('save returns the id, and other errors as errors', async () => {
+    expect(await saveTrip(async () => ({ id: 'abc' }), {} as never)).toEqual({
+      status: 'saved',
+      id: 'abc',
+    });
+    const failed = await saveTrip(async () => {
+      throw new ApiError('network', 0);
+    }, {} as never);
+    expect(failed.status).toBe('error');
+  });
+
+  it('opens trip notifications on the trip screen', () => {
+    expect(appRouteForUrl('https://travel.test/az/trips/ck123')).toBe('/trips/ck123');
+    expect(appRouteForUrl('/en/trips')).toBe('/trips');
+    expect(appRouteForUrl('/az/trips/new')).toBe('/trips');
   });
 });

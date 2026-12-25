@@ -3,11 +3,21 @@ import { Linking, Text, View } from 'react-native';
 import type { WeekendTrip } from './api-core';
 import { useI18n } from './i18n';
 import { format, formatMoney, formatWeekdayDayMonth, plural } from './i18n-core';
+import { SaveTripButton } from './save-trip';
 import { colors } from './theme';
 import { Button, Card, VisaBadge, styles } from './ui';
 
 /** Flight + hotel trip card (weekend trips; the search tab can adopt it later). */
-export function TripOptionCard({ trip, currency }: { trip: WeekendTrip; currency: string }) {
+export function TripOptionCard({
+  trip,
+  currency,
+  origin,
+}: {
+  trip: WeekendTrip;
+  currency: string;
+  /** Departure airport, saved with the trip ("Save trip"). */
+  origin?: string;
+}) {
   const { t, locale } = useI18n();
   const r = t.search.results;
   const money = (c: number) => formatMoney(locale, c, currency);
@@ -58,6 +68,22 @@ export function TripOptionCard({ trip, currency }: { trip: WeekendTrip; currency
           label={t.weekend.hotel}
           kind="secondary"
           onPress={() => void Linking.openURL(trip.hotelUrl)}
+        />
+        <SaveTripButton
+          label={t.weekend.saveTrip}
+          trip={{
+            destinationCode: trip.destinationCode,
+            startDate: trip.departDate,
+            endDate: trip.returnDate,
+            travelers: 1,
+            style: 'budget',
+            originAirport: origin,
+            flightUrl: trip.flightUrl,
+            hotelUrl: trip.hotelUrl,
+            savedPriceCents: trip.flightTotalCents,
+            savedHotelCents: trip.hotelTotalCents,
+            savedCurrency: currency,
+          }}
         />
         <Text style={{ color: colors.muted, fontSize: 12 }}>
           {`${r.sponsored} · ${t.mobile.search.openPartner}`}

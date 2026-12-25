@@ -38,6 +38,7 @@ import {
   languageName,
 } from '@travelapp/i18n';
 import { BudgetCalculator } from '@/components/budget-calculator';
+import { saveTripLabels } from '@/components/trips/trip-ui';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { VisaBadge } from '@/components/visa-badge';
@@ -358,6 +359,14 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
             visa={{
               type: rule?.type ?? null,
               helperHref: checklist ? `/${locale}/visa/${country.slug}` : `/${locale}/visa`,
+            }}
+            save={{
+              countryCode: country.code,
+              signedIn: !!user,
+              labels: {
+                ...saveTripLabels(t, t.calculator.saveTrip),
+                signInToSave: t.calculator.signInToSave,
+              },
             }}
           />
 

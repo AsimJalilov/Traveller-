@@ -8,7 +8,7 @@ import { I18nProvider, useI18n } from '@/i18n';
 import { SessionProvider } from '@/session';
 import { colors } from '@/theme';
 
-/** Tapping a notification opens the matching screen (alerts, reminders, checklists). */
+/** Tapping a notification opens the matching screen (alerts, reminders, checklists, trips). */
 function useNotificationLinks() {
   const router = useRouter();
   useEffect(() => {
@@ -38,6 +38,8 @@ function Screens() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="country/[slug]" options={{ title: '' }} />
+      <Stack.Screen name="trips/index" options={{ title: t.trips.title }} />
+      <Stack.Screen name="trips/[id]" options={{ title: t.trips.title }} />
       <Stack.Screen name="claims/index" options={{ title: t.mobile.menu.claims }} />
       <Stack.Screen name="claims/[id]" options={{ title: t.claim.list.title }} />
       <Stack.Screen name="buddy/index" options={{ title: t.mobile.menu.buddy }} />

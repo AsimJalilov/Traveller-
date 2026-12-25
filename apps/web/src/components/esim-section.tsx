@@ -9,12 +9,15 @@ export function EsimSection({
   countryCode,
   offers,
   className = '',
+  stacked = false,
 }: {
   t: Messages;
   locale: Locale;
   countryCode: string;
   offers: { plans: RankedEsimPlan[]; isMock: boolean } | null;
   className?: string;
+  /** One plan per row (narrow side column, e.g. the trip page). */
+  stacked?: boolean;
 }) {
   const e = t.esim;
   return (
@@ -41,7 +44,7 @@ export function EsimSection({
         </p>
       ) : (
         <>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+          <ul className={`mt-5 grid gap-3 ${stacked ? '' : 'sm:grid-cols-3'}`}>
             {offers.plans.map((p) => (
               <li
                 key={p.id}
@@ -72,6 +75,10 @@ export function EsimSection({
                     className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-700"
                   >
                     {e.buy}
+                    {/* Unique name per plan: "Bax: 5 GB, 7 gün, 9 $". */}
+                    <span className="sr-only">
+                      {`: ${p.dataGb === null ? e.unlimited : format(e.data, { gb: p.dataGb })}, ${plural(locale, e.validity, p.validityDays)}, ${formatMoney(locale, p.priceCents, p.currency)}`}
+                    </span>
                     <ExternalLink className="size-3.5" aria-hidden />
                   </a>
                 </div>

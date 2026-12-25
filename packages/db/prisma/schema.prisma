@@ -208,7 +208,11 @@ model PriceAlert {
   createdAt              DateTime              @default(now())
   updatedAt              DateTime              @updatedAt
 
+  /// Hidden price watch of a trip (Səfərlərim): not listed on /alerts, not counted in the plan limit.
+  tripId                 String?               @unique
+
   user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip      Trip?           @relation(fields: [tripId], references: [id], onDelete: Cascade)
   snapshots PriceSnapshot[]
 
   @@index([active, lastCheckedAt])
@@ -370,16 +374,50 @@ model SlotReportVote {
   @@id([reportId, userId])
 }
 
+/// "Səfərlərim": one private trip page. Free plan: 3 upcoming trips (endDate >= today), Premium 30.
 model Trip {
-  id              String    @id @default(cuid())
+  id              String   @id @default(cuid())
   userId          String
-  destinationCode String    @db.VarChar(2)
-  startDate       DateTime?
-  endDate         DateTime?
-  notes           String?
-  createdAt       DateTime  @default(now())
+  destinationCode String   @db.VarChar(2)
+  originAirport   String   @db.VarChar(3) // IATA
+  startDate       DateTime @db.Date
+  endDate         DateTime @db.Date
+  travelers       Int      @default(1)
+  style           String   @default("budget") @db.VarChar(10) // budget | standard | comfort
+  flightUrl       String? // partner URL (AFFILIATE_HOSTS only), opened via /go
+  hotelUrl        String?
+  savedPriceCents Int? // flight total for all travellers when saved ("price when saved")
+  savedHotelCents Int? // hotel total when saved
+  savedCurrency   String?  @db.VarChar(3)
+  flightBought    Boolean  @default(false) // yes/no only: no ticket data is stored
+  hotelBooked     Boolean  @default(false)
+  remindDeparture Boolean  @default(true) // 7 and 1 days before
+  remindPrice     Boolean  @default(true) // price update while the flight is not bought
+  priceEveryDays  Int      @default(3) // price update every 3 or 4 days
+  remindChecklist Boolean  @default(true) // 14 and 3 days before, required items unticked
+  remindHotel     Boolean  @default(false) // 14 days before while not booked
+  notes           String? /// AES-GCM encrypted (FIELD_ENCRYPTION_KEY), max 1000 chars plain
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  priceAlert   PriceAlert?
+  reminderLogs TripReminderLog[]
+
+  @@index([userId, endDate])
+  @@index([startDate])
+}
+
+/// One row per sent trip reminder step (dedupe: at most one message per trip, kind and step).
+model TripReminderLog {
+  tripId String
+  kind   String   @db.VarChar(20) // departure | price | checklist | hotel
+  step   String   @db.VarChar(20) // e.g. "7", "1", "14", "3", or a price-update date
+  sentAt DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@id([tripId, kind, step])
 }
 
 model AffiliateClick {

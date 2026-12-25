@@ -179,33 +179,68 @@ export function Toggle({
   label,
   value,
   onChange,
+  variant = 'checkbox',
+  description,
+  disabled = false,
 }: {
   label: string;
   value: boolean;
   onChange: (v: boolean) => void;
+  /** `switch`: on/off setting (screen readers say "on/off"); `checkbox`: a tick. */
+  variant?: 'checkbox' | 'switch';
+  description?: string;
+  disabled?: boolean;
 }) {
+  const isSwitch = variant === 'switch';
   return (
     <Pressable
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: value }}
+      accessibilityRole={isSwitch ? 'switch' : 'checkbox'}
+      accessibilityState={{ checked: value, disabled }}
+      accessibilityHint={description}
+      disabled={disabled}
       onPress={() => onChange(!value)}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        minHeight: 44,
+        opacity: disabled ? 0.55 : 1,
+      }}
     >
-      <View
-        style={{
-          width: 24,
-          height: 24,
-          borderRadius: 6,
-          borderWidth: 2,
-          borderColor: value ? colors.brand : colors.border,
-          backgroundColor: value ? colors.brand : colors.card,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        {value ? <Text style={{ color: '#fff', fontWeight: '700' }}>{'✓'}</Text> : null}
+      {isSwitch ? null : (
+        <View
+          style={{
+            width: 24,
+            height: 24,
+            borderRadius: 6,
+            borderWidth: 2,
+            borderColor: value ? colors.brand : colors.border,
+            backgroundColor: value ? colors.brand : colors.card,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {value ? <Text style={{ color: '#fff', fontWeight: '700' }}>{'✓'}</Text> : null}
+        </View>
+      )}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ color: colors.text, fontSize: 16 }}>{label}</Text>
+        {description ? <Text style={[styles.muted, { fontSize: 13 }]}>{description}</Text> : null}
       </View>
-      <Text style={{ flex: 1, color: colors.text, fontSize: 16 }}>{label}</Text>
+      {isSwitch ? (
+        <View
+          style={{
+            width: 50,
+            height: 30,
+            borderRadius: 15,
+            padding: 3,
+            backgroundColor: value ? colors.brand : colors.border,
+            alignItems: value ? 'flex-end' : 'flex-start',
+          }}
+        >
+          <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: '#fff' }} />
+        </View>
+      ) : null}
     </Pressable>
   );
 }

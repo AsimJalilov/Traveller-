@@ -26,7 +26,8 @@
       "alerts": "Prices",
       "visa": "Visa",
       "more": "More"
-    }
+    },
+    "trips": "My trips"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -641,7 +642,8 @@
     "rateLimited": "Too many requests. Try again in a minute.",
     "retry": "Try again",
     "signInPrompt": "Sign in to see visa-free weekend trips.",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "saveTrip": "Add to My trips"
   },
   "alerts": {
     "metaTitle": "Price alerts",
@@ -1722,7 +1724,8 @@
       "buddy": "Travel buddy",
       "claims": "My compensation claims",
       "reminders": "My reminders",
-      "privacy": "Privacy policy"
+      "privacy": "Privacy policy",
+      "trips": "My trips"
     },
     "buddy": {
       "verifyText": "To see plans and join, verify your email, phone and identity. Verification is done on the website.",
@@ -1989,6 +1992,192 @@
     "errorDaily": "Enter a positive amount.",
     "totalWithoutDaily": "Total without daily costs",
     "totalPartial": "Total of known costs only",
-    "previousValues": "The new calculation failed — showing the previous figures."
+    "previousValues": "The new calculation failed — showing the previous figures.",
+    "saveTrip": "Save as trip",
+    "signInToSave": "Sign in to save as a trip"
+  },
+  "trips": {
+    "title": "My trips",
+    "subtitle": "One page per trip: dates, flight and hotel, visa documents, budget and notes.",
+    "new": "New trip",
+    "usage": "{used} of {total} upcoming trips",
+    "usageFull": "Limit reached",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "showPast": {
+      "one": "Past trips ({count})",
+      "other": "Past trips ({count})"
+    },
+    "empty": "No trips yet",
+    "emptyHint": "Add one from weekend trips or search.",
+    "emptyUpcoming": "No upcoming trips. Add one from weekend trips or search.",
+    "weekendLink": "Weekend trips",
+    "searchLink": "Search",
+    "countdown": {
+      "days": {
+        "one": "{count} day to go",
+        "other": "{count} days to go"
+      },
+      "today": "Today",
+      "ongoing": "Ongoing",
+      "ended": "Ended"
+    },
+    "travelers": {
+      "one": "{count} traveller",
+      "other": "{count} travellers"
+    },
+    "flightBought": "Flight bought",
+    "flightNotBought": "Flight not bought",
+    "hotelBooked": "Hotel booked",
+    "hotelNotBooked": "No hotel yet",
+    "actions": "Trip actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "The trip and its reminders will be deleted.",
+    "flightHotel": "Flight and hotel",
+    "flight": "Flight",
+    "hotel": "Hotel",
+    "savedPrice": "When saved: {amount}",
+    "openFlight": "View flight",
+    "openHotel": "View hotel",
+    "searchFlights": "Search flights for these dates",
+    "priceStopped": "Price reminders stopped",
+    "opensPartner": "(opens the partner site)",
+    "visa": "Visa and documents",
+    "visaFree": "You can travel to this country without a visa.",
+    "visaLine": {
+      "visa_on_arrival": "Visa on arrival — see the documents",
+      "evisa": "E-visa needed — see the documents",
+      "eta": "Travel authorisation (ETA) needed — see the documents",
+      "visa_required": "A visa is needed for this country — see the documents"
+    },
+    "visaUnknown": "The visa rule for this country is unknown — check official sources.",
+    "checklistAll": "See the full list",
+    "noChecklist": "There is no document list for this country yet.",
+    "officialSource": "Official source",
+    "visaHelper": "Visa helper",
+    "budget": "Budget",
+    "budgetChange": "Change",
+    "budgetSummary": "{style} · {days} · {travelers}",
+    "budgetError": "Could not calculate the budget.",
+    "budgetEnded": "No budget is calculated for trips that have started or ended.",
+    "esimError": "eSIM offers cannot be loaded right now.",
+    "reminders": {
+      "title": "Reminders",
+      "departure": "Trip approaching",
+      "departureHint": "7 days and 1 day before",
+      "price": "Price update",
+      "priceHint": "While the flight is not bought, every {days} days: up, down and by how much",
+      "priceDays": "How often",
+      "everyDays": {
+        "one": "{count} day",
+        "other": "{count} days"
+      },
+      "priceOff": "Flight bought — not needed",
+      "checklist": "Document list incomplete",
+      "checklistHint": "14 days and 3 days before",
+      "hotel": "Hotel not booked",
+      "hotelHint": "14 days before",
+      "channels": "Notification channels",
+      "noChannel": "No notification channel connected — reminders will not arrive.",
+      "ended": "No reminders are sent for ended trips",
+      "saveError": "Could not save. Please try again."
+    },
+    "notes": {
+      "title": "Notes",
+      "label": "Your notes",
+      "counter": "{count} / {max}",
+      "save": "Save",
+      "saved": "Saved",
+      "private": "Only you can see this",
+      "tooLong": "At most {max} characters.",
+      "error": "Could not save the note."
+    },
+    "form": {
+      "newTitle": "New trip",
+      "editTitle": "Edit trip",
+      "destination": "Country",
+      "chooseDestination": "Choose a country",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "origin": "Departure airport",
+      "originHint": "IATA code, e.g. GYD",
+      "travelers": "Travellers",
+      "style": "Travel style",
+      "create": "Create trip",
+      "save": "Save",
+      "cancel": "Cancel",
+      "errors": {
+        "destination_invalid": "Choose a country.",
+        "origin_invalid": "Enter a 3-letter IATA code (e.g. GYD).",
+        "date_invalid": "Choose a date.",
+        "date_in_past": "Choose a date from today on.",
+        "end_before_start": "The end date cannot be before the start.",
+        "too_long": "A trip can be at most 30 nights.",
+        "travelers_invalid": "1 to 9 travellers.",
+        "style_invalid": "Choose a travel style.",
+        "url_invalid": "This link is not accepted.",
+        "price_invalid": "The price is not valid.",
+        "currency_invalid": "The currency is not valid.",
+        "notes_too_long": "A note can be at most 1000 characters.",
+        "price_days_invalid": "Choose 3 or 4 days.",
+        "limit": "Limit reached.",
+        "invalid": "Please check."
+      }
+    },
+    "limitReached": "The free plan allows {n} upcoming trips at a time.",
+    "limitReachedPremium": "The Premium plan allows {n} upcoming trips at a time.",
+    "seePremium": "See Premium",
+    "seeTrips": "Go to My trips",
+    "save": "Add to My trips",
+    "saved": "In My trips",
+    "signInToSave": "Sign in to save",
+    "saveError": "Could not save the trip.",
+    "notFound": "Trip not found",
+    "notFoundText": "This trip does not exist or was deleted.",
+    "backToList": "Back to My trips",
+    "toast": {
+      "created": "Trip created",
+      "updated": "Changes saved",
+      "deleted": "Trip deleted"
+    },
+    "notify": {
+      "link": "View trip",
+      "departure": {
+        "one": "{count} day to go until your {country} trip",
+        "other": "{count} days to go until your {country} trip"
+      },
+      "departureTomorrow": "Your {country} trip is tomorrow!",
+      "departureText": "Check your ticket, hotel and documents.",
+      "checklist": {
+        "one": "{country}: {count} document is not ready yet",
+        "other": "{country}: {count} documents are not ready yet"
+      },
+      "hotel": "{country}: hotel not booked yet",
+      "daysLeft": {
+        "one": "{count} day to go.",
+        "other": "{count} days to go."
+      },
+      "priceFirst": "{route}: flights now {price}",
+      "priceUp": "{route}: flights up {percent}% — now {price}",
+      "priceDown": "{route}: flights down {percent}% — now {price}",
+      "priceSame": "{route}: flight price unchanged — {price}",
+      "priceChange": "{change} ({percent}%) since the last update.",
+      "priceUnchanged": "No change since the last update.",
+      "priceEvery": {
+        "one": "We will send the new price every day.",
+        "other": "We will send the new price every {count} days."
+      },
+      "pricePerPerson": "Round trip, per person.",
+      "priceNotBought": "Bought your ticket? Mark it on the trip page."
+    },
+    "searchHotels": "Find hotels for these dates",
+    "confirmDeleteTitle": "Delete this trip?",
+    "deleteTitle": "Delete trip",
+    "editTrip": "Edit trip",
+    "budgetClose": "Close",
+    "budgetSave": "Save to trip",
+    "budgetLimit": "These dates would go over your upcoming trips limit.",
+    "budgetSaveError": "Could not save. Please try again."
   }
 }

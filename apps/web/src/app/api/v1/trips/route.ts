@@ -1,0 +1,73 @@
+import { NextResponse } from 'next/server';
+import { REQUEST_LIMITS } from '@travelapp/core';
+import { TripLimitError, billingRepo, getPrisma, tripRepo } from '@travelapp/db';
+import { apiBody, apiError, apiJson, apiLocale, apiUser } from '@/lib/api';
+import { withinLimit } from '@/lib/rate-limit';
+import { todayUtc } from '@/lib/search/search';
+import { listTripSummaries, parseTripInput, tripSummary, tripUsage } from '@/lib/trips';
+import { tripSummaryJson, tripUsageJson } from '@/lib/trips-api';
+
+/** Səfərlərim: upcoming (soonest first) and past trips, with the plan usage ("2 / 3"). */
+export async function GET(req: Request) {
+  const user = await apiUser(req);
+  if (user instanceof NextResponse) return user;
+  const locale = apiLocale(req, user.locale);
+  const [{ upcoming, past }, usage] = await Promise.all([
+    listTripSummaries(user.id, locale),
+    tripUsage(user.id),
+  ]);
+  return apiJson({
+    upcoming: upcoming.map((s) => tripSummaryJson(s, locale)),
+    past: past.map((s) => tripSummaryJson(s, locale)),
+    usage: tripUsageJson(usage),
+  });
+}
+
+/**
+ * `{ destinationCode, startDate, endDate, originAirport?, travelers?, style?, flightUrl?,
+ * hotelUrl?, savedPriceCents?, savedHotelCents?, savedCurrency?, notes? }`. Partner URLs may
+ * be raw partner links or our `/go` links (AFFILIATE_HOSTS only). The same destination + dates
+ * is not saved twice (200 with the existing trip). 403 `trip_limit` over the plan limit.
+ */
+export async function POST(req: Request) {
+  const user = await apiUser(req);
+  if (user instanceof NextResponse) return user;
+  if (!(await withinLimit(REQUEST_LIMITS.trips, `user:${user.id}`)))
+    return apiError('rate_limited', 429);
+  const body = await apiBody(req);
+  if (!body) return apiError('invalid_body', 400);
+  const today = todayUtc();
+  const parsed = parseTripInput(
+    { ...body, originAirport: body.originAirport ?? user.homeAirport ?? 'GYD' },
+    { create: true, today },
+  );
+  if (!parsed.ok) return apiJson({ error: 'invalid', errors: parsed.errors }, { status: 400 });
+  const locale = apiLocale(req, user.locale);
+  const db = getPrisma();
+  const existing = (await tripRepo.savedTripKeys(db, user.id, today)).get(
+    tripRepo.tripKey(parsed.data.destinationCode, parsed.data.startDate, parsed.data.endDate),
+  );
+  if (existing) {
+    const t = await tripRepo.getTrip(db, user.id, existing);
+    if (t)
+      return apiJson({
+        ...tripSummaryJson(tripSummary(t, locale, today, null), locale),
+        existing: true,
+      });
+  }
+  const plan = await billingRepo.entitlements(db, user.id);
+  try {
+    const t = await tripRepo.createTrip(db, user.id, parsed.data, {
+      today,
+      limit: plan.maxUpcomingTrips,
+    });
+    return apiJson(tripSummaryJson(tripSummary(t, locale, today, null), locale), { status: 201 });
+  } catch (error) {
+    if (error instanceof TripLimitError)
+      return apiJson(
+        { error: 'trip_limit', limit: error.limit, premium: plan.premium },
+        { status: 403 },
+      );
+    throw error;
+  }
+}

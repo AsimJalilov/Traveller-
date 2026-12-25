@@ -15,6 +15,7 @@ import { TelegramClient, createNotifiers } from '@travelapp/core/notify';
 import { PrismaTelegramLinkStore, getPrisma, notificationRepo } from '@travelapp/db';
 import { pollTelegram } from './telegram';
 import { runAlertChecks } from './alerts';
+import { runTripReminders } from './trips';
 import { runDueReminders, runOfficialAvailability, runSlotFanout } from './visa';
 import { runBuddyNotifications } from './buddy';
 import { runClaimNotifications, runClaimSubmissions } from './claims';
@@ -73,6 +74,22 @@ const systemWorker = new Worker(
       });
       if (result.runs.length || result.notified)
         console.log('[visa-refresh]', JSON.stringify(result));
+      return result;
+    }
+    if (job.name === 'trip-reminders') {
+      // Hourly; sends from 09:00 Asia/Baku, each trip step once (TripReminderLog).
+      const result = await runTripReminders({
+        db: getPrisma(),
+        flights,
+        notifiers,
+        cache,
+        cacheTtlSeconds: parseTtl(process.env.SEARCH_CACHE_TTL_SECONDS),
+        limiter,
+        rates,
+        siteUrl,
+      });
+      if (result.reminders || result.prices || result.failed)
+        console.log('[trips]', JSON.stringify(result));
       return result;
     }
     throw new Error(`Unknown job: ${job.name}`);
@@ -164,6 +181,12 @@ if (process.env.VISA_REFRESH !== 'off')
     { name: 'visa-refresh', opts: { removeOnComplete: 50, removeOnFail: 50 } },
   );
 else await systemQueue.removeJobScheduler('visa-refresh');
+// Trip reminders (Səfərlərim): departure, checklist, hotel and price updates every 3–4 days.
+await systemQueue.upsertJobScheduler(
+  'trip-reminders',
+  { every: 60 * 60_000 },
+  { name: 'trip-reminders', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+);
 // The tick is frequent; each alert is still checked only every ALERT_CHECK_INTERVAL_HOURS.
 const tickMinutes = Math.max(1, Number(process.env.ALERT_TICK_MINUTES) || 15);
 await alertsQueue.upsertJobScheduler(

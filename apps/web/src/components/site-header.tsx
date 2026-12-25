@@ -5,11 +5,13 @@ import {
   FileText,
   LayoutDashboard,
   LogOut,
+  Luggage,
   Ticket,
   UserRound,
 } from 'lucide-react';
 import type { Locale, Messages } from '@travelapp/i18n';
 import { isStaff, type AppUser } from '@/lib/auth/session';
+import { HeaderNav } from './header-nav';
 import { LocaleSwitcher } from './locale-switcher';
 import { MobileNav } from './mobile-nav';
 
@@ -33,43 +35,26 @@ export function SiteHeader({
             <span className="text-lg">TravelApp</span>
           </Link>
 
-          <nav className="hidden items-center gap-1 text-sm font-medium text-ink-500 md:flex">
-            <Link
-              href={`/${locale}#destinations`}
-              className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
-            >
-              {t.nav.map}
-            </Link>
-            <Link
-              href={`/${locale}/search`}
-              className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
-            >
-              {t.nav.search}
-            </Link>
-            <Link
-              href={`/${locale}/visa`}
-              className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
-            >
-              {t.nav.visaHelper}
-            </Link>
-            <Link
-              href={`/${locale}/alerts`}
-              className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
-            >
-              {t.nav.alerts}
-            </Link>
-            <Link
-              href={`/${locale}/compensation`}
-              className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
-            >
-              {t.nav.compensation}
-            </Link>
-            <Link
-              href={`/${locale}/buddy`}
-              className="rounded-full px-3 py-2 hover:bg-ink-100 hover:text-ink-900"
-            >
-              {t.nav.buddy}
-            </Link>
+          <nav
+            aria-label={t.nav.tabs.label}
+            className="hidden items-center gap-1 text-sm font-medium text-ink-500 md:flex"
+          >
+            <HeaderNav
+              items={[
+                { href: `/${locale}#destinations`, label: t.nav.map },
+                { href: `/${locale}/search`, label: t.nav.search },
+                { href: `/${locale}/visa`, label: t.nav.visaHelper },
+                { href: `/${locale}/alerts`, label: t.nav.alerts },
+                ...(user
+                  ? [{ href: `/${locale}/trips`, label: t.nav.trips, icon: 'trips' as const }]
+                  : []),
+              ]}
+              more={[
+                { href: `/${locale}/compensation`, label: t.nav.compensation },
+                { href: `/${locale}/buddy`, label: t.nav.buddy },
+              ]}
+              moreLabel={t.nav.tabs.more}
+            />
           </nav>
 
           <div className="flex items-center gap-1">
@@ -91,6 +76,12 @@ export function SiteHeader({
                     className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50"
                   >
                     <UserRound className="size-4" aria-hidden /> {t.nav.profile}
+                  </Link>
+                  <Link
+                    href={`/${locale}/trips`}
+                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50"
+                  >
+                    <Luggage className="size-4" aria-hidden /> {t.nav.trips}
                   </Link>
                   <Link
                     href={`/${locale}/reminders`}

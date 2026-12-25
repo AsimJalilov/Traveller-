@@ -12,10 +12,12 @@ export const colors = {
   warnBg: '#fff7e6',
   warnText: '#8a4b00',
   danger: '#b42318',
+  /** Success text ("Saved"), AA on white. */
+  success: '#11643a',
 };
 
 export const visaColors: Record<VisaType, { bg: string; text: string }> = {
-  visa_free: { bg: '#e7f6ec', text: '#11643a' },
+  visa_free: { bg: '#e7f6ec', text: colors.success },
   visa_on_arrival: { bg: '#e6f6f7', text: '#0f5f66' },
   evisa: { bg: '#e6f2ff', text: '#0a4a96' },
   eta: { bg: '#f1ecfe', text: '#5b3aa6' },

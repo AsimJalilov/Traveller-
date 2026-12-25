@@ -43,7 +43,7 @@ then commits, pushes and reports.
 
 ## Test deploy (Vercel)
 
-A no-domain test site on Vercel + Neon Postgres (free) with mock providers and a shared test password (`AUTH_PROVIDER=dev`, `ALLOW_DEV_AUTH=1`, `DEV_AUTH_PASSWORD`, `DEV_AUTH_SECRET`): see [docs/deploy-vercel.md](docs/deploy-vercel.md). The build runs `pnpm --filter @travelapp/db db:deploy` (schema push, seed only into an empty database). The worker does not run there.
+A no-domain test site on Vercel + Neon Postgres (free) with mock providers and a shared test password (`AUTH_PROVIDER=dev`, `ALLOW_DEV_AUTH=1`, `DEV_AUTH_PASSWORD`, `DEV_AUTH_SECRET`): see [docs/deploy-vercel.md](docs/deploy-vercel.md). The build runs `pnpm --filter @travelapp/db db:deploy` (schema push, seed only into an empty database; see [Səfərlərim → Deploy](#deploy-schema-step) for changes `db push` refuses). The worker does not run there.
 
 ## Environment variables
 
@@ -92,6 +92,24 @@ Users connect channels in **Profile → Notifications** (`/[locale]/profile#noti
 - **Email** (`RESEND_API_KEY` + `EMAIL_FROM`), otherwise the console mock (prints the subject only, no personal data).
 
 Notifier code is server-only and imported from `@travelapp/core/notify` (it pulls in Node-only dependencies); the main `@travelapp/core` entry stays safe for client components.
+
+## Səfərlərim (my trips)
+
+Signed-in users save trips at `/[locale]/trips` (header link and the phone "More" sheet on web; Profile → Səfərlərim in the app): from a weekend trip card, the budget calculator ("Save as trip") or the form at `/trips/new`. Each trip has its own private page `/trips/[id]` (404 for anyone else): countdown, flight and hotel partner links via `/go` (`AFFILIATE_HOSTS` only) with the price when saved, "Flight bought" / "Hotel booked" switches, visa badge and warning with the user's checklist ticks, eSIM offers, a live budget estimate and encrypted notes (≤ 1 000 characters, never shown in lists or messages).
+
+- **Limits** (`Entitlements.maxUpcomingTrips`): free **3** upcoming trips at a time, Premium **30**. "Upcoming" = the last day is today or later; past trips do not count and stay visible.
+- **Reminders** (worker `system` queue, job `trip-reminders`, hourly; sends from **09:00 Asia/Baku**, days are counted in that time zone). One switch per type on the trip page:
+  - departure: 7 days and 1 day before (on by default);
+  - price update every **3 or 4 days** (user choice, default 3) while "Flight bought" is off: rose / fell / unchanged since the last update with amount and % in the user's currency, plus the current round-trip price per person; the first update gives the current price only. It uses a hidden `PriceAlert` (`tripId` set) kept in step with the trip (route, dates; paused at once when the flight is bought, the switch is off or the trip starts; deleted with the trip) and its `PriceSnapshot` history. Trip watches are not on `/alerts`, do not count toward the alert limit and are not checked by the regular alert job;
+  - checklist incomplete: 14 and 3 days before, only when the destination has a checklist for the user's passport and required items are unticked (on);
+  - hotel not booked: 14 days before while "Hotel booked" is off (off by default).
+
+  A step whose day was missed (worker down) is sent later within its window; steps that had already passed when the trip was saved are skipped. Nothing is sent for trips that have started. Each (trip, type, step) is written to `TripReminderLog` before sending, so a second run or a parallel worker never repeats it; undelivered messages are logged, not retried. Messages (`trips.notify.*`, 4 languages) contain only the country, days, document count and prices, and link to `/<locale>/trips/<id>`; channels Telegram → web push / phone push → email, a phone push tap opens the trip screen.
+
+- **API** (bearer token): `GET /api/v1/trips` (upcoming, past, usage), `POST /api/v1/trips` (201; 200 `existing: true` for the same destination and dates; 403 `trip_limit`), `GET /api/v1/trips/[id]` (detail with visa, checklist ticks, eSIM, estimate), `PATCH /api/v1/trips/[id]` (trip fields, switches, `priceEveryDays` 3 | 4, notes), `DELETE /api/v1/trips/[id]` (204). Writes share `REQUEST_LIMITS.trips`.
+- **Privacy**: trips, their price watches and reminder log are in the data export (notes decrypted) and are deleted with the account.
+
+<a id="deploy-schema-step"></a>**Deploy (Neon / `db:deploy`)**: this feature adds a unique index (`PriceAlert.tripId`), on which `prisma db push` stops with a data-loss warning. `db:deploy` then applies the schema diff itself, in one transaction, only if every statement that could lose data (dropped tables or columns, type changes) touches an empty table — here the old, unused `Trip` table; otherwise it stops and changes nothing. `--accept-data-loss` is never used. If it stops, take a backup and apply `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` by hand (`npx prisma db execute --file …`) from `packages/db`, with `DATABASE_URL` set to the direct (unpooled) connection.
 
 ## Visa application helper
 

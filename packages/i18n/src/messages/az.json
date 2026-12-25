@@ -26,7 +26,8 @@
       "alerts": "Qiymətlər",
       "visa": "Viza",
       "more": "Daha çox"
-    }
+    },
+    "trips": "Səfərlərim"
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -641,7 +642,8 @@
     "rateLimited": "Çox sorğu. Bir dəqiqə sonra yenidən cəhd edin.",
     "retry": "Yenidən cəhd et",
     "signInPrompt": "Daxil olun — vizasız həftə sonu səfərlərini görün.",
-    "signIn": "Daxil ol"
+    "signIn": "Daxil ol",
+    "saveTrip": "Səfərlərimə əlavə et"
   },
   "alerts": {
     "metaTitle": "Qiymət xəbərdarlıqları",
@@ -1722,7 +1724,8 @@
       "buddy": "Səyahət yoldaşı",
       "claims": "Kompensasiya iddialarım",
       "reminders": "Xatırlatmalarım",
-      "privacy": "Məxfilik siyasəti"
+      "privacy": "Məxfilik siyasəti",
+      "trips": "Səfərlərim"
     },
     "buddy": {
       "verifyText": "Planları görmək və qoşulmaq üçün e-poçt, telefon və şəxsiyyət təsdiqi lazımdır. Təsdiqləmə saytda edilir.",
@@ -1989,6 +1992,192 @@
     "errorDaily": "Müsbət məbləğ yazın.",
     "totalWithoutDaily": "Cəmi, gündəlik xərclərsiz",
     "totalPartial": "Cəmi, yalnız məlum xərclər",
-    "previousValues": "Yeni hesablama alınmadı — əvvəlki rəqəmlər göstərilir."
+    "previousValues": "Yeni hesablama alınmadı — əvvəlki rəqəmlər göstərilir.",
+    "saveTrip": "Səfər kimi saxla",
+    "signInToSave": "Səfər kimi saxlamaq üçün daxil olun"
+  },
+  "trips": {
+    "title": "Səfərlərim",
+    "subtitle": "Hər səfər üçün bir səhifə: tarixlər, aviabilet və otel, viza sənədləri, büdcə və qeydlər.",
+    "new": "Yeni səfər",
+    "usage": "{total}-dən {used} qarşıdakı səfər",
+    "usageFull": "Limit dolub",
+    "upcoming": "Qarşıdakı",
+    "past": "Keçmiş",
+    "showPast": {
+      "one": "Keçmiş səfərlər ({count})",
+      "other": "Keçmiş səfərlər ({count})"
+    },
+    "empty": "Hələ səfəriniz yoxdur",
+    "emptyHint": "Həftə sonu səfərlərindən və ya axtarışdan bir səfər əlavə edin.",
+    "emptyUpcoming": "Qarşıdakı səfər yoxdur. Həftə sonu səfərlərindən və ya axtarışdan birini əlavə edin.",
+    "weekendLink": "Həftə sonu səfərləri",
+    "searchLink": "Axtarış",
+    "countdown": {
+      "days": {
+        "one": "{count} gün qalıb",
+        "other": "{count} gün qalıb"
+      },
+      "today": "Bu gün",
+      "ongoing": "Davam edir",
+      "ended": "Bitib"
+    },
+    "travelers": {
+      "one": "{count} nəfər",
+      "other": "{count} nəfər"
+    },
+    "flightBought": "Bilet alınıb",
+    "flightNotBought": "Bilet alınmayıb",
+    "hotelBooked": "Otel bron edilib",
+    "hotelNotBooked": "Otel yoxdur",
+    "actions": "Səfər əməliyyatları",
+    "edit": "Redaktə et",
+    "delete": "Sil",
+    "confirmDelete": "Səfər və onun xatırlatmaları silinəcək.",
+    "flightHotel": "Aviabilet və otel",
+    "flight": "Aviabilet",
+    "hotel": "Otel",
+    "savedPrice": "Saxlananda: {amount}",
+    "openFlight": "Aviabiletə bax",
+    "openHotel": "Otelə bax",
+    "searchFlights": "Bu tarixlərə aviabilet axtar",
+    "priceStopped": "Qiymət xatırlatmaları dayandırıldı",
+    "opensPartner": "(partnyor saytında açılır)",
+    "visa": "Viza və sənədlər",
+    "visaFree": "Bu ölkəyə vizasız gedə bilərsiniz.",
+    "visaLine": {
+      "visa_on_arrival": "Gəlişdə viza — sənədlərə bax",
+      "evisa": "E-viza lazımdır — sənədlərə bax",
+      "eta": "Elektron icazə (ETA) lazımdır — sənədlərə bax",
+      "visa_required": "Bu ölkəyə viza lazımdır — sənədlərə bax"
+    },
+    "visaUnknown": "Bu ölkənin viza qaydası məlum deyil — rəsmi mənbələri yoxlayın.",
+    "checklistAll": "Tam siyahıya bax",
+    "noChecklist": "Bu ölkə üçün sənəd siyahısı hələ yoxdur.",
+    "officialSource": "Rəsmi mənbə",
+    "visaHelper": "Viza köməkçisi",
+    "budget": "Büdcə",
+    "budgetChange": "Dəyiş",
+    "budgetSummary": "{style} · {days} · {travelers}",
+    "budgetError": "Büdcəni hesablamaq alınmadı.",
+    "budgetEnded": "Başlamış və bitmiş səfərlər üçün büdcə hesablanmır.",
+    "esimError": "eSIM təklifləri hazırda yüklənmir.",
+    "reminders": {
+      "title": "Xatırlatmalar",
+      "departure": "Səfər yaxınlaşır",
+      "departureHint": "7 gün və 1 gün qalmış",
+      "price": "Qiymət yeniləməsi",
+      "priceHint": "Bilet alınmayıbsa, hər {days} gündən bir: qalxıb, düşüb, nə qədər",
+      "priceDays": "Nə qədər tez-tez",
+      "everyDays": {
+        "one": "{count} gün",
+        "other": "{count} gün"
+      },
+      "priceOff": "Bilet alınıb — lazım deyil",
+      "checklist": "Sənəd siyahısı tamamlanmayıb",
+      "checklistHint": "14 gün və 3 gün qalmış",
+      "hotel": "Otel bron edilməyib",
+      "hotelHint": "14 gün qalmış",
+      "channels": "Bildiriş kanalları",
+      "noChannel": "Bildiriş kanalı qoşulmayıb — xatırlatmalar gəlməyəcək.",
+      "ended": "Bitmiş səfərlər üçün xatırlatma göndərilmir",
+      "saveError": "Yadda saxlamaq alınmadı. Yenidən cəhd edin."
+    },
+    "notes": {
+      "title": "Qeydlər",
+      "label": "Qeydləriniz",
+      "counter": "{count} / {max}",
+      "save": "Yadda saxla",
+      "saved": "Yadda saxlanıldı",
+      "private": "Yalnız siz görürsünüz",
+      "tooLong": "Ən çox {max} simvol.",
+      "error": "Qeydi saxlamaq alınmadı."
+    },
+    "form": {
+      "newTitle": "Yeni səfər",
+      "editTitle": "Səfəri redaktə et",
+      "destination": "Ölkə",
+      "chooseDestination": "Ölkə seçin",
+      "startDate": "Başlanğıc tarixi",
+      "endDate": "Bitmə tarixi",
+      "origin": "Çıxış hava limanı",
+      "originHint": "IATA kodu, məs. GYD",
+      "travelers": "Nəfər",
+      "style": "Səyahət tərzi",
+      "create": "Səfəri yarat",
+      "save": "Yadda saxla",
+      "cancel": "Ləğv et",
+      "errors": {
+        "destination_invalid": "Ölkə seçin.",
+        "origin_invalid": "3 hərfli IATA kodu yazın (məs. GYD).",
+        "date_invalid": "Tarixi seçin.",
+        "date_in_past": "Bu gündən sonrakı tarix seçin.",
+        "end_before_start": "Bitmə tarixi başlanğıcdan əvvəl ola bilməz.",
+        "too_long": "Səfər ən çox 30 gecə ola bilər.",
+        "travelers_invalid": "1 ilə 9 arası nəfər.",
+        "style_invalid": "Səyahət tərzini seçin.",
+        "url_invalid": "Bu keçid qəbul edilmir.",
+        "price_invalid": "Qiymət yanlışdır.",
+        "currency_invalid": "Valyuta yanlışdır.",
+        "notes_too_long": "Qeyd ən çox 1000 simvol ola bilər.",
+        "price_days_invalid": "3 və ya 4 gün seçin.",
+        "limit": "Limit dolub.",
+        "invalid": "Yoxlayın."
+      }
+    },
+    "limitReached": "Pulsuz planda eyni anda {n} qarşıdakı səfər ola bilər.",
+    "limitReachedPremium": "Premium planda eyni anda {n} qarşıdakı səfər ola bilər.",
+    "seePremium": "Premium-a bax",
+    "seeTrips": "Səfərlərimə bax",
+    "save": "Səfərlərimə əlavə et",
+    "saved": "Səfərlərimdədir",
+    "signInToSave": "Saxlamaq üçün daxil olun",
+    "saveError": "Səfəri saxlamaq alınmadı.",
+    "notFound": "Səfər tapılmadı",
+    "notFoundText": "Bu səfər yoxdur və ya silinib.",
+    "backToList": "Səfərlərimə qayıt",
+    "toast": {
+      "created": "Səfər yaradıldı",
+      "updated": "Dəyişikliklər saxlanıldı",
+      "deleted": "Səfər silindi"
+    },
+    "notify": {
+      "link": "Səfərə bax",
+      "departure": {
+        "one": "{country} səfərinə {count} gün qaldı",
+        "other": "{country} səfərinə {count} gün qaldı"
+      },
+      "departureTomorrow": "Sabah {country} səfəri!",
+      "departureText": "Bilet, otel və sənədlərinizi yoxlayın.",
+      "checklist": {
+        "one": "{country}: {count} sənəd hələ hazır deyil",
+        "other": "{country}: {count} sənəd hələ hazır deyil"
+      },
+      "hotel": "{country}: otel hələ bron edilməyib",
+      "daysLeft": {
+        "one": "Səfərə {count} gün qalıb.",
+        "other": "Səfərə {count} gün qalıb."
+      },
+      "priceFirst": "{route}: aviabilet indi {price}",
+      "priceUp": "{route}: aviabilet {percent}% bahalaşdı — indi {price}",
+      "priceDown": "{route}: aviabilet {percent}% ucuzlaşdı — indi {price}",
+      "priceSame": "{route}: aviabilet qiyməti dəyişməyib — {price}",
+      "priceChange": "Son yeniləmədən bəri {change} ({percent}%).",
+      "priceUnchanged": "Son yeniləmədən bəri dəyişiklik yoxdur.",
+      "priceEvery": {
+        "one": "Yeni qiyməti hər {count} gündən bir göndərəcəyik.",
+        "other": "Yeni qiyməti hər {count} gündən bir göndərəcəyik."
+      },
+      "pricePerPerson": "Gediş-dönüş, bir nəfər üçün.",
+      "priceNotBought": "Bileti almısınızsa, səfər səhifəsində qeyd edin."
+    },
+    "searchHotels": "Bu tarixlərə otel axtar",
+    "confirmDeleteTitle": "Səfər silinsin?",
+    "deleteTitle": "Səfəri sil",
+    "editTrip": "Səfəri redaktə et",
+    "budgetClose": "Bağla",
+    "budgetSave": "Səfərdə saxla",
+    "budgetLimit": "Bu tarixlərlə qarşıdakı səfərlərin limiti aşılır.",
+    "budgetSaveError": "Saxlamaq alınmadı. Yenidən cəhd edin."
   }
 }

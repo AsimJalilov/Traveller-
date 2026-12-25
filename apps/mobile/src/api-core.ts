@@ -344,6 +344,7 @@ export function appRouteForUrl(url: unknown): string | null {
   const [section, id] = parts;
   if (section === 'alerts') return safe(id) ? `/alerts/${id}` : '/alerts';
   if (section === 'reminders') return '/reminders';
+  if (section === 'trips') return safe(id) && id !== 'new' ? `/trips/${id}` : '/trips';
   if (section === 'visa') return safe(id) ? `/visa/${id}` : '/visa';
   if (section === 'country' && safe(id)) return `/country/${id}`;
   if (section === 'compensation' && id === 'claims') {
@@ -677,6 +678,137 @@ export interface MinePlans {
   }[];
 }
 
+// ---------- Səfərlərim (My trips) ----------
+
+export type TripCountdown =
+  { kind: 'upcoming'; days: number } | { kind: 'today' } | { kind: 'ongoing' } | { kind: 'ended' };
+
+/** A list row; `display` texts are formatted by the server. */
+export interface TripSummary {
+  id: string;
+  destinationCode: string;
+  name: string;
+  flag: string;
+  slug: string | null;
+  startDate: string;
+  endDate: string;
+  nights: number;
+  travelers: number;
+  style: TravelStyle;
+  countdown: TripCountdown;
+  flightBought: boolean;
+  hotelBooked: boolean;
+  display: { range: string; nights: string; travelers: string; countdown: string };
+}
+
+export interface TripUsage {
+  used: number;
+  limit: number;
+  premium: boolean;
+  full: boolean;
+}
+
+export interface TripList {
+  upcoming: TripSummary[];
+  past: TripSummary[];
+  usage: TripUsage;
+}
+
+/** Switches on the trip screen (each saves on its own). */
+export interface TripSwitches {
+  flightBought: boolean;
+  hotelBooked: boolean;
+  remindDeparture: boolean;
+  remindPrice: boolean;
+  /** Price update every 3 or 4 days. */
+  priceEveryDays: number;
+  remindChecklist: boolean;
+  remindHotel: boolean;
+}
+
+export const TRIP_PRICE_DAYS: readonly number[] = [3, 4];
+export const TRIP_NOTES_MAX = 1000;
+
+export interface TripDetail extends TripSummary, TripSwitches {
+  originAirport: string;
+  days: number;
+  notes: string | null;
+  /** Absolute `/go` links (partner sites). */
+  flightUrl: string | null;
+  hotelUrl: string | null;
+  savedFlightText: string | null;
+  savedHotelText: string | null;
+  searchHref: string;
+  visa: { type: VisaType | null; visaFree: boolean };
+  checklist: {
+    id: string;
+    slug: string;
+    items: { id: string; label: string; description: string | null; required: boolean }[];
+    checked: string[];
+    progress: {
+      done: number;
+      total: number;
+      requiredDone: number;
+      requiredTotal: number;
+      ready: boolean;
+    } | null;
+  } | null;
+  esim: {
+    isMock: boolean;
+    plans: {
+      id: string;
+      dataGb: number | null;
+      validityDays: number;
+      price: string;
+      bestValue: boolean;
+      href: string;
+    }[];
+  } | null;
+  budgetSkipped: boolean;
+  estimate: Omit<
+    TripEstimate,
+    'passport' | 'factors' | 'visa' | 'visaType' | 'visaFree' | 'visaFeeIncluded'
+  > | null;
+  hasChannel: boolean;
+}
+
+/** What a weekend card or the calculator saves (partner links may be our `/go` links). */
+export interface NewTrip {
+  destinationCode: string;
+  startDate: string;
+  endDate: string;
+  travelers: number;
+  style: TravelStyle;
+  originAirport?: string;
+  flightUrl?: string | null;
+  hotelUrl?: string | null;
+  savedPriceCents?: number | null;
+  savedHotelCents?: number | null;
+  savedCurrency?: string | null;
+}
+
+/** Result of "Save trip": the trip id, or the plan limit (403 `trip_limit`). */
+export type SaveTripOutcome =
+  | { status: 'saved'; id: string }
+  | { status: 'limit'; limit: number; premium: boolean }
+  | { status: 'error'; error: unknown };
+
+export async function saveTrip(
+  create: (t: NewTrip) => Promise<{ id: string }>,
+  trip: NewTrip,
+  usage?: () => Promise<TripUsage>,
+): Promise<SaveTripOutcome> {
+  try {
+    return { status: 'saved', id: (await create(trip)).id };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'trip_limit') {
+      const u = usage ? await usage().catch(() => null) : null;
+      return { status: 'limit', limit: u?.limit ?? 3, premium: u?.premium ?? false };
+    }
+    return { status: 'error', error };
+  }
+}
+
 export function createMoreApi(base: Api['raw']) {
   const json = (method: string, body: unknown) => ({
     method,
@@ -707,6 +839,18 @@ export function createMoreApi(base: Api['raw']) {
       base<WeekendTripsResult>(`/weekend-trips?${new URLSearchParams({ locale })}`, {
         auth: true,
       }),
+    trips: (locale: string) =>
+      base<TripList>(`/trips?${new URLSearchParams({ locale })}`, { auth: true }),
+    trip: (tripId: string, locale: string) =>
+      base<TripDetail>(`/trips/${id(tripId)}?${new URLSearchParams({ locale })}`, { auth: true }),
+    createTrip: (t: NewTrip) => base<TripSummary>('/trips', json('POST', t)),
+    updateTrip: (tripId: string, patch: Partial<TripSwitches> & { notes?: string }) =>
+      base<TripSwitches & { id: string; notes: string | null }>(
+        `/trips/${id(tripId)}`,
+        json('PATCH', patch),
+      ),
+    deleteTrip: (tripId: string) =>
+      base<null>(`/trips/${id(tripId)}`, { method: 'DELETE', auth: true }),
     claims: () => base<{ items: ClaimSummary[] }>('/claims', { auth: true }),
     claim: (claimId: string) => base<ClaimDetail>(`/claims/${id(claimId)}`, { auth: true }),
     buddyStatus: () => base<BuddyStatus>('/buddy/status', { auth: true }),
