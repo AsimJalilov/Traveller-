@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { buildAffiliateUrl, REQUEST_LIMITS } from '@travelapp/core';
+import {
+  INSURANCE_MARKETS,
+  affiliateKindOf,
+  buildAffiliateUrl,
+  REQUEST_LIMITS,
+} from '@travelapp/core';
 import { getPrisma } from '@travelapp/db';
 import { getCurrentUser } from '@/lib/auth/session';
 import { clientIp, withinLimit } from '@/lib/rate-limit';
@@ -10,8 +15,9 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
   const provider = sp.get('p') ?? '';
-  const k = sp.get('k');
-  const kind = k === 'hotel' || k === 'esim' ? k : 'flight';
+  const kind = affiliateKindOf(sp.get('k'));
+  const m = sp.get('m');
+  const market = (INSURANCE_MARKETS as readonly string[]).includes(m ?? '') ? m : null;
   const raw = sp.get('u') ?? '';
   const destination = (sp.get('d') ?? '').toUpperCase().slice(0, 2);
   const target = buildAffiliateUrl(provider, raw);
@@ -29,7 +35,13 @@ export async function GET(request: NextRequest) {
           kind,
           // Stored without the marker; no personal data in context.
           targetUrl: raw.slice(0, 2000),
-          context: /^[A-Z]{2}$/.test(destination) ? { destination } : undefined,
+          context:
+            /^[A-Z]{2}$/.test(destination) || market
+              ? {
+                  ...(/^[A-Z]{2}$/.test(destination) ? { destination } : {}),
+                  ...(market ? { market } : {}),
+                }
+              : undefined,
         },
       });
     } catch (error) {

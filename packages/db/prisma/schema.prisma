@@ -119,11 +119,12 @@ model Country {
   flagEmoji String?
 
   passports               Passport[]
-  rulesAsPassport         VisaRule[]      @relation("PassportCountry")
-  rulesAsDestination      VisaRule[]      @relation("DestinationCountry")
+  rulesAsPassport         VisaRule[]            @relation("PassportCountry")
+  rulesAsDestination      VisaRule[]            @relation("DestinationCountry")
   guide                   CountryGuide?
-  checklistsAsPassport    VisaChecklist[] @relation("ChecklistPassport")
-  checklistsAsDestination VisaChecklist[] @relation("ChecklistDestination")
+  checklistsAsPassport    VisaChecklist[]       @relation("ChecklistPassport")
+  checklistsAsDestination VisaChecklist[]       @relation("ChecklistDestination")
+  insuranceRequirement    InsuranceRequirement?
 }
 
 model VisaRule {
@@ -149,6 +150,28 @@ model VisaRule {
 
   @@unique([passportCountryCode, destinationCode])
   @@index([passportCountryCode, type])
+  @@index([lastVerifiedAt])
+}
+
+/// Visa travel-insurance minimum for a destination (e.g. Schengen: 30 000 EUR medical cover).
+/// Shown to users only once an admin verified it (seed rows have verifiedBy = "seed-draft").
+model InsuranceRequirement {
+  id              String     @id @default(cuid())
+  destinationCode String     @unique @db.VarChar(2)
+  required        Boolean    @default(true)
+  minMedicalCover Int
+  coverCurrency   String     @db.VarChar(3)
+  appliesTo       VisaType[] @default([visa_required])
+  /// { az, en, ru, tr } line shown above the comparison; may contain {amount}
+  text            Json
+  sourceUrl       String
+  lastVerifiedAt  DateTime
+  verifiedBy      String
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  destination Country @relation(fields: [destinationCode], references: [code])
+
   @@index([lastVerifiedAt])
 }
 
@@ -209,7 +232,7 @@ model PriceAlert {
   updatedAt              DateTime              @updatedAt
 
   /// Hidden price watch of a trip (Səfərlərim): not listed on /alerts, not counted in the plan limit.
-  tripId                 String?               @unique
+  tripId String? @unique
 
   user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   trip      Trip?           @relation(fields: [tripId], references: [id], onDelete: Cascade)
@@ -424,7 +447,7 @@ model AffiliateClick {
   id        String   @id @default(cuid())
   userId    String?
   provider  String
-  kind      String // flight | hotel | esim | ...
+  kind      String // flight | hotel | esim | insurance | tour
   targetUrl String
   context   Json?
   createdAt DateTime @default(now())

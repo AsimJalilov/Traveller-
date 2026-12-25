@@ -9,6 +9,7 @@ import {
   guides,
   azPassportChecklists,
 } from '../src/fixtures/seed-data';
+import { insuranceRequirementDrafts } from '../src/fixtures/insurance-requirements';
 
 const prisma = createPrismaClient();
 
@@ -99,8 +100,16 @@ async function main() {
     });
   }
 
+  // Insurance requirement drafts: created only when missing (admins verify and edit them).
+  for (const r of insuranceRequirementDrafts) {
+    const where = { destinationCode: r.destinationCode };
+    if (await prisma.insuranceRequirement.findUnique({ where })) continue;
+    if (!(await prisma.country.findUnique({ where: { code: r.destinationCode } }))) continue;
+    await prisma.insuranceRequirement.create({ data: r });
+  }
+
   console.log(
-    `Seeded ${countries.length} countries, ${azPassportRules.length} visa rules (AZ passport), ${guides.length} guides, ${azPassportChecklists.length} checklists.`,
+    `Seeded ${countries.length} countries, ${azPassportRules.length} visa rules (AZ passport), ${guides.length} guides, ${azPassportChecklists.length} checklists, ${insuranceRequirementDrafts.length} insurance requirement drafts.`,
   );
 }
 

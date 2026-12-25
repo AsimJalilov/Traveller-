@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -26,6 +27,7 @@ import {
   TRAVEL_STYLES,
   addDays,
   altConditions,
+  defaultInsuranceWindow,
   fareCalendarPath,
   flagEmoji,
 } from '@travelapp/core';
@@ -52,6 +54,9 @@ import { todayUtc } from '@/lib/search/search';
 import { pageMetadata, siteUrl } from '@/lib/seo';
 import { JsonLd } from '@/components/json-ld';
 import { EsimSection } from '@/components/esim-section';
+import { InsuranceSkeleton } from '@/components/insurance-comparison';
+import { InsuranceSection } from '@/components/insurance-section';
+import { ToursSection, ToursSkeleton } from '@/components/tours-section';
 import { getEsimOffers } from '@/lib/esim';
 import { getVisaRule } from '@/lib/visa';
 
@@ -92,15 +97,14 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
   const { locale: l, slug } = await params;
   const { locale, country, passport, rule, guide, checklist } = await load(l, slug);
   const t = getMessages(locale);
-  const [user, esim] = await Promise.all([
-    getCurrentUser().catch(() => null),
-    getEsimOffers(country.code),
-  ]);
+  const user = await getCurrentUser().catch(() => null);
+  const esim = await getEsimOffers(country.code, undefined, user?.currency);
   const name = regionName(locale, country.code);
   const passportName = regionName(locale, passport);
   const money = await userMoney(user?.currency);
   const today = todayUtc();
   const airport = country.code !== passport ? DESTINATION_AIRPORTS[country.code] : undefined;
+  const insuranceWindow = defaultInsuranceWindow(today);
 
   return (
     <>
@@ -392,6 +396,35 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
             offers={esim}
             className="lg:col-span-5"
           />
+
+          <Suspense
+            fallback={
+              <InsuranceSkeleton
+                labels={{ title: t.insurance.title, disclaimer: t.insurance.disclaimer }}
+                className="lg:col-span-5"
+              />
+            }
+          >
+            <InsuranceSection
+              locale={locale}
+              countryCode={country.code}
+              startDate={insuranceWindow.startDate}
+              endDate={insuranceWindow.endDate}
+              travelers={1}
+              visaType={rule?.type ?? null}
+              currency={user?.currency}
+              className="lg:col-span-5"
+            />
+          </Suspense>
+
+          <Suspense fallback={<ToursSkeleton locale={locale} className="lg:col-span-5" />}>
+            <ToursSection
+              locale={locale}
+              countryCode={country.code}
+              currency={user?.currency}
+              className="lg:col-span-5"
+            />
+          </Suspense>
         </div>
       </main>
       <SiteFooter t={t} locale={locale} />

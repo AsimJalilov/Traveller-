@@ -49,10 +49,13 @@ export function TripVisaWarning({
   t,
   type,
   helperHref,
+  insuranceHref,
 }: {
   t: Messages;
   type: VisaType | null;
   helperHref: string;
+  /** "#insurance" when a verified visa insurance requirement exists. */
+  insuranceHref?: string;
 }) {
   if (type === 'visa_free') return null;
   return (
@@ -65,6 +68,14 @@ export function TripVisaWarning({
       >
         {type ? t.trips.visaLine[type] : t.trips.visaUnknown}
       </Link>
+      {insuranceHref && (
+        <a
+          href={insuranceHref}
+          className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+        >
+          {t.insurance.seeInsurance}
+        </a>
+      )}
     </div>
   );
 }

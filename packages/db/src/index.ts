@@ -31,3 +31,5 @@ export * as bookingRepo from './repositories/bookings';
 export * as tripRepo from './repositories/trips';
 export { TripLimitError } from './repositories/trips';
 export type { TripRecord } from './repositories/trips';
+export * as insuranceRepo from './repositories/insurance';
+export { SCHENGEN_STATES } from './fixtures/insurance-requirements';

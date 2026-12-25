@@ -352,3 +352,51 @@ describe('trips (Səfərlərim)', () => {
     expect(appRouteForUrl('/az/trips/new')).toBe('/trips');
   });
 });
+
+describe('insurance comparison and tours endpoints', () => {
+  it('sends the window and filters; works signed out', async () => {
+    const { DEFAULT_INSURANCE_FILTERS, activeInsuranceFilters, insuranceQuery } =
+      await import('./api-core');
+    expect(activeInsuranceFilters(DEFAULT_INSURANCE_FILTERS)).toBe(0);
+    const f = {
+      schengenOnly: true,
+      minCover: { amount: 30_000, currency: 'EUR' },
+      sort: 'cover' as const,
+    };
+    expect(activeInsuranceFilters(f)).toBe(3);
+    expect(insuranceQuery({}, DEFAULT_INSURANCE_FILTERS, 'az', 'AZ')).toBe(
+      'locale=az&passport=AZ&sort=price',
+    );
+    const seen: { url: string; auth?: string }[] = [];
+    const api = createMoreApi(
+      createApi({
+        baseUrl: 'https://x.test',
+        getToken: async () => null,
+        fetch: async (url, init) => {
+          seen.push({ url, auth: (init?.headers as Record<string, string>).Authorization });
+          return json(200, { items: [] });
+        },
+      }).raw,
+    );
+    await api.insurance(
+      'germany',
+      { start: '2027-03-01', end: '2027-03-07', travelers: 2 },
+      f,
+      'en',
+      'AZ',
+    );
+    expect(seen[0]).toEqual({
+      url: 'https://x.test/api/v1/countries/germany/insurance?locale=en&passport=AZ&sort=cover&start=2027-03-01&end=2027-03-07&travelers=2&schengenOnly=1&minCover=30000&minCoverCurrency=EUR',
+      auth: undefined,
+    });
+    await api.tours('georgia', 'az');
+    expect(seen[1]?.url).toBe('https://x.test/api/v1/countries/georgia/tours?locale=az');
+  });
+
+  it('has insurance and tours texts in every language', () => {
+    for (const l of LOCALES) {
+      expect(MESSAGES[l].insurance.disclaimer.length).toBeGreaterThan(20);
+      expect(MESSAGES[l].tours.title.length).toBeGreaterThan(3);
+    }
+  });
+});

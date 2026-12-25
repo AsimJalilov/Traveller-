@@ -31,6 +31,8 @@ export * from './assistant/assistant';
 export * from './monitoring/scrub';
 export * from './cache/request-limit';
 export * from './travel/esim';
+export * from './travel/insurance';
+export * from './travel/tours';
 export * from './billing/plans';
 export * from './visa/sherpa-source';
 export * from './visa/source-factory';

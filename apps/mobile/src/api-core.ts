@@ -793,6 +793,8 @@ export interface TripDetail extends TripSummary, TripSwitches {
     'passport' | 'factors' | 'visa' | 'visaType' | 'visaFree' | 'visaFeeIncluded'
   > | null;
   hasChannel: boolean;
+  /** A verified visa insurance requirement applies to this trip. */
+  insuranceRequired: boolean;
 }
 
 /** What a weekend card or the calculator saves (partner links may be our `/go` links). */
@@ -948,6 +950,115 @@ export function fareListRows(
   );
 }
 
+// ---------- Insurance comparison and tours ----------
+
+export type InsuranceMarket = 'local' | 'international';
+export type InsuranceSort = 'price' | 'cover';
+
+export interface InsuranceFilters {
+  schengenOnly: boolean;
+  minCover: { amount: number; currency: string } | null;
+  sort: InsuranceSort;
+}
+
+export const DEFAULT_INSURANCE_FILTERS: InsuranceFilters = {
+  schengenOnly: false,
+  minCover: null,
+  sort: 'price',
+};
+
+/** Filters that differ from the defaults (the "Süzgəc və sıralama (2)" count). */
+export function activeInsuranceFilters(f: InsuranceFilters): number {
+  return (f.schengenOnly ? 1 : 0) + (f.minCover ? 1 : 0) + (f.sort !== 'price' ? 1 : 0);
+}
+
+export interface InsuranceWindow {
+  start?: string;
+  end?: string;
+  travelers?: number;
+}
+
+export function insuranceQuery(
+  w: InsuranceWindow,
+  f: InsuranceFilters,
+  locale: string,
+  passport: string,
+): string {
+  const q = new URLSearchParams({ locale, passport, sort: f.sort });
+  if (w.start) q.set('start', w.start);
+  if (w.end) q.set('end', w.end);
+  if (w.travelers) q.set('travelers', String(w.travelers));
+  if (f.schengenOnly) q.set('schengenOnly', '1');
+  if (f.minCover) {
+    q.set('minCover', String(f.minCover.amount));
+    q.set('minCoverCurrency', f.minCover.currency);
+  }
+  return q.toString();
+}
+
+export interface InsuranceOffer {
+  id: string;
+  provider: string;
+  market: InsuranceMarket;
+  insurerName: string;
+  planName: string;
+  coverAmount: number | null;
+  coverCurrency: string;
+  medical: boolean | null;
+  schengenValid: boolean | null;
+  deductible: number | null;
+  deductibleCurrency: string | null;
+  priceCents: number;
+  currency: string;
+  approx: boolean;
+  meetsRequirement: boolean | null;
+  termsUrl: string;
+  href: string;
+  display: { cover: string | null; deductible: string | null; price: string };
+}
+
+export interface InsuranceResult {
+  status: 'ok' | 'error';
+  startDate: string;
+  endDate: string;
+  days: number;
+  travelers: number;
+  currency: string;
+  isMock: boolean;
+  failedMarkets: InsuranceMarket[];
+  requirement: {
+    line: string;
+    sourceUrl: string;
+    minMedicalCover: number;
+    coverCurrency: string;
+  } | null;
+  filters: InsuranceFilters;
+  total: number;
+  count: number;
+  coverOptions: { amount: number; currency: string; label: string }[];
+  items: InsuranceOffer[];
+  display: { subtitle: string; count: string };
+}
+
+export interface TourItem {
+  id: string;
+  provider: string;
+  title: string;
+  durationHours: number | null;
+  rating: number | null;
+  reviewCount: number | null;
+  priceCents: number;
+  currency: string;
+  approx: boolean;
+  href: string;
+  display: { duration: string | null; rating: string | null; price: string };
+}
+
+export interface ToursResult {
+  isMock: boolean;
+  items: TourItem[];
+}
+
 export function createMoreApi(base: Api['raw']) {
   const json = (method: string, body: unknown) => ({
     method,
@@ -985,6 +1096,22 @@ export function createMoreApi(base: Api['raw']) {
         })}`,
         { auth: true },
       ),
+    insurance: (
+      slug: string,
+      w: InsuranceWindow,
+      f: InsuranceFilters,
+      locale: string,
+      passport: string,
+    ) =>
+      base<InsuranceResult>(
+        `/countries/${id(slug)}/insurance?${insuranceQuery(w, f, locale, passport)}`,
+        { auth: true, optionalAuth: true },
+      ),
+    tours: (slug: string, locale: string) =>
+      base<ToursResult>(`/countries/${id(slug)}/tours?${new URLSearchParams({ locale })}`, {
+        auth: true,
+        optionalAuth: true,
+      }),
     weekendTrips: (locale: string) =>
       base<WeekendTripsResult>(`/weekend-trips?${new URLSearchParams({ locale })}`, {
         auth: true,

@@ -10,7 +10,8 @@ import {
   type TripSwitches,
 } from '@/api-core';
 import { useI18n } from '@/i18n';
-import { format, plural } from '@/i18n-core';
+import { InsuranceSection, ToursSection } from '@/insurance-section';
+import { format, isoDayFromToday, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { countdownColors } from '@/trip-status';
@@ -88,6 +89,8 @@ export default function TripScreen() {
   if (!trip) return <Loading />;
 
   const ended = trip.countdown.kind === 'ended';
+  // Started trips: the comparison uses the default window (the API refuses past dates).
+  const upcoming = trip.startDate >= isoDayFromToday(0);
   const r = tr.reminders;
   const c = countdownColors(trip.countdown.kind);
 
@@ -406,6 +409,29 @@ export default function TripScreen() {
           ))
         )}
       </Section>
+
+      {/* Insurance comparison + tours (below eSIM) */}
+      {trip.slug ? (
+        <>
+          <InsuranceSection
+            slug={trip.slug}
+            dates={
+              upcoming
+                ? { start: trip.startDate, end: trip.endDate, travelers: trip.travelers }
+                : { travelers: trip.travelers }
+            }
+            subtitle={
+              !upcoming
+                ? undefined
+                : format(t.insurance.forDates, {
+                    range: trip.display.range,
+                    travelers: plural(locale, t.insurance.travelers, trip.travelers),
+                  })
+            }
+          />
+          <ToursSection slug={trip.slug} />
+        </>
+      ) : null}
 
       {/* 7. Notes */}
       <Section title={tr.notes.title}>

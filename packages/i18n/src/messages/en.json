@@ -481,6 +481,40 @@
         "textFailed": "The source could not be read ({error}). No rule was changed.",
         "link": "Open the admin panel"
       }
+    },
+    "insurance": {
+      "nav": "Insurance rules",
+      "title": "Visa insurance requirements",
+      "intro": "Users see this line and the source link above the insurance comparison (for destinations that need a visa). Drafts are hidden until an admin verifies them. Records older than 30 days need review.",
+      "new": "New requirement",
+      "newTitle": "New insurance requirement",
+      "editTitle": "Edit insurance requirement",
+      "empty": "No insurance requirements yet.",
+      "deleteConfirm": "Delete this requirement?",
+      "draft": "Draft — not shown",
+      "notRequired": "Not required",
+      "minLine": "At least {amount} medical cover",
+      "dashboard": "Insurance rules to review",
+      "form": {
+        "destination": "Destination country",
+        "required": "Insurance is required for the visa",
+        "minMedicalCover": "Minimum medical cover",
+        "coverCurrency": "Currency (ISO code)",
+        "appliesTo": "Applies to visa types",
+        "textAz": "Text — Azerbaijani",
+        "textEn": "Text — English",
+        "textRu": "Text — Russian",
+        "textTr": "Text — Turkish",
+        "textHint": "{amount} is replaced by the amount. Left empty, the standard text is shown.",
+        "sourceUrl": "Official source link",
+        "verified": "Verified on",
+        "verifiedBy": "Verified by",
+        "draftHint": "This record is a draft. It is shown to users once you check the source and save it under your name."
+      },
+      "errors": {
+        "minMedicalCover": "Enter a positive whole number.",
+        "appliesTo": "Choose at least one visa type."
+      }
     }
   },
   "map": {
@@ -2245,5 +2279,87 @@
     "nightsAdjusted": "{requested} isn't an option, showing {shown}",
     "goSearch": "Go to budget search",
     "seeVisaFree": "See visa-free countries"
+  },
+  "insurance": {
+    "title": "Compare travel insurance",
+    "forDays": "For a {days}-day trip, {travelers}",
+    "forDates": "For your trip dates: {range}, {travelers}",
+    "travelers": {
+      "one": "{count} traveller",
+      "other": "{count} travellers"
+    },
+    "disclaimer": "We are not an insurer and do not recommend a policy. Policies are sold by the insurer; terms, exclusions and claims are theirs. The choice is yours.",
+    "local": "Local",
+    "international": "International",
+    "market": "Type",
+    "insurer": "Insurer",
+    "plan": "Plan",
+    "cover": "Cover",
+    "medical": "Medical",
+    "schengenValid": "Schengen",
+    "deductible": "Deductible",
+    "price": "Price",
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Not stated",
+    "terms": "Terms",
+    "termsAria": "{insurer}, {plan}: policy terms, opens in a new window",
+    "from": "from {price}",
+    "fromApprox": "from ≈ {price}",
+    "approxHint": "Converted to your currency approximately; the exact price is on the insurer’s site.",
+    "filterSchengen": "Schengen-valid only",
+    "minCover": "Minimum cover",
+    "allCovers": "All",
+    "coverAtLeast": "{amount}+",
+    "sortLabel": "Sort",
+    "sortPrice": "By price",
+    "sortCover": "By cover",
+    "count": {
+      "one": "{count} offer",
+      "other": "{count} offers"
+    },
+    "meetsRequirement": "Meets the visa minimum",
+    "belowRequirement": "Below the minimum",
+    "checkRequirement": "Ask the insurer whether it meets the visa rule",
+    "requiredForVisa": "The visa requires medical travel insurance of at least {amount}.",
+    "source": "Source",
+    "buy": "View at {insurer}",
+    "buyAria": "{insurer}, {plan}: go to the insurer’s site, opens in a new window",
+    "empty": "No insurance offers for this destination yet.",
+    "changeDates": "Change trip dates",
+    "noMatch": "No offers match these filters.",
+    "clearFilters": "Clear filters",
+    "partialError": "{market} offers could not be loaded right now.",
+    "error": "Insurance offers could not be loaded right now.",
+    "retry": "Try again",
+    "mockNotice": "Sample prices — insurance partners are not connected yet; insurer names are test names.",
+    "showMore": "Show more ({n})",
+    "filtersButton": "Filter and sort ({n})",
+    "filtersTitle": "Filter and sort",
+    "done": "Done",
+    "tableCaption": "Insurance offers: insurer, cover, Schengen, deductible and price",
+    "seeInsurance": "Insurance required for the visa",
+    "sponsored": "Partner link",
+    "go": "Go to site",
+    "ruleColumn": "Visa rule"
+  },
+  "tours": {
+    "title": "Tours and excursions",
+    "subtitle": "Tours from international partners. Titles are in the partner’s language.",
+    "duration": "{hours} h",
+    "rating": "{rating} / 5",
+    "reviews": {
+      "one": "{count} review",
+      "other": "{count} reviews"
+    },
+    "from": "from {price}",
+    "fromApprox": "from ≈ {price}",
+    "open": "View at partner",
+    "openAria": "{title} — view at partner, opens in a new window",
+    "empty": "No tours for this destination yet.",
+    "error": "Tours could not be loaded right now.",
+    "retry": "Try again",
+    "mockNotice": "Sample tours — the partner is not connected yet.",
+    "sponsored": "Partner link"
   }
 }

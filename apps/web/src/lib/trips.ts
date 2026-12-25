@@ -5,6 +5,7 @@ import {
   flagEmoji,
   isoDay,
   partnerLinkTarget,
+  requirementApplies,
   summarizeProgress,
   tripInputSchema,
   tripLength,
@@ -16,7 +17,7 @@ import {
   type VisaType,
 } from '@travelapp/core';
 import { parseForm } from '@travelapp/core';
-import { billingRepo, getPrisma, tripRepo, type TripRecord } from '@travelapp/db';
+import { billingRepo, getPrisma, insuranceRepo, tripRepo, type TripRecord } from '@travelapp/db';
 import { regionName, type Locale } from '@travelapp/i18n';
 import type { AppUser } from '@/lib/auth/session';
 import { getChecklistView, type ChecklistView } from '@/lib/checklist';
@@ -157,6 +158,8 @@ export interface TripDetail extends TripSummary {
   estimate: EstimateView | null;
   budgetSkipped: boolean;
   hasChannel: boolean;
+  /** A verified visa insurance requirement applies (the visa warning links to #insurance). */
+  insuranceRequired: boolean;
 }
 
 /** Everything the trip page and `GET /api/v1/trips/:id` show; null for another user's id. */
@@ -169,9 +172,10 @@ export async function loadTripDetail(
   const t = await tripRepo.getTrip(getPrisma(), user.id, id);
   if (!t) return null;
   const passport = user.passports[0]?.countryCode ?? 'AZ';
-  const [slugs, rule] = await Promise.all([
+  const [slugs, rule, requirement] = await Promise.all([
     countryIndex([t.destinationCode]),
     getVisaRule(passport, t.destinationCode).catch(() => null),
+    insuranceRepo.publishedRequirement(getPrisma(), t.destinationCode).catch(() => null),
   ]);
   const summary = tripSummary(t, locale, today, slugs.get(t.destinationCode) ?? null);
   const { days } = tripLength(summary.startDate, summary.endDate);
@@ -179,7 +183,7 @@ export async function loadTripDetail(
   const budgetSkipped = summary.startDate < today;
   const [checklist, esim, estimate, reach] = await Promise.all([
     getChecklistView(passport, t.destinationCode, locale, user.id),
-    getEsimOffers(t.destinationCode, days),
+    getEsimOffers(t.destinationCode, days, user.currency),
     budgetSkipped
       ? Promise.resolve(null)
       : getGuide(t.destinationCode, locale)
@@ -231,6 +235,7 @@ export async function loadTripDetail(
     estimate,
     budgetSkipped,
     hasChannel: reach.telegram || reach.push || reach.email,
+    insuranceRequired: requirementApplies(requirement, rule?.type ?? null),
   };
 }
 

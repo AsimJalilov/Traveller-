@@ -481,6 +481,40 @@
         "textFailed": "Mənbə oxunmadı ({error}). Qaydalar dəyişdirilmədi.",
         "link": "Admin panelində aç"
       }
+    },
+    "insurance": {
+      "nav": "Sığorta tələbləri",
+      "title": "Viza üçün sığorta tələbləri",
+      "intro": "İstifadəçilər sığorta müqayisəsinin üstündə bu sətri və mənbə linkini görür (viza tələb olunan istiqamətlərdə). Qaralamalar admin yoxlayana qədər göstərilmir. 30 gündən köhnə qeydlər yoxlanılmalıdır.",
+      "new": "Yeni tələb",
+      "newTitle": "Yeni sığorta tələbi",
+      "editTitle": "Sığorta tələbini redaktə et",
+      "empty": "Hələ sığorta tələbi yoxdur.",
+      "deleteConfirm": "Bu tələb silinsin?",
+      "draft": "Qaralama — göstərilmir",
+      "notRequired": "Tələb olunmur",
+      "minLine": "Ən azı {amount} tibbi teminat",
+      "dashboard": "Yoxlanılmalı sığorta tələbi",
+      "form": {
+        "destination": "İstiqamət ölkəsi",
+        "required": "Sığorta viza üçün tələb olunur",
+        "minMedicalCover": "Minimum tibbi teminat",
+        "coverCurrency": "Valyuta (ISO kodu)",
+        "appliesTo": "Hansı viza növlərinə aiddir",
+        "textAz": "Mətn — azərbaycanca",
+        "textEn": "Mətn — ingiliscə",
+        "textRu": "Mətn — rusca",
+        "textTr": "Mətn — türkcə",
+        "textHint": "{amount} yerinə məbləğ yazılır. Boş qalsa standart mətn göstərilir.",
+        "sourceUrl": "Rəsmi mənbə linki",
+        "verified": "Yoxlama tarixi",
+        "verifiedBy": "Yoxlayan",
+        "draftHint": "Bu qeyd qaralamadır. Mənbəni yoxlayıb öz adınızla yadda saxlayanda istifadəçilərə göstəriləcək."
+      },
+      "errors": {
+        "minMedicalCover": "Müsbət tam ədəd yazın.",
+        "appliesTo": "Ən azı bir viza növü seçin."
+      }
     }
   },
   "map": {
@@ -2245,5 +2279,87 @@
     "nightsAdjusted": "{requested} yoxdur, {shown} göstərilir",
     "goSearch": "Büdcə axtarışına keç",
     "seeVisaFree": "Vizasız ölkələrə bax"
+  },
+  "insurance": {
+    "title": "Səyahət sığortası müqayisəsi",
+    "forDays": "{days} günlük səfər üçün, {travelers}",
+    "forDates": "Səfər tarixləri üçün: {range}, {travelers}",
+    "travelers": {
+      "one": "{count} nəfər",
+      "other": "{count} nəfər"
+    },
+    "disclaimer": "Biz sığortaçı deyilik və polis tövsiyə etmirik. Polisi sığorta şirkəti satır; şərtlər, istisnalar və ödənişlər onundur. Seçim sizindir.",
+    "local": "Yerli",
+    "international": "Beynəlxalq",
+    "market": "Növ",
+    "insurer": "Sığortaçı",
+    "plan": "Plan",
+    "cover": "Teminat",
+    "medical": "Tibbi",
+    "schengenValid": "Şengen",
+    "deductible": "Françiza",
+    "price": "Qiymət",
+    "yes": "Bəli",
+    "no": "Xeyr",
+    "unknown": "Məlum deyil",
+    "terms": "Şərtlər",
+    "termsAria": "{insurer}, {plan}: polis şərtləri, yeni pəncərədə",
+    "from": "{price}-dan",
+    "fromApprox": "≈ {price}-dan",
+    "approxHint": "Sizin valyutaya təxmini çevrilib; dəqiq qiymət sığortaçının saytındadır.",
+    "filterSchengen": "Yalnız Şengen üçün etibarlı",
+    "minCover": "Minimum teminat",
+    "allCovers": "Hamısı",
+    "coverAtLeast": "{amount}+",
+    "sortLabel": "Sıralama",
+    "sortPrice": "Qiymətə görə",
+    "sortCover": "Teminata görə",
+    "count": {
+      "one": "{count} təklif",
+      "other": "{count} təklif"
+    },
+    "meetsRequirement": "Viza minimumuna uyğundur",
+    "belowRequirement": "Minimumdan aşağıdır",
+    "checkRequirement": "Viza tələbinə uyğunluğu sığortaçıdan soruşun",
+    "requiredForVisa": "Viza üçün ən azı {amount} tibbi sığorta tələb olunur.",
+    "source": "Mənbə",
+    "buy": "{insurer} saytında bax",
+    "buyAria": "{insurer}, {plan}: sığortaçının saytına keç, yeni pəncərədə",
+    "empty": "Bu istiqamət üçün hələ sığorta təklifi yoxdur.",
+    "changeDates": "Səfər tarixlərini dəyiş",
+    "noMatch": "Bu süzgəclərə uyğun təklif yoxdur.",
+    "clearFilters": "Süzgəcləri sıfırla",
+    "partialError": "{market} təkliflər hazırda yüklənmədi.",
+    "error": "Sığorta təklifləri hazırda yüklənmədi.",
+    "retry": "Yenidən cəhd et",
+    "mockNotice": "Nümunə qiymətlər — sığorta partnyorları hələ qoşulmayıb, sığortaçı adları testdir.",
+    "showMore": "Daha çox göstər ({n})",
+    "filtersButton": "Süzgəc və sıralama ({n})",
+    "filtersTitle": "Süzgəc və sıralama",
+    "done": "Hazır",
+    "tableCaption": "Sığorta təklifləri: sığortaçı, teminat, Şengen, françiza və qiymət",
+    "seeInsurance": "Viza üçün sığorta tələbi",
+    "sponsored": "Partnyor linki",
+    "go": "Sayta keç",
+    "ruleColumn": "Viza tələbi"
+  },
+  "tours": {
+    "title": "Turlar və ekskursiyalar",
+    "subtitle": "Beynəlxalq partnyorların turları. Adlar partnyorun dilindədir.",
+    "duration": "{hours} saat",
+    "rating": "{rating} / 5",
+    "reviews": {
+      "one": "{count} rəy",
+      "other": "{count} rəy"
+    },
+    "from": "{price}-dan",
+    "fromApprox": "≈ {price}-dan",
+    "open": "Partnyorda bax",
+    "openAria": "{title} — partnyorda bax, yeni pəncərədə",
+    "empty": "Bu istiqamət üçün hələ tur təklifi yoxdur.",
+    "error": "Tur təklifləri hazırda yüklənmədi.",
+    "retry": "Yenidən cəhd et",
+    "mockNotice": "Nümunə turlar — partnyor hələ qoşulmayıb.",
+    "sponsored": "Partnyor linki"
   }
 }

@@ -243,3 +243,61 @@ export const claimStatusInputSchema = z
   });
 
 export type ClaimStatusInput = z.output<typeof claimStatusInputSchema>;
+
+// ---------- Visa insurance requirement ----------
+
+const requirementText = z.string().trim().max(400).default('');
+
+/** Admin form for InsuranceRequirement (one per destination). Texts may use `{amount}`. */
+export const insuranceRequirementInputSchema = z
+  .object({
+    destinationCode: countryCode,
+    required: z
+      .string()
+      .optional()
+      .transform((v) => v === 'on' || v === 'true' || v === '1'),
+    minMedicalCover: z
+      .string()
+      .trim()
+      .regex(/^\d{1,9}$/, 'minMedicalCover')
+      .transform(Number)
+      .refine((n) => n > 0, 'minMedicalCover'),
+    coverCurrency: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{3}$/, 'currency'),
+    /** Comma-separated visa types (the form sends one value per ticked box, joined). */
+    appliesTo: z
+      .string()
+      .default('')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean),
+      )
+      .refine(
+        (list) =>
+          list.length > 0 && list.every((x) => (VISA_TYPES as readonly string[]).includes(x)),
+        'appliesTo',
+      )
+      .transform((list) => VISA_TYPES.filter((t) => list.includes(t))),
+    textAz: requirementText,
+    textEn: requirementText,
+    textRu: requirementText,
+    textTr: requirementText,
+    sourceUrl,
+    lastVerifiedAt: verifiedDate,
+    verifiedBy: z.string().trim().min(2, 'verifiedBy').max(120),
+  })
+  .transform(({ textAz, textEn, textRu, textTr, ...rest }) => {
+    const text: Partial<Record<'az' | 'en' | 'ru' | 'tr', string>> = {};
+    if (textAz) text.az = textAz;
+    if (textEn) text.en = textEn;
+    if (textRu) text.ru = textRu;
+    if (textTr) text.tr = textTr;
+    return { ...rest, text };
+  });
+
+export type InsuranceRequirementInput = z.output<typeof insuranceRequirementInputSchema>;

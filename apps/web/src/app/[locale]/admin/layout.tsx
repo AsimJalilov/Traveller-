@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Scale,
   ShieldCheck,
+  Umbrella,
 } from 'lucide-react';
 import { getMessages, isLocale } from '@travelapp/i18n';
 import { requireStaff } from '@/lib/auth/session';
@@ -34,6 +35,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
     { href: `/${locale}/admin/visa-review`, label: admin.visaReview.nav, icon: RefreshCw },
     { href: `/${locale}/admin/guides`, label: t.guides, icon: BookOpen },
     { href: `/${locale}/admin/checklists`, label: t.checklists, icon: FileCheck2 },
+    { href: `/${locale}/admin/insurance`, label: admin.insurance.nav, icon: Umbrella },
     { href: `/${locale}/admin/claims`, label: admin.claims.nav, icon: Scale },
     { href: `/${locale}/admin/airlines`, label: admin.claims.airlinesNav, icon: Plane },
     { href: `/${locale}/admin/reports`, label: admin.reports.nav, icon: Flag },

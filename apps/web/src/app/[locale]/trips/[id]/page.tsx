@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -12,10 +13,19 @@ import {
   Wallet,
 } from 'lucide-react';
 import { formatMoney, getMessages, isLocale, plural, type Locale } from '@travelapp/i18n';
-import { ESTIMATE_MAX_DAYS, MAX_TRAVELERS, STYLE_FACTORS, TRAVEL_STYLES } from '@travelapp/core';
+import {
+  ESTIMATE_MAX_DAYS,
+  MAX_TRAVELERS,
+  STYLE_FACTORS,
+  TRAVEL_STYLES,
+  defaultInsuranceWindow,
+} from '@travelapp/core';
 import { BudgetCalculator } from '@/components/budget-calculator';
 import { Toast } from '@/components/admin/ui';
 import { EsimSection } from '@/components/esim-section';
+import { InsuranceSkeleton } from '@/components/insurance-comparison';
+import { InsuranceSection } from '@/components/insurance-section';
+import { ToursSection, ToursSkeleton } from '@/components/tours-section';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import {
@@ -84,6 +94,11 @@ export default async function TripPage({
   const t = getMessages(locale);
   const tr = t.trips;
   const ended = trip.countdown.kind === 'ended';
+  // Started trips: the comparison uses the default 7-day window (no cover for past days).
+  const upcoming = trip.startDate >= todayUtc();
+  const insuranceDates = upcoming
+    ? { startDate: trip.startDate, endDate: trip.endDate }
+    : defaultInsuranceWindow(todayUtc());
   const visaHref = trip.checklist
     ? `/${locale}/visa/${trip.checklist.slug}`
     : trip.slug
@@ -156,11 +171,16 @@ export default async function TripPage({
             <div className="flex flex-wrap items-center gap-2">
               <CountdownPill t={tr} locale={locale} countdown={trip.countdown} large />
             </div>
-            <TripVisaWarning t={t} type={trip.visaType} helperHref={visaHref} />
+            <TripVisaWarning
+              t={t}
+              type={trip.visaType}
+              helperHref={visaHref}
+              insuranceHref={trip.insuranceRequired ? '#insurance' : undefined}
+            />
           </header>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-5">
-            <div className="space-y-6 lg:col-span-3">
+            <div className="min-w-0 space-y-6 lg:col-span-3">
               {/* 2. Flight & hotel */}
               <section aria-labelledby="bookings-title" className={card}>
                 <CardTitle id="bookings-title" icon={<Plane className="size-5" />}>
@@ -334,7 +354,7 @@ export default async function TripPage({
               </section>
             </div>
 
-            <div className="space-y-6 lg:col-span-2">
+            <div className="min-w-0 space-y-6 lg:col-span-2">
               {/* 6. Reminders */}
               <section aria-labelledby="reminders-title" className={card}>
                 <CardTitle id="reminders-title" icon={<BellRing className="size-5" />}>
@@ -361,6 +381,16 @@ export default async function TripPage({
                 stacked
               />
 
+              {/* Tours (below eSIM, streamed) */}
+              <Suspense fallback={<ToursSkeleton locale={locale} stacked />}>
+                <ToursSection
+                  locale={locale}
+                  countryCode={trip.destinationCode}
+                  currency={user.currency}
+                  stacked
+                />
+              </Suspense>
+
               {/* 7. Notes */}
               <section aria-labelledby="notes-title" className={card}>
                 <CardTitle id="notes-title" icon={<NotebookPen className="size-5" />}>
@@ -372,6 +402,29 @@ export default async function TripPage({
               </section>
             </div>
           </div>
+
+          {/* Insurance comparison: a full-width row under the grid (table on desktop). */}
+          <Suspense
+            fallback={
+              <InsuranceSkeleton
+                labels={{ title: t.insurance.title, disclaimer: t.insurance.disclaimer }}
+                className="mt-6"
+              />
+            }
+          >
+            <InsuranceSection
+              locale={locale}
+              countryCode={trip.destinationCode}
+              startDate={insuranceDates.startDate}
+              endDate={insuranceDates.endDate}
+              travelers={trip.travelers}
+              visaType={trip.visaType}
+              currency={user.currency}
+              dateRange={upcoming ? tripRange(locale, trip.startDate, trip.endDate) : undefined}
+              changeDatesHref={`/${locale}/trips/${trip.id}/edit`}
+              className="mt-6"
+            />
+          </Suspense>
         </TripSettingsProvider>
       </main>
       <SiteFooter t={t} locale={locale} />

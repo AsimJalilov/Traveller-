@@ -5,6 +5,7 @@ import {
   checklistRepo,
   claimRepo,
   getPrisma,
+  insuranceRepo,
   moderationRepo,
   visaRefreshRepo,
 } from '@travelapp/db';
@@ -17,12 +18,13 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
   const locale = (await params).locale as Locale;
   const m = getMessages(locale);
   const t = m.admin;
-  const [s, cl, claims, reports, review] = await Promise.all([
+  const [s, cl, claims, reports, review, ins] = await Promise.all([
     adminRepo.adminStats(getPrisma()),
     checklistRepo.checklistStats(getPrisma()),
     claimRepo.adminClaimCounts(getPrisma()),
     moderationRepo.adminReportCounts(getPrisma()),
     visaRefreshRepo.countOpenReviewItems(getPrisma()),
+    insuranceRepo.requirementStats(getPrisma()),
   ]);
   const openClaims =
     (claims.submitted ?? 0) +
@@ -57,6 +59,12 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
       href: `/${locale}/admin/checklists`,
       warn: cl.stale > 0,
     },
+    {
+      label: t.insurance.dashboard,
+      value: ins.stale,
+      href: `/${locale}/admin/insurance`,
+      warn: ins.stale > 0,
+    },
     { label: t.claims.nav, value: openClaims, href: `/${locale}/admin/claims` },
     {
       label: m.claim.status.needs_contact,
@@ -72,7 +80,7 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
     },
     { label: t.dashboard.users, value: s.users },
   ];
-  const anyStale = s.staleRules + s.staleGuides + cl.stale > 0;
+  const anyStale = s.staleRules + s.staleGuides + cl.stale + ins.stale > 0;
 
   return (
     <>

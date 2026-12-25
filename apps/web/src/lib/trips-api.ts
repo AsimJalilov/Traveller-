@@ -84,5 +84,6 @@ export function tripDetailJson(d: TripDetail, locale: Locale) {
         }
       : null,
     hasChannel: d.hasChannel,
+    insuranceRequired: d.insuranceRequired,
   };
 }

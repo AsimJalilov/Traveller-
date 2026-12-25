@@ -4,6 +4,7 @@ import { Linking, ScrollView, Text, View } from 'react-native';
 import { errorMessageKey, type CountryDetail } from '@/api-core';
 import { BudgetCalculator } from '@/budget-calculator';
 import { useI18n } from '@/i18n';
+import { InsuranceSection, ToursSection } from '@/insurance-section';
 import { countryName, format, languageName, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
@@ -164,6 +165,9 @@ export default function CountryScreen() {
         hasChecklist={data.hasChecklist}
         hasGuide={guide !== null}
       />
+
+      <InsuranceSection slug={data.slug} dates={{}} />
+      <ToursSection slug={data.slug} />
     </ScrollView>
   );
 }

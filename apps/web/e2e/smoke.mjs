@@ -137,6 +137,42 @@ async function headerBoxes(page) {
   });
 }
 
+/** Insurance + tours sections on a page: disclaimer, market labels, no "recommended", no sideways scroll. */
+async function insuranceSection(page, path, width, { labels = true } = {}) {
+  await page.goto(BASE + path, { waitUntil: 'networkidle' });
+  await page
+    .locator('#insurance:not([aria-busy])')
+    .waitFor({ timeout: 15000 })
+    .catch(() => {});
+  const info = await page.evaluate(() => {
+    const ins = document.querySelector('#insurance');
+    const text = ins?.textContent ?? '';
+    return {
+      shown: !!ins,
+      text,
+      tours: !!document.querySelector('#tours'),
+      scroll: document.documentElement.scrollWidth,
+      go: ins?.querySelectorAll('a[href*="k=insurance"]').length ?? 0,
+    };
+  });
+  const tag = `${path} @${width}`;
+  check(info.shown && info.tours, `${tag} shows insurance and tours sections`);
+  check(info.scroll <= width, `${tag} insurance page has no sideways scroll (${info.scroll}px)`);
+  if (labels) {
+    check(
+      info.text.includes('Biz sığortaçı deyilik') &&
+        info.text.includes('Yerli') &&
+        info.text.includes('Beynəlxalq'),
+      `${tag} insurance shows the disclaimer and Yerli/Beynəlxalq labels`,
+    );
+    check(info.go > 0, `${tag} insurance offers link to /go?k=insurance`);
+  }
+  check(
+    !/recommended|tövsiyə olunan|ən yaxşı|ən sərfəli|(?<!не )рекомендуем|önerilen/i.test(info.text),
+    `${tag} insurance shows no "recommended" text`,
+  );
+}
+
 /** Click a submit button and wait for the form's POST to finish. */
 async function submit(page, button) {
   await Promise.all([
@@ -217,6 +253,12 @@ try {
         check(!/(^|\D)0 ₼/.test(card), `/az/country/${slug} calculator never shows a 0 ₼ total`);
       }
     }
+    // Insurance comparison + tours, signed out (Germany: visa required; Georgia: visa-free).
+    await insuranceSection(page, '/az/country/germany', width);
+    await insuranceSection(page, '/az/country/georgia', width);
+    if (width === 375)
+      for (const l of ['en', 'ru', 'tr'])
+        await insuranceSection(page, `/${l}/country/germany`, width, { labels: false });
     // Fare calendar, signed out: only the one-line sign-in card (return URL), no grid or prices.
     await page.goto(`${BASE}/az/calendar?to=TBS`, { waitUntil: 'networkidle' });
     const calGuest = await page.evaluate(() => {
@@ -288,6 +330,83 @@ try {
   }
   const unknown = await estimate('no-such-country', { ...q, style: 'budget' });
   check(unknown.status === 404, `estimate for an unknown slug answers 404 (got ${unknown.status})`);
+
+  // Insurance and tours API (guest): required fields per offer, filters, drafts hidden.
+  {
+    const r = await fetch(`${BASE}/api/v1/countries/germany/insurance?locale=az`);
+    const body = r.status === 200 ? await r.json() : {};
+    const items = body.items ?? [];
+    check(
+      r.status === 200 && body.status === 'ok' && items.length > 0,
+      `insurance API answers with offers (${r.status}, ${items.length})`,
+    );
+    const fields = [
+      'insurerName',
+      'market',
+      'planName',
+      'coverAmount',
+      'coverCurrency',
+      'schengenValid',
+      'deductible',
+      'priceCents',
+      'currency',
+      'termsUrl',
+      'href',
+    ];
+    check(
+      items.every(
+        (i) =>
+          fields.every((f) => f in i) &&
+          ['local', 'international'].includes(i.market) &&
+          i.href.includes('k=insurance') &&
+          typeof i.display?.price === 'string',
+      ),
+      'insurance API offers have insurer, market, cover, Schengen, deductible, price, terms and link',
+    );
+    check(
+      new Set(items.map((i) => i.market)).size === 2,
+      'insurance API mixes local and international offers',
+    );
+    check(
+      items.every((i) => !Object.keys(i).some((k) => /recommend|best|rank/i.test(k))),
+      'insurance API has no recommendation field',
+    );
+    const filtered = await (
+      await fetch(`${BASE}/api/v1/countries/germany/insurance?schengenOnly=1&sort=cover`)
+    ).json();
+    check(
+      filtered.items.length > 0 && filtered.items.every((i) => i.schengenValid === true),
+      'insurance API Schengen filter keeps only Schengen-valid offers',
+    );
+    const curr = new Set((body.coverOptions ?? []).map((c) => c.currency));
+    check(curr.size <= 1, `insurance cover chips use one currency (${[...curr].join(',')})`);
+    const tours = await fetch(`${BASE}/api/v1/countries/georgia/tours?locale=az`);
+    const tb = tours.status === 200 ? await tours.json() : {};
+    check(
+      (tb.items ?? []).length > 0 &&
+        tb.items.length <= 3 &&
+        tb.items.every((x) => x.href.includes('k=tour')),
+      `tours API answers with ≤ 3 tours (${tours.status}, ${tb.items?.length})`,
+    );
+    if (hasDb) {
+      // A draft requirement (not verified by an admin) is never shown to users.
+      const had = sql(`SELECT count(*) FROM "InsuranceRequirement" WHERE "destinationCode" = 'US'`);
+      if (had === '0')
+        sql(
+          `INSERT INTO "InsuranceRequirement" (id, "destinationCode", "minMedicalCover", "coverCurrency", text, "sourceUrl", "lastVerifiedAt", "verifiedBy", "updatedAt")
+           VALUES ('smoke-draft', 'US', 50000, 'USD', '{"az":"Smoke {amount}"}', 'https://travel.state.gov', now(), 'seed-draft', now())`,
+        );
+      const us = await (
+        await fetch(`${BASE}/api/v1/countries/united-states/insurance?locale=az`)
+      ).json();
+      const draft = sql(
+        `SELECT "verifiedBy" FROM "InsuranceRequirement" WHERE "destinationCode" = 'US'`,
+      );
+      if (draft === 'seed-draft')
+        check(us.requirement === null, 'a draft insurance requirement is hidden from users');
+      if (had === '0') sql(`DELETE FROM "InsuranceRequirement" WHERE id = 'smoke-draft'`);
+    }
+  }
 
   // Signed-in flows with a fresh account.
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
@@ -446,7 +565,8 @@ try {
       h1: document.querySelector('h1')?.textContent ?? '',
       text: document.querySelector('main')?.textContent ?? '',
       go: document.querySelectorAll('main a[href*="/go?"]').length,
-      raw: [...document.querySelectorAll('main a[href^="http"]')].filter(
+      // Policy terms and official sources are information links, not partner links.
+      raw: [...document.querySelectorAll('main a[href^="http"]:not([data-info-link])')].filter(
         (a) => !a.href.startsWith(location.origin),
       ).length,
       switches: [...document.querySelectorAll('main [role=switch]')].map((s) => ({
@@ -906,6 +1026,14 @@ try {
   }
   const me = await (await fetch(`${BASE}/api/v1/me`, { headers: auth })).json();
   check(JSON.stringify(me).includes('EUR'), 'API sees the saved currency');
+
+  // Trip page insurance in all 4 languages at 375 (last: each page load runs the inline
+  // calculator, which shares the search request limit with the fare calendar above).
+  if (tripA.id) {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const l of ['az', 'en', 'ru', 'tr'])
+      await insuranceSection(page, `/${l}/trips/${tripA.id}`, 375, { labels: l === 'az' });
+  }
 
   // Account deletion removes the throwaway account.
   await page.goto(`${BASE}/az/profile`, { waitUntil: 'networkidle' });

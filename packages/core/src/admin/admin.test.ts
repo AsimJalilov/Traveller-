@@ -3,6 +3,7 @@ import {
   airlineContactInputSchema,
   claimStatusInputSchema,
   countryGuideInputSchema,
+  insuranceRequirementInputSchema,
   isAdminEmail,
   parseAdminEmails,
   parseForm,
@@ -195,5 +196,56 @@ describe('compensation admin schemas', () => {
       received: '-5',
     });
     expect(neg.ok).toBe(false);
+  });
+});
+
+describe('insurance requirement form', () => {
+  const base = {
+    destinationCode: 'de',
+    required: 'on',
+    minMedicalCover: '30000',
+    coverCurrency: 'eur',
+    appliesTo: 'visa_required,evisa',
+    textAz: 'Ən azı {amount}.',
+    textEn: '',
+    textRu: '',
+    textTr: '',
+    sourceUrl: 'https://eur-lex.europa.eu/eli/reg/2009/810/oj',
+    lastVerifiedAt: '2026-12-20',
+    verifiedBy: 'Admin',
+  };
+
+  it('parses a valid record (codes upper-cased, empty texts dropped, visa types ordered)', () => {
+    const r = parseForm(insuranceRequirementInputSchema, base);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.data).toMatchObject({
+      destinationCode: 'DE',
+      required: true,
+      minMedicalCover: 30_000,
+      coverCurrency: 'EUR',
+      appliesTo: ['evisa', 'visa_required'],
+      text: { az: 'Ən azı {amount}.' },
+    });
+  });
+
+  it('rejects bad amounts, no visa type, non-https sources; unchecked = not required', () => {
+    const bad = parseForm(insuranceRequirementInputSchema, {
+      ...base,
+      minMedicalCover: '0',
+      appliesTo: '',
+      sourceUrl: 'http://x.test',
+    });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok)
+      expect(bad.errors).toMatchObject({
+        minMedicalCover: 'minMedicalCover',
+        appliesTo: 'appliesTo',
+        sourceUrl: 'sourceUrl',
+      });
+    const off = parseForm(insuranceRequirementInputSchema, { ...base, required: undefined });
+    expect(off.ok && off.data.required).toBe(false);
+    const unknownType = parseForm(insuranceRequirementInputSchema, { ...base, appliesTo: 'x' });
+    expect(unknownType.ok).toBe(false);
   });
 });

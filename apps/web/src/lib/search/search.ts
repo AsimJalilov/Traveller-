@@ -9,6 +9,7 @@ import {
   createHotelProvider,
   parseTtl,
   searchBudgetTrips,
+  type AffiliateKind,
   type BudgetSearchParams,
   type BudgetSearchResult,
 } from '@travelapp/core';
@@ -172,10 +173,13 @@ export async function runBudgetSearch(
 /** Link through our redirect so the click is logged and the affiliate marker added. */
 export function partnerHref(
   provider: string,
-  kind: 'flight' | 'hotel' | 'esim',
+  kind: AffiliateKind,
   destination: string,
   url: string,
+  /** Insurance market (local | international), logged with the click. */
+  market?: string,
 ): string {
   const q = new URLSearchParams({ p: provider, k: kind, d: destination, u: url });
+  if (market) q.set('m', market);
   return `/go?${q}`;
 }

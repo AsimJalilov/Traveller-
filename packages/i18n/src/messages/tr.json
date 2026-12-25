@@ -481,6 +481,40 @@
         "textFailed": "Kaynak okunamadı ({error}). Hiçbir kural değiştirilmedi.",
         "link": "Yönetim panelini aç"
       }
+    },
+    "insurance": {
+      "nav": "Sigorta şartları",
+      "title": "Vize için sigorta şartları",
+      "intro": "Kullanıcılar bu satırı ve kaynak bağlantısını sigorta karşılaştırmasının üstünde görür (vize gereken ülkelerde). Taslaklar bir yönetici doğrulayana kadar gösterilmez. 30 günden eski kayıtlar gözden geçirilmelidir.",
+      "new": "Yeni şart",
+      "newTitle": "Yeni sigorta şartı",
+      "editTitle": "Sigorta şartını düzenle",
+      "empty": "Henüz sigorta şartı yok.",
+      "deleteConfirm": "Bu şart silinsin mi?",
+      "draft": "Taslak — gösterilmiyor",
+      "notRequired": "Gerekmiyor",
+      "minLine": "En az {amount} sağlık teminatı",
+      "dashboard": "Gözden geçirilecek sigorta şartı",
+      "form": {
+        "destination": "Hedef ülke",
+        "required": "Vize için sigorta gerekli",
+        "minMedicalCover": "Asgari sağlık teminatı",
+        "coverCurrency": "Para birimi (ISO kodu)",
+        "appliesTo": "Hangi vize türleri için",
+        "textAz": "Metin — Azerbaycanca",
+        "textEn": "Metin — İngilizce",
+        "textRu": "Metin — Rusça",
+        "textTr": "Metin — Türkçe",
+        "textHint": "{amount} yerine tutar yazılır. Boş bırakılırsa standart metin gösterilir.",
+        "sourceUrl": "Resmî kaynak bağlantısı",
+        "verified": "Doğrulama tarihi",
+        "verifiedBy": "Doğrulayan",
+        "draftHint": "Bu kayıt bir taslak. Kaynağı kontrol edip kendi adınızla kaydettiğinizde kullanıcılara gösterilir."
+      },
+      "errors": {
+        "minMedicalCover": "Pozitif bir tam sayı girin.",
+        "appliesTo": "En az bir vize türü seçin."
+      }
     }
   },
   "map": {
@@ -2245,5 +2279,87 @@
     "nightsAdjusted": "{requested} seçeneği yok, {shown} gösteriliyor",
     "goSearch": "Bütçe aramasına geç",
     "seeVisaFree": "Vizesiz ülkelere bak"
+  },
+  "insurance": {
+    "title": "Seyahat sigortası karşılaştırması",
+    "forDays": "{days} günlük seyahat için, {travelers}",
+    "forDates": "Seyahat tarihleriniz için: {range}, {travelers}",
+    "travelers": {
+      "one": "{count} kişi",
+      "other": "{count} kişi"
+    },
+    "disclaimer": "Sigortacı değiliz ve poliçe önermiyoruz. Poliçeyi sigorta şirketi satar; koşullar, istisnalar ve tazminatlar onundur. Seçim sizin.",
+    "local": "Yerel",
+    "international": "Uluslararası",
+    "market": "Tür",
+    "insurer": "Sigortacı",
+    "plan": "Plan",
+    "cover": "Teminat",
+    "medical": "Sağlık",
+    "schengenValid": "Schengen",
+    "deductible": "Muafiyet",
+    "price": "Fiyat",
+    "yes": "Evet",
+    "no": "Hayır",
+    "unknown": "Belirtilmemiş",
+    "terms": "Koşullar",
+    "termsAria": "{insurer}, {plan}: poliçe koşulları, yeni pencerede",
+    "from": "başlangıç {price}",
+    "fromApprox": "başlangıç ≈ {price}",
+    "approxHint": "Para biriminize yaklaşık çevrildi; kesin fiyat sigortacının sitesinde.",
+    "filterSchengen": "Yalnızca Schengen için geçerli",
+    "minCover": "Asgari teminat",
+    "allCovers": "Tümü",
+    "coverAtLeast": "{amount}+",
+    "sortLabel": "Sıralama",
+    "sortPrice": "Fiyata göre",
+    "sortCover": "Teminata göre",
+    "count": {
+      "one": "{count} teklif",
+      "other": "{count} teklif"
+    },
+    "meetsRequirement": "Vize asgarisini karşılıyor",
+    "belowRequirement": "Asgarinin altında",
+    "checkRequirement": "Vize şartına uygunluğu sigortacıya sorun",
+    "requiredForVisa": "Vize için en az {amount} sağlık sigortası gerekir.",
+    "source": "Kaynak",
+    "buy": "{insurer} sitesinde gör",
+    "buyAria": "{insurer}, {plan}: sigortacının sitesine git, yeni pencerede",
+    "empty": "Bu ülke için henüz sigorta teklifi yok.",
+    "changeDates": "Seyahat tarihlerini değiştir",
+    "noMatch": "Bu filtrelere uygun teklif yok.",
+    "clearFilters": "Filtreleri sıfırla",
+    "partialError": "{market} teklifler şu anda yüklenemedi.",
+    "error": "Sigorta teklifleri şu anda yüklenemedi.",
+    "retry": "Tekrar dene",
+    "mockNotice": "Örnek fiyatlar — sigorta ortakları henüz bağlı değil, sigortacı adları testtir.",
+    "showMore": "Daha fazla göster ({n})",
+    "filtersButton": "Filtre ve sıralama ({n})",
+    "filtersTitle": "Filtre ve sıralama",
+    "done": "Tamam",
+    "tableCaption": "Sigorta teklifleri: sigortacı, teminat, Schengen, muafiyet ve fiyat",
+    "seeInsurance": "Vize için sigorta şartı",
+    "sponsored": "Ortak bağlantısı",
+    "go": "Siteye git",
+    "ruleColumn": "Vize şartı"
+  },
+  "tours": {
+    "title": "Turlar ve geziler",
+    "subtitle": "Uluslararası ortakların turları. Başlıklar ortağın dilindedir.",
+    "duration": "{hours} saat",
+    "rating": "{rating} / 5",
+    "reviews": {
+      "one": "{count} yorum",
+      "other": "{count} yorum"
+    },
+    "from": "başlangıç {price}",
+    "fromApprox": "başlangıç ≈ {price}",
+    "open": "Ortakta gör",
+    "openAria": "{title} — ortakta gör, yeni pencerede",
+    "empty": "Bu ülke için henüz tur yok.",
+    "error": "Turlar şu anda yüklenemedi.",
+    "retry": "Tekrar dene",
+    "mockNotice": "Örnek turlar — ortak henüz bağlı değil.",
+    "sponsored": "Ortak bağlantısı"
   }
 }
