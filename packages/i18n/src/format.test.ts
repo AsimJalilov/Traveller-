@@ -125,3 +125,14 @@ describe('built-in names', () => {
     expect(languageName('en', 'Local dialect')).toBe('Local dialect');
   });
 });
+
+describe('formatDateRange', () => {
+  it('uses the locale range format', async () => {
+    const { formatDateRange } = await import('./format');
+    const a = new Date('2027-01-01T00:00:00Z');
+    const b = new Date('2027-01-03T00:00:00Z');
+    expect(formatDateRange('en', a, b).replace(/\s/g, ' ')).toBe('Jan 1 – 3');
+    expect(formatDateRange('az', a, b).replace(/\s/g, ' ')).toBe('1–3 yan');
+    expect(formatDateRange('ru', a, b).replace(/\s/g, ' ')).toBe('1–3 янв.');
+  });
+});

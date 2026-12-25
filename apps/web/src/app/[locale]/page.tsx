@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { currencySymbol, getMessages, isLocale, regionName } from '@travelapp/i18n';
 import { Features } from '@/components/features';
@@ -8,6 +9,9 @@ import { SiteHeader } from '@/components/site-header';
 import { getCurrentUser } from '@/lib/auth/session';
 import { displayCurrency } from '@/lib/currency';
 import { VisaCategoryList } from '@/components/visa-category-list';
+import { WEEKEND_ANCHOR, WeekendTrips, WeekendTripsSkeleton } from '@/components/weekend-trips';
+import { WeekendTripsTeaser } from '@/components/weekend-trips-teaser';
+import { weekendOrigin } from '@/lib/search/weekend';
 import { siteUrl } from '@/lib/seo';
 import { getDestinations } from '@/lib/visa';
 
@@ -52,6 +56,15 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           origin={user?.homeAirport ?? 'GYD'}
           currencySymbol={currencySymbol(locale, displayCurrency(user?.currency))}
         />
+        <div id={WEEKEND_ANCHOR} className="scroll-mt-20">
+          {user ? (
+            <Suspense fallback={<WeekendTripsSkeleton t={t} origin={weekendOrigin(user)} />}>
+              <WeekendTrips t={t} locale={locale} user={user} destinations={all} />
+            </Suspense>
+          ) : (
+            <WeekendTripsTeaser t={t} locale={locale} />
+          )}
+        </div>
         <VisaCategoryList
           t={t}
           locale={locale}

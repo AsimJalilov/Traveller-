@@ -625,6 +625,24 @@
       "text": "Haradan uçduğunuzu, tarixləri və ümumi büdcəni seçin. Vizasız ölkələr ən ucuzdan bahaya sıralanacaq."
     }
   },
+  "weekend": {
+    "title": "Həftə sonu səfərləri",
+    "subtitle": "{origin} çıxışlı, 2 gecə",
+    "visaFreeOnly": "Yalnız vizasız ölkələr",
+    "weekends": "Həftə sonları",
+    "totalFrom": "{amount}-dan",
+    "flight": "Aviabilet axtar",
+    "hotel": "Otelə bax",
+    "opensPartner": "(partnyor saytında açılır)",
+    "seeMore": "Bu həftə sonu üçün bütün variantlar",
+    "empty": "Bu həftə sonu üçün vizasız qiymət tapılmadı.",
+    "emptyAll": "Növbəti 4 həftə sonu üçün qiymət tapılmadı.",
+    "error": "Qiymətləri yükləmək alınmadı.",
+    "rateLimited": "Çox sorğu. Bir dəqiqə sonra yenidən cəhd edin.",
+    "retry": "Yenidən cəhd et",
+    "signInPrompt": "Daxil olun — vizasız həftə sonu səfərlərini görün.",
+    "signIn": "Daxil ol"
+  },
   "alerts": {
     "metaTitle": "Qiymət xəbərdarlıqları",
     "title": "Qiymət xəbərdarlıqları",

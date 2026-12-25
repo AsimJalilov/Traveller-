@@ -70,6 +70,18 @@ export function formatDate(
   return new Intl.DateTimeFormat(intlLocale(locale), { timeZone: 'UTC', ...options }).format(date);
 }
 
+/** Short date range in the locale's own order ("Jan 1 – 3", "1–3 yan", "30 янв. – 1 февр."). */
+export function formatDateRange(locale: Locale, from: Date, to: Date): string {
+  const f = new Intl.DateTimeFormat(intlLocale(locale), {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'short',
+  });
+  return typeof f.formatRange === 'function'
+    ? f.formatRange(from, to)
+    : `${f.format(from)} – ${f.format(to)}`;
+}
+
 /** "today", "yesterday", "3 days ago" — in the user's language. */
 export function formatDaysAgo(locale: Locale, days: number): string {
   return new Intl.RelativeTimeFormat(intlLocale(locale), { numeric: 'auto' }).format(

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, appRouteForUrl, createApi, createFeatureApi, errorMessageKey } from './api-core';
+import {
+  ApiError,
+  appRouteForUrl,
+  createApi,
+  createFeatureApi,
+  createMoreApi,
+  errorMessageKey,
+} from './api-core';
 import {
   MESSAGES,
   LOCALES,
@@ -189,5 +196,41 @@ describe('formatMoney (alerts in the user currency)', () => {
     expect(plain(formatMoney('en', 9_050, 'USD'))).toBe('$90.50');
     expect(plain(formatSignedMoney('az', -6_800, 'AZN'))).toBe('−68 ₼');
     expect(plain(formatSignedMoney('en', 1_500, 'EUR'))).toBe('+€15');
+  });
+});
+
+describe('weekend trips endpoint', () => {
+  it('needs a token and calls /weekend-trips with the locale', async () => {
+    const seen: { url: string; auth?: string }[] = [];
+    const make = (token: string | null) =>
+      createMoreApi(
+        createApi({
+          baseUrl: 'https://x.test',
+          getToken: async () => token,
+          fetch: async (url, init) => {
+            seen.push({ url, auth: (init?.headers as Record<string, string>).Authorization });
+            return json(200, { origin: 'GYD', weekends: [] });
+          },
+        }).raw,
+      );
+    await expect(make(null).weekendTrips('az')).rejects.toMatchObject({ status: 401 });
+    expect(seen).toHaveLength(0);
+    await expect(make('tok').weekendTrips('en')).resolves.toMatchObject({ origin: 'GYD' });
+    expect(seen[0]).toEqual({
+      url: 'https://x.test/api/v1/weekend-trips?locale=en',
+      auth: 'Bearer tok',
+    });
+  });
+});
+
+describe('weekend date labels', () => {
+  it('formats a range and a weekday in every locale', async () => {
+    const { formatDayRange, formatWeekdayDayMonth } = await import('./i18n-core');
+    expect(formatDayRange('en', '2027-01-01', '2027-01-03').replace(/\s/g, ' ')).toBe('Jan 1 – 3');
+    expect(formatDayRange('az', '2027-01-01', '2027-01-03').replace(/\s/g, ' ')).toMatch(
+      /^1\s?–\s?3 yan/,
+    );
+    expect(formatWeekdayDayMonth('en', '2027-01-01')).toBe('Fri, Jan 1');
+    for (const l of LOCALES) expect(formatWeekdayDayMonth(l, '2027-01-01')).toMatch(/1/);
   });
 });

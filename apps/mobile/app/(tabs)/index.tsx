@@ -7,6 +7,7 @@ import { countryName, format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors, visaColors } from '@/theme';
 import { Card, Chip, ErrorState, Loading, styles } from '@/ui';
+import { WeekendSection } from '@/weekend-section';
 
 /** Groups in the order shown: easiest entry first. */
 const ORDER: VisaType[] = ['visa_free', 'visa_on_arrival', 'evisa', 'eta', 'visa_required'];
@@ -22,6 +23,7 @@ export default function Explore() {
   const [open, setOpen] = useState<Set<GroupKey>>(() => new Set(['visa_free']));
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
 
   const load = useCallback(async () => {
     setError(null);
@@ -64,6 +66,7 @@ export default function Explore() {
       <Text style={styles.h1} accessibilityRole="header">
         {t.mobile.explore.title}
       </Text>
+      <WeekendSection reloadToken={reloadToken} />
       {!session.me && session.config ? (
         <ScrollView
           horizontal
@@ -106,6 +109,7 @@ export default function Explore() {
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
+            setReloadToken((n) => n + 1);
             await load();
             setRefreshing(false);
           }}

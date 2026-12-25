@@ -87,6 +87,24 @@ try {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 812 : 900 } });
     const page = await ctx.newPage();
     for (const path of PUBLIC) await visit(page, path, width);
+    // Weekend trips, signed out: only the one-line sign-in card, no trips or prices.
+    await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+    const guest = await page.evaluate(() => ({
+      teaser: !!document.querySelector('a[href*="sign-in"][href*="weekend"]'),
+      section: !!document.querySelector('#weekend-title, [role=tablist]'),
+      partner: document.querySelectorAll('a[href*="/go?"]').length,
+      // Prices outside the search form (its budget field shows the currency sign).
+      money: (() => {
+        const main = document.querySelector('main')?.cloneNode(true);
+        main?.querySelectorAll('form').forEach((f) => f.remove());
+        return /[₼€$]|\bAZN\b/.test(main?.textContent ?? '');
+      })(),
+    }));
+    check(guest.teaser, `signed-out /az shows the weekend sign-in card @${width}`);
+    check(
+      !guest.section && guest.partner === 0 && !guest.money,
+      `signed-out /az shows no weekend trips or prices @${width}`,
+    );
     const miss = await page.goto(`${BASE}/az/no-such-page`);
     check(miss?.status() === 404, `unknown page answers 404 @${width}`);
     await ctx.close();
@@ -112,6 +130,115 @@ try {
   await submit(page, page.locator('form:has(input[name=homeAirport]) button[type=submit]'));
   await page.reload({ waitUntil: 'networkidle' });
   check((await page.inputValue('select[name=currency]')) === 'EUR', 'profile saves the currency');
+
+  // Weekend trips, signed in (home airport GYD, EUR from the step above).
+  await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+  await page
+    .locator('#weekend-title')
+    .waitFor({ timeout: 20000 })
+    .catch(() => {});
+  const wk = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    const tabs = [...document.querySelectorAll('[role=tab]')];
+    const panel = document.querySelector('[role=tabpanel]:not([hidden])');
+    const see = panel?.querySelector('a[href*="/search?"]')?.getAttribute('href') ?? '';
+    return {
+      title: document.querySelector('#weekend-title')?.textContent ?? '',
+      subtitle: document.querySelector('#weekend-title')?.nextElementSibling?.textContent ?? '',
+      scroll: document.documentElement.scrollWidth,
+      tabs: tabs.length,
+      tabsVisible: tabs.every((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left >= 0 && r.right <= vw && r.height >= 44 && el.scrollWidth <= el.clientWidth;
+      }),
+      cards: panel?.querySelectorAll('a[href*="k=flight"]').length ?? 0,
+      hotel: panel?.querySelectorAll('a[href*="k=hotel"]').length ?? 0,
+      euro: (panel?.textContent ?? '').includes('€'),
+      see,
+    };
+  });
+  check(wk.title.includes('Həftə sonu səfərləri'), 'signed-in /az shows the weekend section');
+  check(wk.subtitle.includes('GYD'), 'weekend section says it starts from GYD');
+  check(wk.scroll <= 375, `weekend section has no sideways scroll @375 (${wk.scroll}px)`);
+  check(wk.tabs === 4 && wk.tabsVisible, `4 weekend chips fully visible @375 (${wk.tabs})`);
+  check(wk.cards >= 1 && wk.cards <= 3, `first weekend shows 1-3 trips (${wk.cards})`);
+  check(wk.hotel === wk.cards, 'every trip has a hotel partner link');
+  check(wk.euro, 'weekend totals are in the profile currency (EUR)');
+  const seeQ = new URL(wk.see || '/x', BASE).searchParams;
+  check(
+    !!seeQ.get('departDate') && !!seeQ.get('returnDate') && seeQ.get('flexDays') === '0',
+    `"See more" opens search with the weekend dates (${wk.see})`,
+  );
+
+  // Weekend trips API: bearer auth, 4 Fri→Sun weekends, ≤ 3 strictly visa-free trips each.
+  const noAuth = await fetch(`${BASE}/api/v1/weekend-trips`);
+  check(
+    noAuth.status === 401,
+    `/api/v1/weekend-trips without token answers 401 (got ${noAuth.status})`,
+  );
+  const wkToken = await (
+    await fetch(`${BASE}/api/v1/auth/dev`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
+    })
+  ).json();
+  const wkAuth = { authorization: `Bearer ${wkToken.token}` };
+  const wkRes = await fetch(`${BASE}/api/v1/weekend-trips`, { headers: wkAuth });
+  check(wkRes.status === 200, `/api/v1/weekend-trips with token answers 200 (got ${wkRes.status})`);
+  const wkData = wkRes.status === 200 ? await wkRes.json() : { weekends: [] };
+  const weekends = wkData.weekends ?? [];
+  const day = (s) => new Date(`${s}T00:00:00Z`);
+  const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
+  check(weekends.length === 4, `API returns 4 weekends (${weekends.length})`);
+  check(
+    weekends.every(
+      (w, i) =>
+        day(w.departDate).getUTCDay() === 5 &&
+        (day(w.returnDate) - day(w.departDate)) / 864e5 === 2 &&
+        (i === 0
+          ? day(w.departDate) > today && (day(w.departDate) - today) / 864e5 <= 7
+          : (day(w.departDate) - day(weekends[i - 1].departDate)) / 864e5 === 7),
+    ),
+    `weekends are the next 4 Fri→Sun (${weekends.map((w) => w.departDate).join(', ')})`,
+  );
+  const opts = weekends.flatMap((w) => w.options);
+  check(
+    weekends.every(
+      (w) =>
+        w.options.length <= 3 &&
+        w.options.every((o, i, a) => i === 0 || a[i - 1].totalCents <= o.totalCents),
+    ),
+    `each weekend has ≤ 3 trips sorted by total (${weekends.map((w) => w.options.length).join('/')})`,
+  );
+  check(opts.length > 0, `API returns weekend trips (${opts.length})`);
+  const rules = await (await fetch(`${BASE}/api/v1/destinations?passport=AZ`)).json();
+  const typeOf = new Map((rules.items ?? []).map((d) => [d.code, d.type]));
+  const notFree = opts.filter(
+    (o) => o.visaType !== 'visa_free' || typeOf.get(o.destinationCode) !== 'visa_free',
+  );
+  check(
+    notFree.length === 0,
+    `all weekend destinations are strictly visa-free${notFree.length ? `: ${notFree.map((o) => `${o.destinationCode}=${typeOf.get(o.destinationCode)}`).join(', ')}` : ''}`,
+  );
+  check(
+    weekends.every((w) =>
+      w.options.every((o) => o.departDate === w.departDate && o.returnDate === w.returnDate),
+    ),
+    'every trip uses its weekend dates',
+  );
+  check(
+    wkData.currency === 'EUR' && wkData.origin === 'GYD',
+    `API uses profile currency and origin (${wkData.currency}, ${wkData.origin})`,
+  );
+  if (opts[0]) {
+    const go = new URL(opts[0].flightUrl);
+    const goRes = await fetch(BASE + go.pathname + go.search, { redirect: 'manual' });
+    check(
+      go.searchParams.get('k') === 'flight' && goRes.status >= 300 && goRes.status < 400,
+      `weekend flight link redirects via /go (got ${goRes.status})`,
+    );
+  }
 
   // Price alert: create one from the form.
   await page.goto(`${BASE}/az/alerts`, { waitUntil: 'networkidle' });
@@ -151,15 +278,9 @@ try {
     } else check(false, 'checklist has items to tick');
   } else check(false, 'visa page lists checklists');
 
-  // Mobile API with the same account.
-  const token = await (
-    await fetch(`${BASE}/api/v1/auth/dev`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
-    })
-  ).json();
-  const auth = { authorization: `Bearer ${token.token}` };
+  // Mobile API with the same account (token from the weekend trips step; dev sign-in is
+  // limited to 10 per 10 minutes per IP).
+  const auth = wkAuth;
   for (const path of [
     '/api/v1/config',
     '/api/v1/destinations',
@@ -198,10 +319,12 @@ try {
       fresh.status === 200 && !JSON.stringify(freshMe).includes('EUR'),
       'signing in again gives a fresh account',
     );
-    await fetch(`${BASE}/api/v1/me`, {
+    const removed = await fetch(`${BASE}/api/v1/me`, {
       method: 'DELETE',
-      headers: { authorization: `Bearer ${again.token}` },
+      headers: { authorization: `Bearer ${again.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ confirm: 'DELETE' }),
     });
+    check(removed.status === 204, `API deletes the second account (got ${removed.status})`);
   } else check(false, 'profile has the account deletion form');
   await ctx.close();
 } finally {

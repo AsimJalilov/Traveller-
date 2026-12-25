@@ -17,10 +17,11 @@ export const VISA_EASE_RANK: Record<VisaType, number> = {
   visa_required: 4,
 };
 
-export type VisaFilter = 'visa_free' | 'easy' | 'all';
+export type VisaFilter = 'visa_free' | 'visa_free_strict' | 'easy' | 'all';
 
 /**
  * visa_free → only visa-free (+ visa on arrival, since no advance paperwork is needed)
+ * visa_free_strict → only `visa_free` (weekend trips; not offered in the search form)
  * easy      → also eVisa / ETA (online, no consulate visit)
  * all       → everything
  */
@@ -28,6 +29,8 @@ export function matchesVisaFilter(type: VisaType, filter: VisaFilter): boolean {
   switch (filter) {
     case 'visa_free':
       return type === 'visa_free' || type === 'visa_on_arrival';
+    case 'visa_free_strict':
+      return type === 'visa_free';
     case 'easy':
       return type !== 'visa_required';
     case 'all':

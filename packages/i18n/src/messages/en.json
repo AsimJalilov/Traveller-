@@ -625,6 +625,24 @@
       "text": "Choose where you fly from, your dates and your total budget. Visa-free countries are ranked from cheapest."
     }
   },
+  "weekend": {
+    "title": "Weekend trips",
+    "subtitle": "From {origin}, 2 nights",
+    "visaFreeOnly": "Visa-free only",
+    "weekends": "Weekends",
+    "totalFrom": "from {amount}",
+    "flight": "Find flight",
+    "hotel": "See hotel",
+    "opensPartner": "(opens partner site)",
+    "seeMore": "All options for this weekend",
+    "empty": "No visa-free prices for this weekend yet.",
+    "emptyAll": "No prices for the next 4 weekends.",
+    "error": "Couldn't load prices.",
+    "rateLimited": "Too many requests. Try again in a minute.",
+    "retry": "Try again",
+    "signInPrompt": "Sign in to see visa-free weekend trips.",
+    "signIn": "Sign in"
+  },
   "alerts": {
     "metaTitle": "Price alerts",
     "title": "Price alerts",

@@ -128,7 +128,7 @@ export async function runBudgetSearch(
   passport: string,
   params: BudgetSearchParams,
   preferredCurrency?: string | null,
-): Promise<BudgetSearchResult & { isMock: boolean }> {
+): Promise<Omit<BudgetSearchResult, 'budgetCents'> & { budgetCents: number; isMock: boolean }> {
   const { flights, hotels, isMock } = providersInfo();
   const m = await userMoney(preferredCurrency);
   const from = SEARCH_CURRENCY;
@@ -150,7 +150,8 @@ export async function runBudgetSearch(
         console.error(`[search] ${destination}:`, error instanceof Error ? error.message : error),
     },
   );
-  if (!converts || result.currency !== from) return { ...result, isMock };
+  if (!converts || result.currency !== from)
+    return { ...result, budgetCents: result.budgetCents ?? params.budget * 100, isMock };
   const show = (c: number) => m.show(c, from);
   return {
     ...result,

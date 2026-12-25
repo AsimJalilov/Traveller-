@@ -404,6 +404,32 @@ export interface SearchResult {
   options: TripResult[];
 }
 
+/** One weekend trip card (`GET /weekend-trips`): 1 traveller, Fri → Sun, visa-free. */
+export interface WeekendTrip {
+  destinationCode: string;
+  name: string;
+  flag: string;
+  slug: string | null;
+  visaType: VisaType;
+  departDate: string;
+  returnDate: string;
+  nights: number;
+  transfers: number;
+  flightTotalCents: number;
+  hotelTotalCents: number;
+  totalCents: number;
+  flightUrl: string;
+  hotelUrl: string;
+}
+
+export interface WeekendTripsResult {
+  origin: string;
+  passport: string;
+  currency: string;
+  isMock: boolean;
+  weekends: { departDate: string; returnDate: string; options: WeekendTrip[] }[];
+}
+
 export type ClaimStatus =
   | 'draft'
   | 'signed'
@@ -581,6 +607,10 @@ export function createMoreApi(base: Api['raw']) {
       base<SearchResult>(`/search?${new URLSearchParams({ ...q, locale, passport })}`, {
         auth: true,
         optionalAuth: true,
+      }),
+    weekendTrips: (locale: string) =>
+      base<WeekendTripsResult>(`/weekend-trips?${new URLSearchParams({ locale })}`, {
+        auth: true,
       }),
     claims: () => base<{ items: ClaimSummary[] }>('/claims', { auth: true }),
     claim: (claimId: string) => base<ClaimDetail>(`/claims/${id(claimId)}`, { auth: true }),

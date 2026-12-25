@@ -104,6 +104,45 @@ export function formatDayMonth(locale: Locale, iso: string): string {
   }
 }
 
+/** Short date range ("1–3 yan", "Jan 1 – 3"); falls back where the engine has no formatRange. */
+export function formatDayRange(locale: Locale, fromIso: string, toIso: string): string {
+  const a = new Date(fromIso);
+  const b = new Date(toIso);
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return `${fromIso} – ${toIso}`;
+  try {
+    const f = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    if (typeof f.formatRange === 'function') {
+      const text = f.formatRange(a, b);
+      if (!(locale === 'az' && /M\d{2}|\d+\/\d+|[A-Z][a-z]{2}/.test(text))) return text;
+    }
+  } catch {
+    /* fall through */
+  }
+  return `${formatDayMonth(locale, fromIso)} – ${formatDayMonth(locale, toIso)}`;
+}
+
+/** Azerbaijani short weekdays, Sunday first, for engines without az data. */
+const AZ_WEEKDAYS = ['B', 'B.e', 'Ç.a', 'Ç', 'C.a', 'Cü', 'Ş'];
+
+/** Weekday + day + month ("Fri, Jan 1", "Cü 1 yan"). */
+export function formatWeekdayDayMonth(locale: Locale, iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  try {
+    const text = d.toLocaleDateString(locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
+    if (locale === 'az' && /M\d{2}|^\d{4}-|\d+\/\d+|[A-Z][a-z]{2}/.test(text))
+      return `${AZ_WEEKDAYS[d.getUTCDay()] ?? ''} ${formatDayMonth(locale, iso)}`.trim();
+    return text;
+  } catch {
+    return formatDayMonth(locale, iso);
+  }
+}
+
 /** Whole dollars, e.g. "$129" (integer cents in). */
 /** Amount in any currency ("450 ₼", "$90", "€85"). */
 export function formatMoney(locale: Locale, cents: number, currency: string): string {

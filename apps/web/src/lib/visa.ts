@@ -12,11 +12,15 @@ import {
 import { countries as seedCountries, createVisaDataProvider, getPrisma } from '@travelapp/db';
 import { regionName, type Locale } from '@travelapp/i18n';
 
-export const VISA_FILTERS: VisaFilter[] = ['visa_free', 'easy', 'all'];
-export const DEFAULT_VISA_FILTER: VisaFilter = 'easy';
+/** Filters offered to users (`visa_free_strict` is internal, for weekend trips). */
+export type PublicVisaFilter = Exclude<VisaFilter, 'visa_free_strict'>;
+export const VISA_FILTERS: PublicVisaFilter[] = ['visa_free', 'easy', 'all'];
+export const DEFAULT_VISA_FILTER: PublicVisaFilter = 'easy';
 
-export function parseVisaFilter(value: unknown): VisaFilter {
-  return VISA_FILTERS.includes(value as VisaFilter) ? (value as VisaFilter) : DEFAULT_VISA_FILTER;
+export function parseVisaFilter(value: unknown): PublicVisaFilter {
+  return VISA_FILTERS.includes(value as PublicVisaFilter)
+    ? (value as PublicVisaFilter)
+    : DEFAULT_VISA_FILTER;
 }
 
 export interface Destination {

@@ -37,6 +37,15 @@ export const budgetSearchSchema = z
 export type BudgetSearchInput = z.input<typeof budgetSearchSchema>;
 export type BudgetSearchParams = z.output<typeof budgetSearchSchema>;
 
+/**
+ * Internal search query: like the validated form params, but the budget may be `null`
+ * (no cap: every option is "within budget") and any visa filter may be used.
+ */
+export type BudgetSearchQuery = Omit<BudgetSearchParams, 'budget' | 'visaFilter'> & {
+  budget: number | null;
+  visaFilter: VisaFilter;
+};
+
 /** Validates dates against "today" (separate so the schema stays pure). */
 export function checkSearchDates(p: BudgetSearchParams, today: string): string | null {
   if (p.departDate < today) return 'date_in_past';
@@ -64,7 +73,8 @@ export interface TripOption {
 
 export interface BudgetSearchResult {
   currency: string;
-  budgetCents: Cents;
+  /** Null when the search had no budget cap. */
+  budgetCents: Cents | null;
   options: TripOption[];
   /** Destinations considered (visa filter passed, airport known). */
   checked: number;
@@ -94,19 +104,19 @@ const defaultLimiter = new RateLimiter(4);
  */
 export async function searchBudgetTrips(
   passportCountryCode: string,
-  p: BudgetSearchParams,
+  p: BudgetSearchQuery,
   deps: BudgetSearchDeps,
 ): Promise<BudgetSearchResult> {
   const airports = deps.airports ?? DESTINATION_AIRPORTS;
   const limiter = deps.limiter ?? defaultLimiter;
   const ttl = deps.cacheTtlSeconds ?? 3600;
   const currency = SEARCH_CURRENCY;
-  const budgetCents = p.budget * 100;
+  const budgetCents = p.budget === null ? null : p.budget * 100;
 
   const rules = (await deps.visa.getRulesForPassport(passportCountryCode)).filter(
     (r) =>
       r.destinationCode !== passportCountryCode &&
-      matchesVisaFilter(r.type, p.visaFilter as VisaFilter) &&
+      matchesVisaFilter(r.type, p.visaFilter) &&
       airports[r.destinationCode] !== undefined &&
       airports[r.destinationCode] !== p.origin,
   );
@@ -177,7 +187,7 @@ export async function searchBudgetTrips(
           hotelTotalCents: hotel.totalCents,
           totalCents,
           perPersonCents: Math.ceil(totalCents / p.travelers),
-          withinBudget: totalCents <= budgetCents,
+          withinBudget: budgetCents === null || totalCents <= budgetCents,
           // Stay days counted inclusively (arrival and departure day).
           exceedsMaxStay: rule.maxStayDays !== null && nights + 1 > rule.maxStayDays,
         };

@@ -625,6 +625,24 @@
       "text": "Nereden uçacağınızı, tarihleri ve toplam bütçeyi seçin. Vizesiz ülkeler en ucuzdan sıralanır."
     }
   },
+  "weekend": {
+    "title": "Hafta sonu gezileri",
+    "subtitle": "{origin} çıkışlı, 2 gece",
+    "visaFreeOnly": "Yalnızca vizesiz",
+    "weekends": "Hafta sonları",
+    "totalFrom": "{amount}'den başlayan",
+    "flight": "Uçuş bul",
+    "hotel": "Otele bak",
+    "opensPartner": "(iş ortağı sitesi açılır)",
+    "seeMore": "Bu hafta sonu için tüm seçenekler",
+    "empty": "Bu hafta sonu için vizesiz fiyat bulunamadı.",
+    "emptyAll": "Önümüzdeki 4 hafta sonu için fiyat bulunamadı.",
+    "error": "Fiyatlar yüklenemedi.",
+    "rateLimited": "Çok fazla istek. Bir dakika sonra tekrar deneyin.",
+    "retry": "Tekrar dene",
+    "signInPrompt": "Vizesiz hafta sonu gezilerini görmek için giriş yapın.",
+    "signIn": "Giriş yap"
+  },
   "alerts": {
     "metaTitle": "Fiyat alarmları",
     "title": "Fiyat alarmları",

@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Linking, ScrollView, Text, TextInput, View } from 'react-native';
 import {
   ApiError,
@@ -121,6 +121,27 @@ export default function SearchTab() {
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof SearchQuery, v: string) => setQ({ ...q, [k]: v });
+
+  // "See more" from weekend trips opens this tab with that weekend's dates filled in.
+  const prefill = useLocalSearchParams<{
+    origin?: string;
+    departDate?: string;
+    returnDate?: string;
+  }>();
+  useEffect(() => {
+    const iso = /^\d{4}-\d{2}-\d{2}$/;
+    if (!prefill.departDate || !iso.test(prefill.departDate)) return;
+    if (!prefill.returnDate || !iso.test(prefill.returnDate)) return;
+    const { origin, departDate, returnDate } = prefill;
+    setResult(null);
+    setQ((prev) => ({
+      ...prev,
+      origin: origin && /^[A-Z]{3}$/.test(origin) ? origin : prev.origin,
+      departDate,
+      returnDate,
+      flexDays: '0',
+    }));
+  }, [prefill.origin, prefill.departDate, prefill.returnDate]);
 
   const err = (field: string) => {
     const code = errors[field];
