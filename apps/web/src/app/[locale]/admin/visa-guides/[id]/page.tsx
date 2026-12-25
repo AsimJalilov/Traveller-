@@ -91,13 +91,26 @@ export default async function VisaGuideEditPage({
             title: toL10n(s.title),
             text: toL10n(s.text),
             officialUrl: s.officialUrl ?? '',
+            sourceUrl: s.sourceUrl ?? '',
           })),
-          mistakes: guide.mistakes.map((m) => ({ wrong: toL10n(m.wrong), right: toL10n(m.right) })),
+          mistakes: guide.mistakes.map((m) => ({
+            wrong: toL10n(m.wrong),
+            right: toL10n(m.right),
+            sourceUrl: m.sourceUrl ?? '',
+          })),
           fees: guide.fees.map((f) => ({
             category: toL10n(f.category),
             amount: f.amountCents === null ? '' : String(f.amountCents / 100),
             currency: f.currency ?? '',
             processingText: toL10n(f.processingText),
+            sourceUrl: f.sourceUrl ?? '',
+            adminNote: f.adminNote ?? '',
+          })),
+          documents: guide.documents.map((d) => ({
+            label: toL10n(d.label),
+            description: toL10n(d.description),
+            required: d.required,
+            sourceUrl: d.sourceUrl ?? '',
           })),
         }}
       />

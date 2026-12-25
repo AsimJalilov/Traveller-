@@ -44,6 +44,7 @@ const guideInclude = {
   steps: { orderBy: { order: 'asc' } },
   mistakes: { orderBy: { order: 'asc' } },
   fees: { orderBy: { order: 'asc' } },
+  documents: { orderBy: { order: 'asc' } },
   formGuide: { select: { code: true } },
 } satisfies Prisma.VisaGuideInclude;
 
@@ -65,6 +66,7 @@ export function guideRows(g: GuideRecord): GuideRows {
     steps: g.steps,
     mistakes: g.mistakes,
     fees: g.fees,
+    documents: g.documents,
   };
 }
 
@@ -322,6 +324,7 @@ export async function saveGuideDraft(db: Db, id: string, input: GuideInput) {
     await tx.visaGuideStep.deleteMany({ where: { guideId: id } });
     await tx.visaGuideMistake.deleteMany({ where: { guideId: id } });
     await tx.visaFee.deleteMany({ where: { guideId: id } });
+    await tx.visaGuideDocument.deleteMany({ where: { guideId: id } });
     if (input.steps.length)
       await tx.visaGuideStep.createMany({
         data: input.steps.map((s, order) => ({
@@ -330,6 +333,7 @@ export async function saveGuideDraft(db: Db, id: string, input: GuideInput) {
           title: json(s.title),
           text: json(s.text),
           officialUrl: s.officialUrl,
+          sourceUrl: s.sourceUrl,
         })),
       });
     if (input.mistakes.length)
@@ -339,6 +343,7 @@ export async function saveGuideDraft(db: Db, id: string, input: GuideInput) {
           order,
           wrong: json(m.wrong),
           right: json(m.right),
+          sourceUrl: m.sourceUrl,
         })),
       });
     if (input.fees.length)
@@ -350,6 +355,19 @@ export async function saveGuideDraft(db: Db, id: string, input: GuideInput) {
           amountCents: f.amount,
           currency: f.currency,
           processingText: json(f.processingText),
+          sourceUrl: f.sourceUrl,
+          adminNote: f.adminNote,
+        })),
+      });
+    if (input.documents.length)
+      await tx.visaGuideDocument.createMany({
+        data: input.documents.map((d, order) => ({
+          guideId: id,
+          order,
+          label: json(d.label),
+          description: json(d.description),
+          required: d.required,
+          sourceUrl: d.sourceUrl,
         })),
       });
   });
@@ -382,6 +400,7 @@ export async function saveFormDraft(db: Db, id: string, input: FormGuideInput) {
           whatToWrite: json(f.whatToWrite),
           sampleValue: f.sampleValue,
           tip: json(f.tip),
+          sourceUrl: f.sourceUrl,
         })),
       });
   });
@@ -480,11 +499,19 @@ export async function guideReviewStats(db: Db, now = new Date()) {
 
 // ---------- Source watcher ----------
 
-/** Every distinct official source URL used by a guide, its fees or a form guide. */
+const itemUrl = { sourceUrl: { not: null } };
+const selectUrl = { sourceUrl: true } as const;
+
+/** Every distinct official source URL used by a guide, its fees, its items or a form guide. */
 export async function watchedSourceUrls(db: Db): Promise<string[]> {
-  const [guides, forms] = await Promise.all([
+  const [guides, forms, ...items] = await Promise.all([
     db.visaGuide.findMany({ select: { sourceUrl: true, feesSourceUrl: true } }),
     db.visaFormGuide.findMany({ select: { sourceUrl: true } }),
+    db.visaGuideStep.findMany({ where: itemUrl, select: selectUrl, distinct: ['sourceUrl'] }),
+    db.visaGuideMistake.findMany({ where: itemUrl, select: selectUrl, distinct: ['sourceUrl'] }),
+    db.visaFee.findMany({ where: itemUrl, select: selectUrl, distinct: ['sourceUrl'] }),
+    db.visaGuideDocument.findMany({ where: itemUrl, select: selectUrl, distinct: ['sourceUrl'] }),
+    db.visaFormField.findMany({ where: itemUrl, select: selectUrl, distinct: ['sourceUrl'] }),
   ]);
   const urls = new Set<string>();
   for (const g of guides) {
@@ -492,6 +519,7 @@ export async function watchedSourceUrls(db: Db): Promise<string[]> {
     if (g.feesSourceUrl) urls.add(g.feesSourceUrl);
   }
   for (const f of forms) urls.add(f.sourceUrl);
+  for (const list of items) for (const i of list) if (i.sourceUrl) urls.add(i.sourceUrl);
   return [...urls].sort();
 }
 
@@ -606,11 +634,27 @@ async function flagRecords(
       : { OR: [{ reviewReason: null }, { reviewReason: 'stale' as const }] };
   const [guides, forms] = await Promise.all([
     db.visaGuide.updateMany({
-      where: { AND: [{ OR: [{ sourceUrl: url }, { feesSourceUrl: url }] }, keep] },
+      where: {
+        AND: [
+          {
+            OR: [
+              { sourceUrl: url },
+              { feesSourceUrl: url },
+              { steps: { some: { sourceUrl: url } } },
+              { mistakes: { some: { sourceUrl: url } } },
+              { fees: { some: { sourceUrl: url } } },
+              { documents: { some: { sourceUrl: url } } },
+            ],
+          },
+          keep,
+        ],
+      },
       data: { reviewReason: reason, reviewSince: now },
     }),
     db.visaFormGuide.updateMany({
-      where: { AND: [{ sourceUrl: url }, keep] },
+      where: {
+        AND: [{ OR: [{ sourceUrl: url }, { fields: { some: { sourceUrl: url } } }] }, keep],
+      },
       data: { reviewReason: reason, reviewSince: now },
     }),
   ]);

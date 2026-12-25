@@ -33,9 +33,17 @@ export interface GuideDraftValues {
   feesSourceUrl: string;
   sourceUrl: string;
   formCode: string;
-  steps: { title: L10n; text: L10n; officialUrl: string }[];
-  mistakes: { wrong: L10n; right: L10n }[];
-  fees: { category: L10n; amount: string; currency: string; processingText: L10n }[];
+  steps: { title: L10n; text: L10n; officialUrl: string; sourceUrl: string }[];
+  mistakes: { wrong: L10n; right: L10n; sourceUrl: string }[];
+  fees: {
+    category: L10n;
+    amount: string;
+    currency: string;
+    processingText: L10n;
+    sourceUrl: string;
+    adminNote: string;
+  }[];
+  documents: { label: L10n; description: L10n; required: boolean; sourceUrl: string }[];
 }
 
 export interface FormDraftValues {
@@ -51,6 +59,7 @@ export interface FormDraftValues {
     whatToWrite: L10n;
     sampleValue: string;
     tip: L10n;
+    sourceUrl: string;
   }[];
 }
 
@@ -461,6 +470,7 @@ export function VisaGuideEditor({
   const steps = useRows(initial.steps);
   const mistakes = useRows(initial.mistakes);
   const fees = useRows(initial.fees);
+  const documents = useRows(initial.documents);
 
   const payload = {
     intro,
@@ -471,12 +481,20 @@ export function VisaGuideEditor({
     steps: strip(steps.rows),
     mistakes: strip(mistakes.rows),
     fees: strip(fees.rows),
+    documents: strip(documents.rows),
   };
+  const orNull = (v: string) => v || null;
   const check = guidePublishInput(
     {
       ...payload,
       formCode: payload.formCode,
-      steps: payload.steps.map((s) => ({ ...s, officialUrl: s.officialUrl || null })),
+      steps: payload.steps.map((s) => ({
+        ...s,
+        officialUrl: orNull(s.officialUrl),
+        sourceUrl: orNull(s.sourceUrl),
+      })),
+      mistakes: payload.mistakes.map((m) => ({ ...m, sourceUrl: orNull(m.sourceUrl) })),
+      documents: payload.documents.map((d) => ({ ...d, sourceUrl: orNull(d.sourceUrl) })),
       feesSourceUrl: feesSourceUrl || null,
       officialApplyUrl: officialApplyUrl || null,
       fees: payload.fees.map((f) => ({
@@ -484,6 +502,7 @@ export function VisaGuideEditor({
         amountCents: cents(f.amount),
         currency: f.currency || null,
         processingText: f.processingText,
+        sourceUrl: orNull(f.sourceUrl),
       })),
     },
     { verifiedBy, confirmed, hosts },
@@ -506,6 +525,9 @@ export function VisaGuideEditor({
       right: e.right,
       category: e.category,
       processingText: e.processing,
+      documents: e.documents,
+      label: e.docLabel,
+      description: e.docDescription,
     };
     return `${label[part ?? ''] ?? part}${n}${sub ? ` · ${label[sub] ?? sub}` : ''}`;
   };
@@ -616,12 +638,20 @@ export function VisaGuideEditor({
                   className={inputCls}
                 />
               </Field>
+              <ItemSource
+                label={e.itemSource}
+                hint={e.sourceHint}
+                value={s.sourceUrl}
+                onChange={(v) => steps.update(s.key, (r) => ({ ...r, sourceUrl: v }))}
+              />
             </div>
           </div>
         ))}
         <AddButton
           label={e.addStep}
-          onClick={() => steps.add({ title: blank(), text: blank(), officialUrl: '' })}
+          onClick={() =>
+            steps.add({ title: blank(), text: blank(), officialUrl: '', sourceUrl: '' })
+          }
         />
       </fieldset>
 
@@ -655,12 +685,20 @@ export function VisaGuideEditor({
                 max={400}
                 onChange={(v) => mistakes.update(m.key, (r) => ({ ...r, right: v }))}
               />
+              <div className="sm:col-span-2">
+                <ItemSource
+                  label={e.itemSource}
+                  hint={e.sourceHint}
+                  value={m.sourceUrl}
+                  onChange={(v) => mistakes.update(m.key, (r) => ({ ...r, sourceUrl: v }))}
+                />
+              </div>
             </div>
           </div>
         ))}
         <AddButton
           label={e.addMistake}
-          onClick={() => mistakes.add({ wrong: blank(), right: blank() })}
+          onClick={() => mistakes.add({ wrong: blank(), right: blank(), sourceUrl: '' })}
         />
       </fieldset>
 
@@ -711,13 +749,108 @@ export function VisaGuideEditor({
                   className={inputCls}
                 />
               </Field>
+              <div className="sm:col-span-2">
+                <ItemSource
+                  label={e.itemSource}
+                  hint={e.sourceHint}
+                  value={f.sourceUrl}
+                  onChange={(v) => fees.update(f.key, (r) => ({ ...r, sourceUrl: v }))}
+                />
+              </div>
+              {f.adminNote.trim() && (
+                <p
+                  role="note"
+                  className="rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 p-3 text-sm font-semibold text-amber-900 sm:col-span-2"
+                >
+                  {e.adminNoteShown}: {f.adminNote}
+                </p>
+              )}
+              <div className="sm:col-span-2">
+                <Field label={e.adminNote}>
+                  <textarea
+                    rows={2}
+                    maxLength={500}
+                    value={f.adminNote}
+                    onChange={(ev) =>
+                      fees.update(f.key, (r) => ({ ...r, adminNote: ev.target.value }))
+                    }
+                    className={inputCls}
+                  />
+                </Field>
+              </div>
             </div>
           </div>
         ))}
         <AddButton
           label={e.addFee}
           onClick={() =>
-            fees.add({ category: blank(), amount: '', currency: '', processingText: blank() })
+            fees.add({
+              category: blank(),
+              amount: '',
+              currency: '',
+              processingText: blank(),
+              sourceUrl: '',
+              adminNote: '',
+            })
+          }
+        />
+      </fieldset>
+
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-semibold text-ink-900">
+          {e.documents} · {LOCALE_LABELS[lang]}
+        </legend>
+        <p className="text-xs text-ink-500">{e.documentsHint}</p>
+        {documents.rows.map((d, i) => (
+          <div key={d.key} className={box}>
+            <RowTools
+              t={g}
+              index={i}
+              count={documents.rows.length}
+              onMove={(dir) => documents.move(i, dir)}
+              onRemove={() => documents.remove(d.key)}
+            />
+            <div className="mt-2 grid gap-3">
+              <LocalizedInput
+                label={e.docLabel}
+                value={d.label}
+                lang={lang}
+                max={200}
+                onChange={(v) => documents.update(d.key, (r) => ({ ...r, label: v }))}
+              />
+              <LocalizedInput
+                label={e.docDescription}
+                value={d.description}
+                lang={lang}
+                rows={2}
+                max={600}
+                optional
+                onChange={(v) => documents.update(d.key, (r) => ({ ...r, description: v }))}
+              />
+              <label className="flex min-h-11 items-center gap-2 text-sm text-ink-700">
+                <input
+                  type="checkbox"
+                  checked={d.required}
+                  onChange={(ev) =>
+                    documents.update(d.key, (r) => ({ ...r, required: ev.target.checked }))
+                  }
+                  className="size-4"
+                />
+                {e.docRequired}
+              </label>
+              <ItemSource
+                label={e.itemSource}
+                hint={e.sourceHint}
+                value={d.sourceUrl}
+                onChange={(v) => documents.update(d.key, (r) => ({ ...r, sourceUrl: v }))}
+              />
+            </div>
+          </div>
+        ))}
+        <AddButton
+          label={e.addDocument}
+          onClick={() =>
+            documents.add({ label: blank(), description: blank(), required: true, sourceUrl: '' })
           }
         />
       </fieldset>
@@ -735,6 +868,31 @@ export function VisaGuideEditor({
         hasPublished={hasPublished}
       />
     </form>
+  );
+}
+
+/** Exact official page one row was taken from (optional, watched like the record source). */
+function ItemSource({
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <Field label={label} hint={hint}>
+      <input
+        type="url"
+        value={value}
+        onChange={(ev) => onChange(ev.target.value)}
+        placeholder="https://"
+        className={inputCls}
+      />
+    </Field>
   );
 }
 
@@ -793,7 +951,11 @@ export function FormGuideEditor({
       intro,
       officialFormUrl: officialFormUrl || null,
       sourceUrl,
-      fields: payload.fields.map((f) => ({ ...f, sampleValue: f.sampleValue || null })),
+      fields: payload.fields.map((f) => ({
+        ...f,
+        sampleValue: f.sampleValue || null,
+        sourceUrl: f.sourceUrl || null,
+      })),
     },
     { verifiedBy, confirmed, hosts },
   );
@@ -935,6 +1097,12 @@ export function FormGuideEditor({
                 optional
                 onChange={(v) => fields.update(f.key, (r) => ({ ...r, tip: v }))}
               />
+              <ItemSource
+                label={e.itemSource}
+                hint={e.sourceHint}
+                value={f.sourceUrl}
+                onChange={(v) => fields.update(f.key, (r) => ({ ...r, sourceUrl: v }))}
+              />
             </div>
           </div>
         ))}
@@ -949,6 +1117,7 @@ export function FormGuideEditor({
               whatToWrite: blank(),
               sampleValue: '',
               tip: blank(),
+              sourceUrl: '',
             })
           }
         />

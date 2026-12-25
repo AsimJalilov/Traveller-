@@ -1007,6 +1007,8 @@ model VisaFormField {
   /// Value of the fictional sample person (validated: no real-looking e-mail or passport number).
   sampleValue   String? @db.VarChar(200)
   tip           Json?
+  /// Exact official page this item was taken from (watched for changes; admin only).
+  sourceUrl     String?
 
   formGuide VisaFormGuide @relation(fields: [formGuideId], references: [id], onDelete: Cascade)
 
@@ -1040,11 +1042,12 @@ model VisaGuide {
   createdAt           DateTime         @default(now())
   updatedAt           DateTime         @updatedAt
 
-  group     CountryGroup?      @relation(fields: [groupCode], references: [code])
-  formGuide VisaFormGuide?     @relation(fields: [formGuideId], references: [id], onDelete: SetNull)
+  group     CountryGroup?       @relation(fields: [groupCode], references: [code])
+  formGuide VisaFormGuide?      @relation(fields: [formGuideId], references: [id], onDelete: SetNull)
   steps     VisaGuideStep[]
   mistakes  VisaGuideMistake[]
   fees      VisaFee[]
+  documents VisaGuideDocument[]
 
   @@unique([passportCountryCode, destinationCode, visaKind])
   @@unique([passportCountryCode, groupCode, visaKind])
@@ -1058,6 +1061,8 @@ model VisaGuideStep {
   title       Json
   text        Json
   officialUrl String?
+  /// Exact official page this item was taken from (watched for changes; admin only).
+  sourceUrl   String?
 
   guide VisaGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
 
@@ -1065,11 +1070,30 @@ model VisaGuideStep {
 }
 
 model VisaGuideMistake {
-  id      String @id @default(cuid())
-  guideId String
-  order   Int
-  wrong   Json
-  right   Json
+  id        String  @id @default(cuid())
+  guideId   String
+  order     Int
+  wrong     Json
+  right     Json
+  /// Exact official page this item was taken from (watched for changes; admin only).
+  sourceUrl String?
+
+  guide VisaGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
+
+  @@index([guideId, order])
+}
+
+/// Documents of a guide's working copy (draft content written from the official page). Admin
+/// only for now: users keep seeing the destination's checklist (`VisaChecklist`).
+model VisaGuideDocument {
+  id          String  @id @default(cuid())
+  guideId     String
+  order       Int
+  label       Json
+  description Json?
+  required    Boolean @default(true)
+  /// Exact official page this item was taken from (watched for changes; admin only).
+  sourceUrl   String?
 
   guide VisaGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
 
@@ -1084,6 +1108,10 @@ model VisaFee {
   amountCents    Int?
   currency       String? @db.VarChar(3)
   processingText Json
+  /// Exact official page this item was taken from (watched for changes; admin only).
+  sourceUrl      String?
+  /// Note for admins on this fee (e.g. conflicting sources). Never in the snapshot or shown to users.
+  adminNote      String? @db.VarChar(500)
 
   guide VisaGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
 

@@ -319,3 +319,66 @@ export function GuideError({ t }: { t: T }) {
     </p>
   );
 }
+
+/**
+ * Published guide documents (read-only: ticks are stored per checklist item, and these come
+ * from the published snapshot). Each item links to the official page it was taken from.
+ */
+export function GuideDocuments({
+  t,
+  optionalLabel,
+  extrasTitle,
+  guide,
+}: {
+  t: T;
+  optionalLabel: string;
+  extrasTitle: string;
+  guide: MergedGuide;
+}) {
+  const groups = (['shared', 'country'] as const)
+    .map((scope) => ({ scope, items: guide.documents.filter((d) => d.scope === scope) }))
+    .filter((g) => g.items.length > 0);
+  const many = groups.length > 1;
+  return (
+    <div className="mt-5 space-y-5">
+      {groups.map((grp) => (
+        <div key={grp.scope}>
+          {many && grp.scope === 'country' && (
+            <h3 className="mb-2 text-base font-semibold">{extrasTitle}</h3>
+          )}
+          <ul className="space-y-3">
+            {grp.items.map((d, i) => (
+              <li key={i} className="flex gap-3 rounded-2xl bg-ink-50 p-4 ring-1 ring-ink-100">
+                <FileText className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
+                <div className="min-w-0">
+                  <p className="font-semibold text-ink-900">
+                    {d.label}
+                    {!d.required && (
+                      <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-xs font-medium text-ink-600 ring-1 ring-ink-200">
+                        {optionalLabel}
+                      </span>
+                    )}
+                  </p>
+                  {d.description && (
+                    <p className="mt-1 text-sm leading-relaxed text-ink-700">{d.description}</p>
+                  )}
+                  {d.sourceUrl && (
+                    <a
+                      href={d.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${t.officialSource}: ${d.label} (${t.opensNewTab})`}
+                      className={`${external} text-sm`}
+                    >
+                      {t.officialSource} <ExternalLink className="size-4" aria-hidden />
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}

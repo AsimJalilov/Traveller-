@@ -1217,6 +1217,14 @@ export interface VisaGuideResult {
     officialApplyUrl: string | null;
     steps: { title: string; text: string; officialUrl: string | null; scope: string }[];
     mistakes: { wrong: string; right: string; scope: string }[];
+    /** Published guide documents (read-only); when empty the checklist is shown. */
+    documents?: {
+      label: string;
+      description: string | null;
+      required: boolean;
+      sourceUrl: string | null;
+      scope: string;
+    }[];
     fees: {
       category: string;
       amountCents: number | null;

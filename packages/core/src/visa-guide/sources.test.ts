@@ -29,6 +29,19 @@ describe('isAllowedGuideSource', () => {
         'https://home-affairs.ec.europa.eu/policies/schengen-borders-and-visa/visa-policy_en',
       ),
     ).toEqual({ ok: true, kind: 'eu_commission' });
+    expect(
+      isAllowedGuideSource(
+        'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20200202',
+      ),
+    ).toEqual({ ok: true, kind: 'eu_commission' });
+    // A lookalike or other europa.eu host is not built in.
+    expect(isAllowedGuideSource('https://eur-lex.europa.eu.example.com/x')).toMatchObject({
+      ok: false,
+    });
+    expect(isAllowedGuideSource('https://op.europa.eu/en/x')).toEqual({
+      ok: false,
+      reason: 'notAllowed',
+    });
     expect(isAllowedGuideSource('https://www.auswaertiges-amt.de/en/visa-service', hosts)).toEqual({
       ok: true,
       kind: 'national_mfa',

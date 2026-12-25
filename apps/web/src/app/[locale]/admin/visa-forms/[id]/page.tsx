@@ -88,6 +88,7 @@ export default async function VisaFormEditPage({
             whatToWrite: toL10n(f.whatToWrite),
             sampleValue: f.sampleValue ?? '',
             tip: toL10n(f.tip),
+            sourceUrl: f.sourceUrl ?? '',
           })),
         }}
       />

@@ -2,7 +2,7 @@
  * Official sources of the visa application guide and the watcher that notices when they change.
  *
  * Only official information pages on an allowlist are ever read: GOV.UK (through its Content
- * API), travel.state.gov, the European Commission's home-affairs pages and foreign-ministry hosts
+ * API), travel.state.gov, the European Commission's home-affairs pages, EUR-Lex and foreign-ministry hosts
  * an admin added. VFS Global, TLScontact, BLS, CEAC and other application / appointment systems
  * are always refused, whatever the allowlist says. The watcher respects robots.txt, sends one
  * request per page per run with a plain User-Agent (no personal data), and never publishes or
@@ -24,7 +24,12 @@ export const BUILTIN_GUIDE_HOSTS: readonly GuideSourceHostEntry[] = [
   { host: 'gov.uk', sourceKind: 'gov_uk' },
   { host: 'travel.state.gov', sourceKind: 'us_state_dept' },
   { host: 'home-affairs.ec.europa.eu', sourceKind: 'eu_commission' },
+  // EUR-Lex, the EU's official law portal (e.g. the Visa Code and its Annex I form).
+  { host: 'eur-lex.europa.eu', sourceKind: 'eu_commission' },
 ];
+
+/** Hosts that may carry the `eu_commission` kind (an admin entry cannot claim it). */
+const EU_HOSTS = new Set(['home-affairs.ec.europa.eu', 'eur-lex.europa.eu']);
 
 /**
  * Application, appointment and booking systems: never fetched, never allowlisted.
@@ -93,7 +98,7 @@ export function isAllowedGuideSource(
     BUILTIN_GUIDE_HOSTS.find((h) => h.host === host) ??
     hosts.find((h) => h.host.toLowerCase() === host);
   if (!entry) return { ok: false, reason: 'notAllowed' };
-  if (entry.sourceKind === 'eu_commission' && host !== 'home-affairs.ec.europa.eu') {
+  if (entry.sourceKind === 'eu_commission' && !EU_HOSTS.has(host)) {
     return { ok: false, reason: 'notAllowed' };
   }
   return { ok: true, kind: entry.sourceKind };

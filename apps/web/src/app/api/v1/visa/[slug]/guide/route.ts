@@ -46,6 +46,8 @@ export async function GET(req: Request, ctx: RouteContext<'/api/v1/visa/[slug]/g
           officialApplyUrl: view.guide.officialApplyUrl,
           steps: view.guide.steps,
           mistakes: view.guide.mistakes,
+          /** Published guide documents (read-only); when empty, use the checklist. */
+          documents: view.guide.documents,
           fees: view.guide.fees,
           feesSourceUrl: view.guide.feesSourceUrl,
           sources: view.guide.sources,

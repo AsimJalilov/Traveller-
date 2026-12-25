@@ -21,6 +21,7 @@ import { GuideSection } from '@/components/visa/guide-section';
 import {
   GuideDisclaimer,
   GuideError,
+  GuideDocuments,
   GuideFees,
   GuideFormSummary,
   GuideIndex,
@@ -100,6 +101,8 @@ export default async function VisaChecklistPage({
   const passportName = regionName(locale, passport);
   const g = t.visaGuide;
   const merged = guide?.guide ?? null;
+  // Published guide documents replace the checklist in "Sənədlər" (read-only, with sources).
+  const guideDocs = !!merged && merged.documents.length > 0;
   const planned = !guide && !noVisa ? await guidePlanned(passport, country.code) : null;
   const tracker = user && !noVisa ? await trackerFor(user.id, country.code) : null;
   const here = `/${locale}/visa/${country.slug}`;
@@ -206,14 +209,22 @@ export default async function VisaChecklistPage({
                   <h2 id="documents-title" className="text-lg font-bold">
                     {g.sections.documents}
                   </h2>
-                  {!checklist && !shared && merged && (
+                  {guideDocs && merged && (
+                    <GuideDocuments
+                      t={g}
+                      optionalLabel={v.optional}
+                      extrasTitle={format(g.countryExtras, { country: name })}
+                      guide={merged}
+                    />
+                  )}
+                  {!guideDocs && !checklist && !shared && merged && (
                     <GuidePreparing
                       t={g}
                       text={g.documentsPreparing}
                       officialUrl={merged.officialApplyUrl ?? merged.sources[0] ?? null}
                     />
                   )}
-                  {shared && (
+                  {!guideDocs && shared && (
                     <div className="mt-5">
                       {shared.intro && <p className="mb-3 text-sm text-ink-500">{shared.intro}</p>}
                       <Checklist
@@ -227,7 +238,7 @@ export default async function VisaChecklistPage({
                       />
                     </div>
                   )}
-                  {checklist && (
+                  {!guideDocs && checklist && (
                     <div className="mt-5">
                       {shared && (
                         <h3 className="mb-2 text-base font-semibold">

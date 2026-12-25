@@ -233,3 +233,99 @@ describe('formView + filterFormFields', () => {
     expect(filterFormFields(view.fields, 'zzz')).toEqual([]);
   });
 });
+
+describe('item sources and guide documents', () => {
+  const doc = { label: all('Passport'), description: null, required: true };
+
+  it('refuses an item taken from a page that is not an allowed official source', () => {
+    const g = guide({
+      steps: [
+        { title: all('t'), text: all('x'), officialUrl: null, sourceUrl: 'https://example.org/x' },
+      ],
+      documents: [{ ...doc, sourceUrl: 'https://www.vfsglobal.com/x' }],
+    });
+    const fields = canPublish(guidePublishInput(g, extra))
+      .filter((p) => p.code === 'sourceNotAllowed')
+      .map((p) => ('field' in p ? p.field : ''));
+    expect(fields).toEqual(['steps.0.sourceUrl', 'documents.0.sourceUrl']);
+  });
+
+  it('needs all four languages in a document label and keeps documents in the snapshot', () => {
+    const g = guide({ documents: [{ ...doc, label: { az: 'Pasport' }, sourceUrl: null }] });
+    expect(
+      canPublish(guidePublishInput(g, extra)).filter((p) => p.code === 'missingLanguage'),
+    ).toHaveLength(3);
+    const ok = guide({
+      documents: [{ ...doc, sourceUrl: 'https://www.gov.uk/standard-visitor' }],
+    });
+    expect(canPublish(guidePublishInput(ok, extra))).toEqual([]);
+    expect(buildGuideSnapshot(ok).documents).toEqual([
+      {
+        label: all('Passport'),
+        description: null,
+        required: true,
+        sourceUrl: 'https://www.gov.uk/standard-visitor',
+      },
+    ]);
+  });
+
+  it('accepts item sources and documents from the admin editor', () => {
+    const parsed = guideInputSchema.parse({
+      intro: {},
+      officialApplyUrl: '',
+      feesSourceUrl: '',
+      sourceUrl: 'https://www.gov.uk/standard-visitor',
+      steps: [{ title: all('t'), text: all('x'), sourceUrl: '' }],
+      mistakes: [],
+      fees: [],
+      documents: [{ label: all('d'), sourceUrl: 'https://www.gov.uk/standard-visitor' }],
+    });
+    expect(parsed.steps[0]?.sourceUrl).toBeNull();
+    expect(parsed.documents[0]).toMatchObject({ required: true, sourceUrl: expect.any(String) });
+  });
+});
+
+describe('published guide documents and admin notes', () => {
+  const doc = (label: string, sourceUrl: string | null) => ({
+    label: all(label),
+    description: null,
+    required: true,
+    sourceUrl,
+  });
+
+  it('merges shared documents before the country extras, with their sources', () => {
+    const shared = buildGuideSnapshot(
+      guide({ documents: [doc('Passport', 'https://home-affairs.ec.europa.eu/x')] }),
+    );
+    const country = buildGuideSnapshot(guide({ documents: [doc('Extra', null)] }));
+    const m = mergeGuide(shared, country, 'en');
+    expect(m?.documents).toEqual([
+      {
+        label: 'Passport en',
+        description: null,
+        required: true,
+        sourceUrl: 'https://home-affairs.ec.europa.eu/x',
+        scope: 'shared',
+      },
+      { label: 'Extra en', description: null, required: true, sourceUrl: null, scope: 'country' },
+    ]);
+    // Older snapshots without documents merge to an empty list.
+    const old = { ...shared, documents: undefined };
+    expect(mergeGuide(old, null, 'en')?.documents).toEqual([]);
+  });
+
+  it('never puts an admin note into the published snapshot', () => {
+    const g = guide({
+      fees: [
+        {
+          category: all('c'),
+          amountCents: 9000,
+          currency: 'EUR',
+          processingText: all('p'),
+          adminNote: 'verify €80 vs €90',
+        },
+      ],
+    });
+    expect(JSON.stringify(buildGuideSnapshot(g))).not.toContain('verify');
+  });
+});

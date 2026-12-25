@@ -80,15 +80,24 @@ describe.skipIf(!hasDb)('visa guides (integration)', () => {
     expect(members).toEqual([...SCHENGEN_STATES].sort());
     const az = await db.visaGuide.findMany({ where: { passportCountryCode: 'AZ' } });
     expect(az.length).toBe(32);
+    // Untouched skeletons carry the official-source drafts; nothing is published.
     for (const g of az) {
-      expect(g.verifiedBy).toBe('seed-draft');
+      expect(['seed-draft', 'draft:agent']).toContain(g.verifiedBy);
       expect(g.status).toBe('draft');
+      expect(g.published).toBeNull();
     }
     const forms = await db.visaFormGuide.findMany({
       where: { code: { in: ['schengen_c', 'us_ds160', 'uk_visitor'] } },
     });
     expect(forms.map((f) => f.code).sort()).toEqual(['schengen_c', 'uk_visitor', 'us_ds160']);
-    expect(forms.every((f) => f.status === 'draft' && f.verifiedBy === 'seed-draft')).toBe(true);
+    expect(
+      forms.every(
+        (f) =>
+          f.status === 'draft' &&
+          f.published === null &&
+          ['seed-draft', 'draft:agent'].includes(f.verifiedBy),
+      ),
+    ).toBe(true);
     // Without GUIDE_DEV_SAMPLE nothing seeded is visible.
     expect(await guides.publishedGuide(db, 'AZ', 'FR')).toBeNull();
   });

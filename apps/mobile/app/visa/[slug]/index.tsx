@@ -93,7 +93,10 @@ export default function ChecklistScreen() {
   const name = data?.name ?? guide?.name ?? '';
   const flag = data?.flag ?? guide?.flag ?? '';
   const visaFree = data?.visaType === 'visa_free';
-  const items = [...(guide?.sharedChecklist?.items ?? []), ...(data?.items ?? [])];
+  // Published guide documents replace the checklist (read-only, with a source link each).
+  const guideDocs = guide?.guide?.documents ?? [];
+  const items =
+    guideDocs.length > 0 ? [] : [...(guide?.sharedChecklist?.items ?? []), ...(data?.items ?? [])];
   const requiredLeft = items.filter((i) => i.required && !checked.has(i.id)).length;
   const update = async (patch: Parameters<typeof session.guide.updateApplication>[1]) => {
     if (!app) return;
@@ -161,6 +164,34 @@ export default function ChecklistScreen() {
             })
           }
         />
+      ) : null}
+
+      {guideDocs.length > 0 ? (
+        <Card style={{ gap: 8 }}>
+          <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
+            {t.visa.checklistTitle}
+          </Text>
+          {guideDocs.map((d, i) => (
+            <View
+              key={i}
+              style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 6, gap: 4 }}
+            >
+              <Text style={{ fontWeight: '600', color: colors.text }}>
+                {d.required ? d.label : `${d.label} (${t.visa.optional})`}
+              </Text>
+              {d.description ? (
+                <Text style={[styles.muted, { fontSize: 14 }]}>{d.description}</Text>
+              ) : null}
+              {d.sourceUrl ? (
+                <Button
+                  kind="secondary"
+                  label={g.officialSource}
+                  onPress={() => void Linking.openURL(d.sourceUrl ?? '')}
+                />
+              ) : null}
+            </View>
+          ))}
+        </Card>
       ) : null}
 
       {items.length > 0 ? (

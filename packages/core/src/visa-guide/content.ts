@@ -33,6 +33,7 @@ export const MAX_GUIDE_STEPS = 30;
 export const MAX_GUIDE_MISTAKES = 30;
 export const MAX_GUIDE_FEES = 15;
 export const MAX_FORM_FIELDS = 250;
+export const MAX_GUIDE_DOCUMENTS = 40;
 
 export type Localized = Record<(typeof CONTENT_LOCALES)[number], string>;
 
@@ -63,15 +64,27 @@ const optionalUrl = z
 
 const requiredUrl = z.string().trim().refine(isValidSourceUrl, 'sourceUrl');
 
+/** Exact official page one item was taken from (optional; checked like the record source). */
+const itemSource = optionalUrl.optional().transform((v) => v ?? null);
+
 export const guideStepSchema = z.object({
   title: localizedDraft(200),
   text: localizedDraft(1500),
   officialUrl: optionalUrl.default(null),
+  sourceUrl: itemSource,
 });
 
 export const guideMistakeSchema = z.object({
   wrong: localizedDraft(400),
   right: localizedDraft(400),
+  sourceUrl: itemSource,
+});
+
+export const guideDocumentSchema = z.object({
+  label: localizedDraft(200),
+  description: localizedDraft(600),
+  required: z.boolean().default(true),
+  sourceUrl: itemSource,
 });
 
 export const guideFeeSchema = z.object({
@@ -99,6 +112,14 @@ export const guideFeeSchema = z.object({
     .default(null)
     .refine((v) => v === null || /^[A-Z]{3}$/.test(v), 'currency'),
   processingText: localizedDraft(400),
+  sourceUrl: itemSource,
+  /** Admin-only note (never in the published snapshot). */
+  adminNote: z
+    .string()
+    .trim()
+    .max(500, 'tooLong')
+    .nullish()
+    .transform((v) => v || null),
 });
 
 /** Admin save of a guide working copy (drafts may have empty languages). */
@@ -111,6 +132,7 @@ export const guideInputSchema = z.object({
   steps: z.array(guideStepSchema).max(MAX_GUIDE_STEPS, 'tooMany'),
   mistakes: z.array(guideMistakeSchema).max(MAX_GUIDE_MISTAKES, 'tooMany'),
   fees: z.array(guideFeeSchema).max(MAX_GUIDE_FEES, 'tooMany'),
+  documents: z.array(guideDocumentSchema).max(MAX_GUIDE_DOCUMENTS, 'tooMany').default([]),
 });
 export type GuideInput = z.output<typeof guideInputSchema>;
 
@@ -128,6 +150,7 @@ export const formFieldSchema = z.object({
     .nullable()
     .default(null),
   tip: localizedDraft(600),
+  sourceUrl: itemSource,
 });
 
 export const formGuideInputSchema = z.object({
@@ -259,13 +282,26 @@ export interface GuideSnapshot {
   feesSourceUrl: string | null;
   sourceUrl: string;
   formCode: string | null;
-  steps: { title: LocalizedText; text: LocalizedText; officialUrl: string | null }[];
-  mistakes: { wrong: LocalizedText; right: LocalizedText }[];
+  steps: {
+    title: LocalizedText;
+    text: LocalizedText;
+    officialUrl: string | null;
+    sourceUrl?: string | null;
+  }[];
+  mistakes: { wrong: LocalizedText; right: LocalizedText; sourceUrl?: string | null }[];
   fees: {
     category: LocalizedText;
     amountCents: number | null;
     currency: string | null;
     processingText: LocalizedText;
+    sourceUrl?: string | null;
+  }[];
+  /** Guide documents (older snapshots have none). */
+  documents?: {
+    label: LocalizedText;
+    description: LocalizedText | null;
+    required: boolean;
+    sourceUrl: string | null;
   }[];
 }
 
@@ -285,6 +321,7 @@ export interface FormSnapshot {
     whatToWrite: LocalizedText;
     sampleValue: string | null;
     tip: LocalizedText | null;
+    sourceUrl?: string | null;
   }[];
 }
 
@@ -307,13 +344,21 @@ export interface GuideRows {
   feesSourceUrl: string | null;
   sourceUrl: string;
   formCode: string | null;
-  steps: { title: unknown; text: unknown; officialUrl: string | null }[];
-  mistakes: { wrong: unknown; right: unknown }[];
+  steps: { title: unknown; text: unknown; officialUrl: string | null; sourceUrl?: string | null }[];
+  mistakes: { wrong: unknown; right: unknown; sourceUrl?: string | null }[];
   fees: {
     category: unknown;
     amountCents: number | null;
     currency: string | null;
     processingText: unknown;
+    sourceUrl?: string | null;
+    adminNote?: string | null;
+  }[];
+  documents?: {
+    label: unknown;
+    description: unknown;
+    required: boolean;
+    sourceUrl?: string | null;
   }[];
 }
 
@@ -330,13 +375,25 @@ export function buildGuideSnapshot(g: GuideRows, illustrative = false): GuideSna
       title: loc(s.title),
       text: loc(s.text),
       officialUrl: s.officialUrl,
+      sourceUrl: s.sourceUrl ?? null,
     })),
-    mistakes: g.mistakes.map((m) => ({ wrong: loc(m.wrong), right: loc(m.right) })),
+    mistakes: g.mistakes.map((m) => ({
+      wrong: loc(m.wrong),
+      right: loc(m.right),
+      sourceUrl: m.sourceUrl ?? null,
+    })),
     fees: g.fees.map((f) => ({
       category: loc(f.category),
       amountCents: f.amountCents,
       currency: f.currency,
       processingText: loc(f.processingText),
+      sourceUrl: f.sourceUrl ?? null,
+    })),
+    documents: (g.documents ?? []).map((d) => ({
+      label: loc(d.label),
+      description: locOrNull(d.description),
+      required: d.required,
+      sourceUrl: d.sourceUrl ?? null,
     })),
   };
 }
@@ -355,6 +412,7 @@ export interface FormRows {
     whatToWrite: unknown;
     sampleValue: string | null;
     tip: unknown;
+    sourceUrl?: string | null;
   }[];
 }
 
@@ -375,6 +433,7 @@ export function buildFormSnapshot(f: FormRows, illustrative = false): FormSnapsh
       whatToWrite: loc(x.whatToWrite),
       sampleValue: x.sampleValue,
       tip: locOrNull(x.tip),
+      sourceUrl: x.sourceUrl ?? null,
     })),
   };
 }
@@ -386,7 +445,7 @@ export function guidePublishInput(
 ): PublishCheckInput {
   return {
     kind: 'guide',
-    hasContent: g.steps.length + g.mistakes.length + g.fees.length > 0,
+    hasContent: g.steps.length + g.mistakes.length + g.fees.length + (g.documents?.length ?? 0) > 0,
     texts: [
       { field: 'intro', value: g.intro, optional: true },
       ...g.steps.flatMap((s, i) => [
@@ -401,10 +460,21 @@ export function guidePublishInput(
         { field: `fees.${i}.category`, value: f.category },
         { field: `fees.${i}.processingText`, value: f.processingText },
       ]),
+      ...(g.documents ?? []).flatMap((d, i) => [
+        { field: `documents.${i}.label`, value: d.label },
+        { field: `documents.${i}.description`, value: d.description, optional: true },
+      ]),
     ],
     sources: [
       { field: 'sourceUrl', url: g.sourceUrl },
       { field: 'feesSourceUrl', url: g.feesSourceUrl },
+      ...g.steps.map((s, i) => ({ field: `steps.${i}.sourceUrl`, url: s.sourceUrl ?? null })),
+      ...g.mistakes.map((m, i) => ({ field: `mistakes.${i}.sourceUrl`, url: m.sourceUrl ?? null })),
+      ...g.fees.map((f, i) => ({ field: `fees.${i}.sourceUrl`, url: f.sourceUrl ?? null })),
+      ...(g.documents ?? []).map((d, i) => ({
+        field: `documents.${i}.sourceUrl`,
+        url: d.sourceUrl ?? null,
+      })),
     ],
     samples: [],
     ...extra,
@@ -429,7 +499,10 @@ export function formPublishInput(
         { field: `fields.${i}.tip`, value: x.tip, optional: true },
       ]),
     ],
-    sources: [{ field: 'sourceUrl', url: f.sourceUrl }],
+    sources: [
+      { field: 'sourceUrl', url: f.sourceUrl },
+      ...f.fields.map((x, i) => ({ field: `fields.${i}.sourceUrl`, url: x.sourceUrl ?? null })),
+    ],
     samples: f.fields.map((x, i) => ({ field: `fields.${i}.sampleValue`, value: x.sampleValue })),
     ...extra,
   };
@@ -479,6 +552,14 @@ export interface MergedGuide {
   formCode: string | null;
   steps: { title: string; text: string; officialUrl: string | null; scope: 'shared' | 'country' }[];
   mistakes: { wrong: string; right: string; scope: 'shared' | 'country' }[];
+  /** Published guide documents (shared first, then the country's extras). */
+  documents: {
+    label: string;
+    description: string | null;
+    required: boolean;
+    sourceUrl: string | null;
+    scope: 'shared' | 'country';
+  }[];
   fees: {
     category: string;
     amountCents: number | null;
@@ -527,6 +608,15 @@ export function mergeGuide(
     ),
     mistakes: parts.flatMap(({ s, scope }) =>
       s.mistakes.map((x) => ({ wrong: t(x.wrong, locale), right: t(x.right, locale), scope })),
+    ),
+    documents: parts.flatMap(({ s, scope }) =>
+      (s.documents ?? []).map((d) => ({
+        label: t(d.label, locale),
+        description: pickLocalized(d.description, locale),
+        required: d.required,
+        sourceUrl: d.sourceUrl,
+        scope,
+      })),
     ),
     fees: (feeSource?.fees ?? []).map((f) => ({
       category: t(f.category, locale),

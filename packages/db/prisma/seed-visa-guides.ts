@@ -13,6 +13,7 @@ import {
   skeletonGuideRows,
 } from '../src/fixtures/visa-guides';
 import { GUIDE_SEED_VERIFIER } from '@travelapp/core';
+import { seedGuideDrafts } from './seed-visa-guide-drafts';
 
 const json = (v: unknown) => v as Prisma.InputJsonValue;
 
@@ -25,7 +26,8 @@ export const wantsDevSample = (env: NodeJS.ProcessEnv = process.env) =>
  * shared Schengen guide, the 29 states, US and GB, plus the three form guides. Created only when
  * missing, so admin edits are never overwritten. Nothing is published, except the clearly marked
  * illustrative sample with GUIDE_DEV_SAMPLE=1 outside production; without it any illustrative
- * snapshot is removed again.
+ * snapshot is removed again. Untouched skeletons then get the official-source DRAFT content
+ * (`seedGuideDrafts`), still unpublished.
  */
 export async function seedVisaGuides(prisma: PrismaClient, env: NodeJS.ProcessEnv = process.env) {
   const { members, ...group } = SCHENGEN_GROUP;
@@ -117,6 +119,9 @@ export async function seedVisaGuides(prisma: PrismaClient, env: NodeJS.ProcessEn
     });
   }
 
+  // Official-source drafts over untouched skeletons (never published, never over admin edits).
+  const drafts = await seedGuideDrafts(prisma);
+
   const devSample = wantsDevSample(env);
   const sharedWhere = { passportCountryCode: 'AZ', visaKind: 'tourist', groupCode: 'SCHENGEN' };
   const countryWhere = {
@@ -157,6 +162,7 @@ export async function seedVisaGuides(prisma: PrismaClient, env: NodeJS.ProcessEn
     groupMembers: await prisma.countryGroupMember.count({ where: { groupCode: group.code } }),
     guides,
     forms: formIds.size,
+    drafts,
     devSample,
   };
 }
