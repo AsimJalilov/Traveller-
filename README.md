@@ -26,6 +26,21 @@ Useful scripts:
 | `pnpm --filter @travelapp/db db:studio`      | Prisma Studio                        |
 | `pnpm services:down`                         | Stop Postgres + Redis                |
 
+## Testing
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` — lint, types, unit and integration tests (CI runs these).
+- `pnpm build` — production build of the web app.
+- Browser smoke test (every main page at 375 and 1440 px, sign-in, profile, price alert,
+  checklist, mobile API, account deletion): start `scripts/test-server.sh build` in one
+  terminal, then run `DEV_AUTH_PASSWORD=local-test pnpm smoke`. Needs Playwright with Chromium.
+
+## Claude Code agents
+
+`.claude/agents/` holds four project agents: `product-analyst` (spec in `docs/specs/`),
+`ux-designer` (design, then review of rendered screens), `developer` (code and tests) and
+`qa-engineer` (all checks, fixes bugs). `/feature-pipeline <idea>` runs them in that order and
+then commits, pushes and reports.
+
 ## Test deploy (Vercel)
 
 A no-domain test site on Vercel + Neon Postgres (free) with mock providers and a shared test password (`AUTH_PROVIDER=dev`, `ALLOW_DEV_AUTH=1`, `DEV_AUTH_PASSWORD`, `DEV_AUTH_SECRET`): see [docs/deploy-vercel.md](docs/deploy-vercel.md). The build runs `pnpm --filter @travelapp/db db:deploy` (schema push, seed only into an empty database). The worker does not run there.

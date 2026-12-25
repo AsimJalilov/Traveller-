@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { getAuthMode, getSupabaseEnv } from './config';
 import { verifyDevSessionToken } from './dev-session';
 import { userForIdentity, type AppUser, type Identity } from './session';
+import { jwtIssuedAt } from './tombstone';
 
 /**
  * Identity from an `Authorization: Bearer <token>` header (mobile app).
@@ -15,7 +16,7 @@ export async function identityFromBearer(req: Request): Promise<Identity | null>
   if (!token) return null;
   if (getAuthMode() === 'dev') {
     const s = verifyDevSessionToken(token);
-    return s ? { authId: `dev:${s.email}`, email: s.email, phone: null } : null;
+    return s ? { authId: `dev:${s.email}`, email: s.email, phone: null, issuedAt: s.iat } : null;
   }
   const env = getSupabaseEnv();
   if (!env) return null;
@@ -24,7 +25,12 @@ export async function identityFromBearer(req: Request): Promise<Identity | null>
   });
   const { data, error } = await client.auth.getUser(token);
   if (error || !data.user) return null;
-  return { authId: data.user.id, email: data.user.email ?? null, phone: data.user.phone || null };
+  return {
+    authId: data.user.id,
+    email: data.user.email ?? null,
+    phone: data.user.phone || null,
+    issuedAt: jwtIssuedAt(token),
+  };
 }
 
 export async function userFromBearer(req: Request): Promise<AppUser | null> {

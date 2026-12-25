@@ -22,7 +22,7 @@ export function verifyDevSessionToken(
   token: string | undefined,
   now = Date.now(),
   key = secret(),
-): { email: string } | null {
+): { email: string; iat: number } | null {
   if (!token) return null;
   const [payload, sig] = token.split('.');
   if (!payload || !sig) return null;
@@ -36,7 +36,7 @@ export function verifyDevSessionToken(
     };
     if (typeof data.email !== 'string' || typeof data.iat !== 'number') return null;
     if (now - data.iat > MAX_AGE_MS) return null;
-    return { email: data.email };
+    return { email: data.email, iat: data.iat };
   } catch {
     return null;
   }

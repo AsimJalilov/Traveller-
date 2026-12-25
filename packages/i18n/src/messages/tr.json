@@ -1799,7 +1799,7 @@
       "s6": {
         "h": "6. Ne kadar saklıyoruz",
         "l": {
-          "1": "Hesap verileri hesabınızı silene kadar saklanır. Hesabı sildiğinizde verileriniz veritabanımızdan hemen silinir; varsa yedekler olağan döngüleriyle silinir.",
+          "1": "Hesap verileri hesabınızı silene kadar saklanır. Hesabı sildiğinizde verileriniz veritabanımızdan hemen silinir; varsa yedekler olağan döngüleriyle silinir. Eski oturumların hesabı yeniden oluşturmaması için yalnızca giriş kimliğinizin geri döndürülemez bir özetini (SHA-256) saklarız; e-posta, ad veya başka veri saklanmaz.",
           "2": "Kanunun gerektirdiği kayıtlar (ör. ödemeler ve talepler) kanunda belirtilen süre boyunca saklanır.",
           "3": "İstek sınırı sayaçları birkaç dakikadan birkaç saate kadar tutulur."
         }

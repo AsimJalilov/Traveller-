@@ -6,7 +6,7 @@ describe('dev session token', () => {
 
   it('round-trips and lowercases the email', () => {
     const token = createDevSessionToken('Ali@Example.com', now, 'k');
-    expect(verifyDevSessionToken(token, now, 'k')).toEqual({ email: 'ali@example.com' });
+    expect(verifyDevSessionToken(token, now, 'k')).toEqual({ email: 'ali@example.com', iat: now });
   });
 
   it('rejects a tampered payload', () => {

@@ -14,7 +14,8 @@
     "services:up": "docker compose up -d --wait",
     "services:down": "docker compose down",
     "db:setup": "pnpm --filter @travelapp/db db:push && pnpm --filter @travelapp/db db:seed && pnpm --filter @travelapp/db db:encrypt",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "smoke": "node apps/web/e2e/smoke.mjs"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

@@ -1799,7 +1799,7 @@
       "s6": {
         "h": "6. Nə qədər saxlayırıq",
         "l": {
-          "1": "Hesab məlumatları hesabınızı silənə qədər saxlanılır. Hesabı sildikdə məlumatlarınız dərhal bizim bazadan silinir; ehtiyat nüsxələr varsa, onlar adi dövrlə yenilənəndə silinir.",
+          "1": "Hesab məlumatları hesabınızı silənə qədər saxlanılır. Hesabı sildikdə məlumatlarınız dərhal bizim bazadan silinir; ehtiyat nüsxələr varsa, onlar adi dövrlə yenilənəndə silinir. Köhnə girişlərin hesabı yenidən yaratmaması üçün yalnız giriş identifikatorunuzun geri çevrilməz heşi (SHA-256) saxlanılır; e-poçt, ad və ya başqa məlumat saxlanılmır.",
           "2": "Qanun tələb edən qeydlər (məsələn, ödənişlər və iddialar üzrə) qanunla müəyyən edilmiş müddət ərzində saxlanılır.",
           "3": "Sorğu limitləri üçün sayğaclar bir neçə dəqiqədən bir neçə saata qədər saxlanılır."
         }

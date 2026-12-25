@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { createPaymentProvider, type PaymentProviderName } from '@travelapp/core/billing';
 import { billingRepo, getPrisma } from '@travelapp/db';
 import { getAuthMode, getSupabaseEnv } from './config';
+import { markAccountDeleted } from './tombstone';
 
 /**
  * Deletes a user everywhere (web form and mobile API share this):
@@ -26,7 +27,10 @@ export async function deleteUserEverywhere(user: {
     }
   }
 
-  await getPrisma().user.delete({ where: { id: user.id } });
+  await getPrisma().$transaction([
+    getPrisma().user.delete({ where: { id: user.id } }),
+    ...(user.authId ? [markAccountDeleted(user.authId)] : []),
+  ]);
 
   if (getAuthMode() !== 'dev') {
     const env = getSupabaseEnv()!;

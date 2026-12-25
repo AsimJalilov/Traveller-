@@ -8,23 +8,34 @@ import { notFound } from 'next/navigation';
 import { getAuthMode } from './config';
 import { DEV_SESSION_COOKIE, verifyDevSessionToken } from './dev-session';
 import { createSupabaseServerClient } from './supabase-server';
+import { deletedAccountBlocks, jwtIssuedAt } from './tombstone';
 
 export interface Identity {
   authId: string;
   email: string | null;
   phone: string | null;
+  /** When this session was issued (ms), if known: older sessions cannot revive a deleted account. */
+  issuedAt?: number;
 }
 
 /** Who is signed in according to the auth provider (verified server-side). */
 export const getIdentity = cache(async (): Promise<Identity | null> => {
   if (getAuthMode() === 'dev') {
     const session = verifyDevSessionToken((await cookies()).get(DEV_SESSION_COOKIE)?.value);
-    return session ? { authId: `dev:${session.email}`, email: session.email, phone: null } : null;
+    return session
+      ? { authId: `dev:${session.email}`, email: session.email, phone: null, issuedAt: session.iat }
+      : null;
   }
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;
-  return { authId: data.user.id, email: data.user.email ?? null, phone: data.user.phone || null };
+  const { data: s } = await supabase.auth.getSession();
+  return {
+    authId: data.user.id,
+    email: data.user.email ?? null,
+    phone: data.user.phone || null,
+    issuedAt: jwtIssuedAt(s.session?.access_token),
+  };
 });
 
 export const userInclude = { passports: { where: { isPrimary: true }, take: 1 } } as const;
@@ -69,6 +80,7 @@ async function loadOrCreateUser(identity: Identity): Promise<AppUser | null> {
     include: userInclude,
   });
   if (existing) return existing.deletedAt ? null : existing;
+  if (await deletedAccountBlocks(identity)) return null;
 
   try {
     return await prisma.user.create({
