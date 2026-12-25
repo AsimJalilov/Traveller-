@@ -1932,5 +1932,63 @@
         "e": "Təsdiq sənədinin çapı: təsdiqdən sonra e-poçta gələn PDF."
       }
     }
+  },
+  "calculator": {
+    "title": "Büdcə kalkulyatoru",
+    "estimateBadge": "Təxmini",
+    "startDate": "Başlanğıc tarixi",
+    "dateRange": "{days} · {start} → {end}",
+    "daysCount": {
+      "one": "{count} gün",
+      "other": "{count} gün"
+    },
+    "days": "Gün",
+    "travelers": "Nəfər",
+    "decrease": "{label}: azalt",
+    "increase": "{label}: artır",
+    "style": "Səyahət tərzi",
+    "styleBudget": "Qənaətcil",
+    "styleStandard": "Standart",
+    "styleComfort": "Komfort",
+    "styleHint": "Gündəlik xərc ×{factor}, {hotel}",
+    "hintBudget": "ən ucuz otel",
+    "hintStandard": "3★ otel",
+    "hintComfort": "4–5★ otel",
+    "flight": {
+      "one": "Aviabilet (gediş-dönüş) × {count}",
+      "other": "Aviabilet (gediş-dönüş) × {count}"
+    },
+    "hotelCheapest": "Ən ucuz otel",
+    "hotelMid": "Orta səviyyəli otel (3★)",
+    "hotelUpper": "Yuxarı səviyyəli otel (4–5★)",
+    "hotelMidByPrice": "Orta səviyyə (qiymətə görə)",
+    "hotelUpperByPrice": "Yuxarı səviyyə (qiymətə görə)",
+    "stars": {
+      "one": "{count} ulduz",
+      "other": "{count} ulduz"
+    },
+    "daily": "Gündəlik xərclər (×{factor}, {style})",
+    "total": "Cəmi",
+    "totalWithoutFlight": "Cəmi, aviabiletsiz",
+    "totalWithoutHotel": "Cəmi, otelsiz",
+    "totalWithoutBoth": "Cəmi, aviabilet və otelsiz",
+    "perPerson": "nəfər başına {amount}",
+    "noPriceYet": "Hələ qiymət yoxdur",
+    "disclaimer": "Bu təxmini hesabdır: qiymətlər dəyişə bilər, viza rüsumu daxil deyil.",
+    "visaWarning": "Bu ölkəyə vizasız getmək olmur: {type}. Səfərdən əvvəl vizanı rəsmiləşdirin.",
+    "visaUnknown": "Bu ölkənin viza qaydası hələ yoxlanılmayıb. Rəsmi mənbələri yoxlayın.",
+    "visaFeeNotIncluded": "Viza rüsumu daxil deyil",
+    "visaHelper": "Viza köməkçisi",
+    "search": "Dəqiq tarixlərlə axtar",
+    "calculating": "Hesablanır…",
+    "errorPastDate": "Bu gündən sonrakı tarix seçin.",
+    "error": "Aviabilet və otel qiymətlərini yükləmək alınmadı.",
+    "dailyNoData": "Məlumat yoxdur",
+    "dailyCustom": "Gündəlik xərcin (nəfər başına, {currency})",
+    "dailyCustomHint": "Bu ölkə üçün gündəlik büdcə məlumatımız yoxdur. Öz təxmininizi yazın — səyahət tərzi əmsalı ona da tətbiq olunur.",
+    "errorDaily": "Müsbət məbləğ yazın.",
+    "totalWithoutDaily": "Cəmi, gündəlik xərclərsiz",
+    "totalPartial": "Cəmi, yalnız məlum xərclər",
+    "previousValues": "Yeni hesablama alınmadı — əvvəlki rəqəmlər göstərilir."
   }
 }

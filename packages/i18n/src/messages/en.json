@@ -1932,5 +1932,63 @@
         "e": "Printed approval: the PDF e-mailed to you once approved."
       }
     }
+  },
+  "calculator": {
+    "title": "Budget calculator",
+    "estimateBadge": "Estimate",
+    "startDate": "Start date",
+    "dateRange": "{days} · {start} → {end}",
+    "daysCount": {
+      "one": "{count} day",
+      "other": "{count} days"
+    },
+    "days": "Days",
+    "travelers": "Travellers",
+    "decrease": "{label}: decrease",
+    "increase": "{label}: increase",
+    "style": "Travel style",
+    "styleBudget": "Budget",
+    "styleStandard": "Standard",
+    "styleComfort": "Comfort",
+    "styleHint": "Daily costs ×{factor}, {hotel}",
+    "hintBudget": "cheapest hotel",
+    "hintStandard": "3★ hotel",
+    "hintComfort": "4–5★ hotel",
+    "flight": {
+      "one": "Flight (round trip) × {count}",
+      "other": "Flights (round trip) × {count}"
+    },
+    "hotelCheapest": "Cheapest hotel",
+    "hotelMid": "Mid-range hotel (3★)",
+    "hotelUpper": "Upper-range hotel (4–5★)",
+    "hotelMidByPrice": "Mid-range by price",
+    "hotelUpperByPrice": "Upper-range by price",
+    "stars": {
+      "one": "{count} star",
+      "other": "{count} stars"
+    },
+    "daily": "Daily costs (×{factor}, {style})",
+    "total": "Total",
+    "totalWithoutFlight": "Total without flights",
+    "totalWithoutHotel": "Total without hotel",
+    "totalWithoutBoth": "Total without flights and hotel",
+    "perPerson": "{amount} per person",
+    "noPriceYet": "No price yet",
+    "disclaimer": "This is an estimate: prices change and visa fees are not included.",
+    "visaWarning": "You can't enter this country visa-free: {type}. Arrange the visa before you travel.",
+    "visaUnknown": "The visa rule for this country hasn't been checked yet. Check official sources.",
+    "visaFeeNotIncluded": "Visa fee not included",
+    "visaHelper": "Visa helper",
+    "search": "Search these dates",
+    "calculating": "Calculating…",
+    "errorPastDate": "Choose today or a later date.",
+    "error": "Couldn't load flight and hotel prices.",
+    "dailyNoData": "No data",
+    "dailyCustom": "Your daily cost (per person, {currency})",
+    "dailyCustomHint": "We have no daily budget for this country. Enter your own estimate — the travel style factor applies to it too.",
+    "errorDaily": "Enter a positive amount.",
+    "totalWithoutDaily": "Total without daily costs",
+    "totalPartial": "Total of known costs only",
+    "previousValues": "The new calculation failed — showing the previous figures."
   }
 }

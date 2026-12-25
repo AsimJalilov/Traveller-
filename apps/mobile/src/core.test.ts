@@ -234,3 +234,62 @@ describe('weekend date labels', () => {
     for (const l of LOCALES) expect(formatWeekdayDayMonth(l, '2027-01-01')).toMatch(/1/);
   });
 });
+
+describe('budget calculator endpoint', () => {
+  it('works without a token and sends inputs, locale and passport', async () => {
+    const seen: { url: string; auth?: string }[] = [];
+    const make = (token: string | null) =>
+      createMoreApi(
+        createApi({
+          baseUrl: 'https://x.test',
+          getToken: async () => token,
+          fetch: async (url, init) => {
+            seen.push({ url, auth: (init?.headers as Record<string, string>).Authorization });
+            return json(200, { totalCents: 100 });
+          },
+        }).raw,
+      );
+    const q = { days: 5, travelers: 2, style: 'comfort' as const, startDate: '2027-03-01' };
+    await expect(make(null).estimate('georgia', q, 'az', 'AZ')).resolves.toMatchObject({
+      totalCents: 100,
+    });
+    expect(seen[0]).toEqual({
+      url: 'https://x.test/api/v1/countries/georgia/estimate?days=5&travelers=2&style=comfort&startDate=2027-03-01&locale=az&passport=AZ',
+      auth: undefined,
+    });
+    await make('tok').estimate('georgia', q, 'en', 'AZ');
+    expect(seen[1]?.auth).toBe('Bearer tok');
+  });
+
+  it('lists travel styles in the owner order', async () => {
+    const { TRAVEL_STYLES } = await import('./api-core');
+    expect(TRAVEL_STYLES).toEqual(['budget', 'standard', 'comfort']);
+  });
+});
+
+describe('budget calculator inputs', () => {
+  it('validates the own daily cost and sends it only when given', async () => {
+    const { isValidDailyInput } = await import('./api-core');
+    expect(isValidDailyInput('35')).toBe(true);
+    expect(isValidDailyInput(' 12,5 ')).toBe(true);
+    expect(isValidDailyInput('0')).toBe(false);
+    expect(isValidDailyInput('-3')).toBe(false);
+    expect(isValidDailyInput('abc')).toBe(false);
+    const seen: string[] = [];
+    const api = createMoreApi(
+      createApi({
+        baseUrl: 'https://x.test',
+        getToken: async () => null,
+        fetch: async (url) => {
+          seen.push(url);
+          return json(200, {});
+        },
+      }).raw,
+    );
+    const q = { days: 3, travelers: 1, style: 'budget' as const, startDate: '2027-03-01' };
+    await api.estimate('india', { ...q, dailyCustom: '40' }, 'az', 'AZ');
+    await api.estimate('india', { ...q, dailyCustom: '' }, 'az', 'AZ');
+    expect(seen[0]).toContain('dailyCustom=40');
+    expect(seen[1]).not.toContain('dailyCustom');
+  });
+});

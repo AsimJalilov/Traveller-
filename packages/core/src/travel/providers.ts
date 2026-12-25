@@ -58,6 +58,8 @@ export interface HotelProvider {
   readonly name: string;
   /** Cheapest stay for all rooms and nights, or null when nothing is known. */
   cheapestStay(query: HotelQuery): Promise<HotelQuote | null>;
+  /** Every known stay for all rooms and nights, cheapest first (empty when nothing is known). */
+  stays(query: HotelQuery): Promise<HotelQuote[]>;
 }
 
 /** Deterministic pseudo-random 0..1 from a string, so mock prices are stable. */
@@ -147,24 +149,41 @@ const MOCK_HOTEL_NIGHT_USD: Record<string, number> = {
   GB: 90,
 };
 
+/** Mock hotel tiers per city: star rating, name and price multiple of the cheapest night. */
+const MOCK_HOTEL_TIERS = [
+  { stars: 2, name: 'Mock Hostel', multiple: 1 },
+  { stars: 3, name: 'Mock Hotel', multiple: 1.9 },
+  { stars: 4, name: 'Mock Comfort Hotel', multiple: 3.2 },
+  { stars: 5, name: 'Mock Grand Hotel', multiple: 4.8 },
+] as const;
+
 export class MockHotelProvider implements HotelProvider {
   readonly name = 'mock';
 
   async cheapestStay(q: HotelQuery): Promise<HotelQuote | null> {
+    return (await this.stays(q))[0] ?? null;
+  }
+
+  /** Four deterministic hotels per city (2★, 3★, 4★, 5★), prices rising with the stars. */
+  async stays(q: HotelQuery): Promise<HotelQuote[]> {
     const nightly = MOCK_HOTEL_NIGHT_USD[q.countryCode];
-    if (nightly === undefined) return null;
+    if (nightly === undefined) return [];
     const nights = nightsBetween(q.checkIn, q.checkOut);
-    if (nights <= 0) return null;
-    const factor = 0.9 + stableUnit(`${q.city}-${q.checkIn}`) * 0.3;
-    const perRoomNight = Math.round(nightly * factor) * 100;
-    return {
-      provider: this.name,
-      name: `Mock Hostel ${q.city}`,
-      stars: 2,
-      totalCents: perRoomNight * nights * q.rooms,
-      currency: q.currency,
-      bookingUrl: `${MOCK_BOOKING_HOST}/hotels?city=${q.city}&in=${q.checkIn}&out=${q.checkOut}&guests=${q.guests}`,
-    };
+    if (nights <= 0) return [];
+    return MOCK_HOTEL_TIERS.map((tier, i) => {
+      // The 2★ keeps the original seed so cheapestStay prices stay as before.
+      const seed = i === 0 ? `${q.city}-${q.checkIn}` : `${q.city}-${q.checkIn}-${tier.stars}`;
+      const factor = 0.9 + stableUnit(seed) * 0.3;
+      const perRoomNight = Math.round(nightly * tier.multiple * factor) * 100;
+      return {
+        provider: this.name,
+        name: `${tier.name} ${q.city}`,
+        stars: tier.stars,
+        totalCents: perRoomNight * nights * q.rooms,
+        currency: q.currency,
+        bookingUrl: `${MOCK_BOOKING_HOST}/hotels?city=${q.city}&in=${q.checkIn}&out=${q.checkOut}&guests=${q.guests}&stars=${tier.stars}`,
+      };
+    }).sort((a, b) => a.totalCents - b.totalCents);
   }
 }
 
@@ -274,6 +293,10 @@ export class TravelpayoutsHotelProvider implements HotelProvider {
 
   async cheapestStay(_q: HotelQuery): Promise<HotelQuote | null> {
     throw new ProviderNotImplementedError('TravelpayoutsHotelProvider', 'cheapestStay');
+  }
+
+  async stays(_q: HotelQuery): Promise<HotelQuote[]> {
+    throw new ProviderNotImplementedError('TravelpayoutsHotelProvider', 'stays');
   }
 }
 

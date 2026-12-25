@@ -107,8 +107,84 @@ try {
     );
     const miss = await page.goto(`${BASE}/az/no-such-page`);
     check(miss?.status() === 404, `unknown page answers 404 @${width}`);
+    // Budget calculator on a guide country: card, "Təxmini" badge, a total, no sideways scroll.
+    await page.goto(`${BASE}/az/country/georgia`, { waitUntil: 'networkidle' });
+    const calc = page.locator('section[aria-labelledby="calculator-title"]');
+    await calc
+      .locator('text=/₼/')
+      .first()
+      .waitFor({ timeout: 15000 })
+      .catch(() => {});
+    const cal = await page.evaluate(() => {
+      const el = document.querySelector('section[aria-labelledby="calculator-title"]');
+      return {
+        shown: !!el,
+        text: el?.textContent ?? '',
+        scroll: document.documentElement.scrollWidth,
+      };
+    });
+    check(cal.shown, `/az/country/georgia shows the budget calculator @${width}`);
+    check(cal.text.includes('Təxmini'), `calculator shows the "Təxmini" label @${width}`);
+    check(/₼/.test(cal.text), `calculator shows a total in AZN @${width}`);
+    check(
+      cal.scroll <= width,
+      `calculator page has no sideways scroll @${width} (${cal.scroll}px)`,
+    );
+    if (width === 375) {
+      // Not visa-free (India e-visa, UK visa required): visa warning on the card.
+      for (const slug of ['india', 'united-kingdom']) {
+        await page.goto(`${BASE}/az/country/${slug}`, { waitUntil: 'networkidle' });
+        const card = (await calc.count()) ? await calc.textContent() : '';
+        check(
+          card.includes('Bu ölkəyə vizasız getmək olmur') &&
+            card.includes('Viza rüsumu daxil deyil'),
+          `/az/country/${slug} calculator shows the visa warning`,
+        );
+        check(!/(^|\D)0 ₼/.test(card), `/az/country/${slug} calculator never shows a 0 ₼ total`);
+      }
+    }
     await ctx.close();
   }
+
+  // Estimate API (guest): style factors, hotel tiers, validation, visa field, 404.
+  const isoDay = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+  const estimate = (slug, q) =>
+    fetch(`${BASE}/api/v1/countries/${slug}/estimate?${new URLSearchParams(q)}`);
+  const q = { days: '5', travelers: '1', startDate: isoDay(30) };
+  const [cheap, comfy] = await Promise.all(
+    ['budget', 'comfort'].map(async (style) => {
+      const r = await estimate('georgia', { ...q, style });
+      return r.status === 200 ? r.json() : { status: r.status };
+    }),
+  );
+  check(
+    cheap.dailyCents > 0 && comfy.dailyCents === cheap.dailyCents * 3,
+    `georgia comfort daily is 3× budget (${cheap.dailyCents} → ${comfy.dailyCents})`,
+  );
+  check(
+    (comfy.hotel?.stars ?? 0) >= 4 && (comfy.hotel?.stars ?? 0) > (cheap.hotel?.stars ?? 0),
+    `georgia comfort hotel is a higher tier (${cheap.hotel?.stars}★ → ${comfy.hotel?.stars}★)`,
+  );
+  const past = await estimate('georgia', { ...q, style: 'budget', startDate: isoDay(-1) });
+  check(past.status === 400, `estimate with a past start date answers 400 (got ${past.status})`);
+  for (const slug of ['india', 'united-kingdom']) {
+    const r = await estimate(slug, { ...q, style: 'budget' });
+    const body = r.status === 200 ? await r.json() : {};
+    check(
+      r.status === 200 && body.visa?.visaFree === false && typeof body.visa?.type === 'string',
+      `${slug} estimate answers 200 with a visa field (${r.status}, ${body.visa?.type})`,
+    );
+    check(
+      body.dailyCents === null && body.display?.daily === null,
+      `${slug} estimate has no daily line`,
+    );
+    check(
+      body.display && !/(^|\D)0[,.]?0*\s?₼/.test(body.display.total.replace(/\s/g, ' ')),
+      `${slug} estimate total is not shown as 0 (${body.display?.total})`,
+    );
+  }
+  const unknown = await estimate('no-such-country', { ...q, style: 'budget' });
+  check(unknown.status === 404, `estimate for an unknown slug answers 404 (got ${unknown.status})`);
 
   // Signed-in flows with a fresh account.
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });

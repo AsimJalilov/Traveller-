@@ -31,6 +31,8 @@ export interface Destination {
 
 export interface CountryDetail {
   code: string;
+  /** A visa / entry checklist exists for this passport. */
+  hasChecklist: boolean;
   slug: string;
   flag: string;
   name: string;
@@ -55,6 +57,9 @@ export interface CountryDetail {
     lastVerifiedAt: string;
     sourceUrl: string;
     stale: boolean;
+    /** Budget-style day per person in the user's currency (guests: AZN). */
+    /** `formatted` comes from the server (Hermes lacks az number formats). */
+    dailyBudget: { cents: number; currency: string; formatted: string };
   } | null;
 }
 
@@ -139,7 +144,10 @@ export function createApi(opts: {
         `/destinations?${q({ passport, locale, filter })}`,
       ),
     country: (slug: string, passport: string, locale: string) =>
-      call<CountryDetail>(`/countries/${encodeURIComponent(slug)}?${q({ passport, locale })}`),
+      call<CountryDetail>(`/countries/${encodeURIComponent(slug)}?${q({ passport, locale })}`, {
+        auth: true,
+        optionalAuth: true,
+      }),
     me: () => call<Me>('/me', { auth: true }),
     updateMe: (
       patch: Partial<
@@ -422,6 +430,80 @@ export interface WeekendTrip {
   hotelUrl: string;
 }
 
+export type TravelStyle = 'budget' | 'standard' | 'comfort';
+/** Always shown in this order. */
+export const TRAVEL_STYLES: readonly TravelStyle[] = ['budget', 'standard', 'comfort'];
+
+export interface EstimateQuery {
+  days: number;
+  travelers: number;
+  style: TravelStyle;
+  startDate: string;
+  /** Own daily cost per person (user currency); only used for countries without a guide. */
+  dailyCustom?: string;
+}
+
+/** True when a typed daily cost is a positive amount with up to 2 decimals ("35", "12,5"). */
+export function isValidDailyInput(v: string): boolean {
+  const s = v.trim();
+  return /^\d{1,6}([.,]\d{1,2})?$/.test(s) && Number(s.replace(',', '.')) > 0;
+}
+
+/** Texts formatted by the server (Hermes has no az locale data). */
+export interface EstimateDisplay {
+  range: string;
+  totalLabel: string;
+  total: string;
+  perPerson: string;
+  flightLabel: string;
+  flight: string | null;
+  hotelLabel: string;
+  hotelDetail: string;
+  hotelDetailA11y: string;
+  hotel: string | null;
+  dailyLabel: string;
+  daily: string | null;
+}
+
+/** Budget calculator result (`GET /countries/:slug/estimate`), amounts in `currency`. */
+export interface TripEstimate {
+  currency: string;
+  isMock: boolean;
+  origin: string;
+  passport: string;
+  style: TravelStyle;
+  factor: number;
+  /** Daily-cost factor of every style (owner-set). */
+  factors: Record<TravelStyle, number>;
+  days: number;
+  travelers: number;
+  startDate: string;
+  endDate: string;
+  nights: number;
+  flight: { totalCents: number; transfers: number; href: string } | null;
+  hotel: {
+    totalCents: number;
+    name: string;
+    stars: number | null;
+    tier: 'cheapest' | 'stars' | 'price_position';
+    href: string;
+  } | null;
+  /** Null: the country has no guide and no own daily cost was sent. */
+  dailyCents: number | null;
+  dailySource: 'guide' | 'custom' | null;
+  totalCents: number;
+  perPersonCents: number;
+  missing: ('flight' | 'hotel' | 'daily')[];
+  failed: ('flight' | 'hotel')[];
+  display: EstimateDisplay;
+  visa: { type: VisaType | null; visaFree: boolean; feeIncluded: false };
+  visaType: VisaType | null;
+  visaFree: boolean;
+  visaFeeIncluded: false;
+  estimate: true;
+  searchHref: string;
+}
+
 export interface WeekendTripsResult {
   origin: string;
   passport: string;
@@ -608,6 +690,19 @@ export function createMoreApi(base: Api['raw']) {
         auth: true,
         optionalAuth: true,
       }),
+    estimate: (slug: string, e: EstimateQuery, locale: string, passport: string) =>
+      base<TripEstimate>(
+        `/countries/${id(slug)}/estimate?${new URLSearchParams({
+          days: String(e.days),
+          travelers: String(e.travelers),
+          style: e.style,
+          startDate: e.startDate,
+          ...(e.dailyCustom ? { dailyCustom: e.dailyCustom } : {}),
+          locale,
+          passport,
+        })}`,
+        { auth: true, optionalAuth: true },
+      ),
     weekendTrips: (locale: string) =>
       base<WeekendTripsResult>(`/weekend-trips?${new URLSearchParams({ locale })}`, {
         auth: true,

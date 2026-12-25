@@ -83,6 +83,10 @@ const fixedFlights = (prices: Record<string, number | null>): FlightProvider => 
 
 const fixedHotels = (perRoomNight: number): HotelProvider => ({
   name: 'fixed',
+  async stays(q) {
+    const one = await this.cheapestStay(q);
+    return one ? [one] : [];
+  },
   async cheapestStay(q) {
     return {
       provider: 'fixed',

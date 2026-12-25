@@ -1932,5 +1932,63 @@
         "e": "Onay belgesinin çıktısı: onaydan sonra e-postayla gelen PDF."
       }
     }
+  },
+  "calculator": {
+    "title": "Bütçe hesaplayıcı",
+    "estimateBadge": "Tahmini",
+    "startDate": "Başlangıç tarihi",
+    "dateRange": "{days} · {start} → {end}",
+    "daysCount": {
+      "one": "{count} gün",
+      "other": "{count} gün"
+    },
+    "days": "Gün",
+    "travelers": "Kişi",
+    "decrease": "{label}: azalt",
+    "increase": "{label}: artır",
+    "style": "Seyahat tarzı",
+    "styleBudget": "Ekonomik",
+    "styleStandard": "Standart",
+    "styleComfort": "Konfor",
+    "styleHint": "Günlük ×{factor}, {hotel}",
+    "hintBudget": "en ucuz otel",
+    "hintStandard": "3★ otel",
+    "hintComfort": "4–5★ otel",
+    "flight": {
+      "one": "Uçak bileti (gidiş-dönüş) × {count}",
+      "other": "Uçak bileti (gidiş-dönüş) × {count}"
+    },
+    "hotelCheapest": "En ucuz otel",
+    "hotelMid": "Orta seviye otel (3★)",
+    "hotelUpper": "Üst seviye otel (4–5★)",
+    "hotelMidByPrice": "Orta seviye (fiyata göre)",
+    "hotelUpperByPrice": "Üst seviye (fiyata göre)",
+    "stars": {
+      "one": "{count} yıldız",
+      "other": "{count} yıldız"
+    },
+    "daily": "Günlük harcamalar (×{factor}, {style})",
+    "total": "Toplam",
+    "totalWithoutFlight": "Toplam, uçak bileti hariç",
+    "totalWithoutHotel": "Toplam, otel hariç",
+    "totalWithoutBoth": "Toplam, uçak bileti ve otel hariç",
+    "perPerson": "kişi başı {amount}",
+    "noPriceYet": "Henüz fiyat yok",
+    "disclaimer": "Bu bir tahmindir: fiyatlar değişebilir, vize ücreti dahil değildir.",
+    "visaWarning": "Bu ülkeye vizesiz girilemez: {type}. Seyahatten önce vizenizi alın.",
+    "visaUnknown": "Bu ülkenin vize kuralı henüz kontrol edilmedi. Resmi kaynakları kontrol edin.",
+    "visaFeeNotIncluded": "Vize ücreti dahil değil",
+    "visaHelper": "Vize yardımcısı",
+    "search": "Bu tarihlerle ara",
+    "calculating": "Hesaplanıyor…",
+    "errorPastDate": "Bugün veya daha sonraki bir tarih seçin.",
+    "error": "Uçak bileti ve otel fiyatları yüklenemedi.",
+    "dailyNoData": "Veri yok",
+    "dailyCustom": "Günlük harcaman (kişi başı, {currency})",
+    "dailyCustomHint": "Bu ülke için günlük bütçe verimiz yok. Kendi tahmininizi yazın — seyahat tarzı katsayısı ona da uygulanır.",
+    "errorDaily": "Pozitif bir tutar girin.",
+    "totalWithoutDaily": "Toplam, günlük harcamalar hariç",
+    "totalPartial": "Toplam, yalnızca bilinen harcamalar",
+    "previousValues": "Yeni hesaplama yapılamadı — önceki rakamlar gösteriliyor."
   }
 }

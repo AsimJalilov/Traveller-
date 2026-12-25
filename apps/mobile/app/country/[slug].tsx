@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 import { errorMessageKey, type CountryDetail } from '@/api-core';
+import { BudgetCalculator } from '@/budget-calculator';
 import { useI18n } from '@/i18n';
 import { countryName, format, languageName, plural } from '@/i18n-core';
 import { useSession } from '@/session';
@@ -31,7 +32,7 @@ export default function CountryScreen() {
     } catch (e) {
       setError(t.mobile.common[errorMessageKey(e) ?? 'networkError']);
     }
-  }, [session.api, session.passport, slug, locale, t]);
+  }, [session.api, session.passport, slug, locale, t, session.me?.currency]);
 
   useEffect(() => {
     void load();
@@ -119,7 +120,7 @@ export default function CountryScreen() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
               <Fact
                 label={tc.dailyBudget}
-                value={format(tc.perDay, { amount: `$${guide.avgDailyBudget}` })}
+                value={format(tc.perDay, { amount: guide.dailyBudget.formatted })}
               />
               <Fact label={tc.currency} value={guide.currency} />
               <Fact label={tc.safety} value={format(tc.safetyValue, { value: guide.safety })} />
@@ -139,6 +140,13 @@ export default function CountryScreen() {
           <Text style={styles.muted}>{tc.noGuide}</Text>
         )}
       </Card>
+
+      <BudgetCalculator
+        slug={data.slug}
+        visaType={rule?.type ?? null}
+        hasChecklist={data.hasChecklist}
+        hasGuide={guide !== null}
+      />
     </ScrollView>
   );
 }

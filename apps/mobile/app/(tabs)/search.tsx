@@ -127,12 +127,13 @@ export default function SearchTab() {
     origin?: string;
     departDate?: string;
     returnDate?: string;
+    travelers?: string;
   }>();
   useEffect(() => {
     const iso = /^\d{4}-\d{2}-\d{2}$/;
     if (!prefill.departDate || !iso.test(prefill.departDate)) return;
     if (!prefill.returnDate || !iso.test(prefill.returnDate)) return;
-    const { origin, departDate, returnDate } = prefill;
+    const { origin, departDate, returnDate, travelers } = prefill;
     setResult(null);
     setQ((prev) => ({
       ...prev,
@@ -140,8 +141,9 @@ export default function SearchTab() {
       departDate,
       returnDate,
       flexDays: '0',
+      travelers: travelers && /^[1-9]$/.test(travelers) ? travelers : prev.travelers,
     }));
-  }, [prefill.origin, prefill.departDate, prefill.returnDate]);
+  }, [prefill.origin, prefill.departDate, prefill.returnDate, prefill.travelers]);
 
   const err = (field: string) => {
     const code = errors[field];

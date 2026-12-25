@@ -1,10 +1,15 @@
 import { altConditions, needsReview } from '@travelapp/core';
-import { regionName } from '@travelapp/i18n';
-import { apiError, apiJson, apiLocale, apiThrottle } from '@/lib/api';
+import { formatMoney, regionName } from '@travelapp/i18n';
+import { apiError, apiJson, apiLocale, apiOptionalUser, apiThrottle } from '@/lib/api';
+import { hasChecklist } from '@/lib/checklist';
 import { getCountryBySlug, getGuide } from '@/lib/country';
+import { userMoney } from '@/lib/currency';
 import { getVisaRule } from '@/lib/visa';
 
-/** One country: the visa rule for a passport and the travel guide. Public data. */
+/**
+ * One country: the visa rule for a passport and the travel guide. Public data; with an optional
+ * bearer token the daily budget is also shown in the user's currency (guests: AZN).
+ */
 export async function GET(req: Request, ctx: RouteContext<'/api/v1/countries/[slug]'>) {
   const limited = await apiThrottle();
   if (limited) return limited;
@@ -14,17 +19,28 @@ export async function GET(req: Request, ctx: RouteContext<'/api/v1/countries/[sl
   const q = new URL(req.url).searchParams;
   const passport = (q.get('passport') ?? 'AZ').toUpperCase();
   if (!/^[A-Z]{2}$/.test(passport)) return apiError('invalid_passport', 400);
+  const user = await apiOptionalUser(req);
   const locale = apiLocale(req);
-  const [rule, guide] = await Promise.all([
+  const [rule, guide, money, checklist] = await Promise.all([
     getVisaRule(passport, country.code),
     getGuide(country.code, locale),
+    userMoney(user?.currency),
+    hasChecklist(passport, country.code),
   ]);
+  const converts = money.converts('USD');
+  const dailyBudget = (usd: number) => {
+    const cents = converts ? money.show(usd * 100) : usd * 100;
+    const currency = converts ? money.currency : 'USD';
+    // Formatted here: Hermes has no az number formats.
+    return { cents, currency, formatted: formatMoney(locale, cents, currency) };
+  };
   return apiJson({
     code: country.code,
     slug: country.slug,
     flag: country.flag,
     name: regionName(locale, country.code),
     passport,
+    hasChecklist: checklist,
     rule: rule
       ? {
           type: rule.type,
@@ -43,6 +59,12 @@ export async function GET(req: Request, ctx: RouteContext<'/api/v1/countries/[sl
             : null,
         }
       : null,
-    guide: guide ? { ...guide, stale: needsReview(guide.lastVerifiedAt) } : null,
+    guide: guide
+      ? {
+          ...guide,
+          stale: needsReview(guide.lastVerifiedAt),
+          dailyBudget: dailyBudget(guide.avgDailyBudget),
+        }
+      : null,
   });
 }

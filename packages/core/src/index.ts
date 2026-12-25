@@ -16,6 +16,7 @@ export * from './travel/airports';
 export * from './travel/providers';
 export * from './travel/budget-search';
 export * from './travel/weekend';
+export * from './travel/estimate';
 export * from './travel/affiliate';
 export * from './alerts/evaluate';
 export * from './alerts/check';

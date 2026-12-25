@@ -59,15 +59,18 @@ export function Chip({
   label,
   selected,
   onPress,
+  radio,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
+  /** Part of a single-choice group: announced as a radio button, checked when selected. */
+  radio?: boolean;
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
+      accessibilityRole={radio ? 'radio' : 'button'}
+      accessibilityState={radio ? { checked: selected } : { selected }}
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected]}
       hitSlop={6}
@@ -206,3 +209,85 @@ export function Toggle({
     </Pressable>
   );
 }
+
+/** − value + with 44 px buttons; the value is announced when it changes. */
+export function Stepper({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+  decreaseLabel,
+  increaseLabel,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+  decreaseLabel: string;
+  increaseLabel: string;
+}) {
+  const btn = (text: string, a11y: string, disabled: boolean, next: number) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={() => onChange(next)}
+      hitSlop={4}
+      style={({ pressed }) => [
+        stepperStyles.button,
+        (pressed || disabled) && { opacity: disabled ? 0.4 : 0.7 },
+      ]}
+    >
+      <Text style={stepperStyles.buttonText}>{text}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={{ flex: 1 }}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={stepperStyles.row}>
+        {btn('−', decreaseLabel, value <= min, Math.max(min, value - 1))}
+        <Text
+          accessibilityLiveRegion="polite"
+          accessibilityLabel={`${label}: ${value}`}
+          style={stepperStyles.value}
+        >
+          {value}
+        </Text>
+        {btn('+', increaseLabel, value >= max, Math.min(max, value + 1))}
+      </View>
+    </View>
+  );
+}
+
+const stepperStyles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: 2,
+    backgroundColor: colors.card,
+  },
+  button: {
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.brandSoft,
+  },
+  buttonText: { fontSize: 22, fontWeight: '600', color: colors.brand },
+  value: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: 18,
+    fontWeight: '700',
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+});

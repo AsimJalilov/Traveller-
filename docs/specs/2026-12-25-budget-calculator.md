@@ -225,3 +225,28 @@ Desktop (`lg`): inputs left column, sticky result block right column; same order
 When the country is not visa-free for the user's passport, the calculator card shows the visa
 warning above the result (`VisaBadge` + visa type + link to the visa helper), and e-visa / visa fees
 are not silently assumed to be zero: the breakdown notes "Viza rüsumu daxil deyil".
+
+## Deferred: "Save as trip"
+
+"Save as trip" (`calculator.saveTrip` / `signInToSave`, the save-limit state) is not built in this
+step. It opens the Səfərlərim feature (`docs/specs/2026-12-25-trip-plan.md`), which does not exist
+yet; the button is added together with that feature.
+
+## Countries without a guide (owner, 25 Dec 2026)
+
+Most countries have no `CountryGuide` (only GE / TR / UZ today), and they still get the calculator:
+
+- The estimate API returns 404 only for an unknown country. Without a guide it returns 200 with
+  flight and hotel from the providers as usual, `dailyCents: null` and `missing` containing `daily`.
+- The daily row shows "Məlumat yoxdur" (`calculator.dailyNoData`). An optional number field
+  "Gündəlik xərcin (nəfər başına, {currency})" (`calculator.dailyCustom`, user currency, param
+  `dailyCustom`) lets the traveller enter their own figure; the style factor (×1 / ×2 / ×3) applies to
+  it. Empty field: the total reads "Cəmi, gündəlik xərclərsiz" (`calculator.totalWithoutDaily`);
+  with flight/hotel also missing, `calculator.totalPartial`.
+- Daily budgets are never invented: only the admin guide or the traveller's own number is used.
+- When the country is not visa-free the visa warning (VisaBadge, visa type, visa helper link,
+  "Viza rüsumu daxil deyil") is shown on top of the card.
+- Web: the guide card keeps its "bələdçi hazırlanır" notice; the calculator is shown below it.
+  Mobile: the calculator is shown on every country screen.
+- Dates, money and row labels are formatted on the server (`display` in the action / API result),
+  because browsers and Hermes lack some az formats.

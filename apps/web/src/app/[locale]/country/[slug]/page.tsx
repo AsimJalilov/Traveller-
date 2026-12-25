@@ -14,7 +14,19 @@ import {
   ShieldCheck,
   Wallet,
 } from 'lucide-react';
-import { altConditions, flagEmoji } from '@travelapp/core';
+import {
+  ESTIMATE_DEFAULT_DAYS,
+  ESTIMATE_DEFAULT_START_OFFSET_DAYS,
+  ESTIMATE_DEFAULT_STYLE,
+  ESTIMATE_DEFAULT_TRAVELERS,
+  ESTIMATE_MAX_DAYS,
+  MAX_TRAVELERS,
+  STYLE_FACTORS,
+  TRAVEL_STYLES,
+  addDays,
+  altConditions,
+  flagEmoji,
+} from '@travelapp/core';
 import {
   format,
   formatMoney,
@@ -25,12 +37,15 @@ import {
   type Locale,
   languageName,
 } from '@travelapp/i18n';
+import { BudgetCalculator } from '@/components/budget-calculator';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { VisaBadge } from '@/components/visa-badge';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { hasChecklist } from '@/lib/checklist';
 import { getCountryBySlug, getGuide } from '@/lib/country';
+import { userMoney } from '@/lib/currency';
+import { todayUtc } from '@/lib/search/search';
 import { pageMetadata, siteUrl } from '@/lib/seo';
 import { JsonLd } from '@/components/json-ld';
 import { EsimSection } from '@/components/esim-section';
@@ -80,6 +95,8 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
   ]);
   const name = regionName(locale, country.code);
   const passportName = regionName(locale, passport);
+  const money = await userMoney(user?.currency);
+  const today = todayUtc();
 
   return (
     <>
@@ -251,7 +268,13 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
                 <dl className="mt-5 grid grid-cols-2 gap-4">
                   <Fact icon={Wallet} label={t.country.dailyBudget} hint={t.country.budgetHint}>
                     {format(t.country.perDay, {
-                      amount: formatMoney(locale, guide.avgDailyBudget * 100, 'USD'),
+                      amount: money.converts('USD')
+                        ? formatMoney(
+                            locale,
+                            money.show(guide.avgDailyBudget * 100),
+                            money.currency,
+                          )
+                        : formatMoney(locale, guide.avgDailyBudget * 100, 'USD'),
                     })}
                   </Fact>
                   <Fact icon={Banknote} label={t.country.currency}>
@@ -304,6 +327,39 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
               </p>
             )}
           </section>
+
+          <BudgetCalculator
+            locale={locale}
+            slug={country.slug}
+            labels={{
+              c: t.calculator,
+              visaType: t.visaType,
+              mockNotice: t.search.results.mockNotice,
+              rateLimited: t.weekend.rateLimited,
+              retry: t.weekend.retry,
+              flightLink: t.weekend.flight,
+              hotelLink: t.weekend.hotel,
+              opensPartner: t.weekend.opensPartner,
+              sponsored: t.search.results.sponsored,
+            }}
+            config={{
+              styles: TRAVEL_STYLES,
+              factors: STYLE_FACTORS,
+              maxDays: ESTIMATE_MAX_DAYS,
+              maxTravelers: MAX_TRAVELERS,
+              defaultDays: ESTIMATE_DEFAULT_DAYS,
+              defaultTravelers: ESTIMATE_DEFAULT_TRAVELERS,
+              defaultStyle: ESTIMATE_DEFAULT_STYLE,
+              today,
+              defaultStartDate: addDays(today, ESTIMATE_DEFAULT_START_OFFSET_DAYS),
+              currency: money.converts('USD') ? money.currency : 'USD',
+              hasGuide: guide !== null,
+            }}
+            visa={{
+              type: rule?.type ?? null,
+              helperHref: checklist ? `/${locale}/visa/${country.slug}` : `/${locale}/visa`,
+            }}
+          />
 
           <EsimSection
             t={t}
