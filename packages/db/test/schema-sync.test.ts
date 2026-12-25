@@ -75,7 +75,7 @@ describe('safe schema sync (db:deploy)', () => {
 // Integration: the same `prisma db execute` call as db:deploy, on throwaway tables.
 const hasDb = !!process.env.DATABASE_URL;
 
-describe.skipIf(!hasDb)('safe schema sync on Postgres (integration)', () => {
+describe.skipIf(!hasDb)('safe schema sync on Postgres (integration)', { timeout: 60_000 }, () => {
   const db = hasDb ? createPrismaClient() : (null as never);
   const tag = `SyncTest${Date.now()}`;
   const full = `${tag}Full`;
