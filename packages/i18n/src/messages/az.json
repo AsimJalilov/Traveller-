@@ -612,7 +612,7 @@
   "alerts": {
     "metaTitle": "Qiymət xəbərdarlıqları",
     "title": "Qiymət xəbərdarlıqları",
-    "subtitle": "Marşrut və hədəf qiyməti seçin. Qiymət düşəndə sizə xəbər verəcəyik.",
+    "subtitle": "Marşrut və hədəf qiyməti seçin. Qiymət düşəndə və ya qalxanda sizə xəbər verəcəyik.",
     "everyHours": {
       "one": "Qiymətlər hər {count} saatdan bir yoxlanılır.",
       "other": "Qiymətlər hər {count} saatdan bir yoxlanılır."
@@ -711,6 +711,16 @@
       "link": "Xəbərdarlığa bax",
       "subjectRise": "{route}: qiymət {percent}% qalxdı — {price} ({change})",
       "change": "Əvvəl {before}, indi {price} ({change})."
+    },
+    "deal": {
+      "usually": "adətən ~{amount}",
+      "roundTrip": "Gediş-dönüş · {nights}",
+      "cheapest": "Ən ucuz gün",
+      "below": "Adi qiymətdən {percent}% ucuz",
+      "above": "Adi qiymətdən {percent}% baha",
+      "same": "Adi qiymətdədir",
+      "target": "Hədəf {amount}",
+      "aria": "{route}. İndi {price}. {trend}. {visa}."
     }
   },
   "notifications": {

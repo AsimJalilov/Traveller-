@@ -1,16 +1,15 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import { errorMessageKey, type Alert } from '@/api-core';
 import { useI18n } from '@/i18n';
-import { format, formatMoney } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
-import { AlertStatus } from '@/alert-status';
+import { DealCard } from '@/deal-card';
 import { Button, Card, ErrorState, Loading, SignInPrompt, styles } from '@/ui';
 
 export default function AlertsTab() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const session = useSession();
   const router = useRouter();
   const [items, setItems] = useState<Alert[] | null>(null);
@@ -40,7 +39,7 @@ export default function AlertsTab() {
     <FlatList
       data={items}
       keyExtractor={(a) => a.id}
-      contentContainerStyle={{ padding: 16, gap: 10 }}
+      contentContainerStyle={{ padding: 16, gap: 16 }}
       ListHeaderComponent={
         <View style={{ gap: 10, paddingBottom: 6 }}>
           <Text style={styles.h1} accessibilityRole="header">
@@ -56,38 +55,10 @@ export default function AlertsTab() {
         </Card>
       }
       renderItem={({ item }) => (
-        <Pressable
-          accessibilityRole="link"
+        <DealCard
+          alert={item}
           onPress={() => router.push({ pathname: '/alerts/[id]', params: { id: item.id } })}
-          style={({ pressed }) => [pressed && { opacity: 0.8 }]}
-        >
-          <Card style={{ gap: 6 }}>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>
-                {format(t.alerts.list.route, {
-                  origin: item.origin,
-                  destination: item.destination,
-                })}
-              </Text>
-              <AlertStatus alert={item} />
-            </View>
-            <Text style={styles.muted}>
-              {format(t.alerts.list.target, {
-                amount: formatMoney(locale, item.maxPriceCents, item.currency),
-              })}
-              {'  ·  '}
-              {item.lastPriceCents !== null
-                ? `${t.alerts.list.current}: ${formatMoney(locale, item.lastPriceCents, item.currency)}`
-                : t.alerts.list.noPrice}
-            </Text>
-          </Card>
-        </Pressable>
+        />
       )}
     />
   );

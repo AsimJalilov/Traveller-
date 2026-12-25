@@ -1,5 +1,6 @@
 import 'server-only';
 import type { PriceAlert, PriceSnapshot, Reminder } from '@travelapp/db';
+import { priceTrend, type VisaType } from '@travelapp/core';
 import type { UserMoney } from '@/lib/currency';
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
@@ -8,8 +9,21 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
  * Alert as the mobile app sees it. Prices are integer cents in `currency`, which is the
  * user's display currency (converted from the stored USD at today's rate).
  */
-export function alertView(a: PriceAlert, m: UserMoney) {
+type RecentCheck = Pick<PriceSnapshot, 'priceCents' | 'departDate'>;
+
+/**
+ * With `recent` (latest checks, newest first, as listAlerts returns them) the view adds the
+ * price trend ("usually ~X", ±%), the cheapest departure day, and the destination's visa type.
+ */
+export function alertView(
+  a: PriceAlert & { snapshots?: RecentCheck[] },
+  m: UserMoney,
+  dest: { visa: VisaType; name: string } | null = null,
+) {
   const conv = (c: number | null) => (c === null ? null : m.show(c, a.currency));
+  const recent = a.snapshots;
+  const trend = recent ? priceTrend([...recent].reverse().map((s) => s.priceCents)) : null;
+  const latest = recent?.find((s) => s.priceCents !== null);
   return {
     id: a.id,
     origin: a.origin,
@@ -28,6 +42,16 @@ export function alertView(a: PriceAlert, m: UserMoney) {
     lastPriceCents: conv(a.lastPriceCents),
     lowestPriceCents: conv(a.lowestPriceCents),
     lastNotifiedAt: a.lastNotifiedAt,
+    trend: trend
+      ? {
+          typicalCents: conv(trend.typicalCents) ?? trend.typicalCents,
+          percent: trend.percent,
+          direction: trend.direction,
+        }
+      : null,
+    cheapestDepartDate: latest?.departDate ? day(latest.departDate) : null,
+    visaType: dest?.visa ?? null,
+    destinationName: dest?.name ?? null,
   };
 }
 

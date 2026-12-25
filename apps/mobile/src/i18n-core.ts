@@ -90,6 +90,20 @@ export function formatDate(locale: Locale, iso: string): string {
   }
 }
 
+/** Short day + month ("21 fev"), with our own Azerbaijani months where the engine has none. */
+export function formatDayMonth(locale: Locale, iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  try {
+    const text = d.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+    if (locale === 'az' && /M\d{2}|^\d{4}-|^\d+\/\d+$/.test(text))
+      return `${d.getDate()} ${(AZ_MONTHS[d.getMonth()] ?? '').slice(0, 3)}`;
+    return text;
+  } catch {
+    return iso.slice(5, 10);
+  }
+}
+
 /** Whole dollars, e.g. "$129" (integer cents in). */
 /** Amount in any currency ("450 ₼", "$90", "€85"). */
 export function formatMoney(locale: Locale, cents: number, currency: string): string {

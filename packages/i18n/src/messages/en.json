@@ -612,7 +612,7 @@
   "alerts": {
     "metaTitle": "Price alerts",
     "title": "Price alerts",
-    "subtitle": "Pick a route and a target price. We’ll tell you when the price drops.",
+    "subtitle": "Pick a route and a target price. We'll tell you when the price drops or rises.",
     "everyHours": {
       "one": "Prices are checked every {count} hour.",
       "other": "Prices are checked every {count} hours."
@@ -711,6 +711,16 @@
       "link": "Open alert",
       "subjectRise": "{route}: price up {percent}% — {price} ({change})",
       "change": "Was {before}, now {price} ({change})."
+    },
+    "deal": {
+      "usually": "usually ~{amount}",
+      "roundTrip": "Round trip · {nights}",
+      "cheapest": "Cheapest day",
+      "below": "{percent}% below usual",
+      "above": "{percent}% above usual",
+      "same": "Usual price",
+      "target": "Target {amount}",
+      "aria": "{route}. Now {price}. {trend}. {visa}."
     }
   },
   "notifications": {

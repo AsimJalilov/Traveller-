@@ -632,7 +632,7 @@
   "alerts": {
     "metaTitle": "Уведомления о ценах",
     "title": "Уведомления о ценах",
-    "subtitle": "Выберите маршрут и желаемую цену. Мы сообщим, когда цена снизится.",
+    "subtitle": "Выберите маршрут и целевую цену. Мы сообщим, когда цена упадёт или вырастет.",
     "everyHours": {
       "one": "Цены проверяются каждый {count} час.",
       "few": "Цены проверяются каждые {count} часа.",
@@ -735,6 +735,16 @@
       "link": "Открыть уведомление",
       "subjectRise": "{route}: цена выросла на {percent}% — {price} ({change})",
       "change": "Было {before}, сейчас {price} ({change})."
+    },
+    "deal": {
+      "usually": "обычно ~{amount}",
+      "roundTrip": "Туда-обратно · {nights}",
+      "cheapest": "Самый дешёвый день",
+      "below": "На {percent}% дешевле обычного",
+      "above": "На {percent}% дороже обычного",
+      "same": "Обычная цена",
+      "target": "Цель {amount}",
+      "aria": "{route}. Сейчас {price}. {trend}. {visa}."
     }
   },
   "notifications": {

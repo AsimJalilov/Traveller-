@@ -203,6 +203,14 @@ export interface Alert {
   lastPriceCents: number | null;
   lowestPriceCents: number | null;
   lastNotifiedAt: string | null;
+  /** List only: latest price vs the usual price of the earlier checks. */
+  trend?: { typicalCents: number; percent: number; direction: 'down' | 'up' | 'flat' } | null;
+  /** List only: departure day of the cheapest option at the latest check. */
+  cheapestDepartDate?: string | null;
+  /** List only: the destination's visa rule for the user's passport. */
+  visaType?: VisaType | null;
+  /** List only: destination country name in the request language. */
+  destinationName?: string | null;
 }
 
 export interface AlertDetail extends Alert {

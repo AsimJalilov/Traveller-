@@ -1,31 +1,26 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { BellRing, ChevronRight, PauseCircle, TrendingDown } from 'lucide-react';
-import { addDays, flagEmoji, nightsBetween } from '@travelapp/core';
+import { BellRing } from 'lucide-react';
+import { addDays, priceTrend, type VisaType } from '@travelapp/core';
 import { alertRepo, getPrisma, notificationRepo } from '@travelapp/db';
 import {
-  format,
-  formatDate,
-  formatDaysAgo,
   currencySymbol,
   formatMoney,
   getMessages,
   isLocale,
   plural,
-  regionName,
   type Locale,
-  type Messages,
 } from '@travelapp/i18n';
 import { Toast } from '@/components/admin/ui';
 import { AlertForm, type AlertFormValues } from '@/components/alerts/alert-form';
-import { Pill } from '@/components/alerts/pill';
+import { DealCard, type DealCardData } from '@/components/alerts/deal-card';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { checkIntervalHours, destinationOptions } from '@/lib/alerts/alerts';
 import { requireUser } from '@/lib/auth/session';
 import { userMoney, type UserMoney } from '@/lib/currency';
 import { pageMetadata } from '@/lib/seo';
+import { getDestinations } from '@/lib/visa';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,9 +47,10 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
   const passport = user.passports[0]?.countryCode ?? 'AZ';
   const today = new Date().toISOString().slice(0, 10);
 
-  const [alerts, destinations, notify, m] = await Promise.all([
+  const [alerts, destinations, allRules, notify, m] = await Promise.all([
     alertRepo.listAlerts(getPrisma(), user.id),
     destinationOptions(passport, locale),
+    getDestinations(passport, locale),
     notificationRepo.notificationStatus(getPrisma(), user.id),
     userMoney(user.currency),
   ]);
@@ -75,6 +71,8 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
     notifyRise: true,
   };
   const prefilled = !!one(sp.destination);
+  const visaByCountry = new Map((allRules ?? []).map((d) => [d.code, d.type]));
+  const visaOf = (code: string | null) => (code ? (visaByCountry.get(code) ?? null) : null);
 
   return (
     <>
@@ -100,10 +98,10 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
               </div>
             )
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-5 sm:grid-cols-2">
               {alerts.map((a) => (
                 <li key={a.id}>
-                  <AlertCard t={t} locale={locale} alert={a} today={today} m={m} />
+                  <DealCard t={t} locale={locale} d={dealData(a, m, locale, visaOf)} />
                 </li>
               ))}
             </ul>
@@ -138,77 +136,31 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
 
 type AlertRow = Awaited<ReturnType<typeof alertRepo.listAlerts>>[number];
 
-function AlertCard({
-  t,
-  locale,
-  alert: a,
-  today,
-  m,
-}: {
-  t: Messages;
-  locale: Locale;
-  alert: AlertRow;
-  today: string;
-  m: UserMoney;
-}) {
+/** Card data: prices in the user's currency, trend over the recent checks. */
+function dealData(
+  a: AlertRow,
+  m: UserMoney,
+  locale: Locale,
+  visaOf: (code: string | null) => VisaType | null,
+): DealCardData {
   const shown = m.converts(a.currency) ? m.currency : a.currency;
   const money = (c: number) => formatMoney(locale, m.show(c, a.currency), shown);
-  const day = (d: Date) => formatDate(locale, d, { day: 'numeric', month: 'short' });
-  const reached = a.lastPriceCents !== null && a.lastPriceCents <= a.maxPriceCents;
-  const dest = a.countryCode ? regionName(locale, a.countryCode) : a.destination;
-  const checkedDays = a.lastCheckedAt
-    ? Math.max(0, nightsBetween(a.lastCheckedAt.toISOString().slice(0, 10), today))
-    : null;
-  return (
-    <Link
-      href={`/${locale}/alerts/${a.id}`}
-      className={`group flex items-center gap-4 rounded-[var(--radius-card)] bg-white p-4 shadow-soft ring-1 ring-ink-100 transition hover:shadow-lift ${a.active ? '' : 'opacity-70'}`}
-    >
-      <span aria-hidden className="text-3xl leading-none">
-        {a.countryCode ? flagEmoji(a.countryCode) : '✈️'}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-bold">
-          {format(t.alerts.list.route, { origin: a.origin, destination: dest })}
-        </p>
-        <p className="text-sm text-ink-500">
-          {`${day(a.departFrom)} – ${day(a.departTo)} · ${plural(locale, t.alerts.form.nightsCount, a.nights)}`}
-        </p>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <span className="font-semibold">
-            {a.lastPriceCents !== null
-              ? `${t.alerts.list.current}: ${money(a.lastPriceCents)}`
-              : t.alerts.list.noPrice}
-          </span>
-          <span className="text-ink-500">
-            {format(t.alerts.list.target, { amount: money(a.maxPriceCents) })}
-          </span>
-        </p>
-        <p className="mt-1 text-xs text-ink-500">
-          {checkedDays === null
-            ? t.alerts.list.neverChecked
-            : format(t.alerts.list.checked, { when: formatDaysAgo(locale, checkedDays) })}
-        </p>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-2">
-        {!a.active ? (
-          <Pill tone="muted" icon={<PauseCircle className="size-3.5" />}>
-            {t.alerts.list.paused}
-          </Pill>
-        ) : reached ? (
-          <Pill tone="good" icon={<TrendingDown className="size-3.5" />}>
-            {t.alerts.list.reached}
-          </Pill>
-        ) : (
-          <Pill tone="info" icon={<BellRing className="size-3.5" />}>
-            {t.alerts.list.active}
-          </Pill>
-        )}
-        <ChevronRight
-          aria-hidden
-          className="size-5 text-ink-500 transition group-hover:translate-x-0.5"
-        />
-      </div>
-    </Link>
-  );
+  const checks = [...a.snapshots].reverse();
+  const trend = priceTrend(checks.map((s) => s.priceCents));
+  const latest = a.snapshots.find((s) => s.priceCents !== null);
+  return {
+    id: a.id,
+    origin: a.origin,
+    destination: a.destination,
+    countryCode: a.countryCode,
+    nights: a.nights,
+    active: a.active,
+    price: a.lastPriceCents !== null ? money(a.lastPriceCents) : null,
+    typical: trend ? money(trend.typicalCents) : null,
+    target: money(a.maxPriceCents),
+    reached: a.lastPriceCents !== null && a.lastPriceCents <= a.maxPriceCents,
+    trend,
+    departDate: latest?.departDate ?? null,
+    visa: visaOf(a.countryCode),
+  };
 }

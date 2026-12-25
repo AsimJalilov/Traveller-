@@ -1,17 +1,26 @@
 import { NextResponse } from 'next/server';
 import { AlertLimitError, alertRepo, billingRepo, getPrisma } from '@travelapp/db';
 import { initialCheck, parseAlertForm } from '@/lib/alerts/alerts';
-import { apiBody, apiError, apiJson, apiUser } from '@/lib/api';
+import { apiBody, apiError, apiJson, apiLocale, apiUser, passportOf } from '@/lib/api';
 import { alertView } from '@/lib/api-views';
 import { userMoney } from '@/lib/currency';
 import { reachableChannels } from '@/lib/notify';
+import { getDestinations } from '@/lib/visa';
 
 export async function GET(req: Request) {
   const user = await apiUser(req);
   if (user instanceof NextResponse) return user;
-  const list = await alertRepo.listAlerts(getPrisma(), user.id);
-  const m = await userMoney(user.currency);
-  return apiJson({ items: list.map((a) => alertView(a, m)) });
+  const [list, m, destinations] = await Promise.all([
+    alertRepo.listAlerts(getPrisma(), user.id),
+    userMoney(user.currency),
+    getDestinations(passportOf(user, req), apiLocale(req, user.locale)),
+  ]);
+  const byCode = new Map((destinations ?? []).map((d) => [d.code, { visa: d.type, name: d.name }]));
+  return apiJson({
+    items: list.map((a) =>
+      alertView(a, m, a.countryCode ? (byCode.get(a.countryCode) ?? null) : null),
+    ),
+  });
 }
 
 /**

@@ -50,10 +50,18 @@ export async function createAlert(
 }
 
 /** All of a user's alerts, active first, newest first. */
-export function listAlerts(db: Db, userId: string) {
+/** The user's alerts with their latest checks (newest first), enough for the price trend. */
+export function listAlerts(db: Db, userId: string, recentChecks = 30) {
   return db.priceAlert.findMany({
     where: { userId },
     orderBy: [{ active: 'desc' }, { createdAt: 'desc' }],
+    include: {
+      snapshots: {
+        orderBy: { capturedAt: 'desc' },
+        take: recentChecks,
+        select: { priceCents: true, currency: true, departDate: true, returnDate: true },
+      },
+    },
   });
 }
 

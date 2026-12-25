@@ -612,7 +612,7 @@
   "alerts": {
     "metaTitle": "Fiyat alarmları",
     "title": "Fiyat alarmları",
-    "subtitle": "Bir rota ve hedef fiyat seçin. Fiyat düştüğünde size haber verelim.",
+    "subtitle": "Rota ve hedef fiyat seçin. Fiyat düştüğünde veya yükseldiğinde size haber vereceğiz.",
     "everyHours": {
       "one": "Fiyatlar her {count} saatte bir kontrol edilir.",
       "other": "Fiyatlar her {count} saatte bir kontrol edilir."
@@ -711,6 +711,16 @@
       "link": "Alarmı aç",
       "subjectRise": "{route}: fiyat %{percent} yükseldi — {price} ({change})",
       "change": "Önceki {before}, şimdi {price} ({change})."
+    },
+    "deal": {
+      "usually": "genelde ~{amount}",
+      "roundTrip": "Gidiş-dönüş · {nights}",
+      "cheapest": "En ucuz gün",
+      "below": "Normalden %{percent} ucuz",
+      "above": "Normalden %{percent} pahalı",
+      "same": "Normal fiyat",
+      "target": "Hedef {amount}",
+      "aria": "{route}. Şimdi {price}. {trend}. {visa}."
     }
   },
   "notifications": {

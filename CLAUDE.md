@@ -128,3 +128,4 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - [x] Price move alerts: notify on rises as well as drops (≥ X% vs the last notified price, notifyRise), amount + percent in the user's currency (AZN/USD/EUR profile setting, CurrencyRateProvider: CBAR + mock), web + mobile
 - [x] Budget search (web + mobile) in the user currency: budget typed and totals shown in AZN/USD/EUR; Premium shows an approximate amount in it
 - [x] Test deploy on Vercel + Neon Postgres (docs/deploy-vercel.md), shared test password sign-in (DEV_AUTH_PASSWORD; production dev auth needs a 32+ char DEV_AUTH_SECRET): apps/web/vercel.json, db:deploy (push + seed only when empty), SITE_NOINDEX, Vercel URL fallback
+- [x] Price alert deal cards (web + mobile): ±% vs the usual price (median of earlier checks, priceTrend), "usually ~X", cheapest day, visa type badge, ticket-style card
