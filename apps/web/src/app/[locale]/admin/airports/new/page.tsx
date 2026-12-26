@@ -5,6 +5,8 @@ import { AirportEditor } from '@/components/admin/airport-editor';
 import { PageTitle } from '@/components/admin/ui';
 import { saveAirportAction } from '../actions';
 
+export const dynamic = 'force-dynamic';
+
 const empty = { az: '', en: '', ru: '', tr: '' };
 
 /** Admin: add an airport by hand (no AZAL route check; a hidden draft until published). */
