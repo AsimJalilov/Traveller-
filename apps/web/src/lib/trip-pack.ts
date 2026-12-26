@@ -1,10 +1,12 @@
 import 'server-only';
 import {
   ESTIMATE_MAX_DAYS,
+  PACK_TRANSPORT_ROWS,
   altConditions,
   buildOfflinePack,
   tripLength,
   type OfflinePack,
+  type OfflinePackVersion,
 } from '@travelapp/core';
 import { expenseRepo, getPrisma, tripRepo } from '@travelapp/db';
 import {
@@ -27,6 +29,7 @@ import { siteUrl } from '@/lib/seo';
 import { tripPartnerHref, tripSummary } from '@/lib/trips';
 import { tripSummaryJson } from '@/lib/trips-api';
 import { getVisaRule } from '@/lib/visa';
+import { tripAirportCards } from '@/lib/airports';
 
 /** Currency name in the UI language from Node's ICU data; null where it has none. */
 function currencyName(locale: Locale, code: string): string | null {
@@ -48,6 +51,7 @@ export async function loadTripPack(
   tripId: string,
   locale: Locale,
   now = new Date(),
+  version: OfflinePackVersion = 1,
 ): Promise<OfflinePack | null> {
   const db = getPrisma();
   const t = await tripRepo.getTrip(db, user.id, tripId);
@@ -59,12 +63,20 @@ export async function loadTripPack(
   const { days } = tripLength(summary.startDate, summary.endDate);
   const currency = displayCurrency(user.currency);
 
-  const [rule, checklist, guide, rates, ledgerCtx] = await Promise.all([
+  const [rule, checklist, guide, rates, ledgerCtx, airports] = await Promise.all([
     getVisaRule(passport, t.destinationCode).catch(() => null),
     getChecklistView(passport, t.destinationCode, locale, user.id).catch(() => null),
     getGuide(t.destinationCode, locale).catch(() => null),
     currentRates(),
     expenseRepo.getLedgerFor(db, { tripId: t.id }, user.id, now).catch(() => null),
+    // v2: published airport cards in the pack locale (v1 packs never carry them).
+    version === 2
+      ? tripAirportCards(
+          t,
+          { locale, passportCountry: passport, userCurrency: currency },
+          { maxTransport: PACK_TRANSPORT_ROWS },
+        )
+      : null,
   ]);
   // Prices only before departure, like the trip page.
   const estimate =
@@ -94,6 +106,8 @@ export async function loadTripPack(
   const stay = (n: number | null) => (n ? plural(locale, m.destinations.maxStay, n) : null);
 
   return buildOfflinePack({
+    version,
+    airports: airports?.cards ?? [],
     userKey: offlineUserKey(user.id),
     locale,
     now,

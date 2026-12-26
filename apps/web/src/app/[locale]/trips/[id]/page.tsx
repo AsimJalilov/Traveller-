@@ -54,6 +54,7 @@ import { ExpensesCard } from '@/components/expenses/expenses-card';
 import { ledgerCard } from '@/lib/expenses';
 import { expenseRepo, getPrisma } from '@travelapp/db';
 import { deleteTripAction } from '../actions';
+import { TripAirportsSection } from '@/components/airports/trip-airports';
 
 export const dynamic = 'force-dynamic';
 
@@ -263,6 +264,16 @@ export default async function TripPage({
                   />
                 </div>
               </section>
+
+              {/* Airports: the order of the journey, under the flight / hotel card */}
+              <TripAirportsSection
+                t={t.airportGuide}
+                locale={locale}
+                tripId={trip.id}
+                view={trip.airports}
+                hasTransits={trip.transitAirports.length > 0}
+                card={card}
+              />
 
               {/* 3. Visa */}
               <section aria-labelledby="visa-title" className={card}>

@@ -43,3 +43,6 @@ export * as passportRepo from './repositories/passport';
 export { DuplicatePassportRuleError } from './repositories/passport';
 export type { PrimaryPassport, PublicPassportRule } from './repositories/passport';
 export { passportRuleDrafts } from './fixtures/passport-rules';
+export * as airportRepo from './repositories/airports';
+export { DuplicateAirportError } from './repositories/airports';
+export type { AdminAirportRow, AirportRow, NotDeleted } from './repositories/airports';

@@ -35,6 +35,7 @@ import { reachableChannels } from '@/lib/notify';
 import { estimateSearchHref, getTripEstimate, type EstimateView } from '@/lib/search/estimate';
 import { partnerHref, todayUtc } from '@/lib/search/search';
 import { getVisaRule } from '@/lib/visa';
+import { tripAirportCards, type TripAirportsView } from '@/lib/airports';
 
 export type { TripRecord };
 
@@ -173,6 +174,10 @@ export interface TripDetail extends TripSummary {
   hasChannel: boolean;
   /** A verified visa insurance requirement applies (the visa warning links to #insurance). */
   insuranceRequired: boolean;
+  /** Airport guide picks and the published cards of the trip's airports. */
+  arrivalAirport: string | null;
+  transitAirports: string[];
+  airports: TripAirportsView;
 }
 
 /** Everything the trip page and `GET /api/v1/trips/:id` show; null for another user's id. */
@@ -194,7 +199,7 @@ export async function loadTripDetail(
   const { days } = tripLength(summary.startDate, summary.endDate);
   // Prices are only meaningful before departure.
   const budgetSkipped = summary.startDate < today;
-  const [checklist, esim, estimate, reach, watch] = await Promise.all([
+  const [checklist, esim, estimate, reach, watch, airports] = await Promise.all([
     getChecklistView(passport, t.destinationCode, locale, user.id),
     getEsimOffers(t.destinationCode, days, user.currency),
     budgetSkipped
@@ -217,6 +222,7 @@ export async function loadTripDetail(
           ),
     reachableChannels(user.id).catch(() => ({ telegram: false, push: false, email: false })),
     alertRepo.getTripWatch(getPrisma(), t.id).catch(() => null),
+    tripAirportCards(t, { locale, passportCountry: passport, userCurrency: user.currency }),
   ]);
   // Advice only while the ticket is still to buy (the hidden watch is checked every 3–4 days).
   const buyAdvice: AdviceResult =
@@ -258,6 +264,9 @@ export async function loadTripDetail(
     budgetSkipped,
     hasChannel: reach.telegram || reach.push || reach.email,
     insuranceRequired: requirementApplies(requirement, rule?.type ?? null),
+    arrivalAirport: t.arrivalAirport,
+    transitAirports: t.transitAirports,
+    airports,
   };
 }
 

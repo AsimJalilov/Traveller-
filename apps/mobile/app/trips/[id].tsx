@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert as NativeAlert,
@@ -17,6 +17,7 @@ import {
   type TripDetail,
   type TripSwitches,
 } from '@/api-core';
+import { AirportCardView, takeAirportsChanged } from '@/airport-card';
 import { useI18n } from '@/i18n';
 import { InsuranceSection, ToursSection } from '@/insurance-section';
 import { format, isoDayFromToday, plural } from '@/i18n-core';
@@ -95,6 +96,15 @@ export default function TripScreen() {
   useEffect(() => {
     if (session.me && packSaved) void refreshPack(id, 'open');
   }, [session.me, packSaved, refreshPack, id]);
+  // Back from the airports screen after a save: reload the cards (and the offline pack).
+  useFocusEffect(
+    useCallback(() => {
+      if (takeAirportsChanged(id)) {
+        void load();
+        if (packSaved) void refreshPack(id, 'edit');
+      }
+    }, [id, load, packSaved, refreshPack]),
+  );
   /** After a successful edit: the pack shows the new state too. */
   const edited = () => {
     if (packSaved) void refreshPack(id, 'edit');
@@ -336,6 +346,40 @@ export default function TripScreen() {
           {`${t.search.results.sponsored} · ${t.mobile.search.openPartner}`}
         </Text>
       </Section>
+
+      {/* Airports (published cards only; hidden when there is nothing to show or pick) */}
+      {trip.airportsError ? (
+        <Section title={t.airportGuide.sectionTitle}>
+          <Text style={styles.muted}>{t.airportGuide.loadError}</Text>
+          <Button label={t.airportGuide.retry} kind="secondary" onPress={() => void load()} />
+        </Section>
+      ) : trip.airports.length > 0 || trip.transitPickable ? (
+        <Section title={t.airportGuide.sectionTitle}>
+          {trip.airports.map((a) => (
+            <AirportCardView
+              key={`${a.role ?? ''}-${a.code}`}
+              card={a}
+              compact
+              onMore={() => router.push({ pathname: '/airport/[iata]', params: { iata: a.code } })}
+            />
+          ))}
+          {trip.arrivalChoice || trip.transitPickable || trip.transitAirports.length > 0 ? (
+            <Button
+              kind="secondary"
+              label={
+                trip.transitPickable
+                  ? t.airportGuide.pickTransit
+                  : trip.arrivalChoice
+                    ? t.airportGuide.pickArrival
+                    : t.airportGuide.change
+              }
+              onPress={() =>
+                router.push({ pathname: '/trips/[id]/airports', params: { id: trip.id } })
+              }
+            />
+          ) : null}
+        </Section>
+      ) : null}
 
       {/* 3. Visa */}
       <Section title={tr.visa}>

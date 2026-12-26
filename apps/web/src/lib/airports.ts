@@ -1,0 +1,202 @@
+import 'server-only';
+import {
+  COMPACT_TRANSPORT_ROWS,
+  airportCard,
+  arrivalAirportsOf,
+  cityAirportsOf,
+  departureAirportOf,
+  pickLocalized,
+  tripAirports,
+  validateTripAirports,
+  type AirportCardView,
+  type AirportRole,
+  type AirportSnapshot,
+} from '@travelapp/core';
+import { airportRepo, getPrisma } from '@travelapp/db';
+import { format, formatNumber, getMessages, regionName, type Locale } from '@travelapp/i18n';
+import { currentRates, displayCurrency } from '@/lib/currency';
+
+/** "50–80 TRY" (one value when equal), amounts in minor units. */
+export function formatPriceRange(locale: Locale, min: number, max: number, currency: string) {
+  const n = (c: number) =>
+    formatNumber(locale, c / 100, { maximumFractionDigits: Number.isInteger(c / 100) ? 0 : 2 });
+  return min === max ? `${n(min)} ${currency}` : `${n(min)}–${n(max)} ${currency}`;
+}
+
+export interface CardContext {
+  locale: Locale;
+  passportCountry: string;
+  userCurrency?: string | null;
+}
+
+async function cardOptions(c: CardContext) {
+  const rates = c.userCurrency ? await currentRates() : null;
+  return {
+    locale: c.locale,
+    passportCountry: c.passportCountry,
+    userCurrency: c.userCurrency ? displayCurrency(c.userCurrency) : null,
+    rates,
+    formatRange: (a: number, b: number, cur: string) => formatPriceRange(c.locale, a, b, cur),
+  };
+}
+
+export interface TripAirportsView {
+  cards: AirportCardView[];
+  /** No transit picked yet and at least one published airport could be one. */
+  transitPickable: boolean;
+  /** Two or more arrival airports shown because none is picked ("Hansı hava limanına…"). */
+  arrivalChoice: boolean;
+  /** Published airports of the arrival city (the app's arrival chips; shown when 2+). */
+  arrivalOptions: string[];
+  /** Loading failed (the rest of the trip page still shows). */
+  error: boolean;
+}
+
+/** Published airport cards for a trip, in journey order (drafts simply left out). */
+export async function tripAirportCards(
+  trip: {
+    originAirport: string;
+    destinationCode: string;
+    arrivalAirport: string | null;
+    transitAirports: string[];
+  },
+  c: CardContext,
+  opts: { maxTransport?: number } = { maxTransport: COMPACT_TRANSPORT_ROWS },
+): Promise<TripAirportsView> {
+  try {
+    const db = getPrisma();
+    const [rows, published] = await Promise.all([
+      airportRepo.airportCodes(db),
+      airportRepo.publishedAirportList(db),
+    ]);
+    const cityAirports = cityAirportsOf(rows);
+    const list = tripAirports(trip, cityAirports);
+    const byCode = new Map(published.map((s) => [s.code, s]));
+    const o = await cardOptions(c);
+    const cards = list.flatMap(({ code, role }) => {
+      const s = byCode.get(code);
+      return s ? [airportCard(s, { ...o, role, maxTransport: opts.maxTransport })] : [];
+    });
+    const used = new Set(list.map((a) => a.code));
+    const transitPickable =
+      trip.transitAirports.length === 0 && published.some((s) => !used.has(s.code));
+    const arrivals = cards.filter((x) => x.role === 'arrival');
+    return {
+      cards,
+      transitPickable,
+      arrivalChoice: !trip.arrivalAirport && arrivals.length > 1,
+      arrivalOptions: arrivalAirportsOf(trip.destinationCode, cityAirports).filter((x) =>
+        byCode.has(x),
+      ),
+      error: false,
+    };
+  } catch (e) {
+    console.warn('[airports] trip cards failed:', e instanceof Error ? e.message : e);
+    return {
+      cards: [],
+      transitPickable: false,
+      arrivalChoice: false,
+      arrivalOptions: [],
+      error: true,
+    };
+  }
+}
+
+/** One published airport as a full card (airport page / API), or null when not published. */
+export async function airportPage(code: string, c: CardContext) {
+  const s = await airportRepo.publishedAirport(getPrisma(), code);
+  if (!s) return null;
+  return { snapshot: s, card: airportCard(s, await cardOptions(c)) };
+}
+
+export interface PickableAirport {
+  code: string;
+  cityCode: string;
+  countryCode: string;
+  countryName: string;
+  name: string;
+  city: string;
+}
+
+function pickable(s: AirportSnapshot, locale: Locale): PickableAirport {
+  return {
+    code: s.code,
+    cityCode: s.cityCode,
+    countryCode: s.countryCode,
+    countryName: regionName(locale, s.countryCode),
+    name: pickLocalized(s.name, locale) ?? s.code,
+    city: pickLocalized(s.city, locale) ?? s.cityCode,
+  };
+}
+
+/** Published airports for the trip form / mobile picker, sorted by country then city. */
+export async function pickableAirports(locale: Locale): Promise<PickableAirport[]> {
+  const list = await airportRepo.publishedAirportList(getPrisma()).catch(() => []);
+  return list
+    .map((s) => pickable(s, locale))
+    .sort(
+      (a, b) =>
+        a.countryName.localeCompare(b.countryName, locale) ||
+        a.city.localeCompare(b.city, locale) ||
+        a.code.localeCompare(b.code),
+    );
+}
+
+/** Published airport codes per destination country's arrival city (trip form arrival picker). */
+export async function destinationArrivalAirports(
+  destinations: readonly string[],
+): Promise<Record<string, string[]>> {
+  const db = getPrisma();
+  const [rows, published] = await Promise.all([
+    airportRepo.airportCodes(db).catch(() => []),
+    airportRepo.publishedAirportList(db).catch(() => []),
+  ]);
+  const cityAirports = cityAirportsOf(rows);
+  const live = new Set(published.map((s) => s.code));
+  const out: Record<string, string[]> = {};
+  for (const d of destinations) {
+    const codes = arrivalAirportsOf(d, cityAirports).filter((c) => live.has(c));
+    if (codes.length) out[d] = codes;
+  }
+  return out;
+}
+
+/** The departure airport a trip origin maps to (BAK → GYD). */
+export async function departureOf(origin: string) {
+  const rows = await airportRepo.airportCodes(getPrisma()).catch(() => []);
+  const codes = new Set(rows.map((r) => r.code));
+  return departureAirportOf(origin, cityAirportsOf(rows), (c) => codes.has(c));
+}
+
+export type AirportFieldErrors = Partial<Record<'arrivalAirport' | 'transitAirports', string>>;
+
+/** Validates the user's picks against the airports we know (400 `transitAirports` otherwise). */
+export async function parseTripAirports(input: {
+  originAirport: string;
+  destinationCode: string;
+  arrivalAirport: unknown;
+  transitAirports: unknown;
+}) {
+  const known = await airportRepo.airportCodes(getPrisma());
+  return validateTripAirports(input, known);
+}
+
+/** `{ error, errors, fields, message }` for a refused pick (localized message). */
+export function airportErrorJson(locale: Locale, errors: AirportFieldErrors) {
+  const t = getMessages(locale).trips.form.errors as Record<string, string>;
+  const fields = Object.keys(errors);
+  const first = Object.values(errors)[0] ?? 'invalid';
+  return { error: 'invalid', errors, fields, message: t[first] ?? t.invalid };
+}
+
+/** Role word for screen readers and chips. */
+export function roleLabel(locale: Locale, role: AirportRole) {
+  return getMessages(locale).airportGuide.role[role];
+}
+
+/** "Tranzit (Azərbaycan pasportu)" in the reader's language. */
+export function transitTitle(locale: Locale, passportCountry: string) {
+  return format(getMessages(locale).airportGuide.transit.title, {
+    passport: regionName(locale, passportCountry),
+  });
+}

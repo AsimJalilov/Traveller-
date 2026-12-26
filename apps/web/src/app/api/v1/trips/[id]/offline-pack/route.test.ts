@@ -4,7 +4,7 @@ import {
   MockFlightProvider,
   MockHotelProvider,
   addDays,
-  offlinePackSchema,
+  offlinePackV1Schema,
 } from '@travelapp/core';
 import { createPrismaClient, expenseRepo } from '@travelapp/db';
 
@@ -187,7 +187,7 @@ describe.skipIf(!hasDb)('GET /api/v1/trips/:id/offline-pack', () => {
     expect(r.status).toBe(200);
     const pack = (await r.json()) as Record<string, unknown>;
     // Strict schema: no field beyond the spec.
-    expect(offlinePackSchema.safeParse(pack).success).toBe(true);
+    expect(offlinePackV1Schema.safeParse(pack).success).toBe(true);
     const json = JSON.stringify(pack);
     for (const k of [
       'lastVerifiedAt',
@@ -202,7 +202,7 @@ describe.skipIf(!hasDb)('GET /api/v1/trips/:id/offline-pack', () => {
     expect(json).not.toContain('Khinkali secret');
     expect(json).not.toContain(ids.owner);
     expect(json).not.toContain('@example.test');
-    const p = offlinePackSchema.parse(pack);
+    const p = offlinePackV1Schema.parse(pack);
     expect(p).toMatchObject({
       version: 1,
       tripId: trips.ledger,
@@ -221,7 +221,7 @@ describe.skipIf(!hasDb)('GET /api/v1/trips/:id/offline-pack', () => {
   it('a trip without a ledger has expenses: null; free and Premium both get packs', async () => {
     const r = await get(ids.owner, trips.plain);
     expect(r.status).toBe(200);
-    expect(offlinePackSchema.parse(await r.json()).expenses).toBeNull();
+    expect(offlinePackV1Schema.parse(await r.json()).expenses).toBeNull();
     await db.subscription.create({
       data: {
         userId: ids.premium,

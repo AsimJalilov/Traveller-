@@ -908,6 +908,84 @@ export interface TripDetail extends TripSummary, TripSwitches {
   hasChannel: boolean;
   /** A verified visa insurance requirement applies to this trip. */
   insuranceRequired: boolean;
+  /** Airport guide: user picks (codes only) and the published cards in journey order. */
+  arrivalAirport: string | null;
+  transitAirports: string[];
+  airports: AirportCard[];
+  transitPickable: boolean;
+  arrivalChoice: boolean;
+  arrivalOptions: string[];
+  airportsError: boolean;
+}
+
+// ---------- airport guide ----------
+
+export type AirportRole = 'departure' | 'transit' | 'arrival';
+export type AirportTransportKind = 'metro' | 'rail' | 'bus' | 'shuttle' | 'taxi' | 'other';
+export type AirportTransitStatus = 'airside_ok' | 'visa_required' | 'conditional';
+
+export type AirportTransit =
+  | { kind: 'unknown' }
+  | {
+      kind: AirportTransitStatus;
+      conditions: string | null;
+      maxHours: number | null;
+      sourceUrl: string;
+    };
+
+export interface AirportTransportRow {
+  kind: AirportTransportKind;
+  title: string;
+  text: string | null;
+  price: {
+    min: number;
+    max: number;
+    currency: string;
+    approx: true;
+    approxUser?: { min: number; max: number; currency: string };
+    text: string;
+    userText: string | null;
+  } | null;
+  durationMin: number | null;
+  officialUrl: string | null;
+  sourceUrl: string;
+}
+
+/** One airport card (same shape in the trip API, the airport API and the pack). */
+export interface AirportCard {
+  code: string;
+  role: AirportRole | null;
+  name: string;
+  city: string | null;
+  countryCode: string;
+  terminals: string | null;
+  cityNote: string | null;
+  officialUrl: string | null;
+  transport: AirportTransportRow[];
+  transportTotal: number;
+  transit: AirportTransit;
+}
+
+/** A published airport for the change-airport picker (`GET /airports`). */
+export interface PickableAirport {
+  code: string;
+  cityCode: string;
+  countryCode: string;
+  countryName: string;
+  name: string;
+  city: string;
+}
+
+/** `GET /airports/{iata}`: the full card plus the transit title for the viewer's passport. */
+export interface AirportGuide extends AirportCard {
+  countryName: string;
+  passport: string;
+  transitTitle: string;
+}
+
+export interface TripAirportPicks {
+  arrivalAirport?: string | null;
+  transitAirports?: string[];
 }
 
 /** What a weekend card or the calculator saves (partner links may be our `/go` links). */
@@ -1239,13 +1317,29 @@ export function createMoreApi(base: Api['raw']) {
         `/trips/${id(tripId)}`,
         json('PATCH', patch),
       ),
+    /** Saves the airport picks (400 `fields: ["transitAirports"]` with a localized `message`). */
+    setTripAirports: (tripId: string, picks: TripAirportPicks, locale: string) =>
+      base<TripDetail>(
+        `/trips/${id(tripId)}?${new URLSearchParams({ locale })}`,
+        json('PATCH', picks),
+      ),
+    airports: (locale: string) =>
+      base<{ airports: PickableAirport[] }>(`/airports?${new URLSearchParams({ locale })}`),
+    airport: (code: string, locale: string) =>
+      base<AirportGuide>(`/airports/${id(code)}?${new URLSearchParams({ locale })}`, {
+        auth: true,
+        optionalAuth: true,
+      }),
     deleteTrip: (tripId: string) =>
       base<null>(`/trips/${id(tripId)}`, { method: 'DELETE', auth: true }),
     /** Read-only offline copy of the trip (validated by `isValidPack` before it is stored). */
     tripPack: (tripId: string, locale: string) =>
-      base<unknown>(`/trips/${id(tripId)}/offline-pack?${new URLSearchParams({ locale })}`, {
-        auth: true,
-      }),
+      base<unknown>(
+        `/trips/${id(tripId)}/offline-pack?${new URLSearchParams({ locale, version: '2' })}`,
+        {
+          auth: true,
+        },
+      ),
     claims: () => base<{ items: ClaimSummary[] }>('/claims', { auth: true }),
     claim: (claimId: string) => base<ClaimDetail>(`/claims/${id(claimId)}`, { auth: true }),
     buddyStatus: () => base<BuddyStatus>('/buddy/status', { auth: true }),

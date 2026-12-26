@@ -2227,6 +2227,209 @@ try {
       );
     }
 
+    // ---------- Airport guide: admin publishes a test airport → API, page, trip card, pack v2 ----------
+    for (const path of ['/az/admin/airports', '/az/admin/airports/new']) {
+      const g = await fetch(BASE + path, { redirect: 'manual' });
+      check(g.status !== 200, `${path} is closed to guests (${g.status})`);
+      const u = await page.request.get(BASE + path, { maxRedirects: 0 });
+      check(u.status() !== 200, `${path} is closed to a normal user (${u.status()})`);
+    }
+    {
+      const draft = await fetch(`${BASE}/api/v1/airports/NAJ?locale=az`);
+      check(
+        draft.status === 404,
+        `a seeded draft airport answers 404 in the API (${draft.status})`,
+      );
+      const draftPage = await fetch(`${BASE}/az/airport/naj`);
+      check(draftPage.status === 404, `a draft airport page answers 404 (${draftPage.status})`);
+      const list = await (await fetch(`${BASE}/api/v1/airports?locale=az`)).json();
+      check(
+        Array.isArray(list.airports) && !list.airports.some((a) => a.code === 'NAJ'),
+        'the airport picker lists no drafts',
+      );
+    }
+    if (hasDb) {
+      const CODE = 'QQS';
+      sql(`DELETE FROM "Airport" WHERE code = :'c'`, { c: CODE });
+      // The main smoke account is made an admin for this block only (dev sign-in is rate limited).
+      sql(`UPDATE "User" SET role = 'ADMIN' WHERE email = :'e'`, { e: EMAIL });
+      try {
+        const ap = page;
+        await ap.setViewportSize({ width: 1440, height: 900 });
+        const listRes = await ap.goto(`${BASE}/az/admin/airports`);
+        check(
+          listRes?.status() === 200,
+          `admin airport list opens for an admin (${listRes?.status()})`,
+        );
+        const rows = await ap.locator('[data-testid=airport-row]').count();
+        check(rows >= 43, `admin airport list shows the seeded airports (${rows})`);
+        const najRoute = await ap
+          .locator('[data-testid=airport-row][data-code=NAJ]')
+          .textContent()
+          .catch(() => '');
+        check(/Marşrut/i.test(najRoute ?? ''), 'NAJ shows the AZAL route-check pill');
+        await ap.locator('input[type=search]').fill('Naxçıvan');
+        const found = await ap.locator('[data-testid=airport-row]').count();
+        check(found >= 1 && found < rows, `admin search narrows the list (${found})`);
+
+        await ap.goto(`${BASE}/az/admin/airports/new`);
+        const fill = (name, value) => ap.locator(`[name="${name}"]`).fill(value);
+        await fill('code', CODE);
+        await fill('cityCode', CODE);
+        await fill('countryCode', 'TM');
+        await fill('timeZone', 'Asia/Ashgabat');
+        await fill('sourceUrl', 'https://www.gov.uk/smoke-airport-guide');
+        for (const l of ['az', 'en', 'ru', 'tr']) {
+          await fill(`name.${l}`, `Smoke Hava Limanı ${l}`);
+          await fill(`city.${l}`, `Smoke şəhər ${l}`);
+        }
+        await Promise.all([
+          ap.waitForURL(/toast=created/),
+          ap.locator('button[name=intent][value=draft]').click(),
+        ]);
+        check(/\/admin\/airports\/QQS/.test(ap.url()), 'admin creates an airport draft');
+        const before = await fetch(`${BASE}/api/v1/airports/${CODE}`);
+        check(
+          before.status === 404,
+          `a new airport stays hidden until published (${before.status})`,
+        );
+        await Promise.all([
+          ap.waitForURL(/toast=published/),
+          ap.locator('button[name=intent][value=publish]').click(),
+        ]);
+        check(true, 'admin publishes the airport');
+      } catch (e) {
+        check(false, `admin airport flow: ${e.message}`);
+      } finally {
+        sql(`UPDATE "User" SET role = 'USER' WHERE email = :'e'`, { e: EMAIL });
+      }
+
+      const pub = await fetch(`${BASE}/api/v1/airports/${CODE}?locale=az`);
+      const pubJson = await pub.json();
+      check(
+        pub.status === 200 && pubJson.code === CODE,
+        `published airport API answers (${pub.status})`,
+      );
+      check(
+        pubJson.transit?.kind === 'unknown',
+        'no verified transit rule → "check the official site"',
+      );
+      check(
+        !/lastVerifiedAt|verifiedBy|adminNote|reviewNote|routeCheck/.test(JSON.stringify(pubJson)),
+        'airport API carries no verification or admin fields',
+      );
+      for (const width of [375, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const r = await page.goto(`${BASE}/az/airport/${CODE.toLowerCase()}`);
+        const info = await page.evaluate(() => ({
+          h1: document.querySelector('h1')?.textContent ?? '',
+          scroll: document.documentElement.scrollWidth,
+          crumbs: [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) =>
+            (s.textContent ?? '').includes('BreadcrumbList'),
+          ),
+          transit: !!document.querySelector('[data-testid=transit-line]'),
+          hreflang: document.querySelectorAll('link[rel=alternate][hreflang]').length,
+        }));
+        check(r?.status() === 200 && info.h1.includes(CODE), `/az/airport/qqs opens @${width}`);
+        check(
+          info.scroll <= width,
+          `/az/airport/qqs has no sideways scroll @${width} (${info.scroll}px)`,
+        );
+        check(
+          info.crumbs && info.transit,
+          `/az/airport/qqs has breadcrumbs JSON-LD and a transit line @${width}`,
+        );
+        check(
+          info.hreflang >= 4,
+          `/az/airport/qqs has hreflang links @${width} (${info.hreflang})`,
+        );
+      }
+      const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
+      check(sm.includes('/az/airport/qqs'), 'the sitemap lists the published airport');
+
+      // An upcoming trip of the main smoke account gets QQS as its change airport (the free
+      // plan is already at 3 upcoming trips, so no new trip is made).
+      const tAuth = { ...auth, 'content-type': 'application/json' };
+      const upcoming = (
+        await (await fetch(`${BASE}/api/v1/trips?locale=az`, { headers: auth })).json()
+      ).upcoming?.[0];
+      const made = upcoming
+        ? await fetch(`${BASE}/api/v1/trips/${upcoming.id}?locale=az`, {
+            method: 'PATCH',
+            headers: tAuth,
+            body: JSON.stringify({ transitAirports: [CODE] }),
+          })
+        : null;
+      const madeJson = made ? await made.json() : {};
+      check(
+        made?.status === 200 && madeJson.transitAirports?.[0] === CODE,
+        `a trip saves a change airport (${made?.status})`,
+      );
+      if (madeJson.id) {
+        const tid = madeJson.id;
+        const bad = await fetch(`${BASE}/api/v1/trips/${tid}?locale=az`, {
+          method: 'PATCH',
+          headers: tAuth,
+          body: JSON.stringify({ transitAirports: ['GYD'] }),
+        });
+        const badJson = await bad.json();
+        check(
+          bad.status === 400 && badJson.fields?.[0] === 'transitAirports' && !!badJson.message,
+          `the departure airport is refused as a change (${bad.status})`,
+        );
+        const detail = await (
+          await fetch(`${BASE}/api/v1/trips/${tid}?locale=az`, { headers: auth })
+        ).json();
+        check(
+          detail.airports?.some((a) => a.code === CODE && a.role === 'transit'),
+          'trip API returns the change airport card',
+        );
+        const v2 = await (
+          await fetch(`${BASE}/api/v1/trips/${tid}/offline-pack?locale=az&version=2`, {
+            headers: auth,
+          })
+        ).json();
+        check(
+          v2.version === 2 &&
+            v2.airports?.some((a) => a.code === CODE) &&
+            v2.airportsOmitted === false,
+          'offline pack v2 carries the airport card',
+        );
+        const v1 = await (
+          await fetch(`${BASE}/api/v1/trips/${tid}/offline-pack?locale=az`, { headers: auth })
+        ).json();
+        check(v1.version === 1 && !('airports' in v1), 'offline pack v1 is unchanged');
+        for (const width of [375, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(`${BASE}/az/trips/${tid}`);
+          const card = await page.evaluate((c) => {
+            const el = document.querySelector(`[data-testid=airport-card][data-code=${c}]`);
+            return {
+              shown: !!el,
+              role: el?.getAttribute('data-role') ?? '',
+              scroll: document.documentElement.scrollWidth,
+            };
+          }, CODE);
+          check(
+            card.shown && card.role === 'transit',
+            `trip page shows the change airport card @${width}`,
+          );
+          check(card.scroll <= width, `trip page with airports has no sideways scroll @${width}`);
+        }
+        await fetch(`${BASE}/api/v1/trips/${tid}`, {
+          method: 'PATCH',
+          headers: tAuth,
+          body: JSON.stringify({ transitAirports: [] }),
+        });
+      }
+      sql(`DELETE FROM "Airport" WHERE code = :'c'`, { c: CODE });
+      const gone = await fetch(`${BASE}/api/v1/airports/${CODE}`);
+      check(gone.status === 404, 'the smoke airport is removed');
+    } else console.log('skip airport admin flow (no database access)');
+    // The airport block uses many API calls; start the next part in a fresh per-IP minute
+    // window (REQUEST_LIMITS.api: 120 per 60 s, fixed window).
+    await new Promise((r) => setTimeout(r, 60_500 - (Date.now() % 60_000)));
+
     // Tracker API with its own throwaway account.
     const vEmail = `smoke-visa-${Date.now()}@travelapp.test`;
     const vTok = (

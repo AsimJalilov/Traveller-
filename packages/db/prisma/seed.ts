@@ -10,6 +10,8 @@ import {
   azPassportChecklists,
 } from '../src/fixtures/seed-data';
 import { insuranceRequirementDrafts } from '../src/fixtures/insurance-requirements';
+import { AIRPORT_SEED } from '@travelapp/core';
+import { seedAirports } from '../src/repositories/airports';
 import { passportRuleDrafts, seedPassportRuleDrafts } from '../src/fixtures/passport-rules';
 import { seedVisaGuides } from './seed-visa-guides';
 
@@ -116,6 +118,10 @@ async function main() {
   console.log(`Passport rules: ${passportDrafts} of ${passportRuleDrafts.length} drafts created.`);
 
   const guideSeed = await seedVisaGuides(prisma);
+
+  // Airport guide: owner's 9 + AZAL candidates, hidden drafts with names only (missing ones only).
+  const airportsCreated = await seedAirports(prisma);
+  console.log(`Airports: ${airportsCreated} of ${AIRPORT_SEED.length} drafts created.`);
 
   console.log(
     `Visa guide: ${guideSeed.groupMembers} Schengen members, ${guideSeed.guides} guides, ${guideSeed.forms} forms (drafts; official-source drafts written ${guideSeed.drafts.guidesWritten + guideSeed.drafts.formsWritten}, unchanged ${guideSeed.drafts.guidesUnchanged + guideSeed.drafts.formsUnchanged}, kept admin edits ${guideSeed.drafts.guidesKept + guideSeed.drafts.formsKept}, national source hosts added ${guideSeed.drafts.hostsAdded})${guideSeed.devSample ? ', dev sample published' : ''}`,

@@ -29,6 +29,28 @@ function decrypt(t: Trip): TripRecord {
 
 const encryptNotes = (notes: string | null) => (notes ? fieldCipher().encrypt(notes) : null);
 
+/** The user's airport picks (airport guide): IATA codes only. */
+export interface TripAirportPicks {
+  arrivalAirport: string | null;
+  transitAirports: string[];
+}
+
+/** Keeps only codes of airports that still exist (a deleted airport goes on the next save). */
+async function existingPicks(db: Tx, picks: TripAirportPicks): Promise<TripAirportPicks> {
+  const codes = [...picks.transitAirports, ...(picks.arrivalAirport ? [picks.arrivalAirport] : [])];
+  if (codes.length === 0) return picks;
+  const rows = await db.airport.findMany({
+    where: { code: { in: codes } },
+    select: { code: true },
+  });
+  const known = new Set(rows.map((r) => r.code));
+  return {
+    arrivalAirport:
+      picks.arrivalAirport && known.has(picks.arrivalAirport) ? picks.arrivalAirport : null,
+    transitAirports: picks.transitAirports.filter((c) => known.has(c)),
+  };
+}
+
 function tripData(input: TripInput) {
   return {
     destinationCode: input.destinationCode,
@@ -58,7 +80,7 @@ export async function createTrip(
   db: Db,
   userId: string,
   input: TripInput,
-  opts: { today: string; limit: number },
+  opts: { today: string; limit: number; airports?: TripAirportPicks },
 ): Promise<TripRecord> {
   const created = await db.$transaction(async (tx) => {
     if (input.endDate >= opts.today) {
@@ -67,7 +89,8 @@ export async function createTrip(
       });
       if (upcoming >= opts.limit) throw new TripLimitError(opts.limit);
     }
-    const trip = await tx.trip.create({ data: { userId, ...tripData(input) } });
+    const picks = opts.airports ? await existingPicks(tx, opts.airports) : {};
+    const trip = await tx.trip.create({ data: { userId, ...tripData(input), ...picks } });
     await syncTripPriceAlert(tx, trip, opts.today);
     return trip;
   });
@@ -104,7 +127,7 @@ export async function updateTrip(
   userId: string,
   id: string,
   input: TripInput,
-  opts: { today: string; limit: number },
+  opts: { today: string; limit: number; airports?: TripAirportPicks },
 ): Promise<TripRecord | null> {
   const updated = await db.$transaction(async (tx) => {
     const current = await tx.trip.findFirst({ where: { id, userId } });
@@ -115,7 +138,15 @@ export async function updateTrip(
       });
       if (others >= opts.limit) throw new TripLimitError(opts.limit);
     }
-    const trip = await tx.trip.update({ where: { id }, data: tripData(input) });
+    // Picks not sent keep their value, minus airports an admin deleted since.
+    const picks = await existingPicks(
+      tx,
+      opts.airports ?? {
+        arrivalAirport: current.arrivalAirport,
+        transitAirports: current.transitAirports,
+      },
+    );
+    const trip = await tx.trip.update({ where: { id }, data: { ...tripData(input), ...picks } });
     await syncTripPriceAlert(tx, trip, opts.today);
     return trip;
   });
@@ -139,6 +170,15 @@ export async function updateTripSettings(
     return trip;
   });
   return updated ? decrypt(updated) : null;
+}
+
+/** Saves only the airport picks (mobile "Hava limanları" screen). */
+export async function setTripAirports(db: Db, userId: string, id: string, picks: TripAirportPicks) {
+  return db.$transaction(async (tx) => {
+    const data = await existingPicks(tx, picks);
+    const { count } = await tx.trip.updateMany({ where: { id, userId }, data });
+    return count > 0;
+  });
 }
 
 /** Replaces the notes (encrypted; null or empty clears them). */

@@ -7,6 +7,7 @@ import { todayUtc } from '@/lib/search/search';
 import { listTripSummaries, parseTripInput, tripSummary, tripUsage } from '@/lib/trips';
 import { viewerPassportCheck } from '@/lib/passport';
 import { tripSummaryJson, tripUsageJson } from '@/lib/trips-api';
+import { airportErrorJson, parseTripAirports } from '@/lib/airports';
 
 /** Səfərlərim: upcoming (soonest first) and past trips, with the plan usage ("2 / 3"). */
 export async function GET(req: Request) {
@@ -27,7 +28,8 @@ export async function GET(req: Request) {
 
 /**
  * `{ destinationCode, startDate, endDate, originAirport?, travelers?, style?, flightUrl?,
- * hotelUrl?, savedPriceCents?, savedHotelCents?, savedCurrency?, notes? }`. Partner URLs may
+ * hotelUrl?, savedPriceCents?, savedHotelCents?, savedCurrency?, notes?, arrivalAirport?,
+ * transitAirports? }`. Partner URLs may
  * be raw partner links or our `/go` links (AFFILIATE_HOSTS only). The same destination + dates
  * is not saved twice (200 with the existing trip). 403 `trip_limit` over the plan limit.
  */
@@ -45,6 +47,17 @@ export async function POST(req: Request) {
   );
   if (!parsed.ok) return apiJson({ error: 'invalid', errors: parsed.errors }, { status: 400 });
   const locale = apiLocale(req, user.locale);
+  let airports: { arrivalAirport: string | null; transitAirports: string[] } | undefined;
+  if ('arrivalAirport' in body || 'transitAirports' in body) {
+    const picked = await parseTripAirports({
+      originAirport: parsed.data.originAirport,
+      destinationCode: parsed.data.destinationCode,
+      arrivalAirport: body.arrivalAirport,
+      transitAirports: body.transitAirports,
+    });
+    if (!picked.ok) return apiJson(airportErrorJson(locale, picked.errors), { status: 400 });
+    airports = picked.data;
+  }
   const db = getPrisma();
   const existing = (await tripRepo.savedTripKeys(db, user.id, today)).get(
     tripRepo.tripKey(parsed.data.destinationCode, parsed.data.startDate, parsed.data.endDate),
@@ -62,6 +75,7 @@ export async function POST(req: Request) {
     const t = await tripRepo.createTrip(db, user.id, parsed.data, {
       today,
       limit: plan.maxUpcomingTrips,
+      airports,
     });
     return apiJson(tripSummaryJson(tripSummary(t, locale, today, null), locale), { status: 201 });
   } catch (error) {

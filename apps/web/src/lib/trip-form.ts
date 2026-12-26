@@ -10,6 +10,20 @@ import {
 import type { Locale } from '@travelapp/i18n';
 import type { TripFormDestination, TripFormValues } from '@/components/trips/trip-form';
 import { getDestinations } from '@/lib/visa';
+import type { TripAirportOptions } from '@/components/airports/trip-airport-fields';
+import { destinationArrivalAirports, pickableAirports } from '@/lib/airports';
+
+/** Published airports for the form's optional "Hava limanları" fieldset. */
+export async function tripAirportOptions(
+  locale: Locale,
+  destinations: readonly { code: string }[],
+): Promise<TripAirportOptions> {
+  const [pickable, arrivalByDestination] = await Promise.all([
+    pickableAirports(locale),
+    destinationArrivalAirports(destinations.map((d) => d.code)).catch(() => ({})),
+  ]);
+  return { pickable, arrivalByDestination };
+}
 
 /** Countries for the trip form (every destination with a rule for the passport), by name. */
 export async function tripFormDestinations(

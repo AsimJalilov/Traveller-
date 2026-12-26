@@ -492,6 +492,10 @@ model Trip {
   remindHotel     Boolean  @default(false) // 14 days before while not booked
   remindBuyAdvice Boolean  @default(false) // one "buy now" message (copied to the hidden price watch)
   notes           String? /// AES-GCM encrypted (FIELD_ENCRYPTION_KEY), max 1000 chars plain
+  /// Airport guide: picked arrival airport (null = every published airport of the arrival city).
+  arrivalAirport  String?  @db.VarChar(3)
+  /// Airport guide: 0–2 user-picked change airports (IATA codes only, no flight data).
+  transitAirports String[] @default([])
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -1427,4 +1431,92 @@ model ExpenseNotice {
 
   @@index([sentAt, createdAt])
   @@index([participantId])
+}
+
+// ---------- Airport guide (Hava limanı bələdçisi) ----------
+
+enum AirportTransitStatus {
+  airside_ok
+  visa_required
+  conditional
+}
+
+enum RouteCheck {
+  needed // AZAL candidate seeded from general knowledge: an admin must confirm it on azal.az
+  confirmed
+}
+
+/// One airport with its guide. Users only ever see `published` (snapshot of the working copy).
+model Airport {
+  code           String        @id @db.VarChar(3) // IATA airport code, e.g. "GYD"
+  cityCode       String        @db.VarChar(3) // IATA city code, e.g. "BAK", "IST"
+  countryCode    String        @db.VarChar(2)
+  name           Json // { az, en, ru, tr }
+  city           Json? // { az, en, ru, tr } city name for display
+  timeZone       String
+  terminals      Json? // { az, en, ru, tr } short text, max 1500 each
+  cityNote       Json? // e.g. "IST ↔ SAW ~1.5 h by road" (text only)
+  officialUrl    String? // airport operator page
+  status         GuideStatus   @default(draft)
+  sourceUrl      String // "" on seeded skeletons (needs admin input)
+  lastVerifiedAt DateTime
+  verifiedBy     String
+  reviewReason   ReviewReason?
+  reviewSince    DateTime?
+  publishedAt    DateTime?
+  publishedBy    String?
+  /// Last published snapshot (AirportSnapshot): no verification fields.
+  published      Json?
+  /// Admin only (max 500), never in any API, page or pack.
+  adminNote      String?
+  routeCheck     RouteCheck?
+  routeCheckedBy String?
+  routeCheckedAt DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  transport    AirportTransport[]
+  transitRules AirportTransitRule[]
+
+  @@index([cityCode])
+}
+
+model AirportTransport {
+  id          String  @id @default(cuid())
+  airportCode String
+  order       Int
+  kind        String  @db.VarChar(20) // metro | rail | bus | shuttle | taxi | other
+  title       Json // { az, en, ru, tr }
+  text        Json // where to find it, how to pay (max 600)
+  priceMin    Int? // minor units, approximate
+  priceMax    Int?
+  currency    String? @db.VarChar(3)
+  durationMin Int? // approximate minutes to the city centre
+  officialUrl String?
+  sourceUrl   String // official page the price / text comes from
+
+  airport Airport @relation(fields: [airportCode], references: [code], onDelete: Cascade)
+
+  @@index([airportCode, order])
+}
+
+/// Transit visa rule for a passport at an airport. Shown only when verifiedBy != "seed-draft".
+model AirportTransitRule {
+  id                  String               @id @default(cuid())
+  passportCountryCode String               @db.VarChar(2)
+  airportCode         String
+  status              AirportTransitStatus
+  conditions          Json // { az, en, ru, tr }: airside only, max hours, onward ticket
+  maxHours            Int?
+  sourceUrl           String // government / airport operator page
+  lastVerifiedAt      DateTime
+  verifiedBy          String
+  verifiedByUserId    String?
+  reviewNote          String? // admin only
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  airport Airport @relation(fields: [airportCode], references: [code], onDelete: Cascade)
+
+  @@unique([passportCountryCode, airportCode])
 }

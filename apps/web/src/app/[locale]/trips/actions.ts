@@ -7,6 +7,7 @@ import {
   tripNotesSchema,
   tripSettingsSchema,
   type FieldErrors,
+  type TripInput,
   type TripSettings,
 } from '@travelapp/core';
 import { TripLimitError, billingRepo, getPrisma, tripRepo } from '@travelapp/db';
@@ -14,6 +15,7 @@ import { isLocale } from '@travelapp/i18n';
 import { getCurrentUser } from '@/lib/auth/session';
 import { withinLimit } from '@/lib/rate-limit';
 import { TRIP_FIELDS, parseTripInput } from '@/lib/trips';
+import { parseTripAirports } from '@/lib/airports';
 
 export type TripFormState = {
   errors?: FieldErrors;
@@ -43,6 +45,26 @@ function formFields(form: FormData) {
   return raw;
 }
 
+/**
+ * Airport picks from the form's "Hava limanları" fieldset (absent when no airport is published:
+ * then the stored picks are kept).
+ */
+async function formAirports(
+  form: FormData,
+  trip: Pick<TripInput, 'originAirport' | 'destinationCode'>,
+) {
+  if (form.get('airportsField') !== '1') return { ok: true as const, data: undefined };
+  const picked = await parseTripAirports({
+    originAirport: trip.originAirport,
+    destinationCode: trip.destinationCode,
+    arrivalAirport: form.get('arrivalAirport'),
+    transitAirports: form
+      .getAll('transitAirports')
+      .filter((v): v is string => typeof v === 'string' && v !== ''),
+  });
+  return picked;
+}
+
 export async function createTripAction(
   _prev: TripFormState,
   form: FormData,
@@ -52,6 +74,8 @@ export async function createTripAction(
   if (!(await allowed(user.id))) return { errors: { _form: 'rate_limited' } };
   const parsed = parseTripInput(formFields(form), { create: true });
   if (!parsed.ok) return { errors: parsed.errors };
+  const airports = await formAirports(form, parsed.data);
+  if (!airports.ok) return { errors: airports.errors };
   const db = getPrisma();
   const plan = await billingRepo.entitlements(db, user.id);
   let id: string;
@@ -60,6 +84,7 @@ export async function createTripAction(
       await tripRepo.createTrip(db, user.id, parsed.data, {
         today: new Date().toISOString().slice(0, 10),
         limit: plan.maxUpcomingTrips,
+        airports: airports.data,
       })
     ).id;
   } catch (error) {
@@ -96,11 +121,14 @@ export async function updateTripAction(
     { create: false },
   );
   if (!parsed.ok) return { errors: parsed.errors };
+  const airports = await formAirports(form, parsed.data);
+  if (!airports.ok) return { errors: airports.errors };
   const plan = await billingRepo.entitlements(db, user.id);
   try {
     await tripRepo.updateTrip(db, user.id, id, parsed.data, {
       today: new Date().toISOString().slice(0, 10),
       limit: plan.maxUpcomingTrips,
+      airports: airports.data,
     });
   } catch (error) {
     if (error instanceof TripLimitError)

@@ -27,6 +27,7 @@ import {
   type SourceChange,
 } from '@travelapp/core';
 import { Prisma, type PrismaClient } from '../generated/prisma/client';
+import { airportOpenFlags, airportSourceUrls, flagAirports } from './airports';
 
 type Db = PrismaClient;
 
@@ -537,6 +538,8 @@ export async function watchedSourceUrls(db: Db): Promise<string[]> {
   }
   for (const f of forms) urls.add(f.sourceUrl);
   for (const list of items) for (const i of list) if (i.sourceUrl) urls.add(i.sourceUrl);
+  // Airport guide sources are watched by the same job (flags only, never publishes).
+  for (const u of await airportSourceUrls(db)) urls.add(u);
   return [...urls].sort();
 }
 
@@ -675,7 +678,8 @@ async function flagRecords(
       data: { reviewReason: reason, reviewSince: now },
     }),
   ]);
-  return guides.count + forms.count;
+  const airports = await flagAirports(db, url, reason, now);
+  return guides.count + forms.count + airports;
 }
 
 export function runsToAnnounce(db: Db) {
@@ -704,5 +708,9 @@ export async function openSourceFlags(db: Db) {
     db.visaFormGuide.count({ where: { reviewReason: 'source_changed' } }),
     db.visaFormGuide.count({ where: { reviewReason: 'source_unreachable' } }),
   ]);
-  return { changed: changedG + changedF, unreachable: unreachableG + unreachableF };
+  const airports = await airportOpenFlags(db);
+  return {
+    changed: changedG + changedF + airports.changed,
+    unreachable: unreachableG + unreachableF + airports.unreachable,
+  };
 }

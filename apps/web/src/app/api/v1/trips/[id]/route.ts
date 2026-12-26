@@ -12,6 +12,7 @@ import { todayUtc } from '@/lib/search/search';
 import { TRIP_FIELDS, loadTripDetail, parseTripInput } from '@/lib/trips';
 import { viewerPassportCheck } from '@/lib/passport';
 import { tripDetailJson } from '@/lib/trips-api';
+import { airportErrorJson, parseTripAirports } from '@/lib/airports';
 
 type Ctx = RouteContext<'/api/v1/trips/[id]'>;
 
@@ -31,8 +32,10 @@ const EDIT_FIELDS = TRIP_FIELDS.filter((f) => f !== 'notes');
 /**
  * Switches (`flightBought`, `hotelBooked`, `remindDeparture`, `remindPrice`, `priceEveryDays`
  * 3|4, `remindChecklist`, `remindHotel`, `remindBuyAdvice` — any plan), `notes` (≤ 1000, encrypted), and/or trip fields
- * (destinationCode, dates, originAirport, travelers, style). Switches / notes only: returns
- * the switches and notes; with trip fields: the full trip as `GET` returns it.
+ * (destinationCode, dates, originAirport, travelers, style), and/or airport picks
+ * (`arrivalAirport` of the arrival city or null, `transitAirports` 0–2 known codes, not the
+ * departure or arrival; 400 `fields: ["transitAirports"]` otherwise). Switches / notes only:
+ * returns the switches and notes; with trip fields or picks: the full trip as `GET` returns it.
  */
 export async function PATCH(req: Request, ctx: Ctx) {
   const user = await apiUser(req);
@@ -55,6 +58,26 @@ export async function PATCH(req: Request, ctx: Ctx) {
     return apiJson({ error: 'invalid', errors: { notes: 'notes_too_long' } }, { status: 400 });
 
   const edit = EDIT_FIELDS.some((f) => f in body);
+  // Airport guide picks: 0–2 change airports and an optional arrival airport (IATA codes only).
+  const airportsSent = 'arrivalAirport' in body || 'transitAirports' in body;
+  let airports: { arrivalAirport: string | null; transitAirports: string[] } | undefined;
+  if (airportsSent) {
+    const picked = await parseTripAirports({
+      originAirport:
+        typeof body.originAirport === 'string' ? body.originAirport : current.originAirport,
+      destinationCode:
+        typeof body.destinationCode === 'string'
+          ? body.destinationCode.toUpperCase()
+          : current.destinationCode,
+      arrivalAirport: 'arrivalAirport' in body ? body.arrivalAirport : current.arrivalAirport,
+      transitAirports: 'transitAirports' in body ? body.transitAirports : current.transitAirports,
+    });
+    if (!picked.ok)
+      return apiJson(airportErrorJson(apiLocale(req, user.locale), picked.errors), {
+        status: 400,
+      });
+    airports = picked.data;
+  }
   if (edit) {
     const parsed = parseTripInput(
       {
@@ -80,6 +103,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
       await tripRepo.updateTrip(db, user.id, id, parsed.data, {
         today: todayUtc(),
         limit: plan.maxUpcomingTrips,
+        airports,
       });
     } catch (error) {
       if (error instanceof TripLimitError)
@@ -89,13 +113,14 @@ export async function PATCH(req: Request, ctx: Ctx) {
         );
       throw error;
     }
-  } else if (notes?.success) {
-    await tripRepo.setTripNotes(db, user.id, id, notes.data);
+  } else {
+    if (notes?.success) await tripRepo.setTripNotes(db, user.id, id, notes.data);
+    if (airports) await tripRepo.setTripAirports(db, user.id, id, airports);
   }
   if (Object.keys(settingsParsed.data).length > 0)
     await tripRepo.updateTripSettings(db, user.id, id, settingsParsed.data);
 
-  if (!edit) {
+  if (!edit && !airports) {
     // Switches and notes: a small answer, so toggles stay fast (no prices are loaded).
     const t = await tripRepo.getTrip(db, user.id, id);
     if (!t) return apiError('not_found', 404);

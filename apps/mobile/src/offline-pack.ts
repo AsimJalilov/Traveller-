@@ -3,9 +3,11 @@
  * No React Native imports, so it is unit-tested in Node with a memory store; the app plugs in
  * SecureStore (`offline-store.ts`). Packs are read-only copies: nothing is ever queued.
  */
-import { ApiError } from './api-core';
+import { ApiError, type AirportCard } from './api-core';
 
-export const OFFLINE_PACK_VERSION = 1;
+export const OFFLINE_PACK_VERSION = 2;
+/** Versions this app can read (v1 packs saved by an older app build stay readable). */
+export const OFFLINE_PACK_VERSIONS: readonly number[] = [1, 2];
 /** Every key this feature writes starts with this. */
 export const PACK_PREFIX = 'offlinePack.';
 export const INDEX_KEY = `${PACK_PREFIX}index`;
@@ -34,7 +36,11 @@ export type PackLinkKind = 'visaSource' | 'evisa' | 'checklistSource' | 'appoint
 
 /** Mirror of the server's `offlinePackSchema` (packages/core/src/trips/offline-pack.ts). */
 export interface OfflinePack {
-  version: 1;
+  /** 2 adds the airport cards; a v1 pack (older save) has none. */
+  version: 1 | 2;
+  airports?: AirportCard[];
+  /** True when cards were left out to stay under 64 KB. */
+  airportsOmitted?: boolean;
   tripId: string;
   userKey: string;
   generatedAt: string;
@@ -156,7 +162,20 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 
 /** Version + shape check; anything else is treated as corrupt (and removed). */
 export function isValidPack(v: unknown): v is OfflinePack {
-  if (!isObj(v) || v.version !== OFFLINE_PACK_VERSION) return false;
+  if (!isObj(v) || !OFFLINE_PACK_VERSIONS.includes(Number(v.version))) return false;
+  if (v.version === 2) {
+    if (!Array.isArray(v.airports) || v.airports.length > 5) return false;
+    if (!isBool(v.airportsOmitted)) return false;
+    const okCard = (a: unknown) =>
+      isObj(a) &&
+      isStr(a.code) &&
+      /^[A-Z]{3}$/.test(a.code) &&
+      isStr(a.name) &&
+      Array.isArray(a.transport) &&
+      isObj(a.transit) &&
+      isStr(a.transit.kind);
+    if (!v.airports.every(okCard)) return false;
+  } else if ('airports' in v) return false;
   if (!isStr(v.tripId) || !ID.test(v.tripId)) return false;
   if (!isStr(v.userKey) || !HEX64.test(v.userKey)) return false;
   if (!isStr(v.generatedAt) || Number.isNaN(Date.parse(v.generatedAt))) return false;

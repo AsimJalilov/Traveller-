@@ -104,5 +104,13 @@ export function tripDetailJson(d: TripDetail, locale: Locale, passport?: Passpor
       : null,
     hasChannel: d.hasChannel,
     insuranceRequired: d.insuranceRequired,
+    // Airport guide: published cards only (no verification fields), user picks.
+    arrivalAirport: d.arrivalAirport,
+    transitAirports: d.transitAirports,
+    airports: d.airports.cards,
+    transitPickable: d.airports.transitPickable,
+    arrivalChoice: d.airports.arrivalChoice,
+    arrivalOptions: d.airports.arrivalOptions,
+    airportsError: d.airports.error,
   };
 }

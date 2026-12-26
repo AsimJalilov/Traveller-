@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { AccessibilityInfo, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { AirportCardView } from '@/airport-card';
 import { useI18n } from '@/i18n';
 import { format, formatDate, languageName, plural } from '@/i18n-core';
 import {
@@ -255,6 +256,16 @@ export default function OfflinePackScreen() {
       </Section>
 
       {/* 4. Country basics */}
+      {/* Airport cards (pack v2); links need the internet */}
+      {(pack.airports?.length ?? 0) > 0 || pack.airportsOmitted ? (
+        <Section title={t.airportGuide.sectionTitle}>
+          {pack.airportsOmitted ? <Notice text={t.airportGuide.packOmitted} /> : null}
+          {(pack.airports ?? []).map((a) => (
+            <AirportCardView key={`${a.role ?? ''}-${a.code}`} card={a} offline />
+          ))}
+        </Section>
+      ) : null}
+
       {pack.country ? (
         <Section title={o.country}>
           <Fact

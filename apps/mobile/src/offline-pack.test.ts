@@ -146,7 +146,7 @@ describe('offline pack storage', () => {
 
   it('refuses invalid packs and packs over 64 KB', async () => {
     const s = memoryStore();
-    await expect(savePack(s, { version: 2 })).rejects.toBeInstanceOf(PackSaveError);
+    await expect(savePack(s, { version: 3 })).rejects.toBeInstanceOf(PackSaveError);
     await expect(savePack(s, pack({ notes: 'x'.repeat(70_000) }))).rejects.toMatchObject({
       code: 'pack_too_large',
     });
@@ -167,7 +167,33 @@ describe('offline pack storage', () => {
 
   it('validates the pack shape', () => {
     expect(isValidPack(pack())).toBe(true);
+    expect(isValidPack({ ...pack(), version: 3 })).toBe(false);
+    // v2 needs the airport list; v1 must not carry one.
     expect(isValidPack({ ...pack(), version: 2 })).toBe(false);
+    expect(isValidPack({ ...pack(), version: 2, airports: [], airportsOmitted: false })).toBe(true);
+    expect(isValidPack({ ...pack(), airports: [] })).toBe(false);
+    expect(
+      isValidPack({
+        ...pack(),
+        version: 2,
+        airportsOmitted: true,
+        airports: [
+          {
+            code: 'IST',
+            role: 'transit',
+            name: 'İstanbul',
+            city: null,
+            countryCode: 'TR',
+            terminals: null,
+            cityNote: null,
+            officialUrl: null,
+            transport: [],
+            transportTotal: 0,
+            transit: { kind: 'unknown' },
+          },
+        ],
+      }),
+    ).toBe(true);
     expect(isValidPack({ ...pack(), tripId: '../x' })).toBe(false);
     expect(isValidPack({ ...pack(), userKey: 'user-123' })).toBe(false);
     expect(isValidPack({ ...pack(), trip: { ...pack().trip, startDate: 'soon' } })).toBe(false);

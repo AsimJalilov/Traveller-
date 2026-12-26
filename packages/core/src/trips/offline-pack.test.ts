@@ -5,7 +5,9 @@ import {
   OFFLINE_PACK_MAX_BYTES,
   OfflinePackError,
   buildOfflinePack,
+  airportDropOrder,
   offlinePackSchema,
+  offlinePackV1Schema,
   packBytes,
   packRate,
   type OfflinePackInput,
@@ -75,7 +77,7 @@ async function input(over: Partial<OfflinePackInput> = {}): Promise<OfflinePackI
 describe('buildOfflinePack', () => {
   it('builds a valid version 1 pack with ticks, links and notes', async () => {
     const p = buildOfflinePack(await input());
-    expect(offlinePackSchema.safeParse(p).success).toBe(true);
+    expect(offlinePackV1Schema.safeParse(p).success).toBe(true);
     expect(p).toMatchObject({
       version: 1,
       tripId: 'trip1',
@@ -186,7 +188,7 @@ describe('buildOfflinePack', () => {
       history: [{ id: 's1' }],
     };
     const p = buildOfflinePack(await input({ ledger }));
-    expect(offlinePackSchema.safeParse(p).success).toBe(true);
+    expect(offlinePackV1Schema.safeParse(p).success).toBe(true);
     const json = JSON.stringify(p.expenses);
     for (const s of ['Şam yeməyi', 'leyla@example.test', 'participantId', 'fromId', 'history'])
       expect(json).not.toContain(s);
@@ -232,5 +234,94 @@ describe('buildOfflinePack', () => {
 
   it('has its own request limit (30 per 10 min)', () => {
     expect(REQUEST_LIMITS.offlinePack).toMatchObject({ max: 30, windowSeconds: 600 });
+  });
+});
+
+describe('offline pack v2 (airport cards)', () => {
+  const card = (code: string, role: 'departure' | 'transit' | 'arrival', pad = 0) => ({
+    code,
+    role,
+    name: `${code} airport`,
+    city: null,
+    countryCode: 'TR',
+    terminals: pad ? 'x'.repeat(pad) : null,
+    cityNote: null,
+    officialUrl: 'https://www.airport.example/',
+    transport: [],
+    transportTotal: 0,
+    transit: { kind: 'unknown' as const },
+  });
+
+  it('v1 stays as it was; v2 adds the cards and the omitted flag', async () => {
+    const v1 = buildOfflinePack(await input({ airports: [card('GYD', 'departure')] }));
+    expect(v1.version).toBe(1);
+    expect('airports' in v1).toBe(false);
+    const v2 = buildOfflinePack({
+      ...(await input()),
+      version: 2,
+      airports: [card('GYD', 'departure')],
+    });
+    expect(offlinePackSchema.safeParse(v2).success).toBe(true);
+    expect(v2.airports.map((a) => a.code)).toEqual(['GYD']);
+    expect(v2.airportsOmitted).toBe(false);
+    expect(JSON.stringify(v2)).not.toMatch(/lastVerifiedAt|verifiedBy|reviewNote/);
+  });
+
+  it('keeps at most 5 cards', async () => {
+    const cards = ['GYD', 'DOH', 'DXB', 'IST', 'SAW', 'TBS'].map((c) => card(c, 'transit'));
+    const v2 = buildOfflinePack({ ...(await input()), version: 2, airports: cards });
+    expect(v2.airports).toHaveLength(5);
+    expect(v2.airportsOmitted).toBe(true);
+  });
+
+  it('drop order: second arrival, departure, first arrival, then transits (later first)', () => {
+    const order = airportDropOrder([
+      card('GYD', 'departure'),
+      card('DOH', 'transit'),
+      card('DXB', 'transit'),
+      card('IST', 'arrival'),
+      card('SAW', 'arrival'),
+    ]);
+    expect(order).toEqual([4, 0, 3, 2, 1]);
+  });
+
+  it('over 64 KB drops airport cards instead of refusing the pack', async () => {
+    // Each card is ~14 KB, so only some fit; transits are kept the longest.
+    const cards = [
+      card('GYD', 'departure', 14_000),
+      card('DOH', 'transit', 14_000),
+      card('DXB', 'transit', 14_000),
+      card('IST', 'arrival', 14_000),
+      card('SAW', 'arrival', 14_000),
+    ].map((c) => ({ ...c, terminals: (c.terminals ?? '').slice(0, 1500), cityNote: null }));
+    // Make cards big through transport rows within the admin limits.
+    const row = {
+      kind: 'bus' as const,
+      title: 't'.repeat(120),
+      text: 'y'.repeat(600),
+      price: null,
+      durationMin: null,
+      officialUrl: null,
+      sourceUrl: 'https://www.airport.example/bus',
+    };
+    const big = cards.map((c) => ({ ...c, transport: Array.from({ length: 6 }, () => row) }));
+    const tips = Array.from({ length: 12 }, () => 'z'.repeat(2500));
+    const guide = { currency: 'GEL', currencyName: null, plugType: 'C', language: 'ka', tips };
+    const v2 = buildOfflinePack({ ...(await input({ guide })), version: 2, airports: big });
+    expect(packBytes(v2)).toBeLessThanOrEqual(OFFLINE_PACK_MAX_BYTES);
+    expect(v2.airportsOmitted).toBe(true);
+    const kept = v2.airports.map((a) => a.code);
+    expect(kept).toContain('DOH');
+    expect(kept).not.toContain('SAW');
+    expect(kept.length).toBeLessThan(5);
+  });
+
+  it('still refuses (413) when the pack is too large without any card', async () => {
+    const tips = Array.from({ length: 30 }, (_, i) => `${i} ${'x'.repeat(2500)}`);
+    const guide = { currency: 'GEL', currencyName: null, plugType: 'C', language: 'ka', tips };
+    const base = await input({ guide });
+    expect(() =>
+      buildOfflinePack({ ...base, version: 2, airports: [card('GYD', 'departure')] }),
+    ).toThrow(OfflinePackError);
   });
 });

@@ -9,6 +9,10 @@ import type { TripFormState } from '@/app/[locale]/trips/actions';
 import { Stepper } from '@/components/stepper';
 import { VisaBadge } from '@/components/visa-badge';
 import { TripLimitCard } from './trip-ui';
+import {
+  TripAirportFields,
+  type TripAirportOptions,
+} from '@/components/airports/trip-airport-fields';
 
 export interface TripFormDestination {
   code: string;
@@ -26,6 +30,8 @@ export interface TripFormValues {
   originAirport: string;
   travelers: number;
   style: TravelStyle;
+  arrivalAirport?: string | null;
+  transitAirports?: string[];
 }
 
 /** New / edit trip form. A visa warning appears once a non-visa-free country is picked. */
@@ -42,6 +48,8 @@ export function TripForm({
   styles,
   cancelHref,
   submitLabel,
+  airports,
+  airportT,
 }: {
   locale: Locale;
   t: Messages['trips'];
@@ -56,6 +64,9 @@ export function TripForm({
   styles: readonly TravelStyle[];
   cancelHref: string;
   submitLabel: string;
+  /** Published airports for the optional "Hava limanları" fieldset (hidden when none). */
+  airports?: TripAirportOptions;
+  airportT?: Messages['airportGuide'];
 }) {
   const [state, formAction, pending] = useActionState(action, null);
   const [destination, setDestination] = useState(values.destinationCode);
@@ -255,6 +266,20 @@ export function TripForm({
           ))}
         </div>
       </fieldset>
+
+      {airports && airportT && (
+        <TripAirportFields
+          t={airportT}
+          options={airports}
+          destination={destination}
+          origin={values.originAirport}
+          initial={{
+            arrivalAirport: values.arrivalAirport ?? null,
+            transitAirports: values.transitAirports ?? [],
+          }}
+          error={err('transitAirports') ?? err('arrivalAirport')}
+        />
+      )}
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Link

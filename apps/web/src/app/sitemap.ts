@@ -3,6 +3,7 @@ import { LOCALES } from '@travelapp/i18n';
 import { listChecklistSlugs } from '@/lib/checklist';
 import { listIndexableCountrySlugs } from '@/lib/country';
 import { siteUrl } from '@/lib/seo';
+import { airportRepo, getPrisma } from '@travelapp/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +17,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/privacy',
     ...(await listIndexableCountrySlugs()).map((slug) => `/country/${slug}`),
     ...(await listChecklistSlugs()).map((slug) => `/visa/${slug}`),
+    // Published airport guides only (drafts stay out of the sitemap).
+    ...(await airportRepo.publishedAirportList(getPrisma()).catch(() => [])).map(
+      (a) => `/airport/${a.code.toLowerCase()}`,
+    ),
   ];
   return paths.flatMap((path) =>
     LOCALES.map((locale) => ({

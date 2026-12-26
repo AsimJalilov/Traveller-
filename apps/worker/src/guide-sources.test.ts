@@ -340,3 +340,65 @@ describe('GovUkContentApiFetcher (recorded response)', () => {
     ).toBe('changed');
   });
 });
+
+describe.skipIf(!hasDb)('guide-source-check: airport sources (integration, mocked fetch)', () => {
+  const db = hasDb ? createPrismaClient() : (null as never);
+  const CODE = 'QQA'; // test-owned airport code
+  const URL_AP = 'https://www.gov.uk/test-airport-source';
+  const day = (n: number) => new Date(Date.UTC(2027, 2, 1 + n, 8));
+  const snapshot = { version: 1, code: CODE, name: { az: 'Köhnə ad' } };
+
+  const cleanup = async () => {
+    await db.airport.deleteMany({ where: { code: CODE } });
+    await db.guideSourceSnapshot.deleteMany({ where: { url: URL_AP } });
+    await db.guideSourceRun.deleteMany({});
+  };
+  beforeAll(async () => {
+    await cleanup();
+    await db.airport.create({
+      data: {
+        code: CODE,
+        cityCode: CODE,
+        countryCode: 'TM',
+        name: { az: 'Test', en: 'Test', ru: 'Test', tr: 'Test' },
+        timeZone: 'Asia/Baku',
+        status: 'published',
+        sourceUrl: URL_AP,
+        lastVerifiedAt: new Date(),
+        verifiedBy: 'admin@example.test',
+        published: snapshot,
+        publishedAt: new Date(),
+      },
+    });
+  });
+  afterAll(async () => {
+    await cleanup();
+    await db.$disconnect();
+  });
+
+  it('a changed airport source flags source_changed and leaves the published snapshot as is', async () => {
+    const fetcher = new MockGuideSourceFetcher({ [URL_AP]: ok('x1') });
+    const deps = (now: Date) => ({
+      db,
+      fetcher,
+      notifiers: [new Recorder()],
+      siteUrl: 'https://travel.example',
+      adminEmails: new Set([ADMIN]),
+      intervalDays: 7,
+      now,
+      urls: [URL_AP],
+      log: () => undefined,
+    });
+    const base = await runGuideSourceCheck(deps(day(0)));
+    expect(base).toMatchObject({ ran: true, checked: 1, flagged: 0 });
+
+    fetcher.set(URL_AP, ok('x2'));
+    await db.guideSourceRun.deleteMany({});
+    const changed = await runGuideSourceCheck(deps(day(8)));
+    expect(changed).toMatchObject({ ran: true, changed: 1, flagged: 1 });
+    const a = await db.airport.findUniqueOrThrow({ where: { code: CODE } });
+    expect(a.reviewReason).toBe('source_changed');
+    expect(a.status).toBe('published');
+    expect(a.published).toEqual(snapshot);
+  });
+});

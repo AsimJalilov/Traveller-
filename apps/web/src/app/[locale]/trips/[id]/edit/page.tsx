@@ -11,7 +11,7 @@ import { DeleteTripButton } from '@/components/trips/trip-actions';
 import { TripForm } from '@/components/trips/trip-form';
 import { getViewerPassport, requireUser } from '@/lib/auth/session';
 import { pageMetadata } from '@/lib/seo';
-import { tripFormDestinations } from '@/lib/trip-form';
+import { tripAirportOptions, tripFormDestinations } from '@/lib/trip-form';
 import { deleteTripAction, updateTripAction } from '../../actions';
 
 export const dynamic = 'force-dynamic';
@@ -37,6 +37,7 @@ export default async function EditTripPage({ params }: PageProps<'/[locale]/trip
   if (!trip) notFound();
   const t = getMessages(locale);
   const destinations = await tripFormDestinations(await getViewerPassport(), locale);
+  const airports = await tripAirportOptions(locale, destinations);
 
   return (
     <>
@@ -68,7 +69,11 @@ export default async function EditTripPage({ params }: PageProps<'/[locale]/trip
             style: (TRAVEL_STYLES as readonly string[]).includes(trip.style)
               ? (trip.style as TravelStyle)
               : 'budget',
+            arrivalAirport: trip.arrivalAirport,
+            transitAirports: trip.transitAirports,
           }}
+          airports={airports}
+          airportT={t.airportGuide}
           today={null}
           maxTravelers={MAX_TRAVELERS}
           styles={TRAVEL_STYLES}

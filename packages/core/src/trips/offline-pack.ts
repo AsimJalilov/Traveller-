@@ -1,6 +1,15 @@
 import { z } from 'zod';
 import { summarizeProgress } from '../checklist/checklist';
 import { countdown, tripLength } from './trips';
+import {
+  AIRPORT_ROLES,
+  AIRPORT_TRANSIT_STATUSES,
+  AIRPORT_TRANSPORT_KINDS,
+  MAX_TRIP_AIRPORTS,
+  PACK_TRANSPORT_ROWS,
+  clampCard,
+  type AirportCardView,
+} from '../airports/guide';
 import type { RateTable } from '../travel/currency';
 import type { VisaType } from '../visa/types';
 
@@ -9,8 +18,14 @@ import type { VisaType } from '../visa/types';
  * without internet. Built on request in the UI language; the server stores nothing.
  * It never holds visa verification dates, offers, buy advice, bookings or expense rows.
  */
-export const OFFLINE_PACK_VERSION = 1;
-/** Hard cap on the serialized pack (UTF-8 bytes); larger packs are refused, never trimmed. */
+export const OFFLINE_PACK_VERSION = 2;
+/** Versions the server can build: v1 for installed apps that do not ask for `?version=2`. */
+export const OFFLINE_PACK_VERSIONS = [1, 2] as const;
+export type OfflinePackVersion = (typeof OFFLINE_PACK_VERSIONS)[number];
+/**
+ * Hard cap on the serialized pack (UTF-8 bytes). In v2 airport cards are dropped first
+ * (`airportsOmitted`); a pack still over the cap is refused, never trimmed further.
+ */
 export const OFFLINE_PACK_MAX_BYTES = 65_536;
 /** The device shows "may be out of date" after this many hours. */
 export const OFFLINE_PACK_STALE_HOURS = 72;
@@ -21,162 +36,225 @@ const url = z.string().regex(/^https?:\/\/\S+$/);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const direction = z.enum(['owes', 'owed', 'settled']);
 
-export const offlinePackSchema = z
+const packAirportSchema = z
   .object({
-    version: z.literal(OFFLINE_PACK_VERSION),
-    tripId: z.string().min(1).max(64),
-    /** SHA-256 of the user id (hex): ties the device copy to one account, no raw id. */
-    userKey: z.string().regex(/^[0-9a-f]{64}$/),
-    /** When the server built this pack (ISO). "Son yenilənmə" on the device. */
-    generatedAt: z.string().datetime(),
-    locale: z.enum(['az', 'en', 'ru', 'tr']),
-    trip: z
-      .object({
-        destinationCode: z.string().length(2),
-        name: z.string(),
-        flag: z.string(),
-        originAirport: z.string(),
-        startDate: day,
-        endDate: day,
-        nights: z.number().int().min(0),
-        days: z.number().int().min(1),
-        travelers: z.number().int().min(1),
-        /** Texts in the pack's language (dates as stored; the countdown is computed on the device). */
-        display: z
-          .object({ range: z.string(), nights: z.string(), travelers: z.string() })
-          .strict(),
-      })
-      .strict(),
-    flightHotel: z
-      .object({
-        savedFlightText: z.string().nullable(),
-        savedHotelText: z.string().nullable(),
-        flightBought: z.boolean(),
-        hotelBooked: z.boolean(),
-        /** Absolute `/go` partner links; they open only online. */
-        flightUrl: url.nullable(),
-        hotelUrl: url.nullable(),
-      })
-      .strict(),
-    visa: z
-      .object({
-        type: z.enum(['visa_free', 'visa_on_arrival', 'evisa', 'eta', 'visa_required']).nullable(),
-        visaFree: z.boolean(),
-        maxStayDays: z.number().int().positive().nullable(),
-        maxStayText: z.string().nullable(),
-        notes: z.string().nullable(),
-        altEntry: z
+    code: z.string().regex(/^[A-Z]{3}$/),
+    role: z.enum(AIRPORT_ROLES).nullable(),
+    name: z.string(),
+    city: z.string().nullable(),
+    countryCode: z.string().length(2),
+    terminals: z.string().nullable(),
+    cityNote: z.string().nullable(),
+    officialUrl: url.nullable(),
+    transport: z
+      .array(
+        z
           .object({
-            visas: z.array(z.string()),
-            maxStayText: z.string().nullable(),
-            conditions: z.string().nullable(),
-          })
-          .strict()
-          .nullable(),
-        checklist: z
-          .object({
-            items: z.array(
-              z
-                .object({
-                  id: z.string().max(64),
-                  label: z.string(),
-                  description: z.string().nullable(),
-                  required: z.boolean(),
-                  checked: z.boolean(),
-                })
-                .strict(),
-            ),
-            progress: z
+            kind: z.enum(AIRPORT_TRANSPORT_KINDS),
+            title: z.string(),
+            text: z.string().nullable(),
+            price: z
               .object({
-                done: z.number().int(),
-                total: z.number().int(),
-                requiredDone: z.number().int(),
-                requiredTotal: z.number().int(),
-                ready: z.boolean(),
+                min: z.number().int(),
+                max: z.number().int(),
+                currency: z.string(),
+                approx: z.literal(true),
+                approxUser: z
+                  .object({ min: z.number().int(), max: z.number().int(), currency: z.string() })
+                  .strict()
+                  .optional(),
+                text: z.string(),
+                userText: z.string().nullable(),
               })
-              .strict(),
+              .strict()
+              .nullable(),
+            durationMin: z.number().int().nullable(),
+            officialUrl: url.nullable(),
+            sourceUrl: url,
           })
-          .strict()
-          .nullable(),
-      })
-      .strict(),
-    links: z.array(
+          .strict(),
+      )
+      .max(PACK_TRANSPORT_ROWS),
+    transportTotal: z.number().int().min(0),
+    transit: z.union([
+      z.object({ kind: z.literal('unknown') }).strict(),
       z
         .object({
-          kind: z.enum(['visaSource', 'evisa', 'checklistSource', 'appointment']),
-          url,
-          provider: z.string().nullable(),
+          kind: z.enum(AIRPORT_TRANSIT_STATUSES),
+          conditions: z.string().nullable(),
+          maxHours: z.number().int().nullable(),
+          sourceUrl: url,
         })
         .strict(),
-    ),
-    country: z
-      .object({
-        currency: z.string(),
-        currencyName: z.string().nullable(),
-        rate: z
-          .object({
-            from: z.string(),
-            to: z.string(),
-            micros: z.number().int().positive(),
-            /** Formatted number in the pack's language ("0,6312"). */
-            value: z.string(),
-            date: day,
-            source: z.string(),
-          })
-          .strict()
-          .nullable(),
-        plugType: z.string(),
-        language: z.string(),
-        tips: z.array(z.string()),
-      })
-      .strict()
-      .nullable(),
-    budget: z
-      .object({ totalCents: z.number().int(), currency: z.string(), total: z.string() })
-      .strict()
-      .nullable(),
-    expenses: z
-      .object({
-        currency: z.string(),
-        totalCents: z.number().int(),
-        /** "Cəmi: 412,60 AZN · 9 xərc" in the pack's language. */
-        total: z.string(),
-        count: z.number().int().min(0),
-        summary: z.string(),
-        me: z
-          .object({ balanceCents: z.number().int(), balance: z.string(), direction })
-          .strict()
-          .nullable(),
-        transfers: z.array(
-          z
-            .object({
-              from: z.string(),
-              to: z.string(),
-              amountCents: z.number().int(),
-              amount: z.string(),
-            })
-            .strict(),
-        ),
-        balances: z.array(
-          z
-            .object({
-              name: z.string(),
-              isMe: z.boolean(),
-              balanceCents: z.number().int(),
-              balance: z.string(),
-              direction,
-              word: z.string(),
-            })
-            .strict(),
-        ),
-      })
-      .strict()
-      .nullable(),
-    notes: z.string().nullable(),
+    ]),
   })
   .strict();
 
-export type OfflinePack = z.infer<typeof offlinePackSchema>;
+const packBaseSchema = z.object({
+  tripId: z.string().min(1).max(64),
+  /** SHA-256 of the user id (hex): ties the device copy to one account, no raw id. */
+  userKey: z.string().regex(/^[0-9a-f]{64}$/),
+  /** When the server built this pack (ISO). "Son yenilənmə" on the device. */
+  generatedAt: z.string().datetime(),
+  locale: z.enum(['az', 'en', 'ru', 'tr']),
+  trip: z
+    .object({
+      destinationCode: z.string().length(2),
+      name: z.string(),
+      flag: z.string(),
+      originAirport: z.string(),
+      startDate: day,
+      endDate: day,
+      nights: z.number().int().min(0),
+      days: z.number().int().min(1),
+      travelers: z.number().int().min(1),
+      /** Texts in the pack's language (dates as stored; the countdown is computed on the device). */
+      display: z.object({ range: z.string(), nights: z.string(), travelers: z.string() }).strict(),
+    })
+    .strict(),
+  flightHotel: z
+    .object({
+      savedFlightText: z.string().nullable(),
+      savedHotelText: z.string().nullable(),
+      flightBought: z.boolean(),
+      hotelBooked: z.boolean(),
+      /** Absolute `/go` partner links; they open only online. */
+      flightUrl: url.nullable(),
+      hotelUrl: url.nullable(),
+    })
+    .strict(),
+  visa: z
+    .object({
+      type: z.enum(['visa_free', 'visa_on_arrival', 'evisa', 'eta', 'visa_required']).nullable(),
+      visaFree: z.boolean(),
+      maxStayDays: z.number().int().positive().nullable(),
+      maxStayText: z.string().nullable(),
+      notes: z.string().nullable(),
+      altEntry: z
+        .object({
+          visas: z.array(z.string()),
+          maxStayText: z.string().nullable(),
+          conditions: z.string().nullable(),
+        })
+        .strict()
+        .nullable(),
+      checklist: z
+        .object({
+          items: z.array(
+            z
+              .object({
+                id: z.string().max(64),
+                label: z.string(),
+                description: z.string().nullable(),
+                required: z.boolean(),
+                checked: z.boolean(),
+              })
+              .strict(),
+          ),
+          progress: z
+            .object({
+              done: z.number().int(),
+              total: z.number().int(),
+              requiredDone: z.number().int(),
+              requiredTotal: z.number().int(),
+              ready: z.boolean(),
+            })
+            .strict(),
+        })
+        .strict()
+        .nullable(),
+    })
+    .strict(),
+  links: z.array(
+    z
+      .object({
+        kind: z.enum(['visaSource', 'evisa', 'checklistSource', 'appointment']),
+        url,
+        provider: z.string().nullable(),
+      })
+      .strict(),
+  ),
+  country: z
+    .object({
+      currency: z.string(),
+      currencyName: z.string().nullable(),
+      rate: z
+        .object({
+          from: z.string(),
+          to: z.string(),
+          micros: z.number().int().positive(),
+          /** Formatted number in the pack's language ("0,6312"). */
+          value: z.string(),
+          date: day,
+          source: z.string(),
+        })
+        .strict()
+        .nullable(),
+      plugType: z.string(),
+      language: z.string(),
+      tips: z.array(z.string()),
+    })
+    .strict()
+    .nullable(),
+  budget: z
+    .object({ totalCents: z.number().int(), currency: z.string(), total: z.string() })
+    .strict()
+    .nullable(),
+  expenses: z
+    .object({
+      currency: z.string(),
+      totalCents: z.number().int(),
+      /** "Cəmi: 412,60 AZN · 9 xərc" in the pack's language. */
+      total: z.string(),
+      count: z.number().int().min(0),
+      summary: z.string(),
+      me: z
+        .object({ balanceCents: z.number().int(), balance: z.string(), direction })
+        .strict()
+        .nullable(),
+      transfers: z.array(
+        z
+          .object({
+            from: z.string(),
+            to: z.string(),
+            amountCents: z.number().int(),
+            amount: z.string(),
+          })
+          .strict(),
+      ),
+      balances: z.array(
+        z
+          .object({
+            name: z.string(),
+            isMe: z.boolean(),
+            balanceCents: z.number().int(),
+            balance: z.string(),
+            direction,
+            word: z.string(),
+          })
+          .strict(),
+      ),
+    })
+    .strict()
+    .nullable(),
+  notes: z.string().nullable(),
+});
+
+/** Version 1 (installed apps): no airport cards. */
+export const offlinePackV1Schema = packBaseSchema.extend({ version: z.literal(1) }).strict();
+/** Version 2: v1 + the trip's published airport cards (pack locale only, ≤ 5). */
+export const offlinePackSchema = packBaseSchema
+  .extend({
+    version: z.literal(2),
+    airports: z.array(packAirportSchema).max(MAX_TRIP_AIRPORTS),
+    /** Some airport cards did not fit in 64 KB and were left out. */
+    airportsOmitted: z.boolean(),
+  })
+  .strict();
+
+export type OfflinePackV1 = z.infer<typeof offlinePackV1Schema>;
+export type OfflinePackV2 = z.infer<typeof offlinePackSchema>;
+export type OfflinePack = OfflinePackV1 | OfflinePackV2;
 
 /** Rate line in a pack: 1 `from` in `to`, with source and date; null when not meaningful. */
 export function packRate(
@@ -194,6 +272,10 @@ export function packRate(
 
 /** Everything the builder needs, already loaded and in the UI language (no I/O here). */
 export interface OfflinePackInput {
+  /** 1 (default, what installed apps get) or 2 (with airport cards). */
+  version?: OfflinePackVersion;
+  /** Published airport cards in journey order (v2 only; extra ones are dropped). */
+  airports?: AirportCardView[];
   userKey: string;
   locale: OfflinePack['locale'];
   now: Date;
@@ -296,6 +378,8 @@ function progressOf(items: { id: string; required: boolean }[], checked: Set<str
  * Builds the pack from loaded data. Copies only the fields listed in `offlinePackSchema`
  * (anything else in the input is dropped), refuses ended trips and packs over 64 KB.
  */
+export function buildOfflinePack(input: OfflinePackInput & { version: 2 }): OfflinePackV2;
+export function buildOfflinePack(input: OfflinePackInput): OfflinePack;
 export function buildOfflinePack(input: OfflinePackInput): OfflinePack {
   const t = input.trip;
   if (countdown(t.startDate, t.endDate, today(input.now)).kind === 'ended')
@@ -321,8 +405,7 @@ export function buildOfflinePack(input: OfflinePackInput): OfflinePack {
   const rate = g ? packRate(g.currency, input.userCurrency, input.rates) : null;
   const l = input.ledger;
 
-  const pack: OfflinePack = {
-    version: OFFLINE_PACK_VERSION,
+  const base: Omit<OfflinePackV1, 'version'> = {
     tripId: t.id,
     userKey: input.userKey,
     generatedAt: input.now.toISOString(),
@@ -423,7 +506,44 @@ export function buildOfflinePack(input: OfflinePackInput): OfflinePack {
       : null,
     notes: t.notes && t.notes.trim() ? t.notes : null,
   };
+  if ((input.version ?? 1) === 1) {
+    const pack: OfflinePackV1 = { version: 1, ...base };
+    const bytes = packBytes(pack);
+    if (bytes > OFFLINE_PACK_MAX_BYTES) throw new OfflinePackError('pack_too_large', bytes);
+    return offlinePackV1Schema.parse(pack);
+  }
+  const cards = (input.airports ?? []).slice(0, MAX_TRIP_AIRPORTS).map(clampCard);
+  const kept = new Set(cards.map((_, i) => i));
+  const make = (): OfflinePackV2 => ({
+    version: 2,
+    ...base,
+    airports: cards.filter((_, i) => kept.has(i)),
+    airportsOmitted: kept.size < (input.airports ?? []).length,
+  });
+  let pack = make();
+  for (const i of airportDropOrder(cards)) {
+    if (packBytes(pack) <= OFFLINE_PACK_MAX_BYTES) break;
+    kept.delete(i);
+    pack = make();
+  }
   const bytes = packBytes(pack);
   if (bytes > OFFLINE_PACK_MAX_BYTES) throw new OfflinePackError('pack_too_large', bytes);
   return offlinePackSchema.parse(pack);
+}
+
+/**
+ * Indexes of airport cards in the order they leave a pack that is too large (owner answer 1):
+ * the second arrival airport, the departure, the first arrival, then the transits (the later
+ * transit first) — transit cards matter most, so they go last.
+ */
+export function airportDropOrder(cards: readonly Pick<AirportCardView, 'role'>[]): number[] {
+  const of = (role: string) => cards.flatMap((c, i) => (c.role === role ? [i] : []));
+  const arrivals = of('arrival');
+  return [
+    ...arrivals.slice(1).reverse(),
+    ...of('departure'),
+    ...arrivals.slice(0, 1),
+    ...of('transit').reverse(),
+    ...cards.flatMap((c, i) => (c.role === null ? [i] : [])),
+  ];
 }
