@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -23,10 +24,20 @@ import {
   plural,
   regionName,
   signedMoney,
+  type Locale,
 } from '@travelapp/i18n';
 import { Toast } from '@/components/admin/ui';
 import { ConfirmButton } from '@/components/admin/confirm-button';
 import { Pill } from '@/components/alerts/pill';
+import {
+  BuyAdviceError,
+  BuyAdviceNoChannel,
+  BuyAdvicePanel,
+  BuyAdviceSkeleton,
+} from '@/components/alerts/buy-advice';
+import { AlertBuyAdviceSwitch } from '@/components/alerts/buy-advice-switch';
+import { adviceView, alertAdvice } from '@/lib/buy-advice';
+import { reachableChannels } from '@/lib/notify';
 import { PriceChart, type ChartPoint } from '@/components/alerts/price-chart';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -211,22 +222,34 @@ export default async function AlertPage({
           </div>
         </header>
 
-        <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <Stat
-            label={ta.list.current}
-            value={alert.lastPriceCents !== null ? money(alert.lastPriceCents) : ta.list.noPrice}
-          />
-          <Stat label={ta.detail.target} value={money(alert.maxPriceCents)} />
-          <Stat
-            label={ta.detail.lowestLabel}
-            value={alert.lowestPriceCents !== null ? money(alert.lowestPriceCents) : '—'}
-          />
-          <Stat label={ta.detail.lastChange} value={lastChange} />
-          <Stat
-            label={ta.detail.lastNotifiedLabel}
-            value={alert.lastNotifiedAt ? dateTime(alert.lastNotifiedAt) : '—'}
-          />
-        </dl>
+        {/* Phone: the advice comes first, above the stat tiles; wider screens: tiles, then advice. */}
+        <div className="flex flex-col">
+          <div className="sm:order-2">
+            <Suspense fallback={<BuyAdviceSkeleton className="mt-8" />}>
+              <AlertAdvice locale={locale} userId={user.id} alert={stored} />
+            </Suspense>
+          </div>
+          <div className="sm:order-1">
+            <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              <Stat
+                label={ta.list.current}
+                value={
+                  alert.lastPriceCents !== null ? money(alert.lastPriceCents) : ta.list.noPrice
+                }
+              />
+              <Stat label={ta.detail.target} value={money(alert.maxPriceCents)} />
+              <Stat
+                label={ta.detail.lowestLabel}
+                value={alert.lowestPriceCents !== null ? money(alert.lowestPriceCents) : '—'}
+              />
+              <Stat label={ta.detail.lastChange} value={lastChange} />
+              <Stat
+                label={ta.detail.lastNotifiedLabel}
+                value={alert.lastNotifiedAt ? dateTime(alert.lastNotifiedAt) : '—'}
+              />
+            </dl>
+          </div>
+        </div>
 
         <section
           aria-labelledby="history"
@@ -299,6 +322,52 @@ export default async function AlertPage({
       </main>
       <SiteFooter t={t} locale={locale} />
     </>
+  );
+}
+
+type StoredAlert = NonNullable<Awaited<ReturnType<typeof alertRepo.getAlert>>>;
+
+/** "When to buy" panel above the chart (streamed: the route rule may need a database query). */
+async function AlertAdvice({
+  locale,
+  userId,
+  alert,
+}: {
+  locale: Locale;
+  userId: string;
+  alert: StoredAlert;
+}) {
+  const t = getMessages(locale);
+  const [advice, reach] = await Promise.all([
+    alertAdvice(alert),
+    reachableChannels(userId).catch(() => ({ telegram: true, push: true, email: true })),
+  ]);
+  if (advice === null) return null; // departure passed
+  if (advice === 'error') return <BuyAdviceError t={t} className="mt-8" />;
+  const hasChannel = alert.channels.some((c) => reach[c]);
+  return (
+    <BuyAdvicePanel
+      t={t}
+      view={adviceView(locale, advice)}
+      paused={!alert.active}
+      className="mt-8"
+      switchSlot={
+        <>
+          {!hasChannel && <BuyAdviceNoChannel t={t} href={`/${locale}/profile#notifications`} />}
+          <AlertBuyAdviceSwitch
+            alertId={alert.id}
+            initial={alert.notifyBuyAdvice}
+            disabled={!alert.active}
+            labels={{
+              label: t.buyAdvice.notifySwitch,
+              hint: t.buyAdvice.notifySwitchHint,
+              pausedHint: t.buyAdvice.pausedHint,
+              error: t.trips.reminders.saveError,
+            }}
+          />
+        </>
+      }
+    />
   );
 }
 

@@ -1,6 +1,14 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { Alert as NativeAlert, Linking, ScrollView, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Alert as NativeAlert,
+  Linking,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import {
   ApiError,
   TRIP_NOTES_MAX,
@@ -15,6 +23,7 @@ import { format, isoDayFromToday, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { countdownColors } from '@/trip-status';
+import { BuyAdviceErrorCard, BuyAdviceNoChannel, BuyAdvicePanel } from '@/buy-advice';
 import {
   Button,
   Card,
@@ -55,6 +64,9 @@ export default function TripScreen() {
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [notes, setNotes] = useState('');
   const [notesState, setNotesState] = useState<'idle' | 'busy' | 'saved' | 'error'>('idle');
+  // "Watch off" links to the Reminders card further down the screen.
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const remindersY = useRef(0);
 
   const load = useCallback(async () => {
     if (!session.me) return;
@@ -157,6 +169,7 @@ export default function TripScreen() {
 
   return (
     <ScrollView
+      ref={scroll}
       contentContainerStyle={{ padding: 16, gap: 14 }}
       keyboardShouldPersistTaps="handled"
     >
@@ -228,6 +241,39 @@ export default function TripScreen() {
             }
           />
         )}
+        {!trip.flightBought && !ended ? (
+          !trip.remindPrice ? (
+            <Pressable
+              accessibilityRole="link"
+              accessibilityHint={t.buyAdvice.watchOffLink}
+              onPress={() => scroll.current?.scrollTo({ y: remindersY.current, animated: true })}
+              style={{ minHeight: 44, justifyContent: 'center', gap: 2 }}
+            >
+              <Text style={styles.muted}>{t.buyAdvice.watchOff}</Text>
+              <Text style={{ color: colors.brand, fontWeight: '700' }}>
+                {t.buyAdvice.watchOffLink}
+              </Text>
+            </Pressable>
+          ) : trip.buyAdviceError ? (
+            <BuyAdviceErrorCard onRetry={() => void load()} />
+          ) : trip.buyAdvice ? (
+            <BuyAdvicePanel
+              advice={trip.buyAdvice}
+              switchSlot={
+                <>
+                  {!trip.hasChannel ? <BuyAdviceNoChannel /> : null}
+                  <Toggle
+                    variant="switch"
+                    label={t.buyAdvice.notifySwitch}
+                    description={t.buyAdvice.notifySwitchHint}
+                    value={trip.remindBuyAdvice}
+                    onChange={(v) => void set({ remindBuyAdvice: v })}
+                  />
+                </>
+              }
+            />
+          ) : null
+        ) : null}
         <Toggle
           variant="switch"
           label={tr.flightBought}
@@ -330,65 +376,69 @@ export default function TripScreen() {
       </Section>
 
       {/* 6. Reminders */}
-      <Section title={r.title}>
-        {ended ? (
-          <Text style={styles.muted}>{r.ended}</Text>
-        ) : (
-          <>
-            {!trip.hasChannel ? <Notice text={r.noChannel} /> : null}
-            <Toggle
-              variant="switch"
-              label={r.departure}
-              description={r.departureHint}
-              value={trip.remindDeparture}
-              onChange={(v) => void set({ remindDeparture: v })}
-            />
-            <Toggle
-              variant="switch"
-              label={r.price}
-              description={
-                trip.flightBought ? r.priceOff : format(r.priceHint, { days: trip.priceEveryDays })
-              }
-              disabled={trip.flightBought}
-              value={trip.remindPrice && !trip.flightBought}
-              onChange={(v) => void set({ remindPrice: v })}
-            />
-            {trip.remindPrice && !trip.flightBought ? (
-              <View
-                style={{ flexDirection: 'row', gap: 8 }}
-                accessibilityRole="radiogroup"
-                accessibilityLabel={r.priceDays}
-              >
-                {TRIP_PRICE_DAYS.map((d) => (
-                  <Chip
-                    key={d}
-                    radio
-                    label={plural(locale, r.everyDays, d)}
-                    selected={trip.priceEveryDays === d}
-                    onPress={() => void set({ priceEveryDays: d })}
-                  />
-                ))}
-              </View>
-            ) : null}
-            {trip.checklist ? (
+      <View onLayout={(e) => (remindersY.current = e.nativeEvent.layout.y)}>
+        <Section title={r.title}>
+          {ended ? (
+            <Text style={styles.muted}>{r.ended}</Text>
+          ) : (
+            <>
+              {!trip.hasChannel ? <Notice text={r.noChannel} /> : null}
               <Toggle
                 variant="switch"
-                label={r.checklist}
-                description={r.checklistHint}
-                value={trip.remindChecklist}
-                onChange={(v) => void set({ remindChecklist: v })}
+                label={r.departure}
+                description={r.departureHint}
+                value={trip.remindDeparture}
+                onChange={(v) => void set({ remindDeparture: v })}
               />
-            ) : null}
-            <Toggle
-              variant="switch"
-              label={r.hotel}
-              description={r.hotelHint}
-              value={trip.remindHotel}
-              onChange={(v) => void set({ remindHotel: v })}
-            />
-          </>
-        )}
-      </Section>
+              <Toggle
+                variant="switch"
+                label={r.price}
+                description={
+                  trip.flightBought
+                    ? r.priceOff
+                    : format(r.priceHint, { days: trip.priceEveryDays })
+                }
+                disabled={trip.flightBought}
+                value={trip.remindPrice && !trip.flightBought}
+                onChange={(v) => void set({ remindPrice: v })}
+              />
+              {trip.remindPrice && !trip.flightBought ? (
+                <View
+                  style={{ flexDirection: 'row', gap: 8 }}
+                  accessibilityRole="radiogroup"
+                  accessibilityLabel={r.priceDays}
+                >
+                  {TRIP_PRICE_DAYS.map((d) => (
+                    <Chip
+                      key={d}
+                      radio
+                      label={plural(locale, r.everyDays, d)}
+                      selected={trip.priceEveryDays === d}
+                      onPress={() => void set({ priceEveryDays: d })}
+                    />
+                  ))}
+                </View>
+              ) : null}
+              {trip.checklist ? (
+                <Toggle
+                  variant="switch"
+                  label={r.checklist}
+                  description={r.checklistHint}
+                  value={trip.remindChecklist}
+                  onChange={(v) => void set({ remindChecklist: v })}
+                />
+              ) : null}
+              <Toggle
+                variant="switch"
+                label={r.hotel}
+                description={r.hotelHint}
+                value={trip.remindHotel}
+                onChange={(v) => void set({ remindHotel: v })}
+              />
+            </>
+          )}
+        </Section>
+      </View>
 
       {/* 4. eSIM */}
       <Section title={t.esim.title}>

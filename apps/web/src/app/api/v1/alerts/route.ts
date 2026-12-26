@@ -3,6 +3,7 @@ import { AlertLimitError, alertRepo, billingRepo, getPrisma } from '@travelapp/d
 import { initialCheck, parseAlertForm } from '@/lib/alerts/alerts';
 import { apiBody, apiError, apiJson, apiLocale, apiUser, passportOf } from '@/lib/api';
 import { alertView } from '@/lib/api-views';
+import { alertAdvice } from '@/lib/buy-advice';
 import { userMoney } from '@/lib/currency';
 import { reachableChannels } from '@/lib/notify';
 import { getDestinations } from '@/lib/visa';
@@ -16,9 +17,14 @@ export async function GET(req: Request) {
     getDestinations(passportOf(user, req), apiLocale(req, user.locale)),
   ]);
   const byCode = new Map((destinations ?? []).map((d) => [d.code, { visa: d.type, name: d.name }]));
+  const locale = apiLocale(req, user.locale);
+  const advice = await Promise.all(list.map((a) => alertAdvice(a)));
   return apiJson({
-    items: list.map((a) =>
-      alertView(a, m, a.countryCode ? (byCode.get(a.countryCode) ?? null) : null),
+    items: list.map((a, i) =>
+      alertView(a, m, a.countryCode ? (byCode.get(a.countryCode) ?? null) : null, {
+        locale,
+        result: advice[i] ?? null,
+      }),
     ),
   });
 }
@@ -59,8 +65,12 @@ export async function POST(req: Request) {
       plan.maxActiveAlerts,
     );
     await initialCheck(alert.id, user.id);
-    const fresh = await alertRepo.getAlert(db, user.id, alert.id, 0);
-    return apiJson(alertView(fresh ?? alert, m), { status: 201 });
+    const fresh = await alertRepo.getAlert(db, user.id, alert.id);
+    const result = fresh ? await alertAdvice(fresh) : null;
+    return apiJson(
+      alertView(fresh ?? alert, m, null, { locale: apiLocale(req, user.locale), result }),
+      { status: 201 },
+    );
   } catch (error) {
     if (error instanceof AlertLimitError) return apiError('limit', 409);
     throw error;

@@ -133,6 +133,9 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
             lastPriceCents: priceAlert.lastPriceCents,
             lastNotifiedPriceCents: priceAlert.lastNotifiedPriceCents,
             lastNotifiedAt: priceAlert.lastNotifiedAt,
+            notifyBuyAdvice: priceAlert.notifyBuyAdvice,
+            buyAdviceState: priceAlert.buyAdviceState,
+            buyAdviceNotifiedAt: priceAlert.buyAdviceNotifiedAt,
             snapshots: priceAlert.snapshots.map(({ alertId: _a, ...s }) => s),
           }
         : null,

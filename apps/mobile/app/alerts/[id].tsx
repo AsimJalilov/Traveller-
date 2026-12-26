@@ -7,7 +7,8 @@ import { format, formatDate, formatDateTime, formatMoney, formatSignedMoney } fr
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { AlertStatus } from '@/alert-status';
-import { Button, Card, ErrorState, Loading, Notice, styles } from '@/ui';
+import { Button, Card, ErrorState, Loading, Notice, Toggle, styles } from '@/ui';
+import { BuyAdviceErrorCard, BuyAdviceNoChannel, BuyAdvicePanel } from '@/buy-advice';
 
 /** Simple bar chart of the latest checks; the target is drawn as a line. Data is also listed below. */
 function PriceBars({ data, target }: { data: AlertDetail['history']; target: number }) {
@@ -64,11 +65,11 @@ export default function AlertDetailScreen() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      setA(await session.features.alert(id));
+      setA(await session.features.alert(id, locale));
     } catch (e) {
       setError(t.mobile.common[errorMessageKey(e) ?? 'networkError']);
     }
-  }, [session.features, id, t]);
+  }, [session.features, id, t, locale]);
 
   useEffect(() => {
     void load();
@@ -100,6 +101,20 @@ export default function AlertDetailScreen() {
       );
     } finally {
       setBusy(false);
+    }
+  };
+
+  // "Tell me when it's a good time to buy": optimistic, reverted on error; free on every plan.
+  const setBuyAdvice = async (on: boolean) => {
+    const before = a;
+    setA({ ...a, notifyBuyAdvice: on });
+    setNotice(null);
+    try {
+      const updated = await session.features.setAlertBuyAdvice(a.id, on, locale);
+      setA({ ...a, ...updated, history: a.history });
+    } catch {
+      setA(before);
+      setNotice(t.trips.reminders.saveError);
     }
   };
 
@@ -197,6 +212,28 @@ export default function AlertDetailScreen() {
           <Text style={{ color: colors.muted, fontSize: 13 }}>{t.alerts.list.neverChecked}</Text>
         )}
       </Card>
+
+      {a.buyAdviceError ? (
+        <BuyAdviceErrorCard onRetry={() => void load()} />
+      ) : a.buyAdvice ? (
+        <BuyAdvicePanel
+          advice={a.buyAdvice}
+          paused={!a.active}
+          switchSlot={
+            <>
+              {a.hasChannel === false ? <BuyAdviceNoChannel /> : null}
+              <Toggle
+                variant="switch"
+                label={t.buyAdvice.notifySwitch}
+                description={a.active ? t.buyAdvice.notifySwitchHint : t.buyAdvice.pausedHint}
+                disabled={!a.active}
+                value={a.notifyBuyAdvice ?? false}
+                onChange={(v) => void setBuyAdvice(v)}
+              />
+            </>
+          }
+        />
+      ) : null}
 
       <Card style={{ gap: 12 }}>
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>

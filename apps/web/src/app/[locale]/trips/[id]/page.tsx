@@ -28,8 +28,12 @@ import { InsuranceSection } from '@/components/insurance-section';
 import { ToursSection, ToursSkeleton } from '@/components/tours-section';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { BuyAdviceError, BuyAdviceNoChannel, BuyAdvicePanel } from '@/components/alerts/buy-advice';
+import { adviceView } from '@/lib/buy-advice';
 import {
   TripBookings,
+  TripBuyAdviceSwitch,
+  TripFlightAdvice,
   TripBudgetEdit,
   TripNotes,
   TripReminders,
@@ -118,6 +122,29 @@ export default async function TripPage({
     comfort: t.calculator.styleComfort,
   }[trip.style];
   const e = trip.estimate;
+  const advice = trip.buyAdvice;
+  const advicePanel =
+    advice === 'error' ? (
+      <BuyAdviceError t={t} headingLevel="h3" className="shadow-none ring-ink-200" />
+    ) : advice ? (
+      <BuyAdvicePanel
+        t={t}
+        view={adviceView(locale, advice)}
+        headingLevel="h3"
+        className="shadow-none ring-ink-200"
+        switchSlot={
+          <>
+            {!trip.hasChannel && (
+              <BuyAdviceNoChannel t={t} href={`/${locale}/profile#notifications`} />
+            )}
+            <TripBuyAdviceSwitch
+              label={t.buyAdvice.notifySwitch}
+              hint={t.buyAdvice.notifySwitchHint}
+            />
+          </>
+        }
+      />
+    ) : null;
   const deleteLabels = {
     delete: tr.delete,
     confirmTitle: tr.confirmDeleteTitle,
@@ -199,6 +226,24 @@ export default async function TripPage({
                     hotel={{ href: trip.hotelHref, savedPrice: money(trip.savedHotelCents) }}
                     searchHref={trip.searchHref}
                     hotelSearchHref={trip.hotelSearchHref}
+                    flightExtra={
+                      ended ? null : (
+                        <TripFlightAdvice
+                          panel={advicePanel}
+                          watchOff={
+                            <p className="my-2 text-sm text-ink-500" data-testid="buy-advice-off">
+                              {t.buyAdvice.watchOff}{' '}
+                              <a
+                                href="#reminders-title"
+                                className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline"
+                              >
+                                {t.buyAdvice.watchOffLink}
+                              </a>
+                            </p>
+                          }
+                        />
+                      )
+                    }
                   />
                 </div>
               </section>

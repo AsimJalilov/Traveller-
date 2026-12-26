@@ -133,6 +133,7 @@ export function TripBookings({
   hotel,
   searchHref,
   hotelSearchHref,
+  flightExtra,
 }: {
   t: Messages['trips'];
   flight: BookingRow;
@@ -140,6 +141,8 @@ export function TripBookings({
   searchHref: string;
   /** `/go` link to hotels for the trip's dates (used when no hotel link is saved). */
   hotelSearchHref: string | null;
+  /** Shown in the flight row under the partner button ("When to buy" panel). */
+  flightExtra?: ReactNode;
 }) {
   const { settings, update } = useTripSettings();
   const row = (kind: 'flight' | 'hotel', r: BookingRow, on: boolean, set: (v: boolean) => void) => (
@@ -191,6 +194,7 @@ export function TripBookings({
             <span className="sr-only"> {t.opensPartner}</span>
           </a>
         ) : null}
+        {kind === 'flight' && flightExtra}
         <Switch
           id={`switch-${kind}`}
           checked={on}
@@ -432,5 +436,30 @@ export function TripBudgetEdit({
         {open && children}
       </div>
     </div>
+  );
+}
+
+/**
+ * "When to buy" on the trip flight card: the panel while the flight is not bought and the price
+ * update is on; one line pointing to the reminder switch when it is off; nothing once bought.
+ */
+export function TripFlightAdvice({ panel, watchOff }: { panel: ReactNode; watchOff: ReactNode }) {
+  const { settings } = useTripSettings();
+  if (settings.flightBought) return null;
+  if (!settings.remindPrice) return <>{watchOff}</>;
+  return <div className="my-2">{panel}</div>;
+}
+
+/** The trip's "tell me when it's a good time to buy" switch (any plan, off by default). */
+export function TripBuyAdviceSwitch({ label, hint }: { label: string; hint: string }) {
+  const { settings, update } = useTripSettings();
+  return (
+    <Switch
+      id="trip-buy-advice"
+      checked={settings.remindBuyAdvice}
+      onChange={(v) => update({ remindBuyAdvice: v })}
+      label={label}
+      description={hint}
+    />
   );
 }

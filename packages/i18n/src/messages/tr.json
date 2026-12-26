@@ -969,7 +969,7 @@
       "above": "Normalden %{percent} pahalı",
       "same": "Normal fiyat",
       "target": "Hedef {amount}",
-      "aria": "{route}. Şimdi {price}. {trend}. {visa}."
+      "aria": "{route}. Şimdi {price}. {trend}. {advice}. {visa}."
     }
   },
   "notifications": {
@@ -2659,5 +2659,80 @@
     "docsOfficial": "Resmî olarak istenen belgeler",
     "docsPractical": "Pratik ipuçları",
     "docsPracticalNote": "Bunlar deneyime dayalı ipuçlarıdır, resmî koşul değildir. Konsolosluk başka belgeler de isteyebilir."
+  },
+  "buyAdvice": {
+    "title": "Ne zaman alınır",
+    "state": {
+      "buy": "Şimdi al",
+      "wait": "Bekle",
+      "normal": "Normal fiyat",
+      "unknown": "Veri az"
+    },
+    "reason": {
+      "belowUsual": "Fiyat normalden %{pct} düşük.",
+      "aboveUsual": "Fiyat normalden %{pct} yüksek.",
+      "nearUsual": {
+        "same": "Fiyat normal seviyede.",
+        "below": "Fiyat normale yakın (%{pct} düşük).",
+        "above": "Fiyat normale yakın (%{pct} yüksek)."
+      },
+      "lowestSeen": {
+        "one": "Son {count} kontrolün en düşüğü.",
+        "other": "Son {count} kontrolün en düşüğü."
+      },
+      "nearDeparture": {
+        "one": "Uçuşa {count} gün kaldı, fiyat normal seviyede.",
+        "other": "Uçuşa {count} gün kaldı, fiyat normal seviyede."
+      },
+      "routeRises": "Bu rotada kontrollerimize göre son 14 günde fiyat genellikle %{percent} daha yüksek.",
+      "falling": "Son kontrollerde fiyat düşüyor.",
+      "rising": "Son kontrollerde fiyat yükseliyor.",
+      "daysLeft": {
+        "one": "Uçuşa {count} gün var.",
+        "other": "Uçuşa {count} gün var."
+      },
+      "fewChecks": {
+        "one": "Şimdilik yalnızca {count} kontrol var — {later}.",
+        "other": "Şimdilik yalnızca {count} kontrol var — {later}."
+      },
+      "fewChecksLater": {
+        "one": "{count} gün sonra tekrar bakın",
+        "other": "{count} gün sonra tekrar bakın"
+      },
+      "fewChecksNoHint": {
+        "one": "Şimdilik yalnızca {count} kontrol var.",
+        "other": "Şimdilik yalnızca {count} kontrol var."
+      },
+      "noPrices": "Henüz fiyat bulunamadı."
+    },
+    "footnote": {
+      "one": "{count} kontrole göre · son kontrol {date}",
+      "other": "{count} kontrole göre · son kontrol {date}"
+    },
+    "disclaimer": "Kendi fiyat kontrollerimize dayalı tahmin, garanti değil.",
+    "howTitle": "Nasıl hesaplıyoruz?",
+    "how": {
+      "window": "Bu takibin son 30 gündeki son 30 kontrolüne bakıyoruz.",
+      "usual": "Normal fiyat, önceki kontrollerin medyanıdır.",
+      "buy": "“Şimdi al”: fiyat normalden %10 veya daha fazla düşükse, son kontrollerin en düşüğüyse ya da uçuşa 14 gün veya daha az kaldıysa ve fiyat normal seviyedeyse.",
+      "wait": "“Bekle”: uçuşa 21 günden fazla var ve fiyat normalden %10 veya daha fazla yüksek ya da son kontrollerde düşüyor.",
+      "normal": "“Normal fiyat”: hiçbir kural net bir sinyal vermiyor.",
+      "few": "“Veri az”: 48 saat içinde en az 5 kontrol olana kadar.",
+      "cheapestDay": "Fiyatlar seçtiğiniz tarih aralığındaki en ucuz gün içindir.",
+      "route": "Rota kuralı yalnızca bu rotada yeterli kontrolümüz olduğunda gösterilir."
+    },
+    "notifySwitch": "Alma zamanı gelince haber ver",
+    "notifySwitchHint": "Bir kez, kanallarınızdan. Ücretsiz.",
+    "watchOff": "Tavsiye için fiyat güncellemesini açın.",
+    "watchOffLink": "Hatırlatmalara git",
+    "pausedHint": "Takip duraklatıldı.",
+    "paused": "Duraklatıldı",
+    "error": "Tavsiye gösterilemedi.",
+    "notify": {
+      "subject": "{route}: almak için iyi bir zaman olabilir",
+      "message": "{route}: almak için iyi bir zaman olabilir — {reason}. Şu an {amount}. Tahmindir.",
+      "link": "Fiyata bak",
+      "line": "Ne zaman alınır: {state} — {reason}."
+    }
   }
 }

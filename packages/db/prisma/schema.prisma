@@ -230,6 +230,12 @@ model PriceAlert {
   lowestPriceCents       Int?
   lastNotifiedAt         DateTime?
   lastNotifiedPriceCents Int?
+  /// "When to buy" (Bilet alma vaxtı): one message when the advice turns to buy; off by default.
+  notifyBuyAdvice        Boolean               @default(false)
+  /// Last advice state the worker saw: buy | wait | normal | unknown.
+  buyAdviceState         String?               @db.VarChar(8)
+  /// When the one-time "buy now" message was sent (reset when route or dates change).
+  buyAdviceNotifiedAt    DateTime?
   createdAt              DateTime              @default(now())
   updatedAt              DateTime              @updatedAt
 
@@ -242,6 +248,7 @@ model PriceAlert {
 
   @@index([active, lastCheckedAt])
   @@index([userId])
+  @@index([origin, destination])
 }
 
 model PriceSnapshot {
@@ -428,6 +435,7 @@ model Trip {
   priceEveryDays  Int      @default(3) // price update every 3 or 4 days
   remindChecklist Boolean  @default(true) // 14 and 3 days before, required items unticked
   remindHotel     Boolean  @default(false) // 14 days before while not booked
+  remindBuyAdvice Boolean  @default(false) // one "buy now" message (copied to the hidden price watch)
   notes           String? /// AES-GCM encrypted (FIELD_ENCRYPTION_KEY), max 1000 chars plain
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt

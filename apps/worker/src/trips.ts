@@ -28,6 +28,7 @@ import {
   tripRepo,
   type PrismaClient,
 } from '@travelapp/db';
+import { prepareBuyAdvice } from './buy-advice';
 import {
   DEFAULT_LOCALE,
   buildTripReminderMessage,
@@ -212,6 +213,13 @@ async function runPriceUpdates(
       const money = (c: number) => convertCents(c, alert.currency, shown, rates) ?? c;
       const previous = alert.lastNotifiedPriceCents;
       const move = priceMove(previous, priceCents);
+      // "When to buy": the current advice as one extra line; the one-time buy wording when it
+      // just turned to buy and the trip's switch is on.
+      const buy = await prepareBuyAdvice(deps.db, alert, {
+        now,
+        cache: deps.cache,
+        checkHours: trip.priceEveryDays * 24,
+      }).catch(() => null);
       const message = buildTripReminderMessage(locale, {
         kind: 'price',
         origin: alert.origin,
@@ -224,10 +232,12 @@ async function runPriceUpdates(
         percent: move.percent,
         everyDays: trip.priceEveryDays,
         url: tripUrl(deps.siteUrl, locale, trip.id),
+        advice: buy?.advice ? { ...buy.advice, buyNow: buy.notify } : null,
       });
       // The next update compares with this price.
-      if (await send(deps, trip.user, message, `${trip.id} price:${step}`, summary, log))
-        await store.recordNotified(alert.id, priceCents, now);
+      const sent = await send(deps, trip.user, message, `${trip.id} price:${step}`, summary, log);
+      if (sent) await store.recordNotified(alert.id, priceCents, now);
+      await buy?.done(sent && buy.notify).catch(() => undefined);
     } catch (e) {
       summary.failed++;
       log(`[trips] ${trip.id}: price update failed: ${errText(e)}`);

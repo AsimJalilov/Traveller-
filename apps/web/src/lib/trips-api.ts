@@ -3,6 +3,7 @@ import { formatMoney, getMessages, plural, type Locale } from '@travelapp/i18n';
 import { countdownText, tripRange } from '@/components/trips/trip-ui';
 import { partnerHref } from '@/lib/search/search';
 import { siteUrl } from '@/lib/seo';
+import { buyAdviceJson } from '@/lib/buy-advice';
 import { checklistProgress, type TripDetail, type TripSummary, type TripUsage } from '@/lib/trips';
 
 /** Texts for the phone app, formatted here (Hermes lacks some az formats). */
@@ -39,6 +40,10 @@ export function tripDetailJson(d: TripDetail, locale: Locale) {
     flightBought: d.flightBought,
     hotelBooked: d.hotelBooked,
     ...d.settings,
+    // "When to buy" while the flight is not bought (null: no watch, bought, or departed).
+    buyAdvice: buyAdviceJson(locale, d.buyAdvice),
+    buyAdviceError: d.buyAdvice === 'error',
+    priceWatchOn: d.priceWatchOn,
     flightUrl: abs(d.flightHref),
     hotelUrl: abs(d.hotelHref),
     hotelSearchUrl: abs(d.hotelSearchHref),

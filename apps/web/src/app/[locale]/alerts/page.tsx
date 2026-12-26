@@ -19,6 +19,7 @@ import { SiteHeader } from '@/components/site-header';
 import { checkIntervalHours, destinationOptions } from '@/lib/alerts/alerts';
 import { requireUser } from '@/lib/auth/session';
 import { userMoney, type UserMoney } from '@/lib/currency';
+import { adviceView, alertAdvice, type AdviceResult } from '@/lib/buy-advice';
 import { pageMetadata } from '@/lib/seo';
 import { getDestinations } from '@/lib/visa';
 
@@ -71,6 +72,8 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
     notifyRise: true,
   };
   const prefilled = !!one(sp.destination);
+  // Same 30-check / 30-day window as the detail page, the API and the worker.
+  const advice = await Promise.all(alerts.map((a) => alertAdvice(a)));
   const visaByCountry = new Map((allRules ?? []).map((d) => [d.code, d.type]));
   const visaOf = (code: string | null) => (code ? (visaByCountry.get(code) ?? null) : null);
 
@@ -99,9 +102,13 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
             )
           ) : (
             <ul className="grid gap-5 sm:grid-cols-2">
-              {alerts.map((a) => (
+              {alerts.map((a, i) => (
                 <li key={a.id}>
-                  <DealCard t={t} locale={locale} d={dealData(a, m, locale, visaOf)} />
+                  <DealCard
+                    t={t}
+                    locale={locale}
+                    d={dealData(a, m, locale, visaOf, advice[i] ?? null)}
+                  />
                 </li>
               ))}
             </ul>
@@ -142,7 +149,9 @@ function dealData(
   m: UserMoney,
   locale: Locale,
   visaOf: (code: string | null) => VisaType | null,
+  advice: AdviceResult,
 ): DealCardData {
+  const view = advice && advice !== 'error' ? adviceView(locale, advice) : null;
   const shown = m.converts(a.currency) ? m.currency : a.currency;
   const money = (c: number) => formatMoney(locale, m.show(c, a.currency), shown);
   const checks = [...a.snapshots].reverse();
@@ -162,5 +171,8 @@ function dealData(
     trend,
     departDate: latest?.departDate ?? null,
     visa: visaOf(a.countryCode),
+    advice: view
+      ? { state: view.state, label: view.label, reason: view.reasons[0]?.text ?? '' }
+      : null,
   };
 }

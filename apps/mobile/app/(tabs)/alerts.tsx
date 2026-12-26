@@ -9,7 +9,7 @@ import { DealCard } from '@/deal-card';
 import { Button, Card, ErrorState, Loading, SignInPrompt, styles } from '@/ui';
 
 export default function AlertsTab() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const session = useSession();
   const router = useRouter();
   const [items, setItems] = useState<Alert[] | null>(null);
@@ -19,11 +19,11 @@ export default function AlertsTab() {
     if (!session.me) return;
     setError(null);
     try {
-      setItems((await session.features.alerts()).items);
+      setItems((await session.features.alerts(locale)).items);
     } catch (e) {
       setError(t.mobile.common[errorMessageKey(e) ?? 'networkError']);
     }
-  }, [session.features, session.me, t]);
+  }, [session.features, session.me, t, locale]);
 
   useFocusEffect(
     useCallback(() => {

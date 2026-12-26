@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowLeftRight, BellRing, CalendarDays, PauseCircle, Plane, Target } from 'lucide-react';
-import { flagEmoji, type PriceTrend, type VisaType } from '@travelapp/core';
+import { flagEmoji, type BuyAdviceState, type PriceTrend, type VisaType } from '@travelapp/core';
+import { BuyAdviceBadge } from './buy-advice';
 import { findAirport } from '@travelapp/core/compensation';
 import {
   format,
@@ -44,6 +45,8 @@ export interface DealCardData {
   /** Departure date of the cheapest option at the latest check. */
   departDate: Date | null;
   visa: VisaType | null;
+  /** "When to buy" badge + first reason; null when there is nothing to show. */
+  advice: { state: BuyAdviceState; label: string; reason: string } | null;
 }
 
 function backdrop(code: string): string {
@@ -72,6 +75,9 @@ export function DealCard({ t, locale, d }: { t: Messages; locale: Locale; d: Dea
     price: d.price ?? t.alerts.list.noPrice,
     trend: trendText ?? '',
     visa: d.visa ? t.visaType[d.visa] : '',
+    advice: d.advice
+      ? `${d.advice.label}: ${d.advice.reason.replace(/\.$/, '')}${d.active ? '' : ` · ${t.buyAdvice.paused}`}`
+      : '',
   });
 
   return (
@@ -178,6 +184,15 @@ export function DealCard({ t, locale, d }: { t: Messages; locale: Locale; d: Dea
             >
               {t.visaType[d.visa]}
             </span>
+          )}
+          {d.advice && (
+            <div className="mt-1 flex flex-col gap-1" data-testid="deal-advice">
+              <span className="flex flex-wrap items-center gap-1.5">
+                <BuyAdviceBadge state={d.advice.state} label={d.advice.label} chip />
+                {!d.active && <span className="text-xs text-white/80">· {t.buyAdvice.paused}</span>}
+              </span>
+              <span className="line-clamp-2 text-sm text-white/85">{d.advice.reason}</span>
+            </div>
           )}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">

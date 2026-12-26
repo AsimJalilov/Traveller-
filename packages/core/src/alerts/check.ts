@@ -10,7 +10,12 @@ import type {
 import { dispatchNotification } from '../notify/notify';
 import { addDays, type Cents } from '../travel/money';
 import type { FlightProvider, FlightQuote } from '../travel/providers';
-import { alertWindow, evaluateAlert, type AlertDecision } from './evaluate';
+import {
+  DEFAULT_NOTIFY_COOLDOWN_HOURS,
+  alertWindow,
+  evaluateAlert,
+  type AlertDecision,
+} from './evaluate';
 
 export interface AlertRecord {
   id: string;
@@ -59,6 +64,24 @@ export interface CheckAlertDeps {
   cooldownHours?: number;
   /** false = only record the price (e.g. first check right after creating the alert). */
   notify?: boolean;
+  /**
+   * "When to buy": runs after the check is recorded. When its step wants the one-time buy
+   * message, it goes out with this check: merged into the price alert message when that one is
+   * sent too (one message), else on its own. Both honour the cooldown. A failing step never
+   * stops the price alert.
+   */
+  buyAdvice?: (alert: AlertRecord, now: Date) => Promise<BuyAdviceStep | null>;
+}
+
+export interface BuyAdviceStep {
+  /** The advice turned to buy and the user wants the one-time message. */
+  notify: boolean;
+  /** The buy message on its own. */
+  message: () => NotificationMessage;
+  /** The same as one paragraph added to the price alert message. */
+  line: () => string;
+  /** Stores the outcome; `sent` = the buy message was delivered with this check. */
+  done: (sent: boolean) => Promise<void>;
 }
 
 export type CheckAlertResult =
@@ -104,15 +127,38 @@ export async function checkAlert(
   const price = quote?.pricePerPersonCents ?? null;
 
   const decision = evaluateAlert(alert, price, baseline, now, deps.cooldownHours);
-  if (!decision.notify || !quote || deps.notify === false)
-    return { status: 'checked', priceCents: price, decision, dispatch: null };
+  const step = deps.buyAdvice ? await deps.buyAdvice(alert, now).catch(() => null) : null;
+  const cooldownMs = (deps.cooldownHours ?? DEFAULT_NOTIFY_COOLDOWN_HOURS) * 3_600_000;
+  const cooling =
+    !!alert.lastNotifiedAt && now.getTime() - alert.lastNotifiedAt.getTime() < cooldownMs;
+  const withAdvice = !!step?.notify && !!quote && deps.notify !== false && !cooling;
+  const finish = async (sent: boolean) => {
+    if (step) await step.done(sent).catch(() => undefined);
+  };
 
-  const dispatch = await dispatchNotification(
-    alert.channels,
-    alert.recipient,
-    deps.buildMessage(alert, decision, quote),
-    deps.notifiers,
-  );
-  if (dispatch.sent) await deps.store.recordNotified(alert.id, quote.pricePerPersonCents, now);
-  return { status: 'checked', priceCents: price, decision, dispatch };
+  if (decision.notify && quote && deps.notify !== false) {
+    const base = deps.buildMessage(alert, decision, quote);
+    const message = withAdvice && step ? { ...base, text: `${base.text}\n\n${step.line()}` } : base;
+    const dispatch = await dispatchNotification(
+      alert.channels,
+      alert.recipient,
+      message,
+      deps.notifiers,
+    );
+    if (dispatch.sent) await deps.store.recordNotified(alert.id, quote.pricePerPersonCents, now);
+    await finish(withAdvice && dispatch.sent);
+    return { status: 'checked', priceCents: price, decision, dispatch };
+  }
+  if (withAdvice && step) {
+    const dispatch = await dispatchNotification(
+      alert.channels,
+      alert.recipient,
+      step.message(),
+      deps.notifiers,
+    );
+    await finish(dispatch.sent);
+    return { status: 'checked', priceCents: price, decision, dispatch };
+  }
+  await finish(false);
+  return { status: 'checked', priceCents: price, decision, dispatch: null };
 }

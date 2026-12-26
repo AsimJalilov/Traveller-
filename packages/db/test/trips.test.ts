@@ -195,4 +195,37 @@ describe.skipIf(!hasDb)('trip repository (integration)', () => {
     await repo.deleteTrip(db, e, t.id);
     expect(await db.priceAlert.count({ where: { id: first.id } })).toBe(0);
   });
+
+  it('"when to buy": off by default, copied to the watch, reset when the dates change, exported', async () => {
+    const f = await mk('f');
+    const opts = { today: TODAY, limit: 3 };
+    const t = await repo.createTrip(db, f, input('2027-05-02', '2027-05-06'), opts);
+    expect(t.remindBuyAdvice).toBe(false);
+    const w = await db.priceAlert.findUniqueOrThrow({ where: { tripId: t.id } });
+    expect(w.notifyBuyAdvice).toBe(false);
+
+    await repo.updateTripSettings(db, f, t.id, { remindBuyAdvice: true }, TODAY);
+    await db.priceAlert.update({
+      where: { id: w.id },
+      data: { buyAdviceState: 'buy', buyAdviceNotifiedAt: new Date() },
+    });
+    expect(await db.priceAlert.findUniqueOrThrow({ where: { id: w.id } })).toMatchObject({
+      notifyBuyAdvice: true,
+      buyAdviceState: 'buy',
+    });
+    const data = await exportUserData(db, f);
+    expect(data?.trips[0]).toMatchObject({
+      remindBuyAdvice: true,
+      priceWatch: { notifyBuyAdvice: true, buyAdviceState: 'buy' },
+    });
+    expect(data?.trips[0]?.priceWatch?.buyAdviceNotifiedAt).toBeInstanceOf(Date);
+
+    // New dates: one new buy message becomes possible; the switch stays on.
+    await repo.updateTrip(db, f, t.id, input('2027-05-09', '2027-05-12'), opts);
+    expect(await db.priceAlert.findUniqueOrThrow({ where: { id: w.id } })).toMatchObject({
+      notifyBuyAdvice: true,
+      buyAdviceState: null,
+      buyAdviceNotifiedAt: null,
+    });
+  });
 });

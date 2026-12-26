@@ -1,7 +1,15 @@
 import { decryptChatId, decryptPushTargets } from '../crypto';
 import { premiumUserWhere } from './billing';
 import {
+  ADVICE_WINDOW,
   MAX_ACTIVE_ALERTS,
+  ROUTE_RULE,
+  cached,
+  routeLateRise,
+  routeRuleCacheKey,
+  type BuyAdviceState,
+  type Cache,
+  type RouteLateRise,
   type AlertInput,
   type AlertRecord,
   type AlertStore,
@@ -60,7 +68,13 @@ export function listAlerts(db: Db, userId: string, recentChecks = 30) {
       snapshots: {
         orderBy: { capturedAt: 'desc' },
         take: recentChecks,
-        select: { priceCents: true, currency: true, departDate: true, returnDate: true },
+        select: {
+          priceCents: true,
+          currency: true,
+          departDate: true,
+          returnDate: true,
+          capturedAt: true,
+        },
       },
     },
   });
@@ -216,4 +230,114 @@ export class PrismaAlertStore implements AlertStore {
   async deactivate(alertId: string) {
     await this.db.priceAlert.updateMany({ where: { id: alertId }, data: { active: false } });
   }
+}
+
+// ---------- "When to buy" (Bilet alma vaxtı) ----------
+
+/** The advice window of one alert (newest 30 checks within 30 days); filter with `adviceWindow`. */
+export function adviceChecks(db: Db, alertId: string, now = new Date()) {
+  return db.priceSnapshot.findMany({
+    where: {
+      alertId,
+      capturedAt: { gte: new Date(now.getTime() - ADVICE_WINDOW.days * 86_400_000) },
+    },
+    orderBy: { capturedAt: 'desc' },
+    take: ADVICE_WINDOW.checks,
+    select: { priceCents: true, currency: true, capturedAt: true, departDate: true },
+  });
+}
+
+/**
+ * Priced checks on one route (any user, any nights) since `since`, in one currency, for the
+ * route rule. Prices and dates only: never the alert or who watches it.
+ */
+export async function routeSnapshots(
+  db: Db,
+  origin: string,
+  destination: string,
+  since: Date,
+  currency: string,
+) {
+  const rows = await db.priceSnapshot.findMany({
+    where: {
+      capturedAt: { gte: since },
+      currency,
+      priceCents: { not: null },
+      departDate: { not: null },
+      alert: { origin, destination },
+    },
+    select: { priceCents: true, capturedAt: true, departDate: true },
+    take: 20_000,
+  });
+  return rows.flatMap((r) =>
+    r.priceCents !== null && r.departDate
+      ? [{ priceCents: r.priceCents, capturedAt: r.capturedAt, departDate: r.departDate }]
+      : [],
+  );
+}
+
+/** Route rule result, cached 24 h; any failure reads as "not supported" (null). */
+export async function loadRouteLateRise(
+  db: Db,
+  cache: Cache | undefined,
+  route: { origin: string; destination: string; currency: string },
+  now = new Date(),
+): Promise<RouteLateRise | null> {
+  try {
+    return await cached(
+      cache,
+      routeRuleCacheKey(route.origin, route.destination, route.currency),
+      ROUTE_RULE.cacheSeconds,
+      async () =>
+        routeLateRise(
+          await routeSnapshots(
+            db,
+            route.origin,
+            route.destination,
+            new Date(now.getTime() - ROUTE_RULE.lookbackDays * 86_400_000),
+            route.currency,
+          ),
+        ),
+    );
+  } catch {
+    return null;
+  }
+}
+
+/** Stores the last advice state the worker saw (and when the buy message was sent). */
+export async function recordBuyAdvice(
+  db: Db,
+  alertId: string,
+  state: BuyAdviceState | null,
+  notifiedAt?: Date,
+) {
+  await db.priceAlert.updateMany({
+    where: { id: alertId },
+    data: { buyAdviceState: state, ...(notifiedAt ? { buyAdviceNotifiedAt: notifiedAt } : {}) },
+  });
+}
+
+/** The "tell me when it's a good time to buy" switch (owner only; any plan). */
+export async function setNotifyBuyAdvice(db: Db, userId: string, id: string, on: boolean) {
+  const r = await db.priceAlert.updateMany({
+    where: { id, userId, tripId: null },
+    data: { notifyBuyAdvice: on },
+  });
+  return r.count === 1;
+}
+
+/** A trip's hidden price watch with its advice window (null when the trip has none). */
+export function getTripWatch(db: Db, tripId: string, now = new Date()) {
+  return db.priceAlert.findUnique({
+    where: { tripId },
+    include: {
+      snapshots: {
+        where: {
+          capturedAt: { gte: new Date(now.getTime() - ADVICE_WINDOW.days * 86_400_000) },
+        },
+        orderBy: { capturedAt: 'desc' },
+        take: ADVICE_WINDOW.checks,
+      },
+    },
+  });
 }

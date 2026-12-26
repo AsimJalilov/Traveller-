@@ -221,6 +221,27 @@ export interface Alert {
   visaType?: VisaType | null;
   /** List only: destination country name in the request language. */
   destinationName?: string | null;
+  /** "Tell me when it's a good time to buy" (any plan, off by default). */
+  notifyBuyAdvice?: boolean;
+  /** "When to buy"; null when there is nothing to show (departure passed). */
+  buyAdvice?: BuyAdvice | null;
+  /** The advice could not be worked out (show an error line, the rest still works). */
+  buyAdviceError?: boolean;
+  /** Detail only: at least one of the alert's channels is connected. */
+  hasChannel?: boolean;
+}
+
+export type BuyAdviceState = 'buy' | 'wait' | 'normal' | 'unknown';
+
+/** "When to buy" (Bilet alma vaxtı): texts are formatted by the server in the request language. */
+export interface BuyAdvice {
+  state: BuyAdviceState;
+  reasons: { code: string; params: Record<string, string | number> }[];
+  points: number;
+  lastCheckedAt: string | null;
+  percentVsUsual: number | null;
+  daysToDeparture: number;
+  display: { label: string; reasons: string[]; footnote: string; disclaimer: string };
 }
 
 export interface AlertDetail extends Alert {
@@ -301,13 +322,25 @@ export function createFeatureApi(base: Api['raw']) {
         `/visa/items/${encodeURIComponent(itemId)}`,
         json('PUT', { checked }),
       ),
-    alerts: () => base<{ items: Alert[] }>('/alerts', { auth: true }),
-    alert: (id: string) => base<AlertDetail>(`/alerts/${encodeURIComponent(id)}`, { auth: true }),
+    alerts: (locale?: string) =>
+      base<{ items: Alert[] }>(locale ? `/alerts?${new URLSearchParams({ locale })}` : '/alerts', {
+        auth: true,
+      }),
+    alert: (id: string, locale?: string) =>
+      base<AlertDetail>(
+        `/alerts/${encodeURIComponent(id)}${locale ? `?${new URLSearchParams({ locale })}` : ''}`,
+        { auth: true },
+      ),
     alertOptions: (locale: string) =>
       base<AlertOptions>(`/alerts/options?${new URLSearchParams({ locale })}`, { auth: true }),
     createAlert: (a: NewAlert) => base<Alert>('/alerts', json('POST', a)),
     setAlertActive: (id: string, active: boolean) =>
       base<Alert>(`/alerts/${encodeURIComponent(id)}`, json('PATCH', { active })),
+    setAlertBuyAdvice: (id: string, notifyBuyAdvice: boolean, locale?: string) =>
+      base<Alert>(
+        `/alerts/${encodeURIComponent(id)}${locale ? `?${new URLSearchParams({ locale })}` : ''}`,
+        json('PATCH', { notifyBuyAdvice }),
+      ),
     deleteAlert: (id: string) =>
       base<null>(`/alerts/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
     reminders: () =>
@@ -747,12 +780,18 @@ export interface TripSwitches {
   priceEveryDays: number;
   remindChecklist: boolean;
   remindHotel: boolean;
+  /** One "buy now" message when the advice turns to buy (any plan, off by default). */
+  remindBuyAdvice: boolean;
 }
 
 export const TRIP_PRICE_DAYS: readonly number[] = [3, 4];
 export const TRIP_NOTES_MAX = 1000;
 
 export interface TripDetail extends TripSummary, TripSwitches {
+  /** "When to buy" while the flight is not bought; null without a running price watch. */
+  buyAdvice: BuyAdvice | null;
+  buyAdviceError: boolean;
+  priceWatchOn: boolean;
   originAirport: string;
   days: number;
   notes: string | null;

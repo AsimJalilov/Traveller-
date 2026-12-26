@@ -84,3 +84,10 @@ export async function deleteAlertAction(form: FormData) {
   await alertRepo.deleteAlert(getPrisma(), user.id, String(form.get('id') ?? ''));
   redirect(`/${locale}/alerts?toast=deleted`);
 }
+
+/** "Tell me when it's a good time to buy" on the alert page: any plan, saved at once. */
+export async function setBuyAdviceAction(id: string, on: boolean): Promise<{ ok: boolean }> {
+  const user = await getCurrentUser();
+  if (!user || typeof id !== 'string' || typeof on !== 'boolean') return { ok: false };
+  return { ok: await alertRepo.setNotifyBuyAdvice(getPrisma(), user.id, id, on) };
+}

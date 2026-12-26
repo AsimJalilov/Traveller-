@@ -14,6 +14,7 @@ import {
 } from '@travelapp/core';
 import { PrismaAlertStore, alertRepo, type PrismaClient } from '@travelapp/db';
 import { buildAlertMessage, isLocale, regionName, DEFAULT_LOCALE } from '@travelapp/i18n';
+import { buyAdviceStep } from './buy-advice';
 
 export interface AlertRunDeps {
   db: PrismaClient;
@@ -67,6 +68,8 @@ export async function runAlertChecks(deps: AlertRunDeps): Promise<AlertRunSummar
       const wanted = isDisplayCurrency(a.user.currency) ? a.user.currency : a.currency;
       const shown = convertCents(100, a.currency, wanted, rates) === null ? a.currency : wanted;
       const money = (c: number) => convertCents(c, a.currency, shown, rates) ?? c;
+      const destinationName = a.countryCode ? regionName(locale, a.countryCode) : null;
+      const url = `${deps.siteUrl}/${locale}/alerts/${a.id}`;
       try {
         const r = await checkAlert(alertRepo.toAlertRecord(a, a.user), {
           flights: deps.flights,
@@ -76,11 +79,22 @@ export async function runAlertChecks(deps: AlertRunDeps): Promise<AlertRunSummar
           cacheTtlSeconds: deps.cacheTtlSeconds,
           limiter: deps.limiter,
           now,
+          // "When to buy": state after every check; one "buy now" message when it turns to buy
+          // (switch on, any plan), merged into the price alert message when both are due.
+          buyAdvice: buyAdviceStep(deps.db, a, {
+            cache: deps.cache,
+            checkHours: interval,
+            locale,
+            money,
+            currency: shown,
+            destinationName,
+            url,
+          }),
           buildMessage: (alert, decision, quote) =>
             buildAlertMessage(locale, {
               origin: alert.origin,
               destination: alert.destination,
-              destinationName: a.countryCode ? regionName(locale, a.countryCode) : null,
+              destinationName,
               priceCents: money(quote.pricePerPersonCents),
               targetCents: money(alert.maxPriceCents),
               currency: shown,
@@ -89,7 +103,7 @@ export async function runAlertChecks(deps: AlertRunDeps): Promise<AlertRunSummar
               reason: decision.reason ?? 'target',
               referenceCents:
                 decision.referenceCents === null ? null : money(decision.referenceCents),
-              url: `${deps.siteUrl}/${locale}/alerts/${alert.id}`,
+              url,
             }),
         });
         if (r.status === 'expired') summary.expired++;

@@ -107,6 +107,153 @@ async function visit(page, path, width) {
   return status;
 }
 
+/**
+ * "When to buy" on a fresh alert: few checks → "Məlumat azdır"; with earlier checks at twice the
+ * price (inserted via psql) → "İndi al" on the card, the detail page and the API alike. The
+ * switch is off by default, works on the free plan and has no Premium link.
+ */
+async function buyAdviceChecks(page, alertId) {
+  if (!alertId) return check(false, 'alert id found for the buy advice checks');
+  const panelInfo = async () => {
+    // The panel streams in after the page (Suspense): wait for it before reading.
+    await page
+      .locator('[data-testid=buy-advice-panel]')
+      .waitFor({ timeout: 10000 })
+      .catch(() => {});
+    return page.evaluate(() => {
+      const panel = document.querySelector('[data-testid=buy-advice-panel]');
+      const sw = panel?.querySelector('[role=switch]');
+      return {
+        panel: !!panel,
+        text: panel?.textContent ?? '',
+        heading: panel?.querySelector('h2')?.textContent ?? '',
+        badge: panel?.querySelector('[data-advice]')?.getAttribute('data-advice') ?? '',
+        how: !!panel?.querySelector('details > summary'),
+        switchOn: sw?.getAttribute('aria-checked') ?? '',
+        switchDisabled: sw ? sw.hasAttribute('disabled') : true,
+        premium: !!panel?.querySelector('a[href*="/premium"]'),
+        cue: !!panel?.querySelector('details > summary svg[aria-hidden]'),
+        aboveTiles: (() => {
+          const dl = document.querySelector('main dl');
+          if (!panel || !dl) return null;
+          return panel.getBoundingClientRect().top < dl.getBoundingClientRect().top;
+        })(),
+        beforeChart:
+          !!panel &&
+          !!document.getElementById('history') &&
+          !!(panel.compareDocumentPosition(document.getElementById('history')) & 4),
+      };
+    });
+  };
+  const p = await panelInfo();
+  check(p.panel && p.heading === 'Bilet alma vaxtı', 'alert detail shows the "when to buy" panel');
+  check(
+    p.badge === 'unknown' &&
+      p.text.includes('Məlumat azdır') &&
+      /Hələ cəmi \d+ yoxlama var/.test(p.text),
+    `a new alert says "Məlumat azdır" with the number of checks (${p.badge})`,
+  );
+  check(
+    p.text.includes('Təxmindir') && p.text.includes('zəmanət deyil'),
+    'advice disclaimer is always shown',
+  );
+  check(
+    p.how && p.text.includes('Necə hesablayırıq?'),
+    'advice has the "Necə hesablayırıq?" disclosure',
+  );
+  check(p.beforeChart, 'the advice panel sits above the price chart');
+  check(p.cue, '"Necə hesablayırıq?" has an expand cue (chevron)');
+  await page.locator('[data-testid=buy-advice-panel] details > summary').click();
+  const rotated = await page.evaluate(() => {
+    const svg = document.querySelector(
+      '[data-testid=buy-advice-panel] details[open] > summary svg',
+    );
+    if (!svg) return false;
+    const cs = getComputedStyle(svg);
+    // Tailwind v4 turns with the `rotate` property (older builds use `transform`).
+    return (cs.rotate && cs.rotate !== 'none') || cs.transform !== 'none';
+  });
+  check(rotated, 'the chevron turns when "Necə hesablayırıq?" opens');
+  check(
+    p.switchOn === 'false' && !p.switchDisabled && !p.premium,
+    `"İndi almaq vaxtı olanda xəbər ver" is off by default, enabled, no Premium link (${p.switchOn})`,
+  );
+  // Turn it on (free plan): saved at once and kept after a reload.
+  await Promise.all([
+    page
+      .waitForResponse((r) => r.request().method() === 'POST', { timeout: 15000 })
+      .catch(() => null),
+    page.locator('[data-testid=buy-advice-panel] [role=switch]').click(),
+  ]);
+  await page.waitForTimeout(300);
+  await page.reload({ waitUntil: 'networkidle' });
+  check((await panelInfo()).switchOn === 'true', 'the buy advice switch is saved (free plan)');
+  if (!hasDb) return;
+  check(
+    sql(`SELECT "notifyBuyAdvice" FROM "PriceAlert" WHERE id = :'id'`, { id: alertId }) === 't',
+    'notifyBuyAdvice is stored on the alert',
+  );
+  // Earlier checks at twice today's price: the advice becomes "İndi al" everywhere.
+  sql(
+    `INSERT INTO "PriceSnapshot" (id, "alertId", "priceCents", currency, provider, "departDate", "capturedAt")
+     SELECT 'smk' || md5(random()::text || g), a.id, a."lastPriceCents" * 2, a.currency, 'smoke',
+            a."departFrom", now() - (g * 12 + 1) * interval '1 hour'
+       FROM "PriceAlert" a, generate_series(1, 6) g
+      WHERE a.id = :'id' AND a."lastPriceCents" IS NOT NULL`,
+    { id: alertId },
+  );
+  // A check in another currency (e.g. after a currency switch) is not counted by the rules.
+  sql(
+    `INSERT INTO "PriceSnapshot" (id, "alertId", "priceCents", currency, provider, "departDate", "capturedAt")
+     SELECT 'smkx' || md5(random()::text), a.id, 1, 'EUR', 'smoke', a."departFrom", now() - interval '30 minutes'
+       FROM "PriceAlert" a WHERE a.id = :'id'`,
+    { id: alertId },
+  );
+  const usdChecks = sql(
+    `SELECT count(*) FROM (SELECT currency, "priceCents" FROM "PriceSnapshot" WHERE "alertId" = :'id'
+       AND "capturedAt" > now() - interval '30 days' ORDER BY "capturedAt" DESC LIMIT 30) w
+      WHERE currency = (SELECT currency FROM "PriceAlert" WHERE id = :'id') AND "priceCents" IS NOT NULL`,
+    { id: alertId },
+  );
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: width < 768 ? 812 : 900 });
+    await visit(page, `/az/alerts/${alertId}`, width);
+    const d = await panelInfo();
+    check(
+      width < 640 ? d.aboveTiles === true : d.aboveTiles === false,
+      `@${width} detail: advice panel ${width < 640 ? 'above' : 'below'} the stat tiles`,
+    );
+    check(
+      d.badge === 'buy' && d.text.includes('İndi al') && d.text.includes('aşağıdır'),
+      `@${width} detail: "İndi al" with the reason (${d.badge})`,
+    );
+    check(
+      d.badge === 'buy' && d.text.includes(`${usdChecks} yoxlama əsasında`),
+      `@${width} detail: a check in another currency is left out (${usdChecks} checks counted)`,
+    );
+    check(
+      /\d+ yoxlama əsasında · son yoxlama/.test(d.text),
+      `@${width} detail: footnote with the number of checks`,
+    );
+    await visit(page, '/az/alerts', width);
+    const card = await page.evaluate((id) => {
+      const a = document.querySelector(`a[href="/az/alerts/${id}"]`);
+      const box = a?.querySelector('[data-testid=deal-advice]');
+      return {
+        state: box?.querySelector('[data-advice]')?.getAttribute('data-advice') ?? '',
+        text: box?.textContent ?? '',
+        aria: a?.getAttribute('aria-label') ?? '',
+      };
+    }, alertId);
+    check(
+      card.state === 'buy' && card.text.includes('İndi al') && card.text.includes('aşağıdır'),
+      `@${width} deal card: badge word + first reason (${card.state})`,
+    );
+    check(card.aria.includes('İndi al:'), `@${width} deal card aria-label includes the advice`);
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+}
+
 /** Site header boxes: logo, nav and the right-hand controls side by side, nav not clipped. */
 async function headerBoxes(page) {
   return page.evaluate(() => {
@@ -547,6 +694,12 @@ try {
   );
   const noAuthOne = await fetch(`${BASE}/api/v1/trips/x`, { method: 'DELETE' });
   check(noAuthOne.status === 401, `DELETE /api/v1/trips/:id without token answers 401`);
+  const noAuthPatch = await fetch(`${BASE}/api/v1/trips/x`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ remindBuyAdvice: true }),
+  });
+  check(noAuthPatch.status === 401, `PATCH /api/v1/trips/:id without token answers 401`);
 
   // Save from a weekend card (UI) → the trip page; switches off; /go buttons.
   await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
@@ -694,6 +847,68 @@ try {
   const createdB = await tripsApi('', { method: 'POST', body: JSON.stringify(tripBody(90)) });
   const tripB = createdB.status === 201 ? await createdB.json() : {};
   if (tripB.id) tripIds.push(tripB.id);
+
+  // "When to buy" on trips: no advice once the flight is bought; panel + switch (off by
+  // default, free) while it is not; the switch is copied to the hidden price watch.
+  if (tripA.id && tripB.id) {
+    const ga = await tripsApi(`/${tripA.id}`);
+    const ja = ga.status === 200 ? await ga.json() : {};
+    check(ja.buyAdvice === null, `trip with the flight bought has no buy advice (${ga.status})`);
+    const gb = await tripsApi(`/${tripB.id}`);
+    const jb = gb.status === 200 ? await gb.json() : {};
+    check(
+      gb.status === 200 &&
+        jb.remindBuyAdvice === false &&
+        jb.priceWatchOn === true &&
+        ['buy', 'wait', 'normal', 'unknown'].includes(jb.buyAdvice?.state),
+      `trip detail API has buyAdvice (${jb.buyAdvice?.state}), switch off by default`,
+    );
+    const pb = await tripsApi(`/${tripB.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ remindBuyAdvice: true }),
+    });
+    const pbj = pb.status === 200 ? await pb.json() : {};
+    check(
+      pb.status === 200 && pbj.remindBuyAdvice === true,
+      `PATCH trip remindBuyAdvice (free plan) answers 200 (${pb.status})`,
+    );
+    if (hasDb)
+      check(
+        sql(`SELECT "notifyBuyAdvice" FROM "PriceAlert" WHERE "tripId" = :'id'`, {
+          id: tripB.id,
+        }) === 't',
+        'the trip switch is copied to the hidden price watch',
+      );
+    for (const width of [375, 1440]) {
+      await page.setViewportSize({ width, height: width < 768 ? 812 : 900 });
+      await visit(page, `/az/trips/${tripB.id}`, width);
+      const tb = await page.evaluate(() => {
+        const panel = document.querySelector('[data-testid=buy-advice-panel]');
+        const sw = [...document.querySelectorAll('main [role=switch]')].find((x) =>
+          (
+            document.getElementById(x.getAttribute('aria-labelledby') ?? '')?.textContent ?? ''
+          ).includes('İndi almaq vaxtı olanda xəbər ver'),
+        );
+        return {
+          panel: !!panel,
+          text: panel?.textContent ?? '',
+          on: sw?.getAttribute('aria-checked') === 'true',
+          premium: !!panel?.querySelector('a[href*="/premium"]'),
+        };
+      });
+      check(
+        tb.panel && tb.text.includes('Bilet alma vaxtı') && tb.text.includes('zəmanət deyil'),
+        `/az/trips/:id @${width} shows the "when to buy" panel with the disclaimer`,
+      );
+      check(tb.on && !tb.premium, `trip "when to buy" switch is on, no Premium link @${width}`);
+      await visit(page, `/az/trips/${tripA.id}`, width);
+      check(
+        (await page.locator('[data-testid=buy-advice-panel]').count()) === 0,
+        `trip with the flight bought shows no advice panel @${width}`,
+      );
+    }
+    await page.setViewportSize({ width: 375, height: 812 });
+  }
   const fourth = await tripsApi('', { method: 'POST', body: JSON.stringify(tripBody(100)) });
   const fourthBody = await fourth.json().catch(() => ({}));
   check(
@@ -814,6 +1029,79 @@ try {
     await page.locator('a[href*="/az/alerts/"]').first().click();
     await page.waitForURL(/\/az\/alerts\/[^/]+$/, { timeout: 15000 }).catch(() => {});
     check(/\/az\/alerts\/[^/]+$/.test(new URL(page.url()).pathname), 'alert detail page opens');
+    const alertId = /\/az\/alerts\/([^/?]+)/.exec(new URL(page.url()).pathname)?.[1] ?? '';
+    await buyAdviceChecks(page, alertId);
+    if (alertId) {
+      const one = await fetch(`${BASE}/api/v1/alerts/${alertId}?locale=az`, { headers: wkAuth });
+      const oj = one.status === 200 ? await one.json() : {};
+      const all = await fetch(`${BASE}/api/v1/alerts?locale=az`, { headers: wkAuth });
+      const aj = all.status === 200 ? await all.json() : {};
+      const listed = (aj.items ?? []).find((x) => x.id === alertId);
+      check(
+        !!oj.buyAdvice && oj.buyAdvice.state === listed?.buyAdvice?.state,
+        `GET /api/v1/alerts/:id and the list give the same advice (${oj.buyAdvice?.state})`,
+      );
+      if (hasDb) check(oj.buyAdvice?.state === 'buy', 'API advice matches the web card ("buy")');
+      check(
+        Array.isArray(oj.buyAdvice?.reasons) &&
+          oj.buyAdvice.reasons.length >= 1 &&
+          oj.buyAdvice.reasons.length <= 3 &&
+          typeof oj.buyAdvice.points === 'number' &&
+          typeof oj.buyAdvice.display?.disclaimer === 'string',
+        'API buyAdvice has 1–3 reason codes, points and the disclaimer',
+      );
+      const off = await fetch(`${BASE}/api/v1/alerts/${alertId}`, {
+        method: 'PATCH',
+        headers: { ...wkAuth, 'content-type': 'application/json' },
+        body: JSON.stringify({ notifyBuyAdvice: false }),
+      });
+      const offj = off.status === 200 ? await off.json() : {};
+      check(
+        off.status === 200 && offj.notifyBuyAdvice === false,
+        `PATCH notifyBuyAdvice (free plan) answers 200 (${off.status})`,
+      );
+      check(
+        typeof offj.hasChannel === 'boolean',
+        'alert detail API says whether a channel is connected',
+      );
+      for (const method of ['GET', 'PATCH']) {
+        const r = await fetch(`${BASE}/api/v1/alerts/${alertId}`, {
+          method,
+          headers: { 'content-type': 'application/json' },
+          body: method === 'PATCH' ? JSON.stringify({ notifyBuyAdvice: true }) : undefined,
+        });
+        check(
+          r.status === 401,
+          `${method} /api/v1/alerts/:id without token answers 401 (${r.status})`,
+        );
+      }
+      // Paused: the last advice stays with "Dayandırılıb" and the switch cannot be used.
+      const pause = await fetch(`${BASE}/api/v1/alerts/${alertId}`, {
+        method: 'PATCH',
+        headers: { ...wkAuth, 'content-type': 'application/json' },
+        body: JSON.stringify({ active: false }),
+      });
+      check(pause.status === 200, `pausing the alert answers 200 (${pause.status})`);
+      await page.goto(`${BASE}/az/alerts/${alertId}`, { waitUntil: 'networkidle' });
+      await page
+        .locator('[data-testid=buy-advice-panel]')
+        .waitFor({ timeout: 10000 })
+        .catch(() => {});
+      const paused = await page.evaluate(() => {
+        const panel = document.querySelector('[data-testid=buy-advice-panel]');
+        const sw = panel?.querySelector('[role=switch]');
+        return { text: panel?.textContent ?? '', disabled: !!sw && sw.hasAttribute('disabled') };
+      });
+      check(
+        paused.text.includes('Dayandırılıb') && paused.disabled,
+        'paused alert: advice marked "Dayandırılıb", switch disabled',
+      );
+      await fetch(`${BASE}/api/v1/alerts/${alertId}`, {
+        method: 'PATCH',
+        headers: { ...wkAuth, 'content-type': 'application/json' },
+        body: JSON.stringify({ active: true }),
+      });
+    }
   }
 
   // Visa checklist: tick the first item and see it kept after a reload.

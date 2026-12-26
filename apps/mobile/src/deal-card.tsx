@@ -3,6 +3,7 @@ import type { Alert } from './api-core';
 import { useI18n } from './i18n';
 import { countryName, format, formatDayMonth, formatMoney, plural } from './i18n-core';
 import { visaColors } from './theme';
+import { BuyAdviceBadge } from './buy-advice';
 
 /** Dark backdrops picked per destination, so cards stay apart in a list. */
 const PLANE = '✈️';
@@ -44,6 +45,9 @@ export function DealCard({ alert: a, onPress }: { alert: Alert; onPress: () => v
       ? t.alerts.list.reached
       : t.alerts.list.active;
   const nights = plural(locale, t.alerts.form.nightsCount, a.nights);
+  const advice = a.buyAdvice ?? null;
+  const adviceLabel = advice ? t.buyAdvice.state[advice.state] : '';
+  const adviceReason = advice?.display.reasons[0] ?? '';
 
   return (
     <Pressable
@@ -53,6 +57,9 @@ export function DealCard({ alert: a, onPress }: { alert: Alert; onPress: () => v
         price,
         trend: trendText,
         visa: visa ? t.visaType[visa] : '',
+        advice: advice
+          ? `${adviceLabel}: ${adviceReason.replace(/\.$/, '')}${a.active ? '' : ` · ${t.buyAdvice.paused}`}`
+          : '',
       })}
       onPress={onPress}
       style={({ pressed }) => [
@@ -132,6 +139,19 @@ export function DealCard({ alert: a, onPress }: { alert: Alert; onPress: () => v
           {visa ? (
             <View style={[s.visa, { backgroundColor: visaColors[visa].bg }]}>
               <Text style={[s.visaText, { color: visaColors[visa].text }]}>{t.visaType[visa]}</Text>
+            </View>
+          ) : null}
+          {advice ? (
+            <View style={{ gap: 4, marginTop: 2 }}>
+              <View
+                style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}
+              >
+                <BuyAdviceBadge state={advice.state} label={adviceLabel} chip />
+                {!a.active ? <Text style={s.soft}>{`· ${t.buyAdvice.paused}`}</Text> : null}
+              </View>
+              <Text style={s.mid} numberOfLines={2}>
+                {adviceReason}
+              </Text>
             </View>
           ) : null}
         </View>

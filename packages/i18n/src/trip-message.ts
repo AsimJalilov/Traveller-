@@ -1,4 +1,10 @@
 import { signedMoney } from './alert-message';
+import {
+  buildBuyAdviceMessage,
+  buyAdviceLine,
+  type AdviceReasonLike,
+  type AdviceStateLike,
+} from './buy-advice';
 import { format, formatMoney, plural } from './format';
 import { getMessages } from './index';
 import type { Locale } from './locales';
@@ -32,6 +38,13 @@ export type TripMessageInput =
       percent: number;
       everyDays: number;
       url: string;
+      /** "When to buy" advice at this check: adds one line (or the one-time buy message). */
+      advice?: {
+        state: AdviceStateLike;
+        reasons: readonly AdviceReasonLike[];
+        /** The advice just turned to buy and the user asked to be told: the buy wording. */
+        buyNow?: boolean;
+      } | null;
     };
 
 export function buildTripReminderMessage(locale: Locale, i: TripMessageInput) {
@@ -59,26 +72,43 @@ export function buildTripReminderMessage(locale: Locale, i: TripMessageInput) {
     case 'hotel':
       return done(format(t.hotel, { country }), plural(locale, t.daysLeft, i.daysLeft));
     case 'price': {
-      const to = i.destinationName ? `${i.destinationName} (${i.destination})` : i.destination;
-      const route = format(getMessages(locale).alerts.list.route, {
-        origin: i.origin,
-        destination: to,
-      });
-      const price = formatMoney(locale, i.priceCents, i.currency);
-      const vars = { route, price, percent: i.percent };
-      const tail = `${t.pricePerPerson} ${t.priceNotBought}`;
-      if (i.direction === 'first' || i.previousCents === null)
-        return done(
-          format(t.priceFirst, vars),
-          `${t.pricePerPerson} ${plural(locale, t.priceEvery, i.everyDays)} ${t.priceNotBought}`,
-        );
-      if (i.direction === 'same')
-        return done(format(t.priceSame, vars), `${t.priceUnchanged} ${tail}`);
-      const change = signedMoney(locale, i.priceCents - i.previousCents, i.currency);
-      return done(
-        format(i.direction === 'up' ? t.priceUp : t.priceDown, vars),
-        `${format(t.priceChange, { change, percent: i.percent })} ${tail}`,
-      );
+      const m = priceMessage(locale, i);
+      const reason = i.advice?.reasons[0];
+      if (!i.advice || !reason) return m;
+      const extra =
+        i.advice.buyNow && i.advice.state === 'buy'
+          ? buildBuyAdviceMessage(locale, { ...i, reason }).text
+          : buyAdviceLine(locale, i.advice);
+      return { ...m, text: `${m.text}\n\n${extra}` };
     }
   }
+}
+
+function priceMessage(locale: Locale, i: Extract<TripMessageInput, { kind: 'price' }>) {
+  const t = getMessages(locale).trips.notify;
+  const done = (subject: string, text: string) => ({
+    subject,
+    text,
+    url: i.url,
+    linkLabel: t.link,
+  });
+  const to = i.destinationName ? `${i.destinationName} (${i.destination})` : i.destination;
+  const route = format(getMessages(locale).alerts.list.route, {
+    origin: i.origin,
+    destination: to,
+  });
+  const price = formatMoney(locale, i.priceCents, i.currency);
+  const vars = { route, price, percent: i.percent };
+  const tail = `${t.pricePerPerson} ${t.priceNotBought}`;
+  if (i.direction === 'first' || i.previousCents === null)
+    return done(
+      format(t.priceFirst, vars),
+      `${t.pricePerPerson} ${plural(locale, t.priceEvery, i.everyDays)} ${t.priceNotBought}`,
+    );
+  if (i.direction === 'same') return done(format(t.priceSame, vars), `${t.priceUnchanged} ${tail}`);
+  const change = signedMoney(locale, i.priceCents - i.previousCents, i.currency);
+  return done(
+    format(i.direction === 'up' ? t.priceUp : t.priceDown, vars),
+    `${format(t.priceChange, { change, percent: i.percent })} ${tail}`,
+  );
 }

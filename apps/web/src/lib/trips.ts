@@ -17,7 +17,15 @@ import {
   type VisaType,
 } from '@travelapp/core';
 import { parseForm } from '@travelapp/core';
-import { billingRepo, getPrisma, insuranceRepo, tripRepo, type TripRecord } from '@travelapp/db';
+import {
+  alertRepo,
+  billingRepo,
+  getPrisma,
+  insuranceRepo,
+  tripRepo,
+  type TripRecord,
+} from '@travelapp/db';
+import { alertAdvice, type AdviceResult } from '@/lib/buy-advice';
 import { regionName, type Locale } from '@travelapp/i18n';
 import type { AppUser } from '@/lib/auth/session';
 import { getChecklistView, type ChecklistView } from '@/lib/checklist';
@@ -149,7 +157,12 @@ export interface TripDetail extends TripSummary {
     priceEveryDays: number;
     remindChecklist: boolean;
     remindHotel: boolean;
+    remindBuyAdvice: boolean;
   };
+  /** "When to buy" from the hidden price watch; null while there is no watch. */
+  buyAdvice: AdviceResult;
+  /** The price watch is running (price update on, flight not bought, not departed). */
+  priceWatchOn: boolean;
   visaType: VisaType | null;
   checklist: ChecklistView | null;
   /** Null when the eSIM provider failed (the page still renders). */
@@ -181,7 +194,7 @@ export async function loadTripDetail(
   const { days } = tripLength(summary.startDate, summary.endDate);
   // Prices are only meaningful before departure.
   const budgetSkipped = summary.startDate < today;
-  const [checklist, esim, estimate, reach] = await Promise.all([
+  const [checklist, esim, estimate, reach, watch] = await Promise.all([
     getChecklistView(passport, t.destinationCode, locale, user.id),
     getEsimOffers(t.destinationCode, days, user.currency),
     budgetSkipped
@@ -203,7 +216,13 @@ export async function loadTripDetail(
             }),
           ),
     reachableChannels(user.id).catch(() => ({ telegram: false, push: false, email: false })),
+    alertRepo.getTripWatch(getPrisma(), t.id).catch(() => null),
   ]);
+  // Advice only while the ticket is still to buy (the hidden watch is checked every 3–4 days).
+  const buyAdvice: AdviceResult =
+    watch && !t.flightBought && !budgetSkipped
+      ? await alertAdvice(watch, { checkHours: t.priceEveryDays * 24 })
+      : null;
   return {
     ...summary,
     originAirport: t.originAirport,
@@ -228,7 +247,10 @@ export async function loadTripDetail(
       priceEveryDays: t.priceEveryDays,
       remindChecklist: t.remindChecklist,
       remindHotel: t.remindHotel,
+      remindBuyAdvice: t.remindBuyAdvice,
     },
+    buyAdvice,
+    priceWatchOn: !!watch?.active && !t.flightBought,
     visaType: rule?.type ?? null,
     checklist,
     esim,

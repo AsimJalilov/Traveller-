@@ -23,6 +23,7 @@ export * from './alerts/evaluate';
 export * from './alerts/check';
 export * from './alerts/input';
 export * from './alerts/trend';
+export * from './alerts/buy-advice';
 export * from './notify/notify';
 export * from './checklist/checklist';
 export * from './reminders/schedule';

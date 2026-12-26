@@ -1,6 +1,8 @@
 import 'server-only';
 import type { PriceAlert, PriceSnapshot, Reminder } from '@travelapp/db';
 import { priceTrend, type VisaType } from '@travelapp/core';
+import type { Locale } from '@travelapp/i18n';
+import { buyAdviceJson, type AdviceResult } from '@/lib/buy-advice';
 import type { UserMoney } from '@/lib/currency';
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
@@ -19,6 +21,7 @@ export function alertView(
   a: PriceAlert & { snapshots?: RecentCheck[] },
   m: UserMoney,
   dest: { visa: VisaType; name: string } | null = null,
+  advice: { locale: Locale; result: AdviceResult } | null = null,
 ) {
   const conv = (c: number | null) => (c === null ? null : m.show(c, a.currency));
   const recent = a.snapshots;
@@ -52,6 +55,10 @@ export function alertView(
     cheapestDepartDate: latest?.departDate ? day(latest.departDate) : null,
     visaType: dest?.visa ?? null,
     destinationName: dest?.name ?? null,
+    notifyBuyAdvice: a.notifyBuyAdvice,
+    // "When to buy" (same window as the web cards and the worker); null = nothing to show.
+    buyAdvice: advice ? buyAdviceJson(advice.locale, advice.result) : null,
+    buyAdviceError: advice?.result === 'error',
   };
 }
 

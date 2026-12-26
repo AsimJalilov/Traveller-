@@ -206,6 +206,8 @@ export async function syncTripPriceAlert(db: Tx, trip: Trip, today: string) {
     departFrom: trip.startDate,
     departTo: trip.startDate,
     nights: nightsOf(trip),
+    // "When to buy" switch lives on the trip, so it survives the watch being recreated.
+    notifyBuyAdvice: trip.remindBuyAdvice,
   };
   if (!existing) {
     if (!active) return null;
@@ -241,6 +243,8 @@ export async function syncTripPriceAlert(db: Tx, trip: Trip, today: string) {
             lowestPriceCents: null,
             lastNotifiedAt: null,
             lastNotifiedPriceCents: null,
+            buyAdviceState: null,
+            buyAdviceNotifiedAt: null,
           }
         : {}),
     },

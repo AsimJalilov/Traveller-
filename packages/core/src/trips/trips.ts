@@ -135,6 +135,7 @@ export const tripSettingsSchema = z
       .refine((v) => (TRIP_PRICE_DAYS as readonly number[]).includes(v), 'price_days_invalid'),
     remindChecklist: z.boolean(),
     remindHotel: z.boolean(),
+    remindBuyAdvice: z.boolean(),
   })
   .partial()
   .strict();
@@ -147,6 +148,7 @@ export const TRIP_SETTING_KEYS = [
   'priceEveryDays',
   'remindChecklist',
   'remindHotel',
+  'remindBuyAdvice',
 ] as const satisfies readonly (keyof TripSettings)[];
 
 export type Countdown =

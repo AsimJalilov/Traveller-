@@ -969,7 +969,7 @@
       "above": "{percent}% above usual",
       "same": "Usual price",
       "target": "Target {amount}",
-      "aria": "{route}. Now {price}. {trend}. {visa}."
+      "aria": "{route}. Now {price}. {trend}. {advice}. {visa}."
     }
   },
   "notifications": {
@@ -2659,5 +2659,80 @@
     "docsOfficial": "Officially required documents",
     "docsPractical": "Practical tips",
     "docsPracticalNote": "These are tips from experience, not official requirements. The consulate may ask for other documents too."
+  },
+  "buyAdvice": {
+    "title": "When to buy",
+    "state": {
+      "buy": "Buy now",
+      "wait": "Wait",
+      "normal": "Usual price",
+      "unknown": "Not enough data"
+    },
+    "reason": {
+      "belowUsual": "The price is {pct}% below usual.",
+      "aboveUsual": "The price is {pct}% above usual.",
+      "nearUsual": {
+        "same": "The price is at its usual level.",
+        "below": "The price is close to usual ({pct}% below).",
+        "above": "The price is close to usual ({pct}% above)."
+      },
+      "lowestSeen": {
+        "one": "Lowest of our last {count} check.",
+        "other": "Lowest of our last {count} checks."
+      },
+      "nearDeparture": {
+        "one": "{count} day to departure, the price is at its usual level.",
+        "other": "{count} days to departure, the price is at its usual level."
+      },
+      "routeRises": "On this route our checks show prices usually {percent}% higher in the last 14 days.",
+      "falling": "Prices have been falling in recent checks.",
+      "rising": "Prices have been rising in recent checks.",
+      "daysLeft": {
+        "one": "{count} day to departure.",
+        "other": "{count} days to departure."
+      },
+      "fewChecks": {
+        "one": "Only {count} check so far — {later}.",
+        "other": "Only {count} checks so far — {later}."
+      },
+      "fewChecksLater": {
+        "one": "look again in {count} day",
+        "other": "look again in {count} days"
+      },
+      "fewChecksNoHint": {
+        "one": "Only {count} check so far.",
+        "other": "Only {count} checks so far."
+      },
+      "noPrices": "No price found yet."
+    },
+    "footnote": {
+      "one": "Based on {count} check · last check {date}",
+      "other": "Based on {count} checks · last check {date}"
+    },
+    "disclaimer": "An estimate from our own price checks, not a guarantee.",
+    "howTitle": "How we work it out",
+    "how": {
+      "window": "We look at this watch's last 30 checks from the last 30 days.",
+      "usual": "The usual price is the median of the earlier checks.",
+      "buy": "“Buy now”: the price is 10% or more below usual, the lowest of recent checks, or 14 days or less are left and the price is at its usual level.",
+      "wait": "“Wait”: more than 21 days are left and the price is 10% or more above usual, or has been falling in recent checks.",
+      "normal": "“Usual price”: no rule gives a clear signal.",
+      "few": "“Not enough data”: until there are at least 5 checks over 48 hours.",
+      "cheapestDay": "Prices are for the cheapest day in your date window.",
+      "route": "The route rule is shown only when we have enough checks on this route."
+    },
+    "notifySwitch": "Tell me when it's a good time to buy",
+    "notifySwitchHint": "Once, on your channels. Free.",
+    "watchOff": "Turn on the price update to get advice.",
+    "watchOffLink": "Go to reminders",
+    "pausedHint": "Watching is paused.",
+    "paused": "Paused",
+    "error": "Could not show the advice.",
+    "notify": {
+      "subject": "{route}: it may be a good time to buy",
+      "message": "{route}: it may be a good time to buy — {reason}. Now {amount}. An estimate.",
+      "link": "View price",
+      "line": "When to buy: {state} — {reason}."
+    }
   }
 }

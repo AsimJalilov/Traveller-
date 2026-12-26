@@ -27,7 +27,7 @@ const EDIT_FIELDS = TRIP_FIELDS.filter((f) => f !== 'notes');
 
 /**
  * Switches (`flightBought`, `hotelBooked`, `remindDeparture`, `remindPrice`, `priceEveryDays`
- * 3|4, `remindChecklist`, `remindHotel`), `notes` (≤ 1000, encrypted), and/or trip fields
+ * 3|4, `remindChecklist`, `remindHotel`, `remindBuyAdvice` — any plan), `notes` (≤ 1000, encrypted), and/or trip fields
  * (destinationCode, dates, originAirport, travelers, style). Switches / notes only: returns
  * the switches and notes; with trip fields: the full trip as `GET` returns it.
  */
@@ -105,6 +105,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
       priceEveryDays: t.priceEveryDays,
       remindChecklist: t.remindChecklist,
       remindHotel: t.remindHotel,
+      remindBuyAdvice: t.remindBuyAdvice,
       notes: t.notes,
     });
   }

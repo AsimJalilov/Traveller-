@@ -969,7 +969,7 @@
       "above": "Adi qiymətdən {percent}% baha",
       "same": "Adi qiymətdədir",
       "target": "Hədəf {amount}",
-      "aria": "{route}. İndi {price}. {trend}. {visa}."
+      "aria": "{route}. İndi {price}. {trend}. {advice}. {visa}."
     }
   },
   "notifications": {
@@ -2659,5 +2659,80 @@
     "docsOfficial": "Rəsmi tələb olunan sənədlər",
     "docsPractical": "Praktik məsləhətlər",
     "docsPracticalNote": "Bunlar təcrübəyə əsaslanan məsləhətlərdir, rəsmi tələb deyil. Konsulluq başqa sənəd də istəyə bilər."
+  },
+  "buyAdvice": {
+    "title": "Bilet alma vaxtı",
+    "state": {
+      "buy": "İndi al",
+      "wait": "Gözlə",
+      "normal": "Adi qiymət",
+      "unknown": "Məlumat azdır"
+    },
+    "reason": {
+      "belowUsual": "Qiymət adi səviyyədən {pct}% aşağıdır.",
+      "aboveUsual": "Qiymət adi səviyyədən {pct}% yuxarıdır.",
+      "nearUsual": {
+        "same": "Qiymət adi səviyyədədir.",
+        "below": "Qiymət adi səviyyəyə yaxındır ({pct}% aşağı).",
+        "above": "Qiymət adi səviyyəyə yaxındır ({pct}% yuxarı)."
+      },
+      "lowestSeen": {
+        "one": "Son {count} yoxlamanın ən aşağı qiymətidir.",
+        "other": "Son {count} yoxlamanın ən aşağı qiymətidir."
+      },
+      "nearDeparture": {
+        "one": "Uçuşa {count} gün qalıb, qiymət adi səviyyədədir.",
+        "other": "Uçuşa {count} gün qalıb, qiymət adi səviyyədədir."
+      },
+      "routeRises": "Bu marşrutda uçuşa 14 gündən az qalanda qiymət bizim yoxlamalarda adətən {percent}% baha olub.",
+      "falling": "Son yoxlamalarda qiymət düşür.",
+      "rising": "Son yoxlamalarda qiymət qalxır.",
+      "daysLeft": {
+        "one": "Uçuşa {count} gün var.",
+        "other": "Uçuşa {count} gün var."
+      },
+      "fewChecks": {
+        "one": "Hələ cəmi {count} yoxlama var — {later}.",
+        "other": "Hələ cəmi {count} yoxlama var — {later}."
+      },
+      "fewChecksLater": {
+        "one": "{count} gün sonra baxın",
+        "other": "{count} gün sonra baxın"
+      },
+      "fewChecksNoHint": {
+        "one": "Hələ cəmi {count} yoxlama var.",
+        "other": "Hələ cəmi {count} yoxlama var."
+      },
+      "noPrices": "Hələ qiymət tapılmayıb."
+    },
+    "footnote": {
+      "one": "{count} yoxlama əsasında · son yoxlama {date}",
+      "other": "{count} yoxlama əsasında · son yoxlama {date}"
+    },
+    "disclaimer": "Təxmindir, bizim qiymət yoxlamalarımıza əsaslanır, zəmanət deyil.",
+    "howTitle": "Necə hesablayırıq?",
+    "how": {
+      "window": "Bu izləmənin son 30 gündəki son 30 yoxlamasına baxırıq.",
+      "usual": "Adi qiymət əvvəlki yoxlamaların orta (median) qiymətidir.",
+      "buy": "«İndi al»: qiymət adidən 10% və daha çox aşağıdırsa, son yoxlamaların ən aşağısıdırsa, ya da uçuşa 14 gün və ya az qalıb və qiymət adi səviyyədədirsə.",
+      "wait": "«Gözlə»: uçuşa 21 gündən çox var və qiymət adidən 10% və daha çox yuxarıdır və ya son yoxlamalarda düşür.",
+      "normal": "«Adi qiymət»: heç bir qayda aydın siqnal vermirsə.",
+      "few": "«Məlumat azdır»: 48 saat ərzində ən azı 5 yoxlama olmayınca.",
+      "cheapestDay": "Qiymətlər seçdiyiniz tarix aralığında ən ucuz gün üçündür.",
+      "route": "Marşrut qaydası yalnız bu marşrutda kifayət qədər yoxlamamız olanda göstərilir."
+    },
+    "notifySwitch": "İndi almaq vaxtı olanda xəbər ver",
+    "notifySwitchHint": "Bir dəfə, seçdiyiniz kanalla. Pulsuz.",
+    "watchOff": "Məsləhət üçün qiymət yeniləməsini açın.",
+    "watchOffLink": "Xatırlatmalara keç",
+    "pausedHint": "İzləmə dayandırılıb.",
+    "paused": "Dayandırılıb",
+    "error": "Məsləhəti göstərmək alınmadı.",
+    "notify": {
+      "subject": "{route}: indi almaq üçün yaxşı vaxt ola bilər",
+      "message": "{route}: indi almaq üçün yaxşı vaxt ola bilər — {reason}. İndi {amount}. Təxmindir.",
+      "link": "Qiymətə bax",
+      "line": "Bilet alma vaxtı: {state} — {reason}."
+    }
   }
 }

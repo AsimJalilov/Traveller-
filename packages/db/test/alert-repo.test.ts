@@ -2,11 +2,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   ConsoleNotifier,
   MAX_ACTIVE_ALERTS,
+  adviceForAlert,
   checkAlert,
+  type AdviceSnapshot,
   type FlightProvider,
 } from '@travelapp/core';
 import { createPrismaClient } from '../src/client';
 import * as repo from '../src/repositories/alerts';
+import { exportUserData } from '../src/repositories/export';
 
 // Integration test against the real database. Creates its own user and deletes it (cascade).
 const hasDb = !!process.env.DATABASE_URL;
@@ -128,6 +131,84 @@ describe.skipIf(!hasDb)('alert repository (integration)', () => {
     expect(ids).toContain(due.id);
     expect(ids).not.toContain(recent.id);
     expect(ids).not.toContain(paused.id);
+  });
+
+  it('"when to buy": switch off by default, owner only, same window on list, detail and worker', async () => {
+    const a = await repo.createAlert(db, userId, input);
+    expect(a.notifyBuyAdvice).toBe(false);
+    expect(await repo.setNotifyBuyAdvice(db, otherId, a.id, true)).toBe(false);
+    expect(await repo.setNotifyBuyAdvice(db, userId, a.id, true)).toBe(true);
+
+    const now = new Date();
+    // 40 checks every 12 h (20 days) + one 40 days old: the window keeps the newest 30.
+    await db.priceSnapshot.createMany({
+      data: [
+        ...Array.from({ length: 40 }, (_, i) => ({
+          alertId: a.id,
+          priceCents: i === 0 ? 8_000 : 10_000 + (i % 3) * 100,
+          currency: 'USD',
+          provider: 'mock',
+          departDate: new Date('2027-02-03'),
+          capturedAt: new Date(now.getTime() - i * 12 * 3_600_000),
+        })),
+        {
+          alertId: a.id,
+          priceCents: 1,
+          currency: 'USD',
+          provider: 'mock',
+          capturedAt: new Date(now.getTime() - 40 * 86_400_000),
+        },
+      ],
+    });
+    const fromWorker = await repo.adviceChecks(db, a.id, now);
+    expect(fromWorker).toHaveLength(30);
+    const list = (await repo.listAlerts(db, userId)).find((x) => x.id === a.id);
+    const detail = await repo.getAlert(db, userId, a.id);
+    const advise = (snapshots: readonly AdviceSnapshot[]) =>
+      adviceForAlert({
+        snapshots,
+        currency: 'USD',
+        departFrom: '2027-02-01',
+        departTo: '2027-02-10',
+        now,
+        today: now.toISOString().slice(0, 10),
+        routeLateRise: null,
+      });
+    const w = advise(fromWorker);
+    expect(w?.state).toBe('buy');
+    expect(w?.points).toBe(30);
+    expect(advise(list?.snapshots ?? [])).toEqual(w);
+    expect(advise(detail?.snapshots ?? [])).toEqual(w);
+
+    await repo.recordBuyAdvice(db, a.id, 'buy', now);
+    expect(await db.priceAlert.findUniqueOrThrow({ where: { id: a.id } })).toMatchObject({
+      buyAdviceState: 'buy',
+      buyAdviceNotifiedAt: now,
+    });
+    const exported = await exportUserData(db, userId);
+    expect(exported?.priceAlerts.find((x) => x.id === a.id)).toMatchObject({
+      notifyBuyAdvice: true,
+      buyAdviceState: 'buy',
+      buyAdviceNotifiedAt: now,
+    });
+    // Route prices only (no alert or user data); the route rule needs much more data.
+    const route = await repo.routeSnapshots(
+      db,
+      'GYD',
+      'TBS',
+      new Date(now.getTime() - 86_400_000 * 365),
+      'USD',
+    );
+    expect(route.length).toBeGreaterThan(0);
+    expect(Object.keys(route[0] ?? {}).sort()).toEqual(['capturedAt', 'departDate', 'priceCents']);
+    expect(
+      await repo.loadRouteLateRise(
+        db,
+        undefined,
+        { origin: 'GYD', destination: 'TBS', currency: 'USD' },
+        now,
+      ),
+    ).toBeNull();
   });
 
   it('limits active alerts per user', async () => {
