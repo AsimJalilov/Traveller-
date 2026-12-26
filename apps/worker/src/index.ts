@@ -28,6 +28,7 @@ import { parseRefreshDays, runVisaRefreshIfDue } from './visa-refresh';
 import { flushMonitoring, initMonitoring, reportError } from './monitoring';
 import { runGuideSourceCheck } from './guide-sources';
 import { runApplicationReminders } from './visa-applications';
+import { runPassportReminders } from './passport';
 
 const monitoring = initMonitoring();
 
@@ -102,6 +103,12 @@ const systemWorker = new Worker(
       // Hourly; "appointment tomorrow" from 09:00 Asia/Baku, once per application.
       const result = await runApplicationReminders({ db: getPrisma(), notifiers, siteUrl });
       if (result.due) console.log('[visa-applications]', JSON.stringify(result));
+      return result;
+    }
+    if (job.name === 'passport-reminders') {
+      // Hourly; 9 / 6 / 3 months before passport expiry from 09:00 Asia/Baku, once per step.
+      const result = await runPassportReminders({ db: getPrisma(), notifiers, siteUrl });
+      if (result.due || result.failed) console.log('[passport]', JSON.stringify(result));
       return result;
     }
     if (job.name === 'trip-reminders') {
@@ -230,6 +237,11 @@ await systemQueue.upsertJobScheduler(
   'visa-application-reminders',
   { every: 60 * 60_000 },
   { name: 'visa-application-reminders', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+);
+await systemQueue.upsertJobScheduler(
+  'passport-reminders',
+  { every: 60 * 60_000 },
+  { name: 'passport-reminders', opts: { removeOnComplete: 50, removeOnFail: 50 } },
 );
 // The tick is frequent; each alert is still checked only every ALERT_CHECK_INTERVAL_HOURS.
 const tickMinutes = Math.max(1, Number(process.env.ALERT_TICK_MINUTES) || 15);

@@ -27,7 +27,8 @@
       "visa": "Vize",
       "more": "Daha fazla"
     },
-    "trips": "Seyahatlerim"
+    "trips": "Seyahatlerim",
+    "passport": "Pasaportum"
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -694,6 +695,47 @@
       "neverVerified": "Henüz doğrulanmadı",
       "optionalTitle": "Ülke ekleri (isteğe bağlı, kullanıcılar görmez)",
       "optionalHint": "Schengen belgeleri tüm üye ülkeler için aynıdır: kullanıcılar yalnızca ortak Schengen rehberini görür. Bu kayıtlar ileride kullanmak için saklanır ve inceleme kuyruğunda yer almaz."
+    },
+    "passportRules": {
+      "nav": "Pasaport kuralları",
+      "title": "Pasaport kuralları",
+      "intro": "Her ülkeye giriş için pasaport geçerlilik şartı. Taslaklar kullanıcılara gösterilmez: kaynağı açın, kontrol edin ve «Onayla»ya basın.",
+      "new": "Yeni kural",
+      "newTitle": "Yeni pasaport kuralı",
+      "editTitle": "Pasaport kuralını düzenle",
+      "empty": "Henüz kural yok.",
+      "draft": "Taslak",
+      "verify": "Onayla",
+      "dashboard": "Pasaport kuralları: {drafts} taslak, {stale} kontrol edilecek",
+      "deleteConfirm": "Bu kural silinsin mi?",
+      "basis": {
+        "arrival": "Giriş",
+        "departure": "Çıkış"
+      },
+      "line": "{basis} + {m} ay",
+      "idCard": "Kimlik kartı da olur",
+      "form": {
+        "passport": "Pasaport ülkesi",
+        "destination": "Gidilecek ülke",
+        "basis": "Esas: giriş / çıkış",
+        "extraMonths": "Ek ay",
+        "extraMonthsHint": "0–12. Çıkış + 0 = kalış boyunca geçerli.",
+        "blankPages": "Boş sayfa",
+        "blankPagesHint": "0–4, isteğe bağlı. Yalnızca metin olarak gösterilir.",
+        "idCardAccepted": "Kimlik kartıyla giriş",
+        "reviewNote": "Admin notu",
+        "reviewNoteHint": "Yalnızca adminler görür (500 karakter).",
+        "sourceUrl": "Kaynak URL",
+        "verified": "Kontrol tarihi",
+        "verifiedBy": "Kontrol eden",
+        "draftHint": "Bu bir taslak: kaynağı kontrol edip kaydederseniz adınızla onaylanır ve kullanıcılar görür."
+      },
+      "errors": {
+        "duplicate": "Bu pasaport ve ülke için kural zaten var.",
+        "extraMonths": "0 ile 12 arasında bir sayı girin.",
+        "blankPages": "0 ile 4 arasında girin veya boş bırakın.",
+        "basis": "Giriş veya çıkış seçin."
+      }
     }
   },
   "map": {
@@ -1990,7 +2032,7 @@
           "1": "Yalnızca kullandığınız özellikler için gereken verileri topluyoruz:"
         },
         "l": {
-          "1": "Hesap: e-posta adresi, isteğe bağlı ad, pasaport ülkesi (pasaport numarası asla), ana havalimanı ve dil.",
+          "1": "Hesap: e-posta adresi, isteğe bağlı ad, pasaport ülkesi (pasaport numarası asla), ana havalimanı ve dil. İsteğe bağlı olarak pasaport bitiş tarihi (şifreli) — pasaport süresi kontrolü ve hatırlatmalar için.",
           "2": "Kullanım: kayıtlı aramalar, fiyat alarmları ve fiyat geçmişi, hatırlatıcılar, vize belge listelerindeki işaretler.",
           "3": "Bildirimler: Telegram sohbet kimliği ve telefon/tarayıcı bildirim anahtarları (şifreli).",
           "4": "Yapay zekâ yardımcısı: sorunuz yanıt hazırlamak için bir yapay zekâ sağlayıcısına gönderilir ancak bizde saklanmaz; yalnızca günlük sınır için bir sayaç tutulur.",
@@ -3083,5 +3125,88 @@
     "myBalance": "Bakiyeniz",
     "progress": "{done} / {total} hazır",
     "copy": "Bağlantıyı kopyala"
+  },
+  "passportValidity": {
+    "expiryLabel": "Pasaport bitiş tarihi (isteğe bağlı)",
+    "expiryHint": "Yalnızca bitiş tarihi şifreli saklanır. Pasaport numarası istenmez.",
+    "pickDate": "Tarih seçin",
+    "notSelected": "seçilmedi",
+    "pickerLabel": "Pasaport bitiş tarihi, {value}",
+    "expiryError": "Geçerli bir tarih girin (gg.aa.yyyy).",
+    "remindLabel": "Bitmeden 9, 6 ve 3 ay önce hatırlat",
+    "clear": "Tarihi sil",
+    "seeResult": "Nereye gidebilirim?",
+    "countryChangeNote": "Ülkeyi değiştirirseniz bitiş tarihi silinir.",
+    "title": "Pasaportum",
+    "subtitle": "Pasaport sürenizin hangi ülkeler için yetmediği.",
+    "expiresOn": "{country} pasaportu · {date} tarihinde bitiyor",
+    "timeLeft": "Henüz vakit var · {n} ay kaldı",
+    "blockedPill": {
+      "one": "{count} ülke için yetersiz",
+      "other": "{count} ülke için yetersiz"
+    },
+    "expiredPill": "Süresi doldu",
+    "changeDate": "Tarihi değiştir",
+    "blockedTitle": {
+      "one": "Bu ülkelere pasaportunuzla giremezsiniz ({count})",
+      "other": "Bu ülkelere pasaportunuzla giremezsiniz ({count})"
+    },
+    "soonTitle": {
+      "one": "Yakında yetmeyecek ({count})",
+      "other": "Yakında yetmeyecek ({count})"
+    },
+    "reason": {
+      "arrival": "Girişten sonra {m} ay geçerli olmalı",
+      "departure": "Çıkıştan sonra {m} ay geçerli olmalı",
+      "stay": "Kalış süresi boyunca geçerli olmalı"
+    },
+    "blankPages": "{n} boş sayfa",
+    "idCard": "Kimlik kartıyla da girilebilir",
+    "schengenGroup": "Schengen ülkeleri ({n})",
+    "goBy": "{date} tarihine kadar girebilirsiniz",
+    "returnBy": "{date} tarihine kadar çıkmalısınız",
+    "coverage": "{r} ülke için pasaport kuralını kontrol ettik. Diğer {k} ülke için resmî siteye bakın.",
+    "disclaimer": "Son kararı sınır görevlisi ve havayolu verir — resmî siteyi kontrol edin.",
+    "emptyTitle": "Pasaport bitiş tarihini ekleyin",
+    "emptyBody": "Bu pasaportla nereye giremeyeceğinizi ve ne zaman yenilemeniz gerektiğini gösteririz.",
+    "addDate": "Tarih ekle",
+    "addDateCheck": "Tarihi ekleyin, kontrol edelim",
+    "noneBlocked": "Kontrol ettiğimiz ülkelerin hiçbirinde sorun yok.",
+    "expiredBody": "Pasaportunuzun süresi doldu. Seyahatten önce yenileyin.",
+    "blockTitle": "Pasaport şartı",
+    "source": "Kaynak",
+    "okCountry": "Pasaportunuz yeterli: {when}",
+    "soonSuffix": "yakında",
+    "blocked": "Pasaportunuzla bu ülkeye artık giremezsiniz — yenilemeniz gerekir.",
+    "expired": "Pasaportunuzun süresi doldu.",
+    "noRule": "Bu ülkenin pasaport şartı bizde yok. Resmî siteyi kontrol edin.",
+    "chip": "Pasaport",
+    "tripFails": "Pasaportunuz bu seyahat için yetersiz: {required} tarihine kadar geçerli olmalı, sizinki {expiry} tarihinde bitiyor.",
+    "tripEnds": "Pasaportunuz seyahat bitmeden ({expiry}) sona eriyor.",
+    "tripTight": "Pasaport şartı az farkla karşılanıyor ({n} gün). Resmî siteyi kontrol edin.",
+    "tripOk": "Pasaport şartı karşılanıyor ({required} tarihine kadar gerekli).",
+    "noRuleTrip": "Bu ülkenin pasaport şartı bizde yok — resmî siteyi kontrol edin.",
+    "tripAddDate": "Pasaport bitiş tarihini ekleyin, seyahati kontrol edelim",
+    "banner": {
+      "one": "Pasaportunuzla {count} ülkeye giremezsiniz",
+      "other": "Pasaportunuzla {count} ülkeye giremezsiniz"
+    },
+    "seeList": "Listeyi gör",
+    "menu": "Pasaport süresi",
+    "tripsLink": "Seyahatlerim",
+    "signIn": "Pasaport sürenizi kontrol etmek için giriş yapın.",
+    "msg": {
+      "title": "Pasaport süresi",
+      "m9": "Pasaportunuz {date} tarihinde bitiyor — 9 ay kaldı. Bazı ülkeler girişte 3–6 ay ek süre ister; yenilemeyi şimdiden planlayın.",
+      "m6": "Pasaportunuz {date} tarihinde bitiyor — 6 ay kaldı. Girişten sonra 6 ay isteyen ülkelere artık giremezsiniz.",
+      "m3": "Pasaportunuz {date} tarihinde bitiyor — 3 ay kaldı. Schengen ve birçok ülke için artık yetmiyor. Pasaportu yenileyin.",
+      "m3Plain": "Pasaportunuz {date} tarihinde bitiyor — 3 ay kaldı. Birçok ülke için artık yetmeyebilir. Pasaportu yenileyin.",
+      "blocked": {
+        "one": "Şu an {count} ülke için yetersiz.",
+        "other": "Şu an {count} ülke için yetersiz."
+      },
+      "trip": "{country} seyahatiniz ({date}) için yetersiz.",
+      "cta": "Ülkelere bakın"
+    }
   }
 }

@@ -301,3 +301,39 @@ export const insuranceRequirementInputSchema = z
   });
 
 export type InsuranceRequirementInput = z.output<typeof insuranceRequirementInputSchema>;
+
+// ---------- Passport validity rule ----------
+
+/** Admin form for PassportValidityRule (one per passport country + destination). */
+export const passportRuleInputSchema = z.object({
+  passportCountryCode: countryCode,
+  destinationCode: countryCode,
+  basis: z.enum(['arrival', 'departure'], 'basis'),
+  extraMonths: z
+    .string()
+    .trim()
+    .regex(/^\d{1,2}$/, 'extraMonths')
+    .transform(Number)
+    .refine((n) => n >= 0 && n <= 12, 'extraMonths'),
+  blankPages: z
+    .string()
+    .trim()
+    .default('')
+    .refine((v) => v === '' || /^[0-4]$/.test(v), 'blankPages')
+    .transform((v) => (v === '' ? null : Number(v))),
+  idCardAccepted: z
+    .string()
+    .optional()
+    .transform((v) => v === 'on' || v === 'true' || v === '1'),
+  reviewNote: z
+    .string()
+    .trim()
+    .max(500)
+    .default('')
+    .transform((v) => (v === '' ? null : v)),
+  sourceUrl,
+  lastVerifiedAt: verifiedDate,
+  verifiedBy: z.string().trim().min(2, 'verifiedBy').max(120),
+});
+
+export type PassportRuleInput = z.output<typeof passportRuleInputSchema>;

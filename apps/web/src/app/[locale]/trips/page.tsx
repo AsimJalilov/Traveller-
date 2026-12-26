@@ -19,6 +19,8 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { CountdownPill, tripRange } from '@/components/trips/trip-ui';
 import { requireUser } from '@/lib/auth/session';
+import { TripPassportChip } from '@/components/passport/passport-ui';
+import { viewerPassportCheck, type PassportContext } from '@/lib/passport';
 import { pageMetadata } from '@/lib/seo';
 import { listTripSummaries, tripUsage, type TripSummary } from '@/lib/trips';
 import { ledgerPath, sharedLedgerList } from '@/lib/expenses';
@@ -62,7 +64,17 @@ function Chip({
   );
 }
 
-function TripRow({ t, locale, trip }: { t: Messages; locale: Locale; trip: TripSummary }) {
+function TripRow({
+  t,
+  locale,
+  trip,
+  pv,
+}: {
+  t: Messages;
+  locale: Locale;
+  trip: TripSummary;
+  pv: PassportContext;
+}) {
   const tr = t.trips;
   return (
     <li>
@@ -96,6 +108,14 @@ function TripRow({ t, locale, trip }: { t: Messages; locale: Locale; trip: TripS
             offText={tr.hotelNotBooked}
             icon={<BedDouble className="size-3" />}
           />
+          {trip.countdown.kind !== 'ended' && (
+            <TripPassportChip
+              tp={t.passportValidity}
+              locale={locale}
+              check={pv.tripCheck(trip)}
+              expiresOn={pv.expiresOn}
+            />
+          )}
         </div>
       </Link>
     </li>
@@ -129,10 +149,11 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
   const user = await requireUser(locale, '/trips');
   const t = getMessages(locale);
   const tr = t.trips;
-  const [{ upcoming, past }, usage, shared] = await Promise.all([
+  const [{ upcoming, past }, usage, shared, pv] = await Promise.all([
     listTripSummaries(user.id, locale),
     tripUsage(user.id),
     sharedLedgerList(user.id, locale),
+    viewerPassportCheck(user),
   ]);
   const ex = t.expenses;
   const full = usage.used >= usage.limit;
@@ -198,7 +219,7 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
               ) : (
                 <ul className="mt-3 grid gap-4 md:grid-cols-2">
                   {upcoming.map((trip) => (
-                    <TripRow key={trip.id} t={t} locale={locale} trip={trip} />
+                    <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
                   ))}
                 </ul>
               )}
@@ -210,7 +231,7 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
                 </h2>
                 <ul className="mt-3 grid gap-4 md:grid-cols-2">
                   {pastShown.map((trip) => (
-                    <TripRow key={trip.id} t={t} locale={locale} trip={trip} />
+                    <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
                   ))}
                 </ul>
                 {pastMore.length > 0 && (
@@ -220,7 +241,7 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
                     </summary>
                     <ul className="mt-3 grid gap-4 md:grid-cols-2">
                       {pastMore.map((trip) => (
-                        <TripRow key={trip.id} t={t} locale={locale} trip={trip} />
+                        <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
                       ))}
                     </ul>
                   </details>

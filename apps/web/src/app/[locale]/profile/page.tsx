@@ -1,9 +1,16 @@
 import type { Metadata } from 'next';
-import { AlertTriangle, Download } from 'lucide-react';
+import Link from 'next/link';
+import { AlertTriangle, ChevronRight, Download, IdCard } from 'lucide-react';
 import { pageMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
-import { SUPPORTED_PASSPORTS, flagEmoji } from '@travelapp/core';
-import { getPrisma, notificationRepo } from '@travelapp/db';
+import {
+  PASSPORT_MIN_DAY,
+  SUPPORTED_PASSPORTS,
+  flagEmoji,
+  passportMaxDay,
+  passportToday,
+} from '@travelapp/core';
+import { getPrisma, notificationRepo, passportRepo } from '@travelapp/db';
 import { getMessages, isLocale, regionName } from '@travelapp/i18n';
 import { DeleteAccountForm, ProfileForm } from '@/components/profile-form';
 import { NotificationsSection } from '@/components/notifications/notifications-section';
@@ -73,6 +80,8 @@ export default async function ProfilePage({
         <section className="mt-8 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8">
           <ProfileForm
             t={t.profile}
+            tp={t.passportValidity}
+            expiryBounds={{ min: PASSPORT_MIN_DAY, max: passportMaxDay(passportToday()) }}
             locale={locale}
             passports={passports}
             justSaved={sp.saved === '1'}
@@ -81,9 +90,25 @@ export default async function ProfilePage({
               homeAirport: user.homeAirport ?? '',
               displayName: user.displayName ?? '',
               currency: user.currency,
+              passportExpiresOn: passportRepo.passportExpiryOf(user.passports[0]) ?? '',
+              remindPassportExpiry: user.passports[0]?.remindExpiry ?? true,
             }}
           />
         </section>
+
+        <Link
+          href={`/${locale}/passport`}
+          className="mt-6 flex min-h-14 items-center gap-4 rounded-[1.75rem] bg-white p-5 shadow-soft ring-1 ring-ink-100 transition hover:shadow-lift sm:px-8"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
+            <IdCard className="size-5" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{t.passportValidity.menu}</span>
+            <span className="block text-sm text-ink-500">{t.passportValidity.seeResult}</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-ink-400" aria-hidden />
+        </Link>
 
         <NotificationsSection
           t={t.notifications}

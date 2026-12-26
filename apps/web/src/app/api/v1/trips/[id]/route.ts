@@ -10,6 +10,7 @@ import { apiBody, apiError, apiJson, apiLocale, apiUser } from '@/lib/api';
 import { withinLimit } from '@/lib/rate-limit';
 import { todayUtc } from '@/lib/search/search';
 import { TRIP_FIELDS, loadTripDetail, parseTripInput } from '@/lib/trips';
+import { viewerPassportCheck } from '@/lib/passport';
 import { tripDetailJson } from '@/lib/trips-api';
 
 type Ctx = RouteContext<'/api/v1/trips/[id]'>;
@@ -20,7 +21,9 @@ export async function GET(req: Request, ctx: Ctx) {
   if (user instanceof NextResponse) return user;
   const locale = apiLocale(req, user.locale);
   const d = await loadTripDetail(user, (await ctx.params).id, locale);
-  return d ? apiJson(tripDetailJson(d, locale)) : apiError('not_found', 404);
+  return d
+    ? apiJson(tripDetailJson(d, locale, await viewerPassportCheck(user)))
+    : apiError('not_found', 404);
 }
 
 const EDIT_FIELDS = TRIP_FIELDS.filter((f) => f !== 'notes');
@@ -111,7 +114,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
   }
   const locale = apiLocale(req, user.locale);
   const d = await loadTripDetail(user, id, locale);
-  return d ? apiJson(tripDetailJson(d, locale)) : apiError('not_found', 404);
+  return d
+    ? apiJson(tripDetailJson(d, locale, await viewerPassportCheck(user)))
+    : apiError('not_found', 404);
 }
 
 /** Deletes the trip with its reminders and hidden price watch. */

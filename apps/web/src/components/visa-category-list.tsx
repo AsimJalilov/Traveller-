@@ -4,6 +4,7 @@ import { ChevronDown, ExternalLink, FileText } from 'lucide-react';
 import { VISA_TYPES, type VisaType } from '@travelapp/core';
 import { format, plural, type Locale, type Messages } from '@travelapp/i18n';
 import type { Destination } from '@/lib/visa';
+import { BlockedCountryChip, PassportBanner } from '@/components/passport/passport-ui';
 
 /** Category order on the page: easiest entry first. */
 const ORDER: VisaType[] = ['visa_free', 'visa_on_arrival', 'evisa', 'eta', 'visa_required'];
@@ -28,11 +29,14 @@ export function VisaCategoryList({
   locale,
   items,
   passportName,
+  passport,
 }: {
   t: Messages;
   locale: Locale;
   items: Destination[] | null;
   passportName: string;
+  /** Signed-in user with an expiry date: blocked countries (verified rules) or expired. */
+  passport?: { blocked: ReadonlySet<string>; expired: boolean } | null;
 }) {
   const v = t.visaList;
   const groups = ORDER.filter((type) => VISA_TYPES.includes(type)).map((type) => ({
@@ -49,6 +53,17 @@ export function VisaCategoryList({
       <p className="mt-1.5 max-w-2xl text-ink-500">
         {v.subtitle} {format(v.otherPassport, { passport: passportName })}
       </p>
+
+      {passport && (
+        <div className="mt-6">
+          <PassportBanner
+            tp={t.passportValidity}
+            locale={locale}
+            blockedCount={passport.blocked.size}
+            expired={passport.expired}
+          />
+        </div>
+      )}
 
       {items === null ? (
         <p className="mt-6 rounded-[var(--radius-card)] border border-dashed border-ink-200 bg-white/60 px-6 py-12 text-center text-ink-500">
@@ -68,7 +83,19 @@ export function VisaCategoryList({
               {list.length > 0 && (
                 <ul className="grid grid-cols-1 gap-x-6 border-t border-ink-100 px-5 py-4 sm:grid-cols-2 lg:grid-cols-3">
                   {list.map((d) => (
-                    <CountryLink key={d.code} d={d} locale={locale}>
+                    <CountryLink
+                      key={d.code}
+                      d={d}
+                      locale={locale}
+                      badge={
+                        passport?.blocked.has(d.code) ? (
+                          <BlockedCountryChip
+                            tp={t.passportValidity}
+                            label={t.passportValidity.blocked}
+                          />
+                        ) : null
+                      }
+                    >
                       {d.maxStayDays ? format(v.stay, { count: d.maxStayDays }) : null}
                     </CountryLink>
                   ))}
@@ -165,10 +192,12 @@ function CountryLink({
   d,
   locale,
   children,
+  badge,
 }: {
   d: Destination;
   locale: Locale;
   children: ReactNode;
+  badge?: ReactNode;
 }) {
   return (
     <li>
@@ -183,6 +212,7 @@ function CountryLink({
           <span className="block truncate font-medium">{d.name}</span>
           {children ? <span className="block text-xs text-ink-500">{children}</span> : null}
         </span>
+        {badge}
       </Link>
     </li>
   );

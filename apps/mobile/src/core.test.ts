@@ -162,6 +162,7 @@ describe('10b endpoints', () => {
   it('maps notification links to app screens only for known sections', () => {
     expect(appRouteForUrl('https://travel.az/az/alerts/ck123')).toBe('/alerts/ck123');
     expect(appRouteForUrl('https://travel.az/ru/visa/germany')).toBe('/visa/germany');
+    expect(appRouteForUrl('https://travel.az/en/passport')).toBe('/passport');
     expect(appRouteForUrl('https://travel.az/en/reminders')).toBe('/reminders');
     expect(appRouteForUrl('https://travel.az/az/buddy/chat/1')).toBe('/buddy/chat/1');
     expect(appRouteForUrl('https://travel.az/az/buddy/members/m1')).toBe('/buddy/members/m1');

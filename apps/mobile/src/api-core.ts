@@ -29,8 +29,64 @@ export interface Destination {
   altEntry: AltEntry | null;
 }
 
+/** Passport validity rule (admin-verified only; never verification data). */
+export interface PassportRule {
+  basis: 'arrival' | 'departure';
+  extraMonths: number;
+  blankPages: number | null;
+  idCardAccepted: boolean;
+  sourceUrl: string;
+}
+
+export type CountryPassportStatus = 'no_expiry' | 'expired' | 'no_rule' | 'blocked' | 'soon' | 'ok';
+export type TripPassportStatus =
+  'no_expiry' | 'expired' | 'ends_during_trip' | 'no_rule' | 'fails' | 'tight' | 'ok';
+
+export interface TripPassportCheck {
+  status: TripPassportStatus;
+  requiredUntil: string | null;
+  idCardOk: boolean;
+  marginDays: number | null;
+  /** The owner's own expiry date (YYYY-MM-DD) or null. */
+  expiresOn: string | null;
+  rule: PassportRule | null;
+}
+
+export interface PassportListRow {
+  code: string;
+  slug: string | null;
+  name: string;
+  flag: string;
+  basis: 'arrival' | 'departure';
+  extraMonths: number;
+  latestDay: string;
+  idCardAccepted: boolean;
+  schengen: boolean;
+}
+
+/** `GET /passport-check` (Pasportum). */
+export interface PassportOverview {
+  expiresOn: string | null;
+  countryCode: string;
+  remindExpiry: boolean;
+  status: 'no_expiry' | 'expired' | 'blocked' | 'ok';
+  monthsLeft: number;
+  blocked: PassportListRow[];
+  soon: PassportListRow[];
+  ruleCount: number;
+  noRuleCount: number;
+}
+
 export interface CountryDetail {
   code: string;
+  /** Passport validity rule (verified only), null when none. */
+  passportRule?: PassportRule | null;
+  /** Signed in with the same passport: the check for this country. */
+  passportCheck?: {
+    status: CountryPassportStatus;
+    latestDay: string | null;
+    idCardOk: boolean;
+  } | null;
   /** A visa / entry checklist exists for this passport. */
   hasChecklist: boolean;
   slug: string;
@@ -70,6 +126,8 @@ export interface Me {
   email: string;
   displayName: string | null;
   passportCountryCode: string;
+  /** Only the expiry date is stored (encrypted); never a passport number. */
+  passport?: { countryCode: string; expiresOn: string | null; remindExpiry: boolean };
   homeAirport: string | null;
   locale: string | null;
   /** Price display currency: AZN | USD | EUR. */
@@ -156,8 +214,10 @@ export function createApi(opts: {
     updateMe: (
       patch: Partial<
         Pick<Me, 'displayName' | 'passportCountryCode' | 'homeAirport' | 'locale' | 'currency'>
-      >,
+      > & { passportExpiresOn?: string | null; remindPassportExpiry?: boolean },
     ) => call<Me>('/me', { method: 'PATCH', body: JSON.stringify(patch), auth: true }),
+    passportCheck: (locale: string) =>
+      call<PassportOverview>(`/passport-check?${q({ locale })}`, { auth: true }),
     deleteMe: (confirm: string) =>
       call<null>('/me', { method: 'DELETE', body: JSON.stringify({ confirm }), auth: true }),
   };
@@ -381,6 +441,7 @@ export function appRouteForUrl(url: unknown): string | null {
   const [section, id] = parts;
   if (section === 'alerts') return safe(id) ? `/alerts/${id}` : '/alerts';
   if (section === 'reminders') return '/reminders';
+  if (section === 'passport') return '/passport';
   if (section === 'trips') {
     if (safe(id) && id !== 'new' && parts[2] === 'expenses') return `/trips/${id}/expenses`;
     return safe(id) && id !== 'new' ? `/trips/${id}` : '/trips';
@@ -766,6 +827,8 @@ export interface TripSummary {
   flightBought: boolean;
   hotelBooked: boolean;
   display: { range: string; nights: string; travelers: string; countdown: string };
+  /** The owner's passport check for this trip (absent on older servers). */
+  passportCheck?: TripPassportCheck;
 }
 
 export interface TripUsage {

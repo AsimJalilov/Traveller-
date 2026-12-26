@@ -79,36 +79,85 @@ model User {
   verifiedPhone         VerifiedPhone?
   tripPlans             TripPlan[]
   joinRequests          JoinRequest[]
-  reportsMade           MemberReport[]        @relation("ReportReporter")
-  reportsAbout          MemberReport[]        @relation("ReportTarget")
-  blocksMade            MemberBlock[]         @relation("BlockBlocker")
-  blockedBy             MemberBlock[]         @relation("BlockBlocked")
-  buddySuspension       BuddySuspension?      @relation("SuspendedUser")
+  reportsMade           MemberReport[]         @relation("ReportReporter")
+  reportsAbout          MemberReport[]         @relation("ReportTarget")
+  blocksMade            MemberBlock[]          @relation("BlockBlocker")
+  blockedBy             MemberBlock[]          @relation("BlockBlocked")
+  buddySuspension       BuddySuspension?       @relation("SuspendedUser")
   subscription          Subscription?
   bookings              Booking[]
   chatMessages          ChatMessage[]
   chatReads             ChatRead[]
-  ratingsGiven          MemberRating[]        @relation("RatingRater")
-  ratingsReceived       MemberRating[]        @relation("RatingRatee")
-  verifiedVisaRules     VisaRule[]            @relation("VisaRuleVerifier")
+  ratingsGiven          MemberRating[]         @relation("RatingRater")
+  ratingsReceived       MemberRating[]         @relation("RatingRatee")
+  verifiedVisaRules     VisaRule[]             @relation("VisaRuleVerifier")
+  verifiedPassportRules PassportValidityRule[] @relation("PassportRuleVerifier")
   visaApplications      VisaApplication[]
   expenseLedgers        ExpenseLedger[]
   expenseParticipations ExpenseParticipant[]
-  expensesCreated       Expense[]             @relation("ExpenseCreator")
+  expensesCreated       Expense[]              @relation("ExpenseCreator")
   expenseInvites        ExpenseInvite[]
 }
 
 model Passport {
-  id          String   @id @default(cuid())
-  userId      String
-  countryCode String   @db.VarChar(2) // ISO 3166-1 alpha-2
-  isPrimary   Boolean  @default(true)
-  createdAt   DateTime @default(now())
+  id           String    @id @default(cuid())
+  userId       String
+  countryCode  String    @db.VarChar(2) // ISO 3166-1 alpha-2
+  isPrimary    Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  /// AES-GCM encrypted "YYYY-MM-DD" (FIELD_ENCRYPTION_KEY). No plaintext derivative is stored.
+  expiresOn    String?
+  /// When the date was last set: reminder steps that had passed by then are skipped.
+  expirySetAt  DateTime?
+  remindExpiry Boolean   @default(true)
 
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  country Country @relation(fields: [countryCode], references: [code])
+  user               User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  country            Country               @relation(fields: [countryCode], references: [code])
+  expiryReminderLogs PassportReminderLog[]
 
   @@unique([userId, countryCode])
+}
+
+/// One row per sent passport expiry reminder step; deleted when the date changes or is cleared.
+model PassportReminderLog {
+  passportId String
+  step       String   @db.VarChar(4) // "9" | "6" | "3" (months before expiry)
+  sentAt     DateTime @default(now())
+
+  passport Passport @relation(fields: [passportId], references: [id], onDelete: Cascade)
+
+  @@id([passportId, step])
+}
+
+enum PassportValidityBasis {
+  arrival
+  departure
+}
+
+/// Passport validity needed to enter a destination with a given passport.
+/// Shown to users only when verifiedBy != "seed-draft".
+model PassportValidityRule {
+  id                  String                @id @default(cuid())
+  passportCountryCode String                @db.VarChar(2)
+  destinationCode     String                @db.VarChar(2)
+  basis               PassportValidityBasis
+  extraMonths         Int // 0–12; departure + 0 = valid for the whole stay
+  blankPages          Int? // 0–4, shown as text only
+  idCardAccepted      Boolean               @default(false)
+  reviewNote          String? // admin-only, max 500
+  sourceUrl           String
+  lastVerifiedAt      DateTime
+  verifiedBy          String
+  verifiedByUserId    String?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  passportCountry Country @relation("PassportRulePassport", fields: [passportCountryCode], references: [code])
+  destination     Country @relation("PassportRuleDestination", fields: [destinationCode], references: [code])
+  verifiedByUser  User?   @relation("PassportRuleVerifier", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([passportCountryCode, destinationCode])
+  @@index([lastVerifiedAt])
 }
 
 model Country {
@@ -124,11 +173,13 @@ model Country {
   flagEmoji String?
 
   passports               Passport[]
-  rulesAsPassport         VisaRule[]            @relation("PassportCountry")
-  rulesAsDestination      VisaRule[]            @relation("DestinationCountry")
+  rulesAsPassport         VisaRule[]             @relation("PassportCountry")
+  rulesAsDestination      VisaRule[]             @relation("DestinationCountry")
+  passportRulesAsPassport PassportValidityRule[] @relation("PassportRulePassport")
+  passportRulesAsDest     PassportValidityRule[] @relation("PassportRuleDestination")
   guide                   CountryGuide?
-  checklistsAsPassport    VisaChecklist[]       @relation("ChecklistPassport")
-  checklistsAsDestination VisaChecklist[]       @relation("ChecklistDestination")
+  checklistsAsPassport    VisaChecklist[]        @relation("ChecklistPassport")
+  checklistsAsDestination VisaChecklist[]        @relation("ChecklistDestination")
   insuranceRequirement    InsuranceRequirement?
   groupMemberships        CountryGroupMember[]
 }

@@ -27,7 +27,8 @@
       "visa": "Visa",
       "more": "More"
     },
-    "trips": "My trips"
+    "trips": "My trips",
+    "passport": "My passport"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -694,6 +695,47 @@
       "neverVerified": "Not verified yet",
       "optionalTitle": "Per-country extras (optional, not shown to users)",
       "optionalHint": "Schengen documents are the same for all member states: users only see the shared Schengen guide. These records are kept for later and are not in the review queue."
+    },
+    "passportRules": {
+      "nav": "Passport rules",
+      "title": "Passport rules",
+      "intro": "Passport validity needed to enter each country. Drafts are hidden from users: open the source, check it and press \"Verify\".",
+      "new": "New rule",
+      "newTitle": "New passport rule",
+      "editTitle": "Edit passport rule",
+      "empty": "No rules yet.",
+      "draft": "Draft",
+      "verify": "Verify",
+      "dashboard": "Passport rules: {drafts} drafts, {stale} to review",
+      "deleteConfirm": "Delete this rule?",
+      "basis": {
+        "arrival": "Arrival",
+        "departure": "Departure"
+      },
+      "line": "{basis} + {m} months",
+      "idCard": "ID card accepted",
+      "form": {
+        "passport": "Passport country",
+        "destination": "Destination",
+        "basis": "Basis: arrival / departure",
+        "extraMonths": "Extra months",
+        "extraMonthsHint": "0–12. Departure + 0 = valid for the whole stay.",
+        "blankPages": "Blank pages",
+        "blankPagesHint": "0–4, optional. Shown as text only.",
+        "idCardAccepted": "Entry with an ID card",
+        "reviewNote": "Admin note",
+        "reviewNoteHint": "Admins only (500 characters).",
+        "sourceUrl": "Source URL",
+        "verified": "Verified on",
+        "verifiedBy": "Verified by",
+        "draftHint": "This is a draft: once you check the source and save, it is verified under your name and users will see it."
+      },
+      "errors": {
+        "duplicate": "A rule for this passport and country already exists.",
+        "extraMonths": "Enter a number from 0 to 12.",
+        "blankPages": "Enter 0 to 4 or leave empty.",
+        "basis": "Choose arrival or departure."
+      }
     }
   },
   "map": {
@@ -1990,7 +2032,7 @@
           "1": "We collect only the data needed for the features you use:"
         },
         "l": {
-          "1": "Account: email address, optional name, passport country (never the passport number), home airport and language.",
+          "1": "Account: email address, optional name, passport country (never the passport number), home airport and language. Optionally the passport expiry date (encrypted) — for the passport validity check and reminders.",
           "2": "Usage: saved searches, price alerts and price history, reminders, ticks on visa checklists.",
           "3": "Notifications: Telegram chat ID and phone/browser notification keys (encrypted).",
           "4": "AI helper: your question is sent to an AI provider to prepare the answer but is not stored by us; only a counter for the daily limit is kept.",
@@ -3083,5 +3125,88 @@
     "myBalance": "Your balance",
     "progress": "{done} / {total} ready",
     "copy": "Copy link"
+  },
+  "passportValidity": {
+    "expiryLabel": "Passport expiry date (optional)",
+    "expiryHint": "We store only the expiry date, encrypted. We never ask for the passport number.",
+    "pickDate": "Choose a date",
+    "notSelected": "not set",
+    "pickerLabel": "Passport expiry date, {value}",
+    "expiryError": "Enter a valid date (dd.mm.yyyy).",
+    "remindLabel": "Remind me 9, 6 and 3 months before it expires",
+    "clear": "Remove date",
+    "seeResult": "Where can I go?",
+    "countryChangeNote": "Changing the country removes the expiry date.",
+    "title": "My passport",
+    "subtitle": "Where your passport validity is not enough.",
+    "expiresOn": "{country} passport · expires {date}",
+    "timeLeft": "Time left · {n} months",
+    "blockedPill": {
+      "one": "Not enough for {count} country",
+      "other": "Not enough for {count} countries"
+    },
+    "expiredPill": "Expired",
+    "changeDate": "Change date",
+    "blockedTitle": {
+      "one": "You can't enter this country with your passport ({count})",
+      "other": "You can't enter these countries with your passport ({count})"
+    },
+    "soonTitle": {
+      "one": "Soon not enough ({count})",
+      "other": "Soon not enough ({count})"
+    },
+    "reason": {
+      "arrival": "Must be valid {m} months after arrival",
+      "departure": "Must be valid {m} months after departure",
+      "stay": "Must be valid for the whole stay"
+    },
+    "blankPages": "{n} blank pages",
+    "idCard": "You can also enter with an ID card",
+    "schengenGroup": "Schengen countries ({n})",
+    "goBy": "You can arrive until {date}",
+    "returnBy": "You must leave by {date}",
+    "coverage": "We have checked passport rules for {r} countries. For the other {k}, check the official site.",
+    "disclaimer": "The border service and airline decide — check the official site.",
+    "emptyTitle": "Add your passport expiry date",
+    "emptyBody": "We'll show where this passport won't get you in and when to renew it.",
+    "addDate": "Add date",
+    "addDateCheck": "Add the date and we'll check",
+    "noneBlocked": "No problem for any of the countries we've checked.",
+    "expiredBody": "Your passport has expired. Renew it before you travel.",
+    "blockTitle": "Passport requirement",
+    "source": "Source",
+    "okCountry": "Your passport is enough: {when}",
+    "soonSuffix": "soon",
+    "blocked": "You can no longer enter this country with your passport — it needs renewing.",
+    "expired": "Your passport has expired.",
+    "noRule": "We don't have this country's passport rule. Check the official site.",
+    "chip": "Passport",
+    "tripFails": "Your passport isn't enough for this trip: it must be valid until {required}, yours expires {expiry}.",
+    "tripEnds": "Your passport expires before the trip ends ({expiry}).",
+    "tripTight": "The passport rule is met by a small margin ({n} days). Check the official site.",
+    "tripOk": "Passport rule met (needed until {required}).",
+    "noRuleTrip": "We don't have this country's passport rule — check the official site.",
+    "tripAddDate": "Add your passport expiry date and we'll check this trip",
+    "banner": {
+      "one": "You can't enter {count} country with your passport",
+      "other": "You can't enter {count} countries with your passport"
+    },
+    "seeList": "See the list",
+    "menu": "Passport expiry",
+    "tripsLink": "My trips",
+    "signIn": "Sign in to check your passport validity.",
+    "msg": {
+      "title": "Passport expiry",
+      "m9": "Your passport expires on {date} — 9 months left. Some countries require 3–6 extra months at entry; plan the renewal now.",
+      "m6": "Your passport expires on {date} — 6 months left. You can no longer enter countries that require 6 months after arrival.",
+      "m3": "Your passport expires on {date} — 3 months left. It's no longer enough for Schengen and many other countries. Renew it.",
+      "m3Plain": "Your passport expires on {date} — 3 months left. It may no longer be enough for many countries. Renew it.",
+      "blocked": {
+        "one": "It's already not enough for {count} country.",
+        "other": "It's already not enough for {count} countries."
+      },
+      "trip": "Not enough for your {country} trip ({date}).",
+      "cta": "See countries"
+    }
   }
 }

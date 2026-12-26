@@ -1,8 +1,9 @@
 'use client';
 
-import { useActionState } from 'react';
+import Link from 'next/link';
+import { useActionState, useState } from 'react';
 import { submitKeepingValues } from '@/lib/use-submit-keep-values';
-import { Check, Loader2, Plane, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, Info, Loader2, Plane, ShieldCheck } from 'lucide-react';
 import { DELETE_CONFIRMATION_WORD, DISPLAY_CURRENCIES } from '@travelapp/core';
 import { LOCALES, LOCALE_LABELS, format, type Locale, type Messages } from '@travelapp/i18n';
 import { deleteAccount, saveProfile, type ProfileState } from '@/app/[locale]/profile/actions';
@@ -12,19 +13,26 @@ const inputCls =
 
 export function ProfileForm({
   t,
+  tp,
   locale,
   passports,
   initial,
   justSaved,
+  expiryBounds,
 }: {
   t: Messages['profile'];
+  tp: Messages['passportValidity'];
   locale: Locale;
+  /** min / max for the expiry date input (YYYY-MM-DD). */
+  expiryBounds: { min: string; max: string };
   passports: { code: string; name: string; flag: string; hasData: boolean }[];
   initial: {
     passportCountryCode: string;
     homeAirport: string;
     displayName: string;
     currency: string;
+    passportExpiresOn: string;
+    remindPassportExpiry: boolean;
   };
   justSaved: boolean;
 }) {
@@ -33,6 +41,10 @@ export function ProfileForm({
     justSaved ? { status: 'saved' } : { status: 'idle' },
   );
   const invalid = (f: string) => state.status === 'error' && state.fields.includes(f as never);
+  const [expiry, setExpiry] = useState(initial.passportExpiresOn);
+  const [country, setCountry] = useState(initial.passportCountryCode);
+  const expiryInvalid = invalid('passportExpiresOn');
+  const countryChanged = !!initial.passportExpiresOn && country !== initial.passportCountryCode;
 
   return (
     <form action={action} onSubmit={submitKeepingValues(action)} className="space-y-6">
@@ -51,6 +63,7 @@ export function ProfileForm({
                 name="passportCountryCode"
                 value={p.code}
                 defaultChecked={p.code === initial.passportCountryCode}
+                onChange={() => setCountry(p.code)}
                 className="peer sr-only"
               />
               <span className="text-2xl" aria-hidden>
@@ -72,9 +85,61 @@ export function ProfileForm({
         {passports.some((p) => !p.hasData) && (
           <p className="mt-2 text-xs text-ink-500">{t.noData}</p>
         )}
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-500">
-          <ShieldCheck className="size-3.5 text-emerald-600" aria-hidden /> {t.passportHint}
-        </p>
+        <div id="passport" className="mt-5 scroll-mt-24">
+          <label htmlFor="passportExpiresOn" className="block text-sm font-medium text-ink-700">
+            {tp.expiryLabel}
+          </label>
+          <input
+            id="passportExpiresOn"
+            name="passportExpiresOn"
+            type="date"
+            value={expiry}
+            onChange={(e) => setExpiry(e.target.value)}
+            min={expiryBounds.min}
+            max={expiryBounds.max}
+            aria-invalid={expiryInvalid}
+            aria-describedby={`passport-expiry-hint${expiryInvalid ? ' passport-expiry-error' : ''}`}
+            className={`${inputCls} sm:max-w-xs`}
+          />
+          {expiryInvalid && (
+            <p id="passport-expiry-error" role="alert" className="mt-1.5 text-xs text-rose-600">
+              {tp.expiryError}
+            </p>
+          )}
+          <p
+            id="passport-expiry-hint"
+            className="mt-2 flex items-center gap-1.5 text-xs text-ink-500"
+          >
+            <ShieldCheck className="size-3.5 shrink-0 text-emerald-600" aria-hidden />{' '}
+            {tp.expiryHint}
+          </p>
+          {countryChanged && (
+            <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
+              <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {tp.countryChangeNote}
+            </p>
+          )}
+          {expiry && (
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
+              <input type="hidden" name="remindShown" value="1" />
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink-700">
+                <input
+                  type="checkbox"
+                  name="remindPassportExpiry"
+                  defaultChecked={initial.remindPassportExpiry}
+                  className="size-5 rounded border-ink-200 text-brand-600"
+                />
+                {tp.remindLabel}
+              </label>
+              <button
+                type="button"
+                onClick={() => setExpiry('')}
+                className="min-h-11 rounded-lg px-2 text-sm font-semibold text-rose-700 hover:bg-rose-50"
+              >
+                {tp.clear}
+              </button>
+            </div>
+          )}
+        </div>
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -156,7 +221,17 @@ export function ProfileForm({
         </button>
         <p aria-live="polite" className="text-sm font-medium">
           {!pending && state.status === 'saved' && (
-            <span className="text-emerald-700">{t.saved}</span>
+            <span className="text-emerald-700">
+              {t.saved}
+              {(state.hasExpiry ?? !!initial.passportExpiresOn) && (
+                <Link
+                  href={`/${locale}/passport`}
+                  className="ml-3 inline-flex min-h-11 items-center gap-1 font-semibold text-brand-700 underline-offset-2 hover:underline"
+                >
+                  {tp.seeResult} <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+              )}
+            </span>
           )}
           {!pending && state.status === 'error' && <span className="text-rose-600">{t.error}</span>}
         </p>

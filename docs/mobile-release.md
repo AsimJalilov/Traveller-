@@ -65,6 +65,7 @@ can delete the account in the app and export their data on the website.
 | Messages (buddy chat, encrypted)                                                  | in-app chat between accepted companions                           | yes            |
 | Compensation claim data (name, booking reference, IBAN; encrypted)                | claims, payouts                                                   | yes            |
 | Passport country and home airport (no passport number)                            | visa rules, search                                                | yes            |
+| Passport expiry date (optional, encrypted; no passport number)                    | passport validity check, expiry reminders                         | yes            |
 | Push token                                                                        | notifications                                                     | yes            |
 | Crash/diagnostic data (only if Sentry is configured; PII scrubbed)                | app stability                                                     | no             |
 

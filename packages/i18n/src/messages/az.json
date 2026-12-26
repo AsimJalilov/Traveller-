@@ -27,7 +27,8 @@
       "visa": "Viza",
       "more": "Daha çox"
     },
-    "trips": "Səfərlərim"
+    "trips": "Səfərlərim",
+    "passport": "Pasportum"
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -694,6 +695,47 @@
       "neverVerified": "Yoxlanmayıb",
       "optionalTitle": "Ölkə əlavələri (istəyə bağlı, istifadəçilər görmür)",
       "optionalHint": "Şengen sənədləri bütün üzv ölkələr üçün eynidir: istifadəçilər yalnız ümumi Şengen bələdçisini görür. Bu qeydlər sonrakı istifadə üçün saxlanılır və yoxlama növbəsinə daxil deyil."
+    },
+    "passportRules": {
+      "nav": "Pasport qaydaları",
+      "title": "Pasport qaydaları",
+      "intro": "Hər ölkəyə giriş üçün pasportun etibarlılıq tələbi. Qaralamalar istifadəçilərə göstərilmir: mənbəni açın, yoxlayın və «Təsdiqlə» basın.",
+      "new": "Yeni qayda",
+      "newTitle": "Yeni pasport qaydası",
+      "editTitle": "Pasport qaydasını redaktə et",
+      "empty": "Hələ qayda yoxdur.",
+      "draft": "Qaralama",
+      "verify": "Təsdiqlə",
+      "dashboard": "Pasport qaydaları: {drafts} qaralama, {stale} yoxlanmalı",
+      "deleteConfirm": "Bu qayda silinsin?",
+      "basis": {
+        "arrival": "Giriş",
+        "departure": "Çıxış"
+      },
+      "line": "{basis} + {m} ay",
+      "idCard": "Şəxsiyyət vəsiqəsi ilə də",
+      "form": {
+        "passport": "Pasport ölkəsi",
+        "destination": "Gediləcək ölkə",
+        "basis": "Əsas: giriş / çıxış",
+        "extraMonths": "Əlavə ay",
+        "extraMonthsHint": "0–12. Çıxış + 0 = bütün səfər boyu etibarlı.",
+        "blankPages": "Boş səhifə",
+        "blankPagesHint": "0–4, boş qoymaq olar. Yalnız mətn kimi göstərilir.",
+        "idCardAccepted": "Şəxsiyyət vəsiqəsi ilə giriş",
+        "reviewNote": "Admin qeydi",
+        "reviewNoteHint": "Yalnız adminlər görür (500 simvol).",
+        "sourceUrl": "Mənbə URL",
+        "verified": "Yoxlanma tarixi",
+        "verifiedBy": "Yoxlayan",
+        "draftHint": "Bu qaralamadır: mənbəni yoxlayıb yadda saxlasanız, adınızla təsdiqlənəcək və istifadəçilər görəcək."
+      },
+      "errors": {
+        "duplicate": "Bu pasport və ölkə üçün qayda artıq var.",
+        "extraMonths": "0 ilə 12 arasında rəqəm yazın.",
+        "blankPages": "0 ilə 4 arasında rəqəm yazın və ya boş qoyun.",
+        "basis": "Giriş və ya çıxış seçin."
+      }
     }
   },
   "map": {
@@ -1990,7 +2032,7 @@
           "1": "Yalnız istifadə etdiyiniz funksiyalar üçün lazım olan məlumatları toplayırıq:"
         },
         "l": {
-          "1": "Hesab: e-poçt ünvanı, istəyə görə ad, pasportun ölkəsi (pasport nömrəsi yox), ev aeroportu və dil seçimi.",
+          "1": "Hesab: e-poçt ünvanı, istəyə görə ad, pasportun ölkəsi (pasport nömrəsi yox), ev aeroportu və dil seçimi. İstəyə görə pasportun bitmə tarixi (şifrələnmiş) — pasport müddəti yoxlaması və xatırlatmalar üçün.",
           "2": "İstifadə: saxlanmış axtarışlar, qiymət xəbərdarlıqları və qiymət tarixçəsi, xatırlatmalar, viza sənəd siyahısındakı işarələr.",
           "3": "Bildirişlər: Telegram çat ID-si və telefon/brauzer bildiriş açarları (şifrələnmiş).",
           "4": "AI köməkçi: sualınız cavab hazırlamaq üçün AI provayderinə göndərilir, lakin bizdə saxlanmır; yalnız gündəlik limit üçün sayğac qalır.",
@@ -3083,5 +3125,88 @@
     "myBalance": "Sizin balansınız",
     "progress": "{done} / {total} hazırdır",
     "copy": "Keçidi kopyala"
+  },
+  "passportValidity": {
+    "expiryLabel": "Pasportun bitmə tarixi (istəyə bağlı)",
+    "expiryHint": "Yalnız bitmə tarixi saxlanılır, şifrələnmiş. Pasport nömrəsi soruşulmur.",
+    "pickDate": "Tarix seçin",
+    "notSelected": "seçilməyib",
+    "pickerLabel": "Pasportun bitmə tarixi, {value}",
+    "expiryError": "Düzgün tarix yazın (gün.ay.il).",
+    "remindLabel": "Bitmədən 9, 6 və 3 ay əvvəl xatırlat",
+    "clear": "Tarixi sil",
+    "seeResult": "Hansı ölkələrə gedə bilərəm?",
+    "countryChangeNote": "Ölkəni dəyişsəniz, bitmə tarixi silinəcək.",
+    "title": "Pasportum",
+    "subtitle": "Pasportunuzun müddəti hansı ölkələr üçün kifayət etmir.",
+    "expiresOn": "{country} pasportu · {date} bitir",
+    "timeLeft": "Hələ vaxt var · {n} ay qalıb",
+    "blockedPill": {
+      "one": "{count} ölkə üçün kifayət etmir",
+      "other": "{count} ölkə üçün kifayət etmir"
+    },
+    "expiredPill": "Müddəti bitib",
+    "changeDate": "Tarixi dəyiş",
+    "blockedTitle": {
+      "one": "Bu ölkələrə pasportunuzla gedə bilməzsiniz ({count})",
+      "other": "Bu ölkələrə pasportunuzla gedə bilməzsiniz ({count})"
+    },
+    "soonTitle": {
+      "one": "Tezliklə kifayət etməyəcək ({count})",
+      "other": "Tezliklə kifayət etməyəcək ({count})"
+    },
+    "reason": {
+      "arrival": "Girişdən sonra {m} ay etibarlı olmalıdır",
+      "departure": "Çıxışdan sonra {m} ay etibarlı olmalıdır",
+      "stay": "Bütün səfər boyu etibarlı olmalıdır"
+    },
+    "blankPages": "{n} boş səhifə",
+    "idCard": "Şəxsiyyət vəsiqəsi ilə də girmək olar",
+    "schengenGroup": "Şengen ölkələri ({n})",
+    "goBy": "{date} tarixinədək gedə bilərsiniz",
+    "returnBy": "{date} tarixinədək qayıtmalısınız",
+    "coverage": "{r} ölkə üçün pasport tələbini yoxlamışıq. Digər {k} ölkə üçün rəsmi saytı yoxlayın.",
+    "disclaimer": "Son qərarı sərhəd xidməti və aviaşirkət verir — rəsmi saytı yoxlayın.",
+    "emptyTitle": "Pasportun bitmə tarixini əlavə edin",
+    "emptyBody": "Hansı ölkələrə bu pasportla gedə bilməyəcəyinizi və yeniləmə vaxtını göstərəcəyik.",
+    "addDate": "Tarixi əlavə et",
+    "addDateCheck": "Tarixi əlavə edin, yoxlayaq",
+    "noneBlocked": "Yoxlanmış ölkələrin heç biri üçün problem yoxdur.",
+    "expiredBody": "Pasportunuzun müddəti bitib. Səfərdən əvvəl yeniləyin.",
+    "blockTitle": "Pasport tələbi",
+    "source": "Mənbə",
+    "okCountry": "Pasportunuz kifayətdir: {when}",
+    "soonSuffix": "tezliklə",
+    "blocked": "Pasportunuzla bu ölkəyə artıq gedə bilməzsiniz — yeniləmək lazımdır.",
+    "expired": "Pasportunuzun müddəti bitib.",
+    "noRule": "Bu ölkənin pasport tələbi bizdə yoxdur. Rəsmi saytda yoxlayın.",
+    "chip": "Pasport",
+    "tripFails": "Pasportunuz bu səfər üçün kifayət etmir: {required} tarixinədək etibarlı olmalıdır, sizinki {expiry} bitir.",
+    "tripEnds": "Pasportunuzun müddəti səfər bitmədən ({expiry}) bitir.",
+    "tripTight": "Pasport tələbi az fərqlə ödənir ({n} gün). Rəsmi saytda yoxlayın.",
+    "tripOk": "Pasport tələbi ödənir ({required} tarixinədək lazımdır).",
+    "noRuleTrip": "Bu ölkənin pasport tələbi bizdə yoxdur — rəsmi saytda yoxlayın.",
+    "tripAddDate": "Pasportun bitmə tarixini əlavə edin — səfər üçün yoxlayaq",
+    "banner": {
+      "one": "Pasportunuzla {count} ölkəyə gedə bilməzsiniz",
+      "other": "Pasportunuzla {count} ölkəyə gedə bilməzsiniz"
+    },
+    "seeList": "Siyahıya bax",
+    "menu": "Pasport müddəti",
+    "tripsLink": "Səfərlərim",
+    "signIn": "Pasport müddətini yoxlamaq üçün daxil olun.",
+    "msg": {
+      "title": "Pasport müddəti",
+      "m9": "Pasportunuzun müddəti {date} bitir — 9 ay qalıb. Bəzi ölkələr girişdə 3–6 ay əlavə müddət istəyir; yeniləməni indidən planlaşdırın.",
+      "m6": "Pasportunuzun müddəti {date} bitir — 6 ay qalıb. Girişdən sonra 6 ay tələb edən ölkələrə artıq gedə bilməyəcəksiniz.",
+      "m3": "Pasportunuzun müddəti {date} bitir — 3 ay qalıb. Şengen və bir çox ölkə üçün artıq kifayət etmir. Pasportu yeniləyin.",
+      "m3Plain": "Pasportunuzun müddəti {date} bitir — 3 ay qalıb. Bir çox ölkə üçün artıq kifayət etməyə bilər. Pasportu yeniləyin.",
+      "blocked": {
+        "one": "Hazırda {count} ölkə üçün kifayət etmir.",
+        "other": "Hazırda {count} ölkə üçün kifayət etmir."
+      },
+      "trip": "{country} səfəriniz ({date}) üçün kifayət etmir.",
+      "cta": "Ölkələrə baxın"
+    }
   }
 }

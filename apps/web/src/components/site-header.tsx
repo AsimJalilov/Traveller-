@@ -3,6 +3,7 @@ import {
   BellRing,
   Crown,
   FileText,
+  IdCard,
   LayoutDashboard,
   LogOut,
   Luggage,
@@ -85,6 +86,12 @@ export function SiteHeader({
                     className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50"
                   >
                     <Luggage className="size-4" aria-hidden /> {t.nav.trips}
+                  </Link>
+                  <Link
+                    href={`/${locale}/passport`}
+                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-ink-700 hover:bg-ink-50"
+                  >
+                    <IdCard className="size-4" aria-hidden /> {t.nav.passport}
                   </Link>
                   <Link
                     href={`/${locale}/reminders`}

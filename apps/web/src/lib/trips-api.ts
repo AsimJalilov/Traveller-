@@ -4,6 +4,7 @@ import { countdownText, tripRange } from '@/components/trips/trip-ui';
 import { partnerHref } from '@/lib/search/search';
 import { siteUrl } from '@/lib/seo';
 import { buyAdviceJson } from '@/lib/buy-advice';
+import { publicRule, tripCheckJson, type PassportContext } from '@/lib/passport';
 import { checklistProgress, type TripDetail, type TripSummary, type TripUsage } from '@/lib/trips';
 
 /** Texts for the phone app, formatted here (Hermes lacks some az formats). */
@@ -17,8 +18,21 @@ function displayOf(s: TripSummary, locale: Locale) {
   };
 }
 
-export function tripSummaryJson(s: TripSummary, locale: Locale) {
-  return { ...s, display: displayOf(s, locale) };
+/** With the viewer's passport context, the trip's passport check is added (owner only). */
+export function tripSummaryJson(s: TripSummary, locale: Locale, passport?: PassportContext) {
+  return {
+    ...s,
+    display: displayOf(s, locale),
+    ...(passport
+      ? {
+          passportCheck: {
+            ...tripCheckJson(passport.tripCheck(s)),
+            expiresOn: passport.expiresOn,
+            rule: publicRule(passport.rule(s.destinationCode)),
+          },
+        }
+      : {}),
+  };
 }
 
 export function tripUsageJson(u: TripUsage) {
@@ -26,14 +40,14 @@ export function tripUsageJson(u: TripUsage) {
 }
 
 /** `GET /api/v1/trips/:id`: the trip page's data with absolute partner links. */
-export function tripDetailJson(d: TripDetail, locale: Locale) {
+export function tripDetailJson(d: TripDetail, locale: Locale, passport?: PassportContext) {
   const site = siteUrl();
   const abs = (href: string | null) => (href ? site + href : null);
   const money = (c: number | null) =>
     c !== null && d.savedCurrency ? formatMoney(locale, c, d.savedCurrency) : null;
   const e = d.estimate;
   return {
-    ...tripSummaryJson(d, locale),
+    ...tripSummaryJson(d, locale, passport),
     originAirport: d.originAirport,
     days: d.days,
     notes: d.notes,

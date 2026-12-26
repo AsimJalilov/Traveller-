@@ -7,9 +7,10 @@ import {
   getPrisma,
   insuranceRepo,
   moderationRepo,
+  passportRepo,
   visaRefreshRepo,
 } from '@travelapp/db';
-import { formatNumber, getMessages, type Locale } from '@travelapp/i18n';
+import { format, formatNumber, getMessages, type Locale } from '@travelapp/i18n';
 import { PageTitle } from '@/components/admin/ui';
 
 export const dynamic = 'force-dynamic';
@@ -18,13 +19,14 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
   const locale = (await params).locale as Locale;
   const m = getMessages(locale);
   const t = m.admin;
-  const [s, cl, claims, reports, review, ins] = await Promise.all([
+  const [s, cl, claims, reports, review, ins, pr] = await Promise.all([
     adminRepo.adminStats(getPrisma()),
     checklistRepo.checklistStats(getPrisma()),
     claimRepo.adminClaimCounts(getPrisma()),
     moderationRepo.adminReportCounts(getPrisma()),
     visaRefreshRepo.countOpenReviewItems(getPrisma()),
     insuranceRepo.requirementStats(getPrisma()),
+    passportRepo.ruleStats(getPrisma()),
   ]);
   const openClaims =
     (claims.submitted ?? 0) +
@@ -65,6 +67,12 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
       href: `/${locale}/admin/insurance`,
       warn: ins.stale > 0,
     },
+    {
+      label: format(t.passportRules.dashboard, { drafts: pr.drafts, stale: pr.stale }),
+      value: pr.stale,
+      href: `/${locale}/admin/passport-rules`,
+      warn: pr.stale > 0,
+    },
     { label: t.claims.nav, value: openClaims, href: `/${locale}/admin/claims` },
     {
       label: m.claim.status.needs_contact,
@@ -80,7 +88,7 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
     },
     { label: t.dashboard.users, value: s.users },
   ];
-  const anyStale = s.staleRules + s.staleGuides + cl.stale + ins.stale > 0;
+  const anyStale = s.staleRules + s.staleGuides + cl.stale + ins.stale + pr.stale > 0;
 
   return (
     <>

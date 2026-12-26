@@ -4,6 +4,7 @@ import { apiError, apiJson, apiLocale, apiOptionalUser, apiThrottle } from '@/li
 import { hasChecklist } from '@/lib/checklist';
 import { getCountryBySlug, getGuide } from '@/lib/country';
 import { userMoney } from '@/lib/currency';
+import { publicRule, viewerPassportCheck } from '@/lib/passport';
 import { getVisaRule } from '@/lib/visa';
 
 /**
@@ -21,12 +22,26 @@ export async function GET(req: Request, ctx: RouteContext<'/api/v1/countries/[sl
   if (!/^[A-Z]{2}$/.test(passport)) return apiError('invalid_passport', 400);
   const user = await apiOptionalUser(req);
   const locale = apiLocale(req);
-  const [rule, guide, money, checklist] = await Promise.all([
+  const [rule, guide, money, checklist, pv] = await Promise.all([
     getVisaRule(passport, country.code),
     getGuide(country.code, locale),
     userMoney(user?.currency),
     hasChecklist(passport, country.code),
+    viewerPassportCheck(user),
   ]);
+  // Passport validity: verified rules only (never verification data); the check is personal.
+  const passportRule = pv.countryCode === passport ? pv.rule(country.code) : null;
+  const passportCheck =
+    user && pv.countryCode === passport && country.code !== passport
+      ? (() => {
+          const c = pv.countryCheck(country.code);
+          return {
+            status: c.status,
+            latestDay: c.latestDay ?? null,
+            idCardOk: c.idCardOk ?? false,
+          };
+        })()
+      : null;
   const converts = money.converts('USD');
   const dailyBudget = (usd: number) => {
     const cents = converts ? money.show(usd * 100) : usd * 100;
@@ -43,6 +58,8 @@ export async function GET(req: Request, ctx: RouteContext<'/api/v1/countries/[sl
     /** Arrival airport for the fare calendar (null: no calendar for this country). */
     airport: country.code !== passport ? (DESTINATION_AIRPORTS[country.code] ?? null) : null,
     hasChecklist: checklist,
+    passportRule: country.code !== passport ? publicRule(passportRule) : null,
+    passportCheck,
     rule: rule
       ? {
           type: rule.type,

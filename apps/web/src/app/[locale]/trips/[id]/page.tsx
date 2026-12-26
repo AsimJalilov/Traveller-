@@ -45,6 +45,8 @@ import { guideDestinations } from '@/lib/visa-guide';
 import { VisaBadge } from '@/components/visa-badge';
 import { Checklist } from '@/components/visa/checklist';
 import { requireUser } from '@/lib/auth/session';
+import { TripPassportCard } from '@/components/passport/passport-ui';
+import { viewerPassportCheck } from '@/lib/passport';
 import { pageMetadata } from '@/lib/seo';
 import { todayUtc } from '@/lib/search/search';
 import { loadTripDetail } from '@/lib/trips';
@@ -98,6 +100,7 @@ export default async function TripPage({
   const sp = await searchParams;
   const user = await requireUser(locale, `/trips/${id}`);
   const trip = await loadTripDetail(user, id, locale);
+  const pv = await viewerPassportCheck(user);
   if (!trip) notFound();
   const t = getMessages(locale);
   const tr = t.trips;
@@ -214,6 +217,15 @@ export default async function TripPage({
               helperHref={visaHref}
               insuranceHref={trip.insuranceRequired ? '#insurance' : undefined}
             />
+            {trip.countdown.kind !== 'ended' && (
+              <TripPassportCard
+                tp={t.passportValidity}
+                locale={locale}
+                check={pv.tripCheck(trip)}
+                rule={pv.rule(trip.destinationCode)}
+                expiresOn={pv.expiresOn}
+              />
+            )}
           </header>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-5">

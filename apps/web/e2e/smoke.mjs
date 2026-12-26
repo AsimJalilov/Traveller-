@@ -1415,6 +1415,172 @@ try {
         '/az/offline points to "Oflayn saxla" in the mobile app',
       );
     }
+
+    // ---------- Passport validity (Pasport müddəti) ----------
+    {
+      const meApi = (init = {}) =>
+        fetch(`${BASE}/api/v1/me`, {
+          ...init,
+          headers: { ...wkAuth, 'content-type': 'application/json', ...(init.headers ?? {}) },
+        });
+      const noTok = await fetch(`${BASE}/api/v1/passport-check`);
+      // Signed out: sign-in prompt on Pasportum; a draft-only country says "check the official site".
+      const anonPp = await (await fetch(`${BASE}/az/passport`)).text();
+      check(
+        anonPp.includes('/az/sign-in') && anonPp.includes('noindex'),
+        'signed-out /az/passport shows the sign-in prompt (noindex)',
+      );
+      const anonFr = await (await fetch(`${BASE}/az/country/france`)).text();
+      check(
+        anonFr.includes('Pasport tələbi') && anonFr.includes('Rəsmi saytda yoxlayın'),
+        'a country with only a draft rule says "Rəsmi saytda yoxlayın", never OK',
+      );
+      check(
+        noTok.status === 401,
+        `/api/v1/passport-check without token answers 401 (${noTok.status})`,
+      );
+      const bad = await meApi({
+        method: 'PATCH',
+        body: JSON.stringify({ passportExpiresOn: '2027-02-30' }),
+      });
+      const badJson = await bad.json().catch(() => ({}));
+      check(
+        bad.status === 400 && (badJson.fields ?? []).includes('passportExpiresOn'),
+        `PATCH /api/v1/me rejects an impossible expiry date (${bad.status})`,
+      );
+      // Verify one draft rule (AZ → DE) for this run only; restored below.
+      const prev = hasDb
+        ? sql(
+            `SELECT "verifiedBy" || '|' || to_char("lastVerifiedAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS') FROM "PassportValidityRule" WHERE "passportCountryCode" = 'AZ' AND "destinationCode" = 'DE'`,
+          )
+        : '';
+      if (prev) {
+        try {
+          sql(
+            `UPDATE "PassportValidityRule" SET "verifiedBy" = 'smoke-test', "lastVerifiedAt" = now() WHERE "passportCountryCode" = 'AZ' AND "destinationCode" = 'DE'`,
+          );
+          // Expires the day after the Georgia trip starts: blocked for Schengen (+3 months), and the
+          // Georgia trip (no rule) still says the passport ends during the trip.
+          const expiry = isoDay(61);
+          const set = await meApi({
+            method: 'PATCH',
+            body: JSON.stringify({ passportExpiresOn: expiry }),
+          });
+          const setMe = await set.json().catch(() => ({}));
+          check(
+            set.status === 200 &&
+              setMe.passport?.expiresOn === expiry &&
+              setMe.passport?.remindExpiry === true,
+            `PATCH /api/v1/me saves the passport expiry date (${set.status})`,
+          );
+          const stored = sql(
+            `SELECT p."expiresOn" FROM "Passport" p JOIN "User" u ON u.id = p."userId" WHERE u.email = :'e'`,
+            { e: EMAIL },
+          );
+          check(
+            stored.startsWith('v1.') && !stored.includes(expiry),
+            'the expiry date is stored encrypted',
+          );
+          const plain = await meApi({
+            method: 'PATCH',
+            body: JSON.stringify({ displayName: 'Smoke' }),
+          });
+          check(
+            (await plain.json().catch(() => ({}))).passport?.expiresOn === expiry,
+            'a profile save without the date keeps it (passport row updated in place)',
+          );
+          const pc = await fetch(`${BASE}/api/v1/passport-check?locale=az`, { headers: wkAuth });
+          const pcText = await pc.text();
+          const pcJson = JSON.parse(pcText || '{}');
+          check(
+            pc.status === 200 && (pcJson.blocked ?? []).some((b) => b.code === 'DE'),
+            `/api/v1/passport-check lists Germany as blocked (${pc.status})`,
+          );
+          check(
+            !(pcJson.blocked ?? []).some((b) => b.code === 'FR'),
+            'unverified draft rules (France) are not shown',
+          );
+          const ctry = await (
+            await fetch(`${BASE}/api/v1/countries/germany?passport=AZ&locale=az`, {
+              headers: wkAuth,
+            })
+          ).text();
+          check(
+            /"passportRule":\{/.test(ctry) && /"passportCheck":\{"status":"blocked"/.test(ctry),
+            'GET /api/v1/countries/germany has the passport rule and a blocked check',
+          );
+          check(
+            !/verifiedBy|lastVerifiedAt|reviewNote/.test(
+              pcText +
+                JSON.stringify([
+                  JSON.parse(ctry || '{}').passportRule,
+                  JSON.parse(ctry || '{}').passportCheck,
+                ]),
+            ),
+            'passport JSON has no verification data or review notes',
+          );
+          if (tripA.id) {
+            const one = await (await tripsApi(`/${tripA.id}?locale=az`)).json().catch(() => ({}));
+            check(
+              one.passportCheck?.status === 'ends_during_trip',
+              `trip to Georgia (no rule) says the passport ends during the trip (${one.passportCheck?.status})`,
+            );
+          }
+          await page.goto(`${BASE}/az/passport`, { waitUntil: 'networkidle' });
+          const pp = await page.evaluate(() => ({
+            h1: document.querySelector('h1')?.textContent ?? '',
+            text: document.body.innerText,
+            scroll: document.documentElement.scrollWidth,
+          }));
+          check(
+            pp.h1.includes('Pasportum') && pp.text.includes('Almaniya'),
+            '/az/passport lists Germany',
+          );
+          check(pp.scroll <= 375, `/az/passport has no sideways scroll @375 (${pp.scroll}px)`);
+          await page.goto(`${BASE}/az/country/germany`, { waitUntil: 'networkidle' });
+          const cp = await page.evaluate(() => document.body.innerText);
+          check(
+            cp.includes('Pasport tələbi') && cp.includes('artıq gedə bilməzsiniz'),
+            '/az/country/germany shows the blocked passport block',
+          );
+          if (tripA.id) {
+            await page.goto(`${BASE}/az/trips/${tripA.id}`, { waitUntil: 'networkidle' });
+            check(
+              (await page.evaluate(() => document.body.innerText)).includes('səfər bitmədən'),
+              'trip page shows the passport card',
+            );
+          }
+          await page.goto(`${BASE}/az/profile`, { waitUntil: 'networkidle' });
+          check(
+            (await page.inputValue('#passportExpiresOn').catch(() => '')) === expiry,
+            'profile shows the saved expiry date',
+          );
+          await submit(page, page.locator('form:has(input[name=homeAirport]) button[type=submit]'));
+          const after = await (await meApi()).json().catch(() => ({}));
+          check(
+            after.passport?.expiresOn === expiry,
+            'saving the web profile keeps the expiry date',
+          );
+          const cleared = await meApi({
+            method: 'PATCH',
+            body: JSON.stringify({ passportExpiresOn: null }),
+          });
+          check(
+            (await cleared.json().catch(() => ({}))).passport?.expiresOn === null,
+            'PATCH /api/v1/me with null clears the expiry date',
+          );
+          // Keep a date for the export check below.
+          await meApi({ method: 'PATCH', body: JSON.stringify({ passportExpiresOn: expiry }) });
+          globalThis.__smokePassportExpiry = expiry;
+        } finally {
+          const [by, at] = prev.split('|');
+          sql(
+            `UPDATE "PassportValidityRule" SET "verifiedBy" = :'by', "lastVerifiedAt" = :'at'::timestamp WHERE "passportCountryCode" = 'AZ' AND "destinationCode" = 'DE'`,
+            { by, at },
+          );
+        }
+      } else console.log('skip passport validity checks (no database or no AZ→DE draft rule)');
+    }
     await page.goto(BASE + expPath, { waitUntil: 'networkidle' });
     await otherPage.goto(BASE + expPath, { waitUntil: 'networkidle' });
     const amt = async (pg) =>
@@ -1668,6 +1834,11 @@ try {
     !!expTrip && Array.isArray(expTrip.reminderLog) && 'priceWatch' in expTrip,
     'data export has the trip reminder log and price watch',
   );
+  if (globalThis.__smokePassportExpiry)
+    check(
+      (data.passports ?? []).some((x) => x.expiresOn === globalThis.__smokePassportExpiry),
+      'data export has the decrypted passport expiry date',
+    );
   const exportUserId = data.profile?.id ?? '';
 
   // Price alert: create one from the form.
@@ -2045,6 +2216,7 @@ try {
       '/az/admin/visa-guides',
       '/az/admin/visa-forms',
       '/az/admin/guide-sources',
+      '/az/admin/passport-rules',
     ]) {
       const guestAdmin = await fetch(BASE + path, { redirect: 'manual' });
       check(guestAdmin.status !== 200, `${path} is closed to guests (${guestAdmin.status})`);
@@ -2152,6 +2324,13 @@ try {
         { u: exportUserId, ids: tripIds.join(',') || 'none' },
       );
       check(left === '0', `account deletion removes trips, price watches and logs (${left} left)`);
+      check(
+        sql(
+          `SELECT count(*) FROM "Passport" p LEFT JOIN "PassportReminderLog" l ON l."passportId" = p.id WHERE p."userId" = :'u'`,
+          { u: exportUserId },
+        ) === '0',
+        'account deletion removes the passport row with its expiry date',
+      );
       if (globalThis.__smokeLedgerId)
         check(
           sql(`SELECT count(*) FROM "ExpenseLedger" WHERE id = :'l'`, {

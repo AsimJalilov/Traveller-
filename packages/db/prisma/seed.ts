@@ -10,6 +10,7 @@ import {
   azPassportChecklists,
 } from '../src/fixtures/seed-data';
 import { insuranceRequirementDrafts } from '../src/fixtures/insurance-requirements';
+import { passportRuleDrafts, seedPassportRuleDrafts } from '../src/fixtures/passport-rules';
 import { seedVisaGuides } from './seed-visa-guides';
 
 const prisma = createPrismaClient();
@@ -109,6 +110,10 @@ async function main() {
     if (!(await prisma.country.findUnique({ where: { code: r.destinationCode } }))) continue;
     await prisma.insuranceRequirement.create({ data: r });
   }
+
+  // Passport-validity drafts (AZ passport): created only when missing, hidden until verified.
+  const passportDrafts = await seedPassportRuleDrafts(prisma);
+  console.log(`Passport rules: ${passportDrafts} of ${passportRuleDrafts.length} drafts created.`);
 
   const guideSeed = await seedVisaGuides(prisma);
 

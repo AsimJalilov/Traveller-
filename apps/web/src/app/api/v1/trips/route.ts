@@ -5,6 +5,7 @@ import { apiBody, apiError, apiJson, apiLocale, apiUser } from '@/lib/api';
 import { withinLimit } from '@/lib/rate-limit';
 import { todayUtc } from '@/lib/search/search';
 import { listTripSummaries, parseTripInput, tripSummary, tripUsage } from '@/lib/trips';
+import { viewerPassportCheck } from '@/lib/passport';
 import { tripSummaryJson, tripUsageJson } from '@/lib/trips-api';
 
 /** Səfərlərim: upcoming (soonest first) and past trips, with the plan usage ("2 / 3"). */
@@ -12,13 +13,14 @@ export async function GET(req: Request) {
   const user = await apiUser(req);
   if (user instanceof NextResponse) return user;
   const locale = apiLocale(req, user.locale);
-  const [{ upcoming, past }, usage] = await Promise.all([
+  const [{ upcoming, past }, usage, pv] = await Promise.all([
     listTripSummaries(user.id, locale),
     tripUsage(user.id),
+    viewerPassportCheck(user),
   ]);
   return apiJson({
-    upcoming: upcoming.map((s) => tripSummaryJson(s, locale)),
-    past: past.map((s) => tripSummaryJson(s, locale)),
+    upcoming: upcoming.map((s) => tripSummaryJson(s, locale, pv)),
+    past: past.map((s) => tripSummaryJson(s, locale, pv)),
     usage: tripUsageJson(usage),
   });
 }

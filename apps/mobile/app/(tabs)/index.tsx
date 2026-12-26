@@ -1,12 +1,18 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, SectionList, Text, View } from 'react-native';
-import { errorMessageKey, type Destination, type VisaType } from '@/api-core';
+import {
+  errorMessageKey,
+  type Destination,
+  type PassportOverview,
+  type VisaType,
+} from '@/api-core';
 import { useI18n } from '@/i18n';
 import { countryName, format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors, visaColors } from '@/theme';
 import { OfflineTripsCard } from '@/offline-ui';
+import { PassportBanner } from '@/passport-ui';
 import { Card, Chip, ErrorState, Loading, styles } from '@/ui';
 import { WeekendSection } from '@/weekend-section';
 
@@ -25,6 +31,24 @@ export default function Explore() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
+  // Passport validity: signed in with an expiry date only (banner + row chips).
+  const [pv, setPv] = useState<PassportOverview | null>(null);
+  const expiresOn = session.me?.passport?.expiresOn ?? null;
+  useEffect(() => {
+    let live = true;
+    if (!session.me || !expiresOn) {
+      setPv(null);
+      return;
+    }
+    session.api
+      .passportCheck(locale)
+      .then((r) => live && setPv(r))
+      .catch(() => live && setPv(null));
+    return () => {
+      live = false;
+    };
+  }, [session.api, session.me, expiresOn, locale, reloadToken]);
+  const blocked = useMemo(() => new Set(pv?.blocked.map((b) => b.code) ?? []), [pv]);
 
   const load = useCallback(async () => {
     setError(null);
@@ -68,6 +92,7 @@ export default function Explore() {
         {t.mobile.explore.title}
       </Text>
       <OfflineTripsCard />
+      {pv ? <PassportBanner blocked={pv.blocked.length} expired={pv.status === 'expired'} /> : null}
       <WeekendSection reloadToken={reloadToken} />
       {!session.me && session.config ? (
         <ScrollView
@@ -184,7 +209,22 @@ export default function Explore() {
             {item.flag}
           </Text>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{item.name}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>
+                {item.name}
+              </Text>
+              {blocked.has(item.code) ? (
+                <View
+                  accessible
+                  accessibilityLabel={t.passportValidity.blocked}
+                  style={[styles.badge, { backgroundColor: colors.warnBg, paddingVertical: 2 }]}
+                >
+                  <Text style={[styles.badgeText, { color: colors.warnText }]}>
+                    {`⚠ ${t.passportValidity.chip}`}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
             {section.type === 'third' && item.altEntry ? (
               <Text style={styles.muted}>
                 {format(t.visaList.third.visas, {

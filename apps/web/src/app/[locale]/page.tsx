@@ -14,6 +14,7 @@ import { WeekendTripsTeaser } from '@/components/weekend-trips-teaser';
 import { weekendOrigin } from '@/lib/search/weekend';
 import { siteUrl } from '@/lib/seo';
 import { getDestinations } from '@/lib/visa';
+import { viewerPassportCheck } from '@/lib/passport';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +26,15 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const user = await getCurrentUser();
   const passport = user?.passports[0]?.countryCode ?? 'AZ';
   const all = await getDestinations(passport, locale);
+  // Passport validity banner + chips: signed-in users with an expiry date only.
+  const pv = user ? await viewerPassportCheck(user) : null;
+  const overview = pv?.expiresOn ? pv.overview() : null;
+  const passportList = overview
+    ? {
+        blocked: new Set(overview.blocked.map((b) => b.rule.destinationCode)),
+        expired: overview.status === 'expired',
+      }
+    : null;
   const stats = {
     visaFree: all?.filter((d) => d.type === 'visa_free').length ?? 0,
     onArrival: all?.filter((d) => d.type === 'visa_on_arrival').length ?? 0,
@@ -70,6 +80,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           locale={locale}
           items={all}
           passportName={regionName(locale, passport)}
+          passport={passportList}
         />
         <Features t={t} locale={locale} />
       </main>

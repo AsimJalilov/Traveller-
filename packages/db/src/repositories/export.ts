@@ -90,7 +90,15 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     },
-    passports: strip(user.passports),
+    // Expiry decrypted; reminder logs and set-at bookkeeping are left out.
+    passports: user.passports.map((p) => ({
+      id: p.id,
+      countryCode: p.countryCode,
+      isPrimary: p.isPrimary,
+      createdAt: p.createdAt,
+      expiresOn: cipher.decryptNullable(p.expiresOn),
+      remindExpiry: p.remindExpiry,
+    })),
     notifications: {
       telegramChatId: decryptChatId(user.telegramChatId),
       // Browsers and phone app devices (only the date; endpoints and tokens are left out).

@@ -39,3 +39,7 @@ export { ApplicationLimitError } from './repositories/visa-applications';
 export * as expenseRepo from './repositories/expenses';
 export { ExpenseError } from './repositories/expenses';
 export type { LedgerContext, ParticipantRecord, ExpenseRecord } from './repositories/expenses';
+export * as passportRepo from './repositories/passport';
+export { DuplicatePassportRuleError } from './repositories/passport';
+export type { PrimaryPassport, PublicPassportRule } from './repositories/passport';
+export { passportRuleDrafts } from './fixtures/passport-rules';

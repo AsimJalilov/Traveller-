@@ -29,7 +29,12 @@ export const profileInputSchema = z.object({
 export type ProfileInput = z.output<typeof profileInputSchema>;
 
 export type ProfileFieldError =
-  'passportCountryCode' | 'homeAirport' | 'locale' | 'currency' | 'displayName';
+  | 'passportCountryCode'
+  | 'homeAirport'
+  | 'locale'
+  | 'currency'
+  | 'displayName'
+  | 'passportExpiresOn';
 
 export function parseProfileInput(
   raw: Record<string, unknown>,

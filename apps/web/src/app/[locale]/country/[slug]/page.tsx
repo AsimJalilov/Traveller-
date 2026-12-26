@@ -60,6 +60,8 @@ import { InsuranceSection } from '@/components/insurance-section';
 import { ToursSection, ToursSkeleton } from '@/components/tours-section';
 import { getEsimOffers } from '@/lib/esim';
 import { getVisaRule } from '@/lib/visa';
+import { viewerPassportCheck } from '@/lib/passport';
+import { CountryPassportBlock } from '@/components/passport/passport-ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -110,6 +112,11 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
   const today = todayUtc();
   const airport = country.code !== passport ? DESTINATION_AIRPORTS[country.code] : undefined;
   const insuranceWindow = defaultInsuranceWindow(today);
+  // Passport validity: verified rule only; the check needs the viewer's own passport + date.
+  const pv = await viewerPassportCheck(user);
+  const showPassport = country.code !== passport && pv.countryCode === passport;
+  const passportRule = showPassport ? pv.rule(country.code) : null;
+  const passportCheck = showPassport && user ? pv.countryCheck(country.code) : null;
 
   return (
     <>
@@ -258,6 +265,19 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
               <p className="mt-4 rounded-2xl border border-dashed border-ink-200 p-6 text-sm text-ink-500">
                 {format(t.country.noRule, { passport: passportName })}
               </p>
+            )}
+
+            {showPassport && (
+              <div className="mt-6">
+                <CountryPassportBlock
+                  tp={t.passportValidity}
+                  locale={locale}
+                  rule={passportRule}
+                  check={passportCheck}
+                  signedIn={!!user}
+                  visaSourceUrl={rule?.sourceUrl ?? null}
+                />
+              </div>
             )}
 
             {checklist && (

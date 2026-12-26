@@ -6,6 +6,7 @@ import { BudgetCalculator } from '@/budget-calculator';
 import { useI18n } from '@/i18n';
 import { InsuranceSection, ToursSection } from '@/insurance-section';
 import { countryName, format, languageName, plural } from '@/i18n-core';
+import { CountryPassportBlock } from '@/passport-ui';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { Button, Card, ErrorState, Loading, Notice, VisaBadge, styles } from '@/ui';
@@ -34,7 +35,15 @@ export default function CountryScreen() {
     } catch (e) {
       setError(t.mobile.common[errorMessageKey(e) ?? 'networkError']);
     }
-  }, [session.api, session.passport, slug, locale, t, session.me?.currency]);
+  }, [
+    session.api,
+    session.passport,
+    slug,
+    locale,
+    t,
+    session.me?.currency,
+    session.me?.passport?.expiresOn,
+  ]);
 
   useEffect(() => {
     void load();
@@ -129,6 +138,8 @@ export default function CountryScreen() {
           <Notice text={format(tc.noRule, { passport: passportName })} />
         )}
       </Card>
+
+      <CountryPassportBlock country={data} signedIn={!!session.me} />
 
       <Card style={{ gap: 12 }}>
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>{tc.guideTitle}</Text>

@@ -22,6 +22,7 @@ import { InsuranceSection, ToursSection } from '@/insurance-section';
 import { format, isoDayFromToday, plural } from '@/i18n-core';
 import { ExpensesEntry } from '@/ledger-screen';
 import { OfflinePackCard } from '@/offline-ui';
+import { TripPassportCard } from '@/passport-ui';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { countdownColors } from '@/trip-status';
@@ -242,6 +243,7 @@ export default function TripScreen() {
             />
           </View>
         ) : null}
+        {!ended ? <TripPassportCard check={trip.passportCheck} /> : null}
       </Card>
 
       {/* Offline pack: the thing to do before leaving */}

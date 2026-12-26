@@ -11,21 +11,30 @@ import {
 } from 'react-native';
 import { ApiError, errorMessageKey, type TripUsage } from '@/api-core';
 import { useI18n } from '@/i18n';
-import { LOCALES, countryName, format, isLocale } from '@/i18n-core';
+import { DateField } from '@/date-field';
+import { LOCALES, countryName, format, formatDate, isLocale } from '@/i18n-core';
 import { OfflineTripsCard } from '@/offline-ui';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
-import { Button, Card, Chip, Notice, styles } from '@/ui';
+import { Button, Card, Chip, Notice, Toggle, styles } from '@/ui';
 
 const CURRENCIES = ['AZN', 'USD', 'EUR'] as const;
 
 const LANGUAGE_NAMES = { az: 'Azərbaycanca', en: 'English', ru: 'Русский', tr: 'Türkçe' } as const;
+
+/** Expiry input bounds: 2000-01-01 … today + 15 years (the server checks the same). */
+const EXPIRY_MIN = '2000-01-01';
+const expiryMax = () => {
+  const d = new Date();
+  return `${d.getFullYear() + 15}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(Math.min(d.getDate(), 28)).padStart(2, '0')}`;
+};
 
 export default function Profile() {
   const { t, locale } = useI18n();
   const session = useSession();
   const router = useRouter();
   const me = session.me;
+  const tp = t.passportValidity;
   const [name, setName] = useState('');
   const [airport, setAirport] = useState('');
   const [passport, setPassport] = useState('AZ');
@@ -33,6 +42,10 @@ export default function Profile() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; tone: 'warn' | 'error' } | null>(null);
   const [badFields, setBadFields] = useState<string[]>([]);
+  // Passport expiry: the only passport detail besides the country (optional, encrypted).
+  const [expiry, setExpiry] = useState('');
+  const [remindExpiry, setRemindExpiry] = useState(true);
+  const [savedWithExpiry, setSavedWithExpiry] = useState(false);
 
   useEffect(() => {
     if (!me) return;
@@ -40,6 +53,8 @@ export default function Profile() {
     setAirport(me.homeAirport ?? '');
     setPassport(me.passportCountryCode);
     setCurrency(me.currency);
+    setExpiry(me.passport?.expiresOn ?? '');
+    setRemindExpiry(me.passport?.remindExpiry ?? true);
   }, [me]);
 
   if (!me) {
@@ -76,13 +91,25 @@ export default function Profile() {
         passportCountryCode: passport,
         currency,
         locale,
+        passportExpiresOn: expiry.trim() === '' ? null : expiry.trim(),
+        ...(expiry ? { remindPassportExpiry: remindExpiry } : {}),
       });
       session.setMe(updated);
+      setSavedWithExpiry(!!updated.passport?.expiresOn);
       setMessage({ text: t.profile.saved, tone: 'warn' });
     } catch (e) {
       if (e instanceof ApiError && e.fields) setBadFields(e.fields);
+      setSavedWithExpiry(false);
       const key = errorMessageKey(e);
-      setMessage({ text: key ? t.mobile.common[key] : t.mobile.profile.invalid, tone: 'error' });
+      const expiryBad = e instanceof ApiError && !!e.fields?.includes('passportExpiresOn');
+      setMessage({
+        text: expiryBad
+          ? t.passportValidity.expiryError
+          : key
+            ? t.mobile.common[key]
+            : t.mobile.profile.invalid,
+        tone: 'error',
+      });
     } finally {
       setBusy(false);
     }
@@ -131,6 +158,46 @@ export default function Profile() {
             ))}
           </View>
         </View>
+        <View style={{ gap: 6 }}>
+          <DateField
+            label={tp.expiryLabel}
+            value={expiry}
+            onChange={setExpiry}
+            min={EXPIRY_MIN}
+            max={expiryMax()}
+            emptyLabel={tp.pickDate}
+            hint="2027-08-15"
+            a11yLabel={format(tp.pickerLabel, {
+              value: expiry ? formatDate(locale, expiry) : tp.notSelected,
+            })}
+          />
+          {badFields.includes('passportExpiresOn') ? (
+            <Text style={{ color: colors.danger, fontSize: 13 }} accessibilityRole="alert">
+              {tp.expiryError}
+            </Text>
+          ) : null}
+          <Text style={[styles.muted, { fontSize: 13 }]}>{tp.expiryHint}</Text>
+          {me.passport?.expiresOn && passport !== me.passportCountryCode ? (
+            <Notice text={tp.countryChangeNote} />
+          ) : null}
+          {expiry ? (
+            <>
+              <Toggle
+                variant="switch"
+                label={tp.remindLabel}
+                value={remindExpiry}
+                onChange={setRemindExpiry}
+              />
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setExpiry('')}
+                style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}
+              >
+                <Text style={{ color: colors.danger, fontWeight: '600' }}>{tp.clear}</Text>
+              </Pressable>
+            </>
+          ) : null}
+        </View>
         <View>
           <Text style={styles.label}>{t.profile.homeAirportLabel}</Text>
           <TextInput
@@ -169,6 +236,15 @@ export default function Profile() {
           </Text>
         </View>
         {message ? <Notice text={message.text} tone={message.tone} /> : null}
+        {message?.tone === 'warn' && savedWithExpiry ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push('/passport')}
+            style={{ minHeight: 44, justifyContent: 'center' }}
+          >
+            <Text style={{ color: colors.brand, fontWeight: '600' }}>{`${tp.seeResult} →`}</Text>
+          </Pressable>
+        ) : null}
         <Button label={t.profile.save} onPress={() => void save()} busy={busy} />
       </Card>
 
@@ -293,6 +369,7 @@ function MoreMenu() {
   const session = useSession();
   const m = t.mobile.menu;
   const items = [
+    { label: t.passportValidity.menu, go: () => router.push('/passport') },
     { label: m.buddy, go: () => router.push('/buddy') },
     { label: m.claims, go: () => router.push('/claims') },
     { label: m.reminders, go: () => router.push('/reminders') },

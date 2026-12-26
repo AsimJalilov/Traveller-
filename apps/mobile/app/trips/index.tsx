@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n';
 import { format } from '@/i18n-core';
 import { ledgerAppRoute, type SharedLedger } from '@/expenses-api';
 import { OfflineTripsList, PackNotice } from '@/offline-ui';
+import { TripPassportChip } from '@/passport-ui';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { countdownColors } from '@/trip-status';
@@ -59,6 +60,7 @@ function TripRow({
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {chip(trip.flightBought, tr.flightBought, tr.flightNotBought)}
           {chip(trip.hotelBooked, tr.hotelBooked, tr.hotelNotBooked)}
+          {trip.countdown.kind !== 'ended' ? <TripPassportChip check={trip.passportCheck} /> : null}
           {saved ? (
             <View
               style={[
