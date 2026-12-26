@@ -10,7 +10,7 @@
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test",
+    "test": "turbo run test --concurrency=1",
     "services:up": "docker compose up -d --wait",
     "services:down": "docker compose down",
     "db:setup": "pnpm --filter @travelapp/db db:push && pnpm --filter @travelapp/db db:seed && pnpm --filter @travelapp/db db:encrypt",
