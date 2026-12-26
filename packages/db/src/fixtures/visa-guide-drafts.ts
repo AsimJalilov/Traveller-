@@ -69,7 +69,10 @@ export interface DraftStep {
   title: L;
   text: L;
   officialUrl: string | null;
-  sourceUrl: string;
+  /** Null for an item that only the owner's text states. */
+  sourceUrl: string | null;
+  /** "owner:2026-12-26" when the wording is the owner's. */
+  verifiedBy?: string | null;
 }
 export interface DraftMistake {
   wrong: L;
@@ -89,7 +92,11 @@ export interface DraftDocument {
   label: L;
   description: L | null;
   required: boolean;
-  sourceUrl: string;
+  /** Null for practical advice that no official page states. */
+  sourceUrl: string | null;
+  /** official = required by an official source; practical = advice from experience. */
+  kind?: 'official' | 'practical';
+  verifiedBy?: string | null;
 }
 export interface DraftGuide {
   target: { groupCode: string } | { destinationCode: string };
@@ -111,7 +118,8 @@ export interface DraftField {
   whatToWrite: L;
   sampleValue: string | null;
   tip: L | null;
-  sourceUrl: string;
+  sourceUrl: string | null;
+  verifiedBy?: string | null;
 }
 export interface DraftForm {
   code: 'schengen_c' | 'us_ds160' | 'uk_visitor';
@@ -120,6 +128,2103 @@ export interface DraftForm {
   sourceUrl: string;
   fields: DraftField[];
 }
+
+// =====================================================================================
+// Owner content (26 Dec 2026)
+// =====================================================================================
+//
+// The owner supplied plain-language Azerbaijani text for the Schengen documents and form and
+// for the UK online application, A to Z. It is merged with the official sources above:
+// - an item an official page states keeps that page as `sourceUrl`; where the owner's wording
+//   was used for it, `verifiedBy` is OWNER_VERIFIER (shown to admins only);
+// - an item only the owner states is `kind: 'practical'` (documents) or has `sourceUrl: null`
+//   (steps and fields), and is presented as advice, never as an official rule;
+// - where the owner's text differs from GOV.UK or the Visa Code, the official value is used and
+//   the difference is in an admin-only fee note;
+// - legal and history questions never tell people what to answer: "answer truthfully; if it
+//   does not apply to you, choose NO".
+
+export const OWNER_VERIFIER = 'owner:2026-12-26';
+
+// Immigration Rules, Part Suitability: deception (false information, false documents or not
+// disclosing relevant facts) is a mandatory refusal ground and can lead to a re-entry ban.
+const UK_SUITABILITY =
+  'https://www.gov.uk/guidance/immigration-rules/immigration-rules-part-suitability';
+const UK_VAC = 'https://www.gov.uk/find-a-visa-application-centre';
+
+const own = <T extends object>(item: T): T & { verifiedBy: string } => ({
+  ...item,
+  verifiedBy: OWNER_VERIFIER,
+});
+
+// ---------- Schengen documents: official requirements, then practical tips ----------
+
+const SCHENGEN_DOCUMENTS: DraftDocument[] = [
+  own({
+    kind: 'official' as const,
+    label: L(
+      'Ərizə forması — doldurulmuş və imzalanmış',
+      'Application form — completed and signed',
+      'Анкета — заполненная и подписанная',
+      'Başvuru formu — doldurulmuş ve imzalanmış',
+    ),
+    description: L(
+      'Vahid Şengen ərizə forması. Hər ərizəçi formanı özü imzalayır; azyaşlı üçün valideyn və ya qanuni qəyyum imzalayır. Necə dolduracağınızı aşağıdakı "Formu necə doldurmalı" bölməsində tapa bilərsiniz.',
+      'The harmonised Schengen application form. Each applicant signs their own form; for a minor, a parent or legal guardian signs. See "How to fill in the form" below.',
+      'Единая шенгенская анкета. Каждый заявитель подписывает свою анкету; за несовершеннолетнего подписывает родитель или законный опекун. Как заполнять — в разделе «Как заполнить анкету» ниже.',
+      'Ortak Schengen başvuru formu. Her başvuru sahibi kendi formunu imzalar; reşit olmayan için ebeveyn veya yasal vasi imzalar. Nasıl doldurulacağı aşağıdaki "Form nasıl doldurulur" bölümündedir.',
+    ),
+    required: true,
+    sourceUrl: VISA_CODE,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L('Xarici pasport', 'Passport', 'Загранпаспорт', 'Pasaport'),
+    description: L(
+      'Şengendən çıxış tarixindən ən azı 3 ay sonra da etibarlı olmalı, ən azı 2 boş səhifəsi olmalı və son 10 ildə verilmiş olmalıdır. Çoxgirişli viza üçün son səfərdən çıxışdan ən azı 3 ay sonra da etibarlı olmalıdır.',
+      'Valid at least 3 months after you leave the Schengen area, with at least 2 blank pages, issued within the previous 10 years. For a multiple-entry visa, valid at least 3 months after you leave the last country visited.',
+      'Действует не менее 3 месяцев после выезда из Шенгена, есть минимум 2 чистые страницы, выдан в последние 10 лет. Для многократной визы — не менее 3 месяцев после выезда из последней страны поездки.',
+      'Schengen’den çıkıştan en az 3 ay sonrasına kadar geçerli, en az 2 boş sayfalı ve son 10 yılda verilmiş olmalıdır. Çok girişli vize için son ziyaret edilen ülkeden çıkıştan en az 3 ay sonrasına kadar geçerli olmalıdır.',
+    ),
+    required: true,
+    sourceUrl: EU_APPLY,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L(
+      'Biometrik fotoşəkil (ICAO standartı)',
+      'Biometric photo (ICAO standard)',
+      'Биометрическое фото (стандарт ICAO)',
+      'Biyometrik fotoğraf (ICAO standardı)',
+    ),
+    description: L(
+      'Rəsmi tələb: ICAO standartlarına uyğun fotoşəkil. Barmaq izləri müraciəti təqdim edərkən götürülür (bəzi kateqoriyalar, məsələn 12 yaşdan kiçik uşaqlar, azaddır).',
+      'Official requirement: a photo that meets ICAO standards. Fingerprints are taken when you submit the application (some groups, for example children under 12, are exempt).',
+      'Официальное требование: фото по стандартам ICAO. Отпечатки пальцев снимают при подаче заявления (некоторые категории, например дети до 12 лет, освобождены).',
+      'Resmî koşul: ICAO standartlarına uygun fotoğraf. Parmak izleri başvuru sırasında alınır (bazı gruplar, örneğin 12 yaş altı çocuklar, muaftır).',
+    ),
+    required: true,
+    sourceUrl: VISA_CODE,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L(
+      'Səyahət tibbi sığortası (ən azı 30 000 €)',
+      'Travel medical insurance (at least €30,000)',
+      'Медицинская страховка для поездки (не менее 30 000 €)',
+      'Seyahat sağlık sigortası (en az 30.000 €)',
+    ),
+    description: L(
+      'Təcili tibbi yardım, xəstəxana müalicəsi və tibbi səbəbdən (o cümlədən ölüm halında) vətənə qaytarılmanı əhatə etməli; bütün Şengen ölkələrində və bütün səfər müddətində etibarlı olmalıdır.',
+      'Must cover urgent medical care, emergency hospital treatment and repatriation for medical reasons (including death); valid in all Schengen states for the whole stay.',
+      'Должна покрывать неотложную помощь, экстренную госпитализацию и репатриацию по медицинским причинам (включая смерть); действует во всех странах Шенгена на весь срок поездки.',
+      'Acil tıbbi bakım, acil hastane tedavisi ve tıbbi nedenle (ölüm dahil) ülkeye geri dönüşü kapsamalı; tüm Schengen ülkelerinde ve tüm kalış süresince geçerli olmalıdır.',
+    ),
+    required: true,
+    sourceUrl: VISA_CODE,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L(
+      'Səfərin məqsədi və marşrut',
+      'Purpose of the journey and itinerary',
+      'Цель поездки и маршрут',
+      'Seyahat amacı ve güzergâh',
+    ),
+    description: L(
+      'Turizm üçün: təşkil olunmuş tur bronu və ya səfər planını (marşrutu) göstərən başqa sənəd.',
+      'For tourism: confirmation of an organised trip booking or another document showing your travel plans (itinerary).',
+      'Для туризма: подтверждение брони тура или другой документ о планах поездки (маршрут).',
+      'Turizm için: organize tur rezervasyonu veya seyahat planını (güzergâhı) gösteren başka bir belge.',
+    ),
+    required: true,
+    sourceUrl: VISA_CODE,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L(
+      'Yaşayış yeri: hotel rezervasiyası və ya dəvət',
+      'Accommodation: hotel reservation or invitation',
+      'Проживание: бронь отеля или приглашение',
+      'Konaklama: otel rezervasyonu veya davet',
+    ),
+    description: L(
+      'Qalacağınız oteldən və ya digər yerdən sənəd (rezervasiya), ya da sizi qəbul edən şəxsin dəvəti. Alternativ olaraq yaşayışı ödəmək üçün kifayət qədər vəsaitin sübutu.',
+      'A document from the hotel or other place where you will stay (reservation), or an invitation from your host. Alternatively, proof of enough means to pay for accommodation.',
+      'Документ от отеля или другого места проживания (бронь) или приглашение принимающей стороны. Либо подтверждение средств на проживание.',
+      'Kalacağınız otel veya başka yerden belge (rezervasyon) ya da ev sahibinizin daveti. Alternatif olarak konaklamayı karşılayacak yeterli paranın kanıtı.',
+    ),
+    required: true,
+    sourceUrl: VISA_CODE,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L(
+      'Aviabilet bronu (gediş-dönüş)',
+      'Flight reservation (return ticket)',
+      'Бронь авиабилета (туда и обратно)',
+      'Uçak bileti rezervasyonu (gidiş-dönüş)',
+    ),
+    description: L(
+      'Geri qayıtmaq niyyətinizi göstərən sənəd kimi gediş-dönüş və ya dairəvi bilet bronu.',
+      'A reservation of a return or round-trip ticket, as evidence that you intend to return.',
+      'Бронь билета туда и обратно или кругового маршрута — как подтверждение намерения вернуться.',
+      'Geri dönme niyetinizin kanıtı olarak gidiş-dönüş veya tur bileti rezervasyonu.',
+    ),
+    required: true,
+    sourceUrl: VISA_CODE,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L(
+      'İş yerindən arayış və ya e-gov çıxarışı (əmək haqqı ilə)',
+      'Employer letter or e-gov extract (with salary)',
+      'Справка с работы или выписка e-gov (с зарплатой)',
+      'İşyerinden yazı veya e-gov dökümü (maaşla)',
+    ),
+    description: L(
+      'Rəsmi tələb: iş və ya peşə statusunuzun sübutu (geri qayıtmaq niyyətinin göstəricisi). Təcrübədə işçilər iş yerindən arayış və ya e-gov portalından əmək haqqı göstərilən çıxarış təqdim edir.',
+      'Official requirement: proof of employment or professional status (evidence that you intend to return). In practice employees give a letter from the employer or an e-gov portal extract showing the salary.',
+      'Официальное требование: подтверждение работы или профессионального статуса (признак намерения вернуться). На практике работники подают справку с работы или выписку с портала e-gov с указанием зарплаты.',
+      'Resmî koşul: iş veya mesleki durum kanıtı (geri dönme niyetinin göstergesi). Uygulamada çalışanlar işyerinden yazı veya e-gov portalından maaşı gösteren döküm sunar.',
+    ),
+    required: true,
+    sourceUrl: VISA_CODE,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L(
+      'Bank çıxarışı — maliyyə vəsaiti',
+      'Bank statements — means of subsistence',
+      'Банковская выписка — средства на поездку',
+      'Banka dökümü — geçim parası',
+    ),
+    description: L(
+      'Rəsmi tələb: həm qalma müddəti, həm də geri qayıtmaq üçün kifayət qədər vəsaitin sübutu, məsələn bank çıxarışları. Təcrübədə maaş kartından son 6 ayın çıxarışı, digər kartlardan arayış və çıxarış verilir — hər ikisi bankın imzası və möhürü ilə.',
+      'Official requirement: proof of enough means for the whole stay and the return journey, for example bank statements. In practice people give a 6-month statement of the salary card plus a certificate and statement for other cards, both signed and stamped by the bank.',
+      'Официальное требование: подтверждение достаточных средств на весь срок и на обратную дорогу, например банковские выписки. На практике подают выписку по зарплатной карте за последние 6 месяцев и справку и выписку по другим картам — обе с подписью и печатью банка.',
+      'Resmî koşul: tüm kalış ve dönüş için yeterli paranın kanıtı, örneğin banka dökümleri. Uygulamada maaş kartının son 6 aylık dökümü ile diğer kartların yazı ve dökümü verilir; ikisi de banka imzalı ve mühürlü olur.',
+    ),
+    required: true,
+    sourceUrl: VISA_CODE,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L(
+      'Nikah və uşaqların doğum şəhadətnamələri',
+      'Marriage and children’s birth certificates',
+      'Свидетельства о браке и о рождении детей',
+      'Evlilik ve çocukların doğum belgeleri',
+    ),
+    description: L(
+      'Ailə bağları geri qayıtmaq niyyətinin sübutlarından biridir. Şəhadətnamələri tərcüməsi ilə birlikdə təqdim edin.',
+      'Family ties are one way to show that you intend to return. Give the certificates together with their translations.',
+      'Семейные связи — одно из подтверждений намерения вернуться. Подавайте свидетельства вместе с переводом.',
+      'Aile bağları geri dönme niyetinin kanıtlarından biridir. Belgeleri çevirileriyle birlikte verin.',
+    ),
+    required: false,
+    sourceUrl: VISA_CODE,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L(
+      'Daşınmaz əmlak və ya digər aktivlər (varsa)',
+      'Real estate or other assets (if any)',
+      'Недвижимость или другие активы (если есть)',
+      'Taşınmaz mülk veya diğer varlıklar (varsa)',
+    ),
+    description: L(
+      'Daşınmaz əmlakın çıxarışı və ya müntəzəm gəlir gətirən digər aktivlərin sübutu.',
+      'An extract for real estate you own, or proof of other assets that bring a regular income.',
+      'Выписка о недвижимости или подтверждение других активов с регулярным доходом.',
+      'Taşınmaz mülk dökümü veya düzenli gelir getiren diğer varlıkların kanıtı.',
+    ),
+    required: false,
+    sourceUrl: VISA_CODE,
+  }),
+  {
+    kind: 'official',
+    label: L(
+      'Azyaşlı valideynsiz səyahət edirsə: valideyn razılığı',
+      'If a minor travels without parents: parental consent',
+      'Если несовершеннолетний едет без родителей: согласие родителей',
+      'Reşit olmayan ebeveynsiz seyahat ediyorsa: ebeveyn izni',
+    ),
+    description: null,
+    required: false,
+    sourceUrl: VISA_CODE,
+  },
+  // ---- Practical tips (owner's experience; not official requirements) ----
+  own({
+    kind: 'practical' as const,
+    label: L(
+      '2 ədəd Şengen üçün biometrik foto',
+      '2 biometric photos for Schengen',
+      '2 биометрических фото для Шенгена',
+      'Schengen için 2 adet biyometrik fotoğraf',
+    ),
+    description: L(
+      'Rəsmi tələb bir fotodur; ehtiyat üçün 2 ədəd hazırlamaq rahatdır.',
+      'The official requirement is one photo; having 2 ready is convenient.',
+      'Официально нужно одно фото; удобно иметь 2 про запас.',
+      'Resmî koşul bir fotoğraftır; yedek olarak 2 adet hazırlamak pratiktir.',
+    ),
+    required: false,
+    sourceUrl: null,
+  }),
+  own({
+    kind: 'practical' as const,
+    label: L(
+      'Pasport və şəxsiyyət vəsiqəsinin surətləri',
+      'Copies of the passport and ID card',
+      'Копии паспорта и удостоверения личности',
+      'Pasaport ve kimlik kartı kopyaları',
+    ),
+    description: L(
+      'Pasportun əsas səhifəsinin, viza və möhürlər olan səhifələrin və şəxsiyyət vəsiqəsinin surətləri.',
+      'Copies of the passport’s main page, the pages with visas and stamps, and the ID card.',
+      'Копии главной страницы паспорта, страниц с визами и штампами и удостоверения личности.',
+      'Pasaportun ana sayfasının, vize ve damga olan sayfaların ve kimlik kartının kopyaları.',
+    ),
+    required: false,
+    sourceUrl: null,
+  }),
+  own({
+    kind: 'practical' as const,
+    label: L(
+      'Şirkət sahibləri üçün: VÖEN, vergi bəyannaməsi, hesab çıxarışı',
+      'For company owners: tax ID (VÖEN), tax returns, account statement',
+      'Для владельцев компаний: ИНН (VÖEN), налоговые декларации, выписка по счёту',
+      'Şirket sahipleri için: vergi numarası (VÖEN), vergi beyannameleri, hesap dökümü',
+    ),
+    description: L(
+      'VÖEN, son rübün vergi bəyannamələri və VÖEN-ə bağlı hesabdan son 6 ayın çıxarışı.',
+      'The VÖEN (tax identification number), the tax returns for the last quarter and a 6-month statement of the account linked to the VÖEN.',
+      'VÖEN (идентификационный номер налогоплательщика), налоговые декларации за последний квартал и выписка за 6 месяцев по счёту, привязанному к VÖEN.',
+      'VÖEN (vergi kimlik numarası), son çeyreğin vergi beyannameleri ve VÖEN’e bağlı hesabın son 6 aylık dökümü.',
+    ),
+    required: false,
+    sourceUrl: null,
+  }),
+  own({
+    kind: 'practical' as const,
+    label: L(
+      'Hesabdakı qalıq: təxminən 5 000–6 000 AZN',
+      'Account balance: about 5,000–6,000 AZN',
+      'Остаток на счёте: около 5 000–6 000 AZN',
+      'Hesap bakiyesi: yaklaşık 5.000–6.000 AZN',
+    ),
+    description: L(
+      'Təcrübədə hesabda təxminən 5 000–6 000 AZN qalıq olması tövsiyə olunur. Məbləği səfər müddətinizə və aylıq gəlirinizə uyğunlaşdırın. Bu rəsmi minimum deyil.',
+      'From experience, a balance of about 5,000–6,000 AZN is advisable. Adjust the amount to the length of your trip and your monthly income. This is not an official minimum.',
+      'По опыту рекомендуется остаток около 5 000–6 000 AZN. Соотнесите сумму с длительностью поездки и ежемесячным доходом. Это не официальный минимум.',
+      'Deneyime göre hesapta yaklaşık 5.000–6.000 AZN bakiye olması önerilir. Tutarı seyahat sürenize ve aylık gelirinize göre ayarlayın. Bu resmî bir alt sınır değildir.',
+    ),
+    required: false,
+    sourceUrl: null,
+  }),
+  own({
+    kind: 'practical' as const,
+    label: L(
+      'Adınıza avtomobil varsa: texpasportun surəti',
+      'If you own a car: copy of its registration certificate',
+      'Если у вас есть автомобиль: копия техпаспорта',
+      'Adınıza araç varsa: ruhsat kopyası',
+    ),
+    description: null,
+    required: false,
+    sourceUrl: null,
+  }),
+  own({
+    kind: 'practical' as const,
+    label: L(
+      'Azərbaycan dilində sənədlərin tərcüməsi',
+      'Translating documents in Azerbaijani',
+      'Перевод документов на азербайджанском',
+      'Azerbaycanca belgelerin çevirisi',
+    ),
+    description: L(
+      'Azərbaycan dilində olan arayış, çıxarış və şəhadətnamələri ingilis dilinə tərcümə edib notarial təsdiq etdirin. Tərcümə mərkəzinin qırmızı möhürü və lenti varsa, notarial təsdiq lazım olmaya bilər. Konsulluğun tələbini yoxlayın.',
+      'Have certificates, statements and other documents in Azerbaijani translated into English and notarised. If the translation centre adds its red stamp and ribbon, notarisation may not be needed. Check what the consulate asks for.',
+      'Справки, выписки и свидетельства на азербайджанском переведите на английский и заверьте у нотариуса. Если у бюро переводов есть красная печать и лента, нотариальное заверение может не понадобиться. Уточните требование консульства.',
+      'Azerbaycanca yazı, döküm ve belgeleri İngilizceye çevirtip noterden onaylatın. Çeviri merkezinin kırmızı mührü ve kurdelesi varsa noter onayı gerekmeyebilir. Konsolosluğun istediğini kontrol edin.',
+    ),
+    required: false,
+    sourceUrl: null,
+  }),
+];
+
+// ---------- Schengen form: owner's plain-language explanations (Annex I field order) ----------
+
+/** Owner's "what to write" for the Annex I fields, by position in the form's field list. */
+const SCHENGEN_FIELD_TEXT: Record<number, L> = {
+  0: L(
+    'Soyadınızı pasportdakı kimi yazın.',
+    'Write your surname as in your passport.',
+    'Напишите фамилию как в паспорте.',
+    'Soyadınızı pasaporttaki gibi yazın.',
+  ),
+  1: L(
+    'Əvvəlki soyadınız varsa (məsələn, nikahdan əvvəlki), onu yazın; yoxdursa boş qoyun.',
+    'If you had a previous surname (for example, before marriage), write it; otherwise leave it empty.',
+    'Если была прежняя фамилия (например, до брака), укажите её; иначе оставьте пустым.',
+    'Önceki bir soyadınız varsa (örneğin evlilikten önceki), yazın; yoksa boş bırakın.',
+  ),
+  2: L(
+    'Adınızı pasportdakı kimi yazın.',
+    'Write your first name as in your passport.',
+    'Напишите имя как в паспорте.',
+    'Adınızı pasaporttaki gibi yazın.',
+  ),
+  3: L(
+    'Doğum tarixinizi gün-ay-il ardıcıllığı ilə yazın.',
+    'Write your date of birth as day-month-year.',
+    'Укажите дату рождения в формате день-месяц-год.',
+    'Doğum tarihinizi gün-ay-yıl sırasıyla yazın.',
+  ),
+  4: L(
+    'Doğulduğunuz şəhərin və ya rayonun adını yazın.',
+    'Write the name of the town or district where you were born.',
+    'Укажите город или район рождения.',
+    'Doğduğunuz şehrin veya ilçenin adını yazın.',
+  ),
+  5: L(
+    'Doğulduğunuz ölkənin adını yazın.',
+    'Write the country where you were born.',
+    'Укажите страну рождения.',
+    'Doğduğunuz ülkenin adını yazın.',
+  ),
+  6: L(
+    'Current nationality — hazırda vətəndaşı olduğunuz ölkə. Nationality at birth, if different — doğulanda başqa ölkənin vətəndaşı idinizsə, onu yazın. Other nationalities — başqa vətəndaşlığınız varsa, onu yazın.',
+    'Current nationality — the country you are a citizen of now. Nationality at birth, if different — the country you were a citizen of at birth, if it was another one. Other nationalities — any other citizenship you hold.',
+    'Current nationality — страна, гражданином которой вы являетесь сейчас. Nationality at birth, if different — гражданство при рождении, если было другим. Other nationalities — другие гражданства, если есть.',
+    'Current nationality — şu anki vatandaşlığınız. Nationality at birth, if different — doğumda başka bir ülkenin vatandaşıysanız o ülke. Other nationalities — varsa diğer vatandaşlıklarınız.',
+  ),
+  7: L(
+    'Kişi üçün Male, qadın üçün Female işarələyin.',
+    'Tick Male or Female.',
+    'Отметьте Male (мужской) или Female (женский).',
+    'Erkek için Male, kadın için Female işaretleyin.',
+  ),
+  8: L(
+    'Ailə vəziyyətinizi seçin: subay (Single), evli (Married) və s. "Other" seçsəniz, izah edin.',
+    'Choose your civil status: Single, Married and so on. If "Other", explain.',
+    'Выберите семейное положение: Single (холост/не замужем), Married (в браке) и т. д. При "Other" поясните.',
+    'Medeni durumunuzu seçin: bekâr (Single), evli (Married) vb. "Other" ise açıklayın.',
+  ),
+  9: L(
+    'Yalnız azyaşlı üçün: valideynin və ya qanuni qəyyumun soyadı, adı, ünvanı (ərizəçidən fərqlidirsə), telefon nömrəsi, e-poçtu və vətəndaşlığı.',
+    'Only for a minor: the parent’s or legal guardian’s surname, first name, address (if different from the applicant’s), telephone number, e-mail and nationality.',
+    'Только для несовершеннолетнего: фамилия, имя, адрес (если отличается от адреса заявителя), телефон, e-mail и гражданство родителя или законного опекуна.',
+    'Yalnızca reşit olmayan için: ebeveynin veya yasal vasinin soyadı, adı, adresi (başvuru sahibininkinden farklıysa), telefonu, e-postası ve vatandaşlığı.',
+  ),
+  10: L(
+    'Buraya FİN kodunuzu yazın — şəxsiyyət vəsiqənizdə göstərilən fərdi identifikasiya nömrəsi (FİN).',
+    'Write your FIN code here — the personal identification number (FIN) shown on your Azerbaijani ID card.',
+    'Укажите здесь FIN-код — персональный идентификационный номер (FIN), указанный в удостоверении личности.',
+    'Buraya FİN kodunuzu yazın — kimlik kartınızda yazan kişisel kimlik numarası (FIN).',
+  ),
+  11: L(
+    'Adi xarici pasportunuz varsa, Ordinary passport seçin.',
+    'If you have an ordinary passport, choose Ordinary passport.',
+    'Если у вас обычный загранпаспорт, выберите Ordinary passport.',
+    'Normal (umuma mahsus) pasaportunuz varsa Ordinary passport seçin.',
+  ),
+  12: L(
+    'Pasportunuzun nömrəsini dəqiq yazın.',
+    'Write your passport number exactly.',
+    'Точно укажите номер паспорта.',
+    'Pasaport numaranızı tam olarak yazın.',
+  ),
+  13: L(
+    'Pasportdakı verilmə tarixini yazın. Pasport son 10 ildə verilmiş olmalıdır.',
+    'Write the date of issue from your passport. It must have been issued within the previous 10 years.',
+    'Укажите дату выдачи из паспорта. Паспорт должен быть выдан в последние 10 лет.',
+    'Pasaporttaki veriliş tarihini yazın. Pasaport son 10 yıl içinde verilmiş olmalıdır.',
+  ),
+  14: L(
+    'Pasportun son istifadə tarixini yazın. Şengendən çıxışdan ən azı 3 ay sonra da etibarlı olmalıdır.',
+    'Write the passport’s expiry date. It must be at least 3 months after you leave the Schengen area.',
+    'Укажите дату окончания срока паспорта. Она должна быть минимум на 3 месяца позже выезда из Шенгена.',
+    'Pasaportun son geçerlilik tarihini yazın. Schengen’den çıkıştan en az 3 ay sonra olmalıdır.',
+  ),
+  15: L(
+    'Pasportu verən ölkənin adını yazın.',
+    'Write the country that issued your passport.',
+    'Укажите страну, выдавшую паспорт.',
+    'Pasaportunuzu veren ülkenin adını yazın.',
+  ),
+  16: L(
+    'AB, AİZ və ya İsveçrə vətəndaşı olan ailə üzvünüz varsa, onun şəxsi məlumatlarını yazın. Yoxdursa boş qoyun.',
+    'If you have a family member who is an EU, EEA or Swiss citizen, enter their personal data. Otherwise leave it empty.',
+    'Если у вас есть член семьи — гражданин ЕС, ЕЭЗ или Швейцарии, укажите его данные. Иначе оставьте пустым.',
+    'AB, AEA veya İsviçre vatandaşı bir aile üyeniz varsa kişisel bilgilerini yazın. Yoksa boş bırakın.',
+  ),
+  17: L(
+    'AB, AİZ və ya İsveçrə vətəndaşı ilə qohumluq əlaqəniz varsa, onu göstərin (həyat yoldaşı, övlad və s.). Yoxdursa boş qoyun.',
+    'If you are related to an EU, EEA or Swiss citizen, give the relationship (spouse, child and so on). Otherwise leave it empty.',
+    'Если вы родственник гражданина ЕС, ЕЭЗ или Швейцарии, укажите степень родства (супруг, ребёнок и т. д.). Иначе оставьте пустым.',
+    'AB, AEA veya İsviçre vatandaşıyla akrabalığınız varsa belirtin (eş, çocuk vb.). Yoksa boş bırakın.',
+  ),
+  18: L(
+    'Ev ünvanınızı, e-poçt ünvanınızı və telefon nömrənizi yazın.',
+    'Write your home address, e-mail address and telephone number.',
+    'Укажите домашний адрес, e-mail и номер телефона.',
+    'Ev adresinizi, e-posta adresinizi ve telefon numaranızı yazın.',
+  ),
+  19: L(
+    'Vətəndaşı olduğunuz ölkədən başqa ölkədə yaşayırsınızsa "Yes" seçin və yaşayış icazəsinin nömrəsini və bitmə tarixini yazın; əks halda "No" seçin.',
+    'If you live in a country other than your country of nationality, choose "Yes" and give the residence permit number and expiry date; otherwise choose "No".',
+    'Если вы живёте не в стране гражданства, выберите "Yes" и укажите номер и срок вида на жительство; иначе выберите "No".',
+    'Vatandaşı olduğunuz ülke dışında yaşıyorsanız "Yes" seçip oturma izninizin numarasını ve bitiş tarihini yazın; değilse "No" seçin.',
+  ),
+  20: L(
+    'Vəzifənizi (peşənizi) yazın.',
+    'Write your job title (occupation).',
+    'Укажите должность (род занятий).',
+    'Görevinizi (mesleğinizi) yazın.',
+  ),
+  21: L(
+    'İş yerinizin adını, ünvanını və telefon nömrəsini yazın. Tələbələr təhsil müəssisəsinin adını və ünvanını yazır.',
+    'Write your employer’s name, address and telephone number. Students write the name and address of their school or university.',
+    'Укажите название, адрес и телефон работодателя. Студенты указывают название и адрес учебного заведения.',
+    'İşvereninizin adını, adresini ve telefonunu yazın. Öğrenciler okulun adını ve adresini yazar.',
+  ),
+  22: L(
+    'Səfərin məqsədini seçin: "Tourism" və ya sizə uyğun digər bənd.',
+    'Choose the purpose of your journey: "Tourism" or another option that fits.',
+    'Выберите цель поездки: "Tourism" или другой подходящий вариант.',
+    'Seyahatin amacını seçin: "Tourism" veya size uyan başka bir seçenek.',
+  ),
+  23: L(
+    'Sadəcə "Tourism" yaza bilərsiniz və ya səfərinizə uyğun qısa izah yazın, məsələn: "Paris, Lille, Brussels and Amsterdam", "Art and Culture".',
+    'You can simply write "Tourism", or a short description that fits your trip, for example "Paris, Lille, Brussels and Amsterdam" or "Art and Culture".',
+    'Можно просто написать "Tourism" или коротко описать поездку, например: "Paris, Lille, Brussels and Amsterdam", "Art and Culture".',
+    'Sadece "Tourism" yazabilir veya seyahatinize uygun kısa bir açıklama yazabilirsiniz, örneğin "Paris, Lille, Brussels and Amsterdam", "Art and Culture".',
+  ),
+  24: L(
+    'Səyahət edəcəyiniz ölkəni (ölkələri) yazın. Əsas təyinat ən uzun qalacağınız ölkədir; müraciəti bu ölkənin konsulluğuna verirsiniz.',
+    'Write the country (or countries) you will visit. The main destination is where you will stay longest; you apply to that country’s consulate.',
+    'Укажите страну (страны) поездки. Основная — та, где вы пробудете дольше всего; заявление подаётся в её консульство.',
+    'Gideceğiniz ülkeyi (ülkeleri) yazın. Ana hedef en uzun kalacağınız ülkedir; başvuruyu o ülkenin konsolosluğuna yaparsınız.',
+  ),
+  25: L(
+    'Şengen zonasına ilk daxil olacağınız ölkənin adını yazın.',
+    'Write the Schengen country you will enter first.',
+    'Укажите страну Шенгена, в которую въедете первой.',
+    'Schengen bölgesine ilk gireceğiniz ülkenin adını yazın.',
+  ),
+  26: L(
+    'Tək girişli (Single entry), iki girişli (Two entries) və ya çox girişli (Multiple entries) variantlardan birini seçin.',
+    'Choose Single entry, Two entries or Multiple entries.',
+    'Выберите Single entry (однократная), Two entries (двукратная) или Multiple entries (многократная).',
+    'Tek girişli (Single entry), iki girişli (Two entries) veya çok girişli (Multiple entries) seçeneklerinden birini seçin.',
+  ),
+  27: L(
+    'Şengen zonasına ilk səfərdə planlaşdırdığınız gəliş tarixini yazın.',
+    'Write the date you plan to arrive in the Schengen area on your first stay.',
+    'Укажите планируемую дату въезда в Шенген в первой поездке.',
+    'İlk kalışınızda Schengen bölgesine planladığınız varış tarihini yazın.',
+  ),
+  28: L(
+    'İlk səfərdən sonra Şengen zonasını tərk edəcəyiniz tarixi yazın.',
+    'Write the date you will leave the Schengen area after the first stay.',
+    'Укажите дату выезда из Шенгена после первой поездки.',
+    'İlk kalıştan sonra Schengen bölgesinden ayrılacağınız tarihi yazın.',
+  ),
+  29: L(
+    'Əvvəllər Şengen vizası üçün barmaq izi vermisinizsə "Yes" seçin və bilirsinizsə tarixi və viza stikerinin nömrəsini yazın; verməmisinizsə "No" seçin.',
+    'If your fingerprints were taken for an earlier Schengen visa application, choose "Yes" and, if you know them, give the date and the visa sticker number; otherwise choose "No".',
+    'Если отпечатки уже снимали для шенгенской визы, выберите "Yes" и, если знаете, укажите дату и номер визовой наклейки; иначе выберите "No".',
+    'Daha önce Schengen vizesi için parmak iziniz alındıysa "Yes" seçip biliyorsanız tarihi ve vize etiketinin numarasını yazın; alınmadıysa "No" seçin.',
+  ),
+  30: L(
+    'Şengendən sonra Şengenə daxil olmayan başqa ölkəyə gedirsinizsə və oraya giriş icazəsi lazımdırsa, icazəni verən ölkəni və etibarlılıq tarixlərini yazın. Yoxdursa boş qoyun.',
+    'If after Schengen you travel on to a non-Schengen country that needs an entry permit, write who issued it and its validity dates. Otherwise leave it empty.',
+    'Если после Шенгена вы едете в страну вне Шенгена, куда нужно разрешение на въезд, укажите, кем оно выдано и сроки действия. Иначе оставьте пустым.',
+    'Schengen’den sonra giriş izni gereken Schengen dışı bir ülkeye gidiyorsanız izni veren ülkeyi ve geçerlilik tarihlerini yazın. Yoksa boş bırakın.',
+  ),
+  31: L(
+    'Qalacağınız hotelin, ya da sizi dəvət edən şəxsin adını, ünvanını, e-poçtunu və telefonunu yazın.',
+    'Write the name, address, e-mail and telephone of your hotel, or of the person who invites you.',
+    'Укажите название, адрес, e-mail и телефон отеля или пригласившего вас человека.',
+    'Kalacağınız otelin ya da sizi davet eden kişinin adını, adresini, e-postasını ve telefonunu yazın.',
+  ),
+  32: L(
+    'Sizi şirkət və ya təşkilat dəvət edirsə, onun adını, ünvanını, telefonunu və əlaqə şəxsini yazın. Yoxdursa boş qoyun.',
+    'If a company or organisation invites you, write its name, address, telephone and contact person. Otherwise leave it empty.',
+    'Если вас приглашает компания или организация, укажите её название, адрес, телефон и контактное лицо. Иначе оставьте пустым.',
+    'Sizi bir şirket veya kuruluş davet ediyorsa adını, adresini, telefonunu ve irtibat kişisini yazın. Yoksa boş bırakın.',
+  ),
+  33: L(
+    'Səfər və yaşayış xərclərinin necə ödənəcəyini göstərin: özünüz (by the applicant himself/herself) və ya sponsor, və ödəniş vasitələri (nağd, kart, əvvəlcədən ödənilmiş yaşayış və s.).',
+    'Show how travel and living costs are covered: by yourself (by the applicant himself/herself) or by a sponsor, and the means (cash, credit card, pre-paid accommodation and so on).',
+    'Укажите, как покрываются расходы на поездку и проживание: вами (by the applicant himself/herself) или спонсором, и чем (наличные, карта, оплаченное жильё и т. д.).',
+    'Seyahat ve konaklama masraflarının nasıl karşılanacağını belirtin: kendiniz (by the applicant himself/herself) veya sponsor ve ödeme araçları (nakit, kart, önceden ödenmiş konaklama vb.).',
+  ),
+  37: L(
+    '"Place and date" yerində yeri və tarixi yazın, "Signature" hissəsini imzalayın. Azyaşlı üçün valideyn və ya qəyyum imzalayır.',
+    'Write the place and date under "Place and date" and sign under "Signature". For a minor, a parent or guardian signs.',
+    'В поле "Place and date" укажите место и дату, в поле "Signature" поставьте подпись. За несовершеннолетнего подписывает родитель или опекун.',
+    '"Place and date" alanına yeri ve tarihi yazın, "Signature" kısmını imzalayın. Reşit olmayan için ebeveyn veya vasi imzalar.',
+  ),
+};
+
+const withOwnerText = (fields: DraftField[]): DraftField[] =>
+  fields.map((f, i) => {
+    const text = SCHENGEN_FIELD_TEXT[i];
+    return text ? { ...f, whatToWrite: text, verifiedBy: OWNER_VERIFIER } : f;
+  });
+
+// ---------- UK: A to Z (owner's order; official facts from GOV.UK) ----------
+
+const UK_TRUTHFUL = L(
+  'Doğru cavab verin; sizə aid deyilsə, NO seçin.',
+  'Answer truthfully; if it does not apply to you, choose NO.',
+  'Отвечайте правдиво; если это к вам не относится, выберите NO.',
+  'Doğru cevap verin; sizin için geçerli değilse NO seçin.',
+);
+const UK_FALSE_INFO = L(
+  'Doğru və tam cavab verin. Yanlış məlumat vermək və ya vacib faktı gizlətmək imtinaya və gələcək qadağaya səbəb ola bilər.',
+  'Answer truthfully and completely. Giving false information or not disclosing relevant facts can lead to refusal and a future ban.',
+  'Отвечайте правдиво и полно. Ложные сведения или сокрытие важных фактов могут привести к отказу и будущему запрету на въезд.',
+  'Doğru ve eksiksiz cevap verin. Yanlış bilgi vermek veya önemli bir gerçeği gizlemek ret ve gelecekte giriş yasağına yol açabilir.',
+);
+const SAVE = L(
+  '"SAVE AND CONTINUE" ilə davam edin.',
+  'Continue with "SAVE AND CONTINUE".',
+  'Продолжайте кнопкой "SAVE AND CONTINUE".',
+  '"SAVE AND CONTINUE" ile devam edin.',
+);
+const join = (...parts: L[]): L => ({
+  az: parts.map((p) => p.az).join(' '),
+  en: parts.map((p) => p.en).join(' '),
+  ru: parts.map((p) => p.ru).join(' '),
+  tr: parts.map((p) => p.tr).join(' '),
+});
+
+const ukStep = (
+  title: L,
+  text: L,
+  sourceUrl: string | null,
+  officialUrl: string | null = null,
+): DraftStep => ({ title, text, officialUrl, sourceUrl, verifiedBy: OWNER_VERIFIER });
+
+const UK_STEPS: DraftStep[] = [
+  ukStep(
+    L(
+      'GOV.UK-da müraciətə başlayın',
+      'Start your application on GOV.UK',
+      'Начните заявку на GOV.UK',
+      'Başvurunuza GOV.UK’da başlayın',
+    ),
+    L(
+      'Standard Visitor vizası səhifəsində "Apply now" düyməsini seçin. Ən tez səfərdən 3 ay əvvəl müraciət etmək olar. Qərar çıxmamış səyahəti bron etməyin.',
+      'On the Standard Visitor visa page choose "Apply now". The earliest you can apply is 3 months before you travel. Do not book your travel until you get a decision.',
+      'На странице визы Standard Visitor нажмите "Apply now". Подать заявку можно не раньше чем за 3 месяца до поездки. Не бронируйте поездку до получения решения.',
+      'Standard Visitor vizesi sayfasında "Apply now" seçin. En erken seyahatten 3 ay önce başvurabilirsiniz. Karar çıkmadan seyahatinizi rezerve etmeyin.',
+    ),
+    UK_GUIDE,
+    UK_APPLY_PART,
+  ),
+  ukStep(
+    L('Dili seçin', 'Choose the language', 'Выберите язык', 'Dili seçin'),
+    L(
+      '"Please select your language" səhifəsində English seçin və "Next" ilə davam edin.',
+      'On "Please select your language" choose English and continue with "Next".',
+      'На странице "Please select your language" выберите English и нажмите "Next".',
+      '"Please select your language" sayfasında English seçin ve "Next" ile devam edin.',
+    ),
+    null,
+  ),
+  ukStep(
+    L(
+      'Biometrik məlumat verəcəyiniz ölkəni seçin',
+      'Choose where you will give your biometrics',
+      'Выберите страну сдачи биометрии',
+      'Biyometrik verilerinizi vereceğiniz ülkeyi seçin',
+    ),
+    L(
+      '"Select a country to provide your biometrics" səhifəsində ölkəni (məsələn, Azerbaijan) seçin. "Check available visa application centre locations" ilə mərkəzləri yoxlayın, "I have identified the location where I will provide my biometrics" xanasını seçib "Next" ilə davam edin. Viza müraciət mərkəzi başqa ölkədə də ola bilər — vaxt ayırın.',
+      'On "Select a country to provide your biometrics" choose the country (for example, Azerbaijan). Check the centres under "Check available visa application centre locations", tick "I have identified the location where I will provide my biometrics" and continue with "Next". The visa application centre could be in another country, so allow time.',
+      'На странице "Select a country to provide your biometrics" выберите страну (например, Azerbaijan). Проверьте центры в "Check available visa application centre locations", отметьте "I have identified the location where I will provide my biometrics" и нажмите "Next". Визовый центр может быть в другой стране — заложите время.',
+      '"Select a country to provide your biometrics" sayfasında ülkeyi (örneğin Azerbaijan) seçin. "Check available visa application centre locations" ile merkezleri kontrol edin, "I have identified the location where I will provide my biometrics" kutusunu işaretleyip "Next" ile devam edin. Vize başvuru merkezi başka bir ülkede olabilir, zaman ayırın.',
+    ),
+    UK_GUIDE,
+    UK_VAC,
+  ),
+  ukStep(
+    L(
+      'E-poçtla qeydiyyatdan keçin',
+      'Register with your email',
+      'Зарегистрируйтесь по e-mail',
+      'E-postanızla kaydolun',
+    ),
+    L(
+      'Növbəti səhifədə aşağıdakı yaşıl "START NOW" düyməsini seçin və e-poçt ünvanınızla qeydiyyatdan keçin. Formu yadda saxlayıb sonra davam edə bilərsiniz.',
+      'On the next page choose the green "START NOW" button at the bottom and register with your email address. You can save your form and complete it later.',
+      'На следующей странице нажмите зелёную кнопку "START NOW" внизу и зарегистрируйтесь по e-mail. Анкету можно сохранить и заполнить позже.',
+      'Sonraki sayfada en alttaki yeşil "START NOW" düğmesini seçin ve e-posta adresinizle kaydolun. Formu kaydedip daha sonra tamamlayabilirsiniz.',
+    ),
+    UK_GUIDE,
+  ),
+  ukStep(
+    L('Əlaqə məlumatları', 'Contact details', 'Контактные данные', 'İletişim bilgileri'),
+    L(
+      'Səhifələr: "Who does this email address belong to?", "Do you have another email address?", "Your telephone number", "Where do you use this telephone number?", "Do you have any other telephone numbers?", "Are you able to be contacted by telephone?". Hər birinin izahı aşağıdakı forma bələdçisindədir.',
+      'Pages: "Who does this email address belong to?", "Do you have another email address?", "Your telephone number", "Where do you use this telephone number?", "Do you have any other telephone numbers?", "Are you able to be contacted by telephone?". Each is explained in the form guide below.',
+      'Страницы: "Who does this email address belong to?", "Do you have another email address?", "Your telephone number", "Where do you use this telephone number?", "Do you have any other telephone numbers?", "Are you able to be contacted by telephone?". Пояснения — в гиде по анкете ниже.',
+      'Sayfalar: "Who does this email address belong to?", "Do you have another email address?", "Your telephone number", "Where do you use this telephone number?", "Do you have any other telephone numbers?", "Are you able to be contacted by telephone?". Her biri aşağıdaki form rehberinde açıklanır.',
+    ),
+    null,
+  ),
+  ukStep(
+    L(
+      'Şəxsi məlumatlar və ünvan',
+      'Personal details and address',
+      'Личные данные и адрес',
+      'Kişisel bilgiler ve adres',
+    ),
+    L(
+      'Səhifələr: ad və soyad, "Any other names", "What is your sex, as shown in your passport or travel document?", "What is your relationship status?", "Your address", "How long have you lived at this address?", "What is the ownership status of your home?".',
+      'Pages: your name, "Any other names", "What is your sex, as shown in your passport or travel document?", "What is your relationship status?", "Your address", "How long have you lived at this address?", "What is the ownership status of your home?".',
+      'Страницы: имя и фамилия, "Any other names", "What is your sex, as shown in your passport or travel document?", "What is your relationship status?", "Your address", "How long have you lived at this address?", "What is the ownership status of your home?".',
+      'Sayfalar: ad ve soyad, "Any other names", "What is your sex, as shown in your passport or travel document?", "What is your relationship status?", "Your address", "How long have you lived at this address?", "What is the ownership status of your home?".',
+    ),
+    null,
+  ),
+  ukStep(
+    L(
+      'Pasport, şəxsiyyət vəsiqəsi və vətəndaşlıq',
+      'Passport, ID card and nationality',
+      'Паспорт, удостоверение и гражданство',
+      'Pasaport, kimlik kartı ve vatandaşlık',
+    ),
+    L(
+      'Səhifələr: "Your passport", "Your identity card", "Your nationality, country and date of birth", "Your other nationalities". Məlumatları sənədlərdəki kimi yazın.',
+      'Pages: "Your passport", "Your identity card", "Your nationality, country and date of birth", "Your other nationalities". Enter the details exactly as in your documents.',
+      'Страницы: "Your passport", "Your identity card", "Your nationality, country and date of birth", "Your other nationalities". Вводите данные точно как в документах.',
+      'Sayfalar: "Your passport", "Your identity card", "Your nationality, country and date of birth", "Your other nationalities". Bilgileri belgelerinizdeki gibi girin.',
+    ),
+    null,
+  ),
+  ukStep(
+    L(
+      'İş, gəlir və xərclər',
+      'Work, income and costs',
+      'Работа, доходы и расходы',
+      'İş, gelir ve masraflar',
+    ),
+    L(
+      'Səhifələr: "Your employment status", "Your employer", "Your job", "Your income and savings", "About the cost of your visit", "About your financial situation", "Paying for your visit". GOV.UK illik gəliri və səfərin təxmini dəyərini soruşur. Gəlir, xərclər və səfər üçün ayrılan məbləğ bir-birinə uyğun olmalıdır.',
+      'Pages: "Your employment status", "Your employer", "Your job", "Your income and savings", "About the cost of your visit", "About your financial situation", "Paying for your visit". GOV.UK asks how much you earn in a year and how much you think the trip will cost. Your income, spending and the amount for the trip should fit together.',
+      'Страницы: "Your employment status", "Your employer", "Your job", "Your income and savings", "About the cost of your visit", "About your financial situation", "Paying for your visit". GOV.UK спрашивает годовой доход и ожидаемую стоимость поездки. Доходы, расходы и сумма на поездку должны сходиться.',
+      'Sayfalar: "Your employment status", "Your employer", "Your job", "Your income and savings", "About the cost of your visit", "About your financial situation", "Paying for your visit". GOV.UK yıllık gelirinizi ve seyahatin tahmini maliyetini sorar. Gelir, harcama ve seyahat için ayrılan tutar birbiriyle uyumlu olmalıdır.',
+    ),
+    UK_GUIDE,
+  ),
+  ukStep(
+    L('Səfər planı', 'Your trip', 'План поездки', 'Seyahat planı'),
+    L(
+      'Səhifələr: "Your planned travel information", "Spoken language preference", "Main reason for your visit", "Main reason for your holiday visit", "Your activities". Səfər tarixlərini və qısa planı yazın.',
+      'Pages: "Your planned travel information", "Spoken language preference", "Main reason for your visit", "Main reason for your holiday visit", "Your activities". Give your travel dates and a short plan.',
+      'Страницы: "Your planned travel information", "Spoken language preference", "Main reason for your visit", "Main reason for your holiday visit", "Your activities". Укажите даты и краткий план поездки.',
+      'Sayfalar: "Your planned travel information", "Spoken language preference", "Main reason for your visit", "Main reason for your holiday visit", "Your activities". Seyahat tarihlerinizi ve kısa bir plan yazın.',
+    ),
+    UK_GUIDE,
+  ),
+  ukStep(
+    L(
+      'Ailə və yol yoldaşları',
+      'Family and travel companions',
+      'Семья и попутчики',
+      'Aile ve yol arkadaşları',
+    ),
+    L(
+      'Səhifələr: "People financially dependent on you", valideynlər haqqında məlumat, "Family who live in the UK", "Travelling as part of an organised group", "Travelling with another person". Valideynlərin adlarını və (bilirsinizsə) doğum tarixlərini yazın.',
+      'Pages: "People financially dependent on you", details of your parents, "Family who live in the UK", "Travelling as part of an organised group", "Travelling with another person". Give your parents’ names and dates of birth (if known).',
+      'Страницы: "People financially dependent on you", данные родителей, "Family who live in the UK", "Travelling as part of an organised group", "Travelling with another person". Укажите имена родителей и (если знаете) даты рождения.',
+      'Sayfalar: "People financially dependent on you", ebeveyn bilgileri, "Family who live in the UK", "Travelling as part of an organised group", "Travelling with another person". Ebeveynlerinizin adlarını ve (biliyorsanız) doğum tarihlerini yazın.',
+    ),
+    UK_GUIDE,
+  ),
+  ukStep(
+    L('Yaşayış yeri', 'Accommodation', 'Проживание', 'Konaklama'),
+    L(
+      'Səhifələr: "Accommodation in the UK" və "Other accommodation in the UK". Səfər zamanı harada qalacağınızı yazın.',
+      'Pages: "Accommodation in the UK" and "Other accommodation in the UK". Say where you will stay during your visit.',
+      'Страницы: "Accommodation in the UK" и "Other accommodation in the UK". Укажите, где будете жить во время поездки.',
+      'Sayfalar: "Accommodation in the UK" ve "Other accommodation in the UK". Ziyaret sırasında nerede kalacağınızı yazın.',
+    ),
+    UK_GUIDE,
+  ),
+  ukStep(
+    L('Səyahət tarixçəsi', 'Travel history', 'История поездок', 'Seyahat geçmişi'),
+    L(
+      'Səhifələr: "UK travel history" və "Travel to Australia, Canada, New Zealand, USA, Switzerland or the European Economic Area". GOV.UK son 10 ilin səyahət tarixçəsini soruşa bilər.',
+      'Pages: "UK travel history" and "Travel to Australia, Canada, New Zealand, USA, Switzerland or the European Economic Area". GOV.UK may ask for your travel history for the past 10 years.',
+      'Страницы: "UK travel history" и "Travel to Australia, Canada, New Zealand, USA, Switzerland or the European Economic Area". GOV.UK может запросить историю поездок за последние 10 лет.',
+      'Sayfalar: "UK travel history" ve "Travel to Australia, Canada, New Zealand, USA, Switzerland or the European Economic Area". GOV.UK son 10 yılın seyahat geçmişini sorabilir.',
+    ),
+    UK_GUIDE,
+  ),
+  ukStep(
+    L(
+      'İmmiqrasiya tarixçəsi və hüquqi suallar',
+      'Immigration history and legal questions',
+      'Иммиграционная история и правовые вопросы',
+      'Göç geçmişi ve hukuki sorular',
+    ),
+    join(
+      L(
+        'Səhifələr: "Immigration history", "Breach of UK immigration law", "Convictions and other penalties", "War crimes", "Terrorist activities, organisations and views", "Extremist organisations and views", "Person of good character", "Your employment history".',
+        'Pages: "Immigration history", "Breach of UK immigration law", "Convictions and other penalties", "War crimes", "Terrorist activities, organisations and views", "Extremist organisations and views", "Person of good character", "Your employment history".',
+        'Страницы: "Immigration history", "Breach of UK immigration law", "Convictions and other penalties", "War crimes", "Terrorist activities, organisations and views", "Extremist organisations and views", "Person of good character", "Your employment history".',
+        'Sayfalar: "Immigration history", "Breach of UK immigration law", "Convictions and other penalties", "War crimes", "Terrorist activities, organisations and views", "Extremist organisations and views", "Person of good character", "Your employment history".',
+      ),
+      UK_FALSE_INFO,
+    ),
+    UK_SUITABILITY,
+  ),
+  ukStep(
+    L('Əlavə məlumat', 'Additional information', 'Дополнительная информация', 'Ek bilgi'),
+    L(
+      '"Additional information about your application" səhifəsində müraciətiniz üçün vacib əlavə məlumat varsa, yazın.',
+      'On "Additional information about your application", add anything important about your application.',
+      'На странице "Additional information about your application" добавьте важные сведения о заявке, если они есть.',
+      '"Additional information about your application" sayfasında başvurunuzla ilgili önemli bir bilgi varsa yazın.',
+    ),
+    null,
+  ),
+  ukStep(
+    L('Cavabları yoxlayın', 'Check your answers', 'Проверьте ответы', 'Cevaplarınızı kontrol edin'),
+    L(
+      '"Check your answers" səhifəsində yazdıqlarınızın düzgünlüyünü yoxlayın və "CONTINUE" ilə davam edin.',
+      'On "Check your answers" check that everything you wrote is correct and continue with "CONTINUE".',
+      'На странице "Check your answers" проверьте правильность всех ответов и нажмите "CONTINUE".',
+      '"Check your answers" sayfasında yazdıklarınızın doğruluğunu kontrol edin ve "CONTINUE" ile devam edin.',
+    ),
+    null,
+  ),
+  ukStep(
+    L('Sənədlər səhifəsi', 'Documents page', 'Страница документов', 'Belgeler sayfası'),
+    L(
+      '"Documents" səhifəsindəki hər iki xananı oxuyub işarələyin və "SAVE AND CONTINUE" ilə davam edin. Hansı sənədlərin lazım olduğu müraciət zamanı sizə deyilir.',
+      'On the "Documents" page read and tick both boxes, then continue with "SAVE AND CONTINUE". You are told during the application which documents you need.',
+      'На странице "Documents" прочитайте и отметьте оба пункта, затем нажмите "SAVE AND CONTINUE". Какие документы нужны, вам сообщат в ходе заявки.',
+      '"Documents" sayfasındaki iki kutuyu okuyup işaretleyin ve "SAVE AND CONTINUE" ile devam edin. Hangi belgelerin gerektiği başvuru sırasında size söylenir.',
+    ),
+    UK_HOW_TO,
+  ),
+  ukStep(
+    L('Qonaq şərtləri', 'Visitor conditions', 'Условия для гостей', 'Ziyaretçi koşulları'),
+    L(
+      '"Visitor conditions" səhifəsində şərtləri oxuyun və "I confirm that I understand and accept these conditions" seçin. Qonaq kimi işləmək və dövlət yardımı almaq olmaz.',
+      'On "Visitor conditions" read the conditions and choose "I confirm that I understand and accept these conditions". Visitors cannot work or claim public funds.',
+      'На странице "Visitor conditions" прочитайте условия и выберите "I confirm that I understand and accept these conditions". Гостям нельзя работать и получать государственные пособия.',
+      '"Visitor conditions" sayfasında koşulları okuyun ve "I confirm that I understand and accept these conditions" seçin. Ziyaretçiler çalışamaz ve kamu yardımı alamaz.',
+    ),
+    UK_GUIDE,
+  ),
+  ukStep(
+    L('Bəyannamə', 'Declaration', 'Декларация', 'Beyan'),
+    L(
+      '"Declaration" səhifəsində özünüzə uyğun bəndi seçin (məsələn, "I am the applicant aged 18 or over") və "I ACCEPT ABOVE" ilə təsdiqləyin. Bununla məlumatların doğru olduğunu təsdiq edirsiniz.',
+      'On "Declaration" choose the option that applies to you (for example, "I am the applicant aged 18 or over") and confirm with "I ACCEPT ABOVE". This confirms that your information is true.',
+      'На странице "Declaration" выберите подходящий пункт (например, "I am the applicant aged 18 or over") и подтвердите кнопкой "I ACCEPT ABOVE". Так вы подтверждаете правдивость сведений.',
+      '"Declaration" sayfasında size uyan seçeneği (örneğin "I am the applicant aged 18 or over") seçin ve "I ACCEPT ABOVE" ile onaylayın. Böylece bilgilerinizin doğru olduğunu onaylarsınız.',
+    ),
+    UK_SUITABILITY,
+  ),
+  ukStep(
+    L(
+      'Viza müddətini seçin',
+      'Choose the visa length',
+      'Выберите срок визы',
+      'Vize süresini seçin',
+    ),
+    L(
+      '"Visa options" səhifəsində müddəti seçin: 6 ay (£135), 2 il (£506), 5 il (£903) və ya 10 il (£1,128). Uzunmüddətli vizada hər səfərdə ən çox 6 ay qalmaq olar.',
+      'On "Visa options" choose the length: 6 months (£135), 2 years (£506), 5 years (£903) or 10 years (£1,128). With a long-term visa you can stay up to 6 months on each visit.',
+      'На странице "Visa options" выберите срок: 6 месяцев (£135), 2 года (£506), 5 лет (£903) или 10 лет (£1,128). С долгосрочной визой можно находиться до 6 месяцев за каждый визит.',
+      '"Visa options" sayfasında süreyi seçin: 6 ay (£135), 2 yıl (£506), 5 yıl (£903) veya 10 yıl (£1,128). Uzun süreli vizeyle her ziyarette en fazla 6 ay kalabilirsiniz.',
+    ),
+    UK_GUIDE,
+  ),
+  ukStep(
+    L('Xidmət və ödəniş', 'Service and payment', 'Услуга и оплата', 'Hizmet ve ödeme'),
+    L(
+      '"Choose a service" səhifəsində xidməti seçin (məsələn, Standard service) və "Your payment" səhifəsində viza rüsumunu ödəyin. Rüsum yerli valyutada göstərilə bilər.',
+      'On "Choose a service" choose the service (for example, Standard service) and pay the visa fee on "Your payment". The fee may be shown in a local currency.',
+      'На странице "Choose a service" выберите услугу (например, Standard service) и оплатите сбор на странице "Your payment". Сбор может быть показан в местной валюте.',
+      '"Choose a service" sayfasında hizmeti (örneğin Standard service) seçin ve "Your payment" sayfasında vize ücretini ödeyin. Ücret yerel para biriminde gösterilebilir.',
+    ),
+    UK_GUIDE,
+  ),
+  ukStep(
+    L(
+      'Viza mərkəzində görüş təyin edin',
+      'Book the visa centre appointment',
+      'Запишитесь в визовый центр',
+      'Vize merkezinden randevu alın',
+    ),
+    L(
+      'Ödənişdən sonra viza müraciət mərkəzini idarə edən xarici şirkətin (kommersiya tərəfdaşının) saytı açılır; görüş gününü orada özünüz seçirsiniz. Müraciəti göndərdikdən sonra 240 gün ərzində görüşə getməlisiniz, əks halda yeni müraciət lazım olacaq. Əksər mərkəzlər 5 iş günü ərzində pulsuz görüş təklif edir; bəzi yerlərdə standart görüş £76.50-dir. Bakıdakı səfirlik viza müraciətlərinə baxmır: müraciət viza mərkəzi vasitəsilə qəbul edilir və Ankara, Dubay kimi başqa nümayəndəliklərdə baxılır.',
+      'After payment the website of the external company that runs the visa application centre (the commercial partner) opens; you choose the appointment day there yourself. You must book and attend within 240 days of submitting your application, or start a new one. Most centres offer free appointments within 5 working days; in some locations a standard appointment costs £76.50. The embassy in Baku does not process visas: applications go through the visa centre and are decided at other posts such as Ankara or Dubai.',
+      'После оплаты открывается сайт внешней компании, которая управляет визовым центром (коммерческого партнёра); день приёма вы выбираете там сами. Записаться и прийти нужно в течение 240 дней после отправки заявки, иначе придётся подавать новую. Большинство центров дают бесплатную запись в течение 5 рабочих дней; в некоторых местах стандартная запись стоит £76.50. Посольство в Баку визы не рассматривает: заявления принимает визовый центр, а решают их другие представительства, например в Анкаре или Дубае.',
+      'Ödemeden sonra vize başvuru merkezini işleten dış şirketin (ticari ortağın) sitesi açılır; randevu gününü orada kendiniz seçersiniz. Başvuruyu gönderdikten sonra 240 gün içinde randevu alıp gitmelisiniz, yoksa yeni başvuru gerekir. Çoğu merkez 5 iş günü içinde ücretsiz randevu sunar; bazı yerlerde standart randevu £76.50’dir. Bakü’deki büyükelçilik vize başvurularına bakmaz: başvurular vize merkezi aracılığıyla alınır ve Ankara, Dubai gibi başka temsilciliklerde değerlendirilir.',
+    ),
+    UK_HOW_TO,
+    UK_VAC,
+  ),
+  ukStep(
+    L(
+      'Sənədləri yükləyin',
+      'Upload your documents',
+      'Загрузите документы',
+      'Belgelerinizi yükleyin',
+    ),
+    L(
+      'Sənədlərin rəqəmsal şəklini sistemə özünüz yükləyirsiniz (yuxarıdakı "Sənədlər" siyahısına baxın). Mümkün olduqda surətlərin yox, orijinalların şəklini çəkin. İngilis dilində olmayan hər sənədə tam tərcümə əlavə edin. Skan xidməti ödənişli əlavə xidmətdir və müraciətin uğur şansını artırmır.',
+      'You upload digital images of your documents yourself (see the "Documents" list above). Wherever possible, photograph the originals, not copies. Add a full translation of any document not in English. Scanning by the centre is an optional paid service and does not make your application more likely to succeed.',
+      'Цифровые копии документов вы загружаете сами (см. список «Документы» выше). По возможности фотографируйте оригиналы, а не копии. К каждому документу не на английском приложите полный перевод. Сканирование в центре — платная дополнительная услуга, она не повышает шансы на одобрение.',
+      'Belgelerin dijital görüntülerini sisteme kendiniz yüklersiniz (yukarıdaki "Belgeler" listesine bakın). Mümkünse kopyaların değil, orijinallerin fotoğrafını çekin. İngilizce olmayan her belgeye tam çeviri ekleyin. Merkezde tarama ücretli ek bir hizmettir ve başvurunun başarı şansını artırmaz.',
+    ),
+    UK_HOW_TO,
+  ),
+  ukStep(
+    L('Görüşə gedin', 'Attend the appointment', 'Придите на приём', 'Randevuya gidin'),
+    L(
+      'Təyin olunan vaxtda pasportunuz, görüşün təsdiqi və şəxsiyyət vəsiqəniz ilə viza mərkəzinə gedin. Orada pasportla şəxsiyyətiniz təsdiqlənir, fotonuz çəkilir və barmaq izləriniz götürülür. Pasport həmin gün geri qaytarılır.',
+      'At the booked time go to the visa centre with your passport, the appointment confirmation and your ID card. There you prove your identity with your passport and have your photo and fingerprints taken. You get your passport back the same day.',
+      'В назначенное время придите в визовый центр с паспортом, подтверждением записи и удостоверением личности. Там подтверждают личность по паспорту, фотографируют и снимают отпечатки пальцев. Паспорт возвращают в тот же день.',
+      'Randevu saatinde pasaportunuz, randevu onayı ve kimlik kartınızla vize merkezine gidin. Orada pasaportla kimliğiniz doğrulanır, fotoğrafınız çekilir ve parmak izleriniz alınır. Pasaport aynı gün iade edilir.',
+    ),
+    UK_GUIDE,
+  ),
+  ukStep(
+    L(
+      'Qərar e-poçtla gəlir',
+      'The decision comes by email',
+      'Решение приходит по e-mail',
+      'Karar e-postayla gelir',
+    ),
+    L(
+      'Qərar adətən 3 həftə ərzində verilir və sizə e-poçtla bildirilir (spam qovluğunu da yoxlayın). Viza pasporta vurulmur: eVisa alırsınız — şəxsiyyətinizin və statusunuzun rəqəmsal qeydi. Ona baxmaq üçün UKVI hesabı yaradın.',
+      'You usually get a decision within 3 weeks and are told by email (check your spam folder too). The visa is not put in your passport: you get an eVisa — a digital record of your identity and status. Create a UKVI account to view it.',
+      'Решение обычно принимают в течение 3 недель и сообщают по e-mail (проверьте и папку «Спам»). Виза не вклеивается в паспорт: вы получаете eVisa — цифровую запись о личности и статусе. Чтобы её видеть, создайте аккаунт UKVI.',
+      'Karar genellikle 3 hafta içinde verilir ve size e-postayla bildirilir (istenmeyen klasörünü de kontrol edin). Vize pasaporta basılmaz: eVisa alırsınız — kimliğinizin ve statünüzün dijital kaydı. Görmek için bir UKVI hesabı oluşturun.',
+    ),
+    UK_HOW_TO,
+    'https://www.gov.uk/evisa',
+  ),
+];
+
+// ---------- UK documents: official (GOV.UK supporting documents guide), then practical ----------
+
+const UK_DOCUMENTS: DraftDocument[] = [
+  own({
+    kind: 'official' as const,
+    label: L(
+      'Pasport — bütün qalma müddəti üçün etibarlı',
+      'Passport valid for the whole of your stay',
+      'Паспорт, действующий весь срок пребывания',
+      'Tüm kalış süresince geçerli pasaport',
+    ),
+    description: L(
+      'Görüşdə şəxsiyyəti təsdiqləmək üçün lazımdır; həmin gün geri qaytarılır. Sistemə pasportun əsas səhifəsini, viza və möhürlər olan səhifələri yükləyin.',
+      'Needed to prove your identity at the appointment; you get it back the same day. Upload the main page and the pages with visas and stamps.',
+      'Нужен для подтверждения личности на приёме; возвращают в тот же день. Загрузите главную страницу и страницы с визами и штампами.',
+      'Randevuda kimliğinizi kanıtlamak için gerekir; aynı gün iade edilir. Ana sayfayı ve vize ile damga olan sayfaları yükleyin.',
+    ),
+    required: true,
+    sourceUrl: UK_GUIDE,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L(
+      'İş yerindən arayış (əmək haqqı ilə)',
+      'Letter from your employer (with salary)',
+      'Справка с работы (с зарплатой)',
+      'İşyerinden yazı (maaşla)',
+    ),
+    description: L(
+      'İşəgötürənin blankında vəzifə, maaş və iş stajı. Tələbələr üçün təhsil müəssisəsinin blankında qeydiyyat və məzuniyyət təsdiqi.',
+      'On company headed paper with your role, salary and length of employment. Students: from the education provider, confirming enrolment and leave of absence.',
+      'На фирменном бланке с должностью, зарплатой и стажем. Студентам — от учебного заведения с подтверждением зачисления и отпуска.',
+      'Şirket antetli kâğıdında görev, maaş ve çalışma süresi. Öğrenciler için eğitim kurumundan kayıt ve izin onayı.',
+    ),
+    required: false,
+    sourceUrl: UK_DOCS,
+  }),
+  own({
+    kind: 'official' as const,
+    label: L(
+      'Bank çıxarışları və gəlir sübutu',
+      'Bank statements and proof of earnings',
+      'Банковские выписки и подтверждение дохода',
+      'Banka dökümleri ve gelir kanıtı',
+    ),
+    description: L(
+      'Vəsaitə çıxışınızı və onun mənbəyini aydın göstərməlidir. Təcrübədə əmək haqqı kartından son 6 ayın çıxarışı və bank arayışı verilir. 1 ildən köhnə çıxarışlar və kredit kartı çıxarışları az faydalıdır.',
+      'They must clearly show you have access to the funds and where they come from. In practice people give the last 6 months’ salary-card statement and a bank certificate. Statements older than 1 year and credit card statements are less useful.',
+      'Должны ясно показывать доступ к средствам и их происхождение. На практике подают выписку по зарплатной карте за последние 6 месяцев и справку банка. Выписки старше 1 года и выписки по кредитным картам малополезны.',
+      'Paraya erişiminizi ve kaynağını açıkça göstermelidir. Uygulamada maaş kartının son 6 aylık dökümü ve banka yazısı verilir. 1 yıldan eski dökümler ve kredi kartı dökümleri az yararlıdır.',
+    ),
+    required: false,
+    sourceUrl: UK_DOCS,
+  }),
+  {
+    kind: 'official',
+    label: L(
+      'Əvvəlki pasportların surətləri (səyahət tarixçəsi)',
+      'Copies of previous passports showing travel',
+      'Копии прежних паспортов с отметками о поездках',
+      'Seyahatleri gösteren eski pasaportların kopyaları',
+    ),
+    description: null,
+    required: false,
+    sourceUrl: UK_DOCS,
+  },
+  {
+    kind: 'official',
+    label: L(
+      'Sponsor sübutları (xərcləri başqası ödəyirsə)',
+      'Sponsor evidence (if someone else pays)',
+      'Документы спонсора (если расходы оплачивает другой человек)',
+      'Sponsor kanıtları (masrafları başkası ödüyorsa)',
+    ),
+    description: L(
+      'Hansı dəstəyin və necə verildiyini, sponsorun kifayət qədər vəsaiti olduğunu və sizinlə əlaqəsini göstərin.',
+      'Show what support is provided and how, that the sponsor has enough funds, and your relationship to them.',
+      'Покажите, какая поддержка и как предоставляется, что у спонсора достаточно средств и кем он вам приходится.',
+      'Hangi desteğin nasıl sağlandığını, sponsorun yeterli parası olduğunu ve sizinle ilişkisini gösterin.',
+    ),
+    required: false,
+    sourceUrl: UK_DOCS,
+  },
+  own({
+    kind: 'official' as const,
+    label: L(
+      'İngilis dilində olmayan sənədlərin tərcüməsi',
+      'Translations of documents not in English',
+      'Переводы документов не на английском',
+      'İngilizce olmayan belgelerin çevirileri',
+    ),
+    description: L(
+      'Tam tərcümə əlavə olunmalıdır. Hər tərcümədə tərcüməçinin dəqiqlik təsdiqi, tərcümə tarixi, tərcüməçinin tam adı, imzası və əlaqə məlumatı olmalıdır. Məsələn, nikah şəhadətnaməsi və uşaqların doğum şəhadətnamələri.',
+      'A full translation must be attached. Each translation must include the translator’s confirmation that it is accurate, the date, the translator’s full name and signature, and their contact details. For example, a marriage certificate and children’s birth certificates.',
+      'Нужен полный перевод. В каждом переводе — подтверждение переводчика о точности, дата, полное имя и подпись переводчика и его контакты. Например, свидетельство о браке и свидетельства о рождении детей.',
+      'Tam çeviri eklenmelidir. Her çeviride çevirmenin doğruluk onayı, çeviri tarihi, çevirmenin tam adı, imzası ve iletişim bilgileri bulunmalıdır. Örneğin evlilik belgesi ve çocukların doğum belgeleri.',
+    ),
+    required: true,
+    sourceUrl: UK_DOCS,
+  }),
+  {
+    kind: 'official',
+    label: L(
+      '18 yaşdan kiçik üçün: valideynlə əlaqəni göstərən sənəd',
+      'If under 18: document showing the relationship to a parent',
+      'Для младше 18 лет: документ о родстве с родителем',
+      '18 yaş altı için: ebeveynle ilişkiyi gösteren belge',
+    ),
+    description: L(
+      'Məsələn, doğum şəhadətnaməsi; valideyn də müraciət etmirsə, onun pasportunun foto səhifəsinin surəti. Valideynsiz səyahətdə valideynin imzalı razılıq məktubu.',
+      'For example a birth certificate; a copy of a parent’s passport photo page if they are not applying too. If not travelling with a parent, a signed consent letter from them.',
+      'Например, свидетельство о рождении; копия страницы паспорта родителя с фото, если он не подаёт заявку. При поездке без родителей — подписанное ими согласие.',
+      'Örneğin doğum belgesi; ebeveyn başvurmuyorsa pasaportunun fotoğraflı sayfasının kopyası. Ebeveynsiz seyahatte ebeveynin imzalı izin yazısı.',
+    ),
+    required: false,
+    sourceUrl: UK_DOCS,
+  },
+  own({
+    kind: 'practical' as const,
+    label: L(
+      'Şəxsiyyət vəsiqəsinin surəti',
+      'Copy of your ID card',
+      'Копия удостоверения личности',
+      'Kimlik kartı kopyası',
+    ),
+    description: L(
+      'Sistemə yükləyin və görüşə orijinalı ilə gedin.',
+      'Upload it and take the original to the appointment.',
+      'Загрузите копию и возьмите оригинал на приём.',
+      'Sisteme yükleyin ve randevuya aslını götürün.',
+    ),
+    required: false,
+    sourceUrl: null,
+  }),
+  own({
+    kind: 'practical' as const,
+    label: L(
+      'Nikah və uşaqların doğum şəhadətnamələri',
+      'Marriage and children’s birth certificates',
+      'Свидетельства о браке и о рождении детей',
+      'Evlilik ve çocukların doğum belgeleri',
+    ),
+    description: L(
+      'İngilis dilinə tərcüməsi ilə (təcrübədə notarial təsdiqlə) sistemə yükləyin.',
+      'Upload them with an English translation (in practice, notarised).',
+      'Загрузите с переводом на английский (на практике — с нотариальным заверением).',
+      'İngilizce çevirisiyle (uygulamada noter onaylı) yükleyin.',
+    ),
+    required: false,
+    sourceUrl: null,
+  }),
+];
+
+// ---------- UK online form: every page in the owner's order, with its English title ----------
+
+const UF = {
+  start: L('Başlanğıc', 'Getting started', 'Начало', 'Başlangıç'),
+  contact: L('Əlaqə məlumatları', 'Contact details', 'Контактные данные', 'İletişim bilgileri'),
+  personal: L(
+    'Şəxsi məlumatlar və ünvan',
+    'Personal details and address',
+    'Личные данные и адрес',
+    'Kişisel bilgiler ve adres',
+  ),
+  identity: L(
+    'Pasport və vətəndaşlıq',
+    'Passport and nationality',
+    'Паспорт и гражданство',
+    'Pasaport ve vatandaşlık',
+  ),
+  money: L('İş və maliyyə', 'Work and money', 'Работа и финансы', 'İş ve para'),
+  trip: L('Səfər', 'Your trip', 'Поездка', 'Seyahat'),
+  family: L(
+    'Ailə və yol yoldaşları',
+    'Family and companions',
+    'Семья и попутчики',
+    'Aile ve yol arkadaşları',
+  ),
+  stay: L('Yaşayış yeri', 'Accommodation', 'Проживание', 'Konaklama'),
+  history: L('Səyahət tarixçəsi', 'Travel history', 'История поездок', 'Seyahat geçmişi'),
+  legal: L(
+    'İmmiqrasiya və hüquqi suallar',
+    'Immigration and legal questions',
+    'Иммиграционные и правовые вопросы',
+    'Göç ve hukuki sorular',
+  ),
+  finish: L(
+    'Yoxlama, təsdiq və ödəniş',
+    'Check, declare and pay',
+    'Проверка, декларация и оплата',
+    'Kontrol, beyan ve ödeme',
+  ),
+};
+
+let ukRef = 0;
+const uf = (
+  section: L,
+  label: string,
+  meaning: L,
+  whatToWrite: L,
+  sampleValue: string | null = null,
+  sourceUrl: string | null = null,
+  tip: L | null = null,
+): DraftField => ({
+  section,
+  fieldRef: String(++ukRef),
+  officialLabel: label,
+  meaning,
+  whatToWrite,
+  sampleValue,
+  tip,
+  sourceUrl,
+  verifiedBy: OWNER_VERIFIER,
+});
+
+const legal = (label: string, meaning: L): DraftField =>
+  uf(UF.legal, label, meaning, UK_TRUTHFUL, null, UK_SUITABILITY, UK_FALSE_INFO);
+
+const UK_FORM_FIELDS: DraftField[] = [
+  uf(
+    UF.start,
+    'Please select your language',
+    L('Dili seçin.', 'Choose your language.', 'Выберите язык.', 'Dilinizi seçin.'),
+    L(
+      'English seçin, "Next" ilə davam edin.',
+      'Choose English and continue with "Next".',
+      'Выберите English и нажмите "Next".',
+      'English seçin, "Next" ile devam edin.',
+    ),
+    'English',
+  ),
+  uf(
+    UF.start,
+    'Select a country to provide your biometrics',
+    L(
+      'Biometrik məlumatı (foto, barmaq izi) verəcəyiniz ölkə.',
+      'The country where you will give your biometrics (photo, fingerprints).',
+      'Страна, где вы сдадите биометрию (фото, отпечатки).',
+      'Biyometrik verilerinizi (fotoğraf, parmak izi) vereceğiniz ülke.',
+    ),
+    L(
+      'Görüşə gedəcəyiniz ölkəni seçin, "Next" ilə davam edin.',
+      'Choose the country where you will attend the appointment and continue with "Next".',
+      'Выберите страну, где пойдёте на приём, и нажмите "Next".',
+      'Randevuya gideceğiniz ülkeyi seçin, "Next" ile devam edin.',
+    ),
+    'Azerbaijan',
+    UK_GUIDE,
+  ),
+  uf(
+    UF.start,
+    'Check available visa application centre locations',
+    L(
+      'Seçdiyiniz ölkədəki viza müraciət mərkəzləri.',
+      'The visa application centres in the country you chose.',
+      'Визовые центры в выбранной стране.',
+      'Seçtiğiniz ülkedeki vize başvuru merkezleri.',
+    ),
+    L(
+      'Mərkəzi yoxlayın və "I have identified the location where I will provide my biometrics (or I am unable to provide my biometrics at any location)" xanasını seçin, "Next" ilə davam edin.',
+      'Check the centre and tick "I have identified the location where I will provide my biometrics (or I am unable to provide my biometrics at any location)", then continue with "Next".',
+      'Проверьте центр, отметьте "I have identified the location where I will provide my biometrics (or I am unable to provide my biometrics at any location)" и нажмите "Next".',
+      'Merkezi kontrol edin, "I have identified the location where I will provide my biometrics (or I am unable to provide my biometrics at any location)" kutusunu işaretleyin ve "Next" ile devam edin.',
+    ),
+    null,
+    UK_VAC,
+  ),
+  uf(
+    UF.start,
+    'Start now / Register an email',
+    L(
+      'Müraciət hesabının yaradılması.',
+      'Creating your application account.',
+      'Создание учётной записи для заявки.',
+      'Başvuru hesabının oluşturulması.',
+    ),
+    join(
+      L(
+        'Aşağıdakı yaşıl "START NOW" düyməsini seçin və e-poçt ünvanınızla qeydiyyatdan keçin.',
+        'Choose the green "START NOW" button at the bottom and register with your email address.',
+        'Нажмите зелёную кнопку "START NOW" внизу и зарегистрируйтесь по e-mail.',
+        'En alttaki yeşil "START NOW" düğmesini seçin ve e-posta adresinizle kaydolun.',
+      ),
+      SAVE,
+    ),
+    'numune.numuneyev@example.com',
+  ),
+  uf(
+    UF.contact,
+    'Who does this email address belong to?',
+    L(
+      'Bu e-poçt kimindir?',
+      'Whose email address is this?',
+      'Чей это адрес e-mail?',
+      'Bu e-posta kime ait?',
+    ),
+    L(
+      'E-poçt sizindirsə, YOU seçin; başqasınındırsa (məsələn, sizə kömək edən şəxs), uyğun bəndi seçin.',
+      'If the email is yours, choose YOU; if it belongs to someone else (for example, someone helping you), choose the option that fits.',
+      'Если адрес ваш, выберите YOU; если чужой (например, помощника), выберите подходящий вариант.',
+      'E-posta sizinse YOU seçin; başkasınınsa (örneğin size yardım eden kişi) uygun seçeneği seçin.',
+    ),
+    'YOU',
+  ),
+  uf(
+    UF.contact,
+    'Do you have another email address?',
+    L(
+      'Başqa e-poçtunuz varmı?',
+      'Do you have another email address?',
+      'Есть ли у вас другой e-mail?',
+      'Başka bir e-postanız var mı?',
+    ),
+    join(
+      L(
+        'Doğru cavab verin: başqa e-poçtunuz varsa YES seçib yazın, yoxdursa NO seçin.',
+        'Answer truthfully: if you have another email, choose YES and enter it; if not, choose NO.',
+        'Отвечайте правдиво: если есть другой e-mail, выберите YES и укажите его; если нет — NO.',
+        'Doğru cevap verin: başka e-postanız varsa YES seçip yazın, yoksa NO seçin.',
+      ),
+      SAVE,
+    ),
+  ),
+  uf(
+    UF.contact,
+    'Your telephone number',
+    L('Telefon nömrəniz.', 'Your telephone number.', 'Ваш номер телефона.', 'Telefon numaranız.'),
+    L(
+      'Mobil nömrənizi yazın.',
+      'Enter your mobile number.',
+      'Укажите номер мобильного.',
+      'Cep telefonu numaranızı yazın.',
+    ),
+    '+994 00 000 00 00',
+  ),
+  uf(
+    UF.contact,
+    'Where do you use this telephone number?',
+    L(
+      'Bu nömrədən harada istifadə edirsiniz?',
+      'Where do you use this number?',
+      'Где вы используете этот номер?',
+      'Bu numarayı nerede kullanıyorsunuz?',
+    ),
+    join(
+      L(
+        'Nömrədən harada istifadə edirsinizsə (ev, iş, mobil), həmin bəndləri seçin.',
+        'Tick every option where you use the number (home, work, mobile).',
+        'Отметьте все варианты, где вы используете номер (дом, работа, мобильный).',
+        'Numarayı nerede kullanıyorsanız (ev, iş, mobil) o seçenekleri işaretleyin.',
+      ),
+      SAVE,
+    ),
+  ),
+  uf(
+    UF.contact,
+    'Do you have any other telephone numbers?',
+    L(
+      'Başqa telefon nömrəniz varmı?',
+      'Do you have other telephone numbers?',
+      'Есть ли другие номера телефона?',
+      'Başka telefon numaranız var mı?',
+    ),
+    join(
+      L(
+        'Doğru cavab verin: başqa nömrəniz varsa YES seçib yazın, yoxdursa NO seçin.',
+        'Answer truthfully: if you have another number, choose YES and enter it; if not, choose NO.',
+        'Отвечайте правдиво: если есть другой номер, выберите YES и укажите его; если нет — NO.',
+        'Doğru cevap verin: başka numaranız varsa YES seçip yazın, yoksa NO seçin.',
+      ),
+      SAVE,
+    ),
+  ),
+  uf(
+    UF.contact,
+    'Are you able to be contacted by telephone?',
+    L(
+      'Sizinlə telefonla əlaqə saxlamaq olarmı?',
+      'Can you be contacted by telephone?',
+      'Можно ли связаться с вами по телефону?',
+      'Size telefonla ulaşılabilir mi?',
+    ),
+    join(
+      L(
+        'Sizinlə necə əlaqə saxlamaq olarsa, onu seçin, məsələn "I can be contacted by telephone call and text message (SMS)".',
+        'Choose how you can be contacted, for example "I can be contacted by telephone call and text message (SMS)".',
+        'Выберите способ связи, например "I can be contacted by telephone call and text message (SMS)".',
+        'Size nasıl ulaşılabiliyorsa onu seçin, örneğin "I can be contacted by telephone call and text message (SMS)".',
+      ),
+      SAVE,
+    ),
+  ),
+  uf(
+    UF.personal,
+    'Your name',
+    L(
+      'Adınız və soyadınız.',
+      'Your given names and family name.',
+      'Ваши имя и фамилия.',
+      'Adınız ve soyadınız.',
+    ),
+    join(
+      L(
+        'Ad və soyadınızı pasportdakı kimi yazın.',
+        'Enter your names as in your passport.',
+        'Укажите имя и фамилию как в паспорте.',
+        'Ad ve soyadınızı pasaporttaki gibi yazın.',
+      ),
+      SAVE,
+    ),
+    'NÜMUNƏ NÜMUNƏYEV',
+  ),
+  uf(
+    UF.personal,
+    'Any other names',
+    L(
+      'Başqa adlarınız (məsələn, əvvəlki soyad).',
+      'Any other names (for example, a previous surname).',
+      'Другие имена (например, прежняя фамилия).',
+      'Diğer adlarınız (örneğin önceki soyadı).',
+    ),
+    join(
+      L(
+        'Doğru cavab verin: başqa ad və ya soyad istifadə etmisinizsə YES seçib yazın, etməmisinizsə NO seçin.',
+        'Answer truthfully: if you have used another name or surname, choose YES and enter it; if not, choose NO.',
+        'Отвечайте правдиво: если вы использовали другое имя или фамилию, выберите YES и укажите; если нет — NO.',
+        'Doğru cevap verin: başka bir ad veya soyadı kullandıysanız YES seçip yazın, kullanmadıysanız NO seçin.',
+      ),
+      SAVE,
+    ),
+  ),
+  uf(
+    UF.personal,
+    'What is your sex, as shown in your passport or travel document?',
+    L(
+      'Pasportda göstərilən cinsiniz.',
+      'Your sex as shown in your passport.',
+      'Пол, как указано в паспорте.',
+      'Pasaportunuzda yazan cinsiyetiniz.',
+    ),
+    L(
+      'Pasportdakı kimi seçin.',
+      'Choose it as shown in your passport.',
+      'Выберите как в паспорте.',
+      'Pasaportunuzdaki gibi seçin.',
+    ),
+    'Male',
+  ),
+  uf(
+    UF.personal,
+    'What is your relationship status?',
+    L(
+      'Ailə vəziyyətiniz.',
+      'Your relationship status.',
+      'Ваше семейное положение.',
+      'Medeni durumunuz.',
+    ),
+    join(
+      L(
+        'Ailə vəziyyətinizi seçin.',
+        'Choose your relationship status.',
+        'Выберите семейное положение.',
+        'Medeni durumunuzu seçin.',
+      ),
+      SAVE,
+    ),
+    'Single',
+  ),
+  uf(
+    UF.personal,
+    'Your address',
+    L(
+      'Hazırkı ev ünvanınız.',
+      'Your current home address.',
+      'Ваш текущий домашний адрес.',
+      'Şu anki ev adresiniz.',
+    ),
+    join(
+      L(
+        'Ünvanınızı yazın. "Is this address also your correspondence address?" sualına məktublar da bu ünvana gəlirsə YES seçin.',
+        'Enter your address. For "Is this address also your correspondence address?" choose YES if your post also goes there.',
+        'Укажите адрес. На вопрос "Is this address also your correspondence address?" выберите YES, если почта приходит туда же.',
+        'Adresinizi yazın. "Is this address also your correspondence address?" sorusunda postanız da oraya geliyorsa YES seçin.',
+      ),
+      SAVE,
+    ),
+    'Nümunə küç. 1, Bakı',
+    UK_GUIDE,
+  ),
+  uf(
+    UF.personal,
+    'How long have you lived at this address?',
+    L(
+      'Bu ünvanda nə qədər yaşayırsınız?',
+      'How long you have lived at this address.',
+      'Сколько вы живёте по этому адресу.',
+      'Bu adreste ne kadar süredir yaşıyorsunuz.',
+    ),
+    L(
+      'Neçə il (ay) yaşadığınızı seçin.',
+      'Enter how many years (months) you have lived there.',
+      'Укажите, сколько лет (месяцев) вы там живёте.',
+      'Kaç yıl (ay) yaşadığınızı girin.',
+    ),
+    '5 il',
+    UK_GUIDE,
+  ),
+  uf(
+    UF.personal,
+    'What is the ownership status of your home?',
+    L(
+      'Evinizin mülkiyyət statusu.',
+      'Who owns your home.',
+      'Кому принадлежит ваше жильё.',
+      'Evinizin mülkiyet durumu.',
+    ),
+    join(
+      L(
+        'Sizə uyğun bəndi seçin, məsələn ev sizindirsə "I own it".',
+        'Choose the option that fits, for example "I own it" if the home is yours.',
+        'Выберите подходящий вариант, например "I own it", если жильё ваше.',
+        'Size uyan seçeneği seçin, örneğin ev sizinse "I own it".',
+      ),
+      SAVE,
+    ),
+    'I own it',
+  ),
+  uf(
+    UF.identity,
+    'Your passport',
+    L(
+      'Pasport məlumatlarınız.',
+      'Your passport details.',
+      'Данные паспорта.',
+      'Pasaport bilgileriniz.',
+    ),
+    join(
+      L(
+        'Pasport məlumatlarını pasportdakı kimi yazın.',
+        'Enter your passport details exactly as in the passport.',
+        'Введите данные паспорта точно как в нём.',
+        'Pasaport bilgilerinizi pasaporttaki gibi girin.',
+      ),
+      SAVE,
+    ),
+    'NÜMUNƏ-000',
+  ),
+  uf(
+    UF.identity,
+    'Your identity card',
+    L(
+      'Şəxsiyyət vəsiqəsi məlumatlarınız.',
+      'Your national identity card details.',
+      'Данные удостоверения личности.',
+      'Kimlik kartı bilgileriniz.',
+    ),
+    join(
+      L(
+        'Şəxsiyyət vəsiqəsinin məlumatlarını yazın.',
+        'Enter your ID card details.',
+        'Введите данные удостоверения личности.',
+        'Kimlik kartı bilgilerinizi girin.',
+      ),
+      SAVE,
+    ),
+  ),
+  uf(
+    UF.identity,
+    'Your nationality, country and date of birth',
+    L(
+      'Vətəndaşlığınız, doğulduğunuz ölkə və tarix.',
+      'Your nationality, country and date of birth.',
+      'Гражданство, страна и дата рождения.',
+      'Vatandaşlığınız, doğum ülkeniz ve tarihiniz.',
+    ),
+    join(
+      L(
+        'Doğum tarixinizi və yerinizi yazın.',
+        'Enter your date and place of birth.',
+        'Укажите дату и место рождения.',
+        'Doğum tarihinizi ve yerinizi yazın.',
+      ),
+      SAVE,
+    ),
+    '01-01-1990, Bakı',
+  ),
+  uf(
+    UF.identity,
+    'Your other nationalities',
+    L(
+      'Digər vətəndaşlıqlarınız.',
+      'Any other nationalities.',
+      'Другие гражданства.',
+      'Diğer vatandaşlıklarınız.',
+    ),
+    join(UK_TRUTHFUL, SAVE),
+  ),
+  uf(
+    UF.money,
+    'Your employment status',
+    L(
+      'Məşğulluq statusunuz.',
+      'Your employment status.',
+      'Ваш статус занятости.',
+      'Çalışma durumunuz.',
+    ),
+    join(
+      L(
+        'Sizə uyğun statusu seçin, məsələn işləyirsinizsə "employed".',
+        'Choose the status that fits, for example "employed" if you work.',
+        'Выберите подходящий статус, например "employed", если работаете.',
+        'Size uyan durumu seçin, örneğin çalışıyorsanız "employed".',
+      ),
+      SAVE,
+    ),
+    'employed',
+  ),
+  uf(
+    UF.money,
+    'Your employer',
+    L('İş yeriniz.', 'Your employer.', 'Ваш работодатель.', 'İşvereniniz.'),
+    join(
+      L(
+        'İş yerinin adını, ünvanını və telefonunu yazın.',
+        'Enter your employer’s name, address and telephone number.',
+        'Укажите название, адрес и телефон работодателя.',
+        'İşvereninizin adını, adresini ve telefonunu yazın.',
+      ),
+      SAVE,
+    ),
+    'Nümunə MMC, Nümunə küç. 2, Bakı',
+    UK_GUIDE,
+  ),
+  uf(
+    UF.money,
+    'Your job',
+    L(
+      'Vəzifəniz və gəliriniz.',
+      'Your job and earnings.',
+      'Должность и доход.',
+      'Göreviniz ve geliriniz.',
+    ),
+    join(
+      L(
+        'Vəzifənizi və gəlirinizi yazın.',
+        'Enter your job title and earnings.',
+        'Укажите должность и доход.',
+        'Görevinizi ve gelirinizi yazın.',
+      ),
+      SAVE,
+    ),
+    '24000 AZN',
+    UK_GUIDE,
+  ),
+  uf(
+    UF.money,
+    'Your income and savings',
+    L(
+      'Əlavə gəlirləriniz və yığımlarınız.',
+      'Other income and savings.',
+      'Другие доходы и сбережения.',
+      'Diğer gelirleriniz ve birikimleriniz.',
+    ),
+    join(
+      L(
+        'Əlavə gəliriniz və ya yığımınız varsa yazın; yoxdursa "I do not have any other income or savings" seçin.',
+        'If you have other income or savings, enter them; if not, choose "I do not have any other income or savings".',
+        'Если есть другие доходы или сбережения, укажите их; если нет — выберите "I do not have any other income or savings".',
+        'Başka geliriniz veya birikiminiz varsa yazın; yoksa "I do not have any other income or savings" seçin.',
+      ),
+      SAVE,
+    ),
+  ),
+  uf(
+    UF.money,
+    'About the cost of your visit',
+    L(
+      'Səfərin təxmini dəyəri.',
+      'How much you think the trip will cost.',
+      'Ожидаемая стоимость поездки.',
+      'Seyahatin tahmini maliyeti.',
+    ),
+    join(
+      L(
+        'Səfər zamanı xərcləyəcəyiniz məbləği yazın.',
+        'Enter how much you expect to spend on the trip.',
+        'Укажите, сколько вы планируете потратить на поездку.',
+        'Seyahatte harcayacağınız tutarı yazın.',
+      ),
+      SAVE,
+    ),
+    '1500 GBP',
+    UK_GUIDE,
+  ),
+  uf(
+    UF.money,
+    'About your financial situation',
+    L(
+      'Maliyyə vəziyyətiniz.',
+      'Your financial situation.',
+      'Ваше финансовое положение.',
+      'Mali durumunuz.',
+    ),
+    join(
+      L(
+        'Aylıq xərclərinizi yazın.',
+        'Enter your monthly spending.',
+        'Укажите ежемесячные расходы.',
+        'Aylık harcamalarınızı yazın.',
+      ),
+      SAVE,
+    ),
+    null,
+    null,
+    L(
+      'Məsləhət: ən vacib hissələrdən biridir. Gəlir, xərclər və səfər üçün ayrılan məbləğ bir-birinə uyğun və bank çıxarışlarınızla eyni olmalıdır.',
+      'Tip: one of the most important parts. Your income, spending and the amount for the trip should fit together and match your bank statements.',
+      'Совет: одна из самых важных частей. Доходы, расходы и сумма на поездку должны сходиться между собой и с банковскими выписками.',
+      'İpucu: en önemli kısımlardan biridir. Gelir, harcama ve seyahat için ayrılan tutar birbiriyle ve banka dökümlerinizle uyumlu olmalıdır.',
+    ),
+  ),
+  uf(
+    UF.money,
+    'Paying for your visit — Will anyone be paying towards the cost of your visit?',
+    L(
+      'Səfərin xərcini başqası ödəyəcəkmi?',
+      'Will anyone else pay towards your visit?',
+      'Будет ли кто-то оплачивать поездку?',
+      'Ziyaretinizin masrafını başkası ödeyecek mi?',
+    ),
+    join(
+      L(
+        'Doğru cavab verin: kimsə ödəyirsə YES seçib onun adını və ünvanını yazın; xərcləri özünüz ödəyirsinizsə NO seçin.',
+        'Answer truthfully: if someone is paying, choose YES and give their name and address; if you pay yourself, choose NO.',
+        'Отвечайте правдиво: если кто-то оплачивает, выберите YES и укажите его имя и адрес; если платите сами — NO.',
+        'Doğru cevap verin: biri ödüyorsa YES seçip adını ve adresini yazın; masrafları kendiniz ödüyorsanız NO seçin.',
+      ),
+      SAVE,
+    ),
+    null,
+    UK_GUIDE,
+  ),
+  uf(
+    UF.trip,
+    'Your planned travel information',
+    L(
+      'Planlaşdırılan səfər tarixləri.',
+      'The dates you plan to travel.',
+      'Планируемые даты поездки.',
+      'Planlanan seyahat tarihleri.',
+    ),
+    join(
+      L(
+        'Səfər tarixlərinizi yazın.',
+        'Enter your travel dates.',
+        'Укажите даты поездки.',
+        'Seyahat tarihlerinizi yazın.',
+      ),
+      SAVE,
+    ),
+    '01-07-2027 — 10-07-2027',
+    UK_GUIDE,
+  ),
+  uf(
+    UF.trip,
+    'Spoken language preference',
+    L(
+      'Danışıq dili seçimi.',
+      'Which language you prefer to speak.',
+      'Предпочитаемый язык общения.',
+      'Tercih ettiğiniz konuşma dili.',
+    ),
+    join(
+      L(
+        'Rahat danışdığınız dili seçin, məsələn English.',
+        'Choose a language you speak comfortably, for example English.',
+        'Выберите язык, на котором вам удобно говорить, например English.',
+        'Rahat konuştuğunuz dili seçin, örneğin English.',
+      ),
+      SAVE,
+    ),
+    'English',
+  ),
+  uf(
+    UF.trip,
+    'Main reason for your visit — What is the main reason for your visit to the UK?',
+    L(
+      'Səfərin əsas məqsədi.',
+      'The main reason for your visit.',
+      'Основная цель поездки.',
+      'Ziyaretinizin ana nedeni.',
+    ),
+    join(
+      L(
+        'Səfərinizə uyğun məqsədi seçin, məsələn Tourism.',
+        'Choose the reason that fits your trip, for example Tourism.',
+        'Выберите подходящую цель, например Tourism.',
+        'Seyahatinize uyan nedeni seçin, örneğin Tourism.',
+      ),
+      SAVE,
+    ),
+    'Tourism',
+  ),
+  uf(
+    UF.trip,
+    'Main reason for your holiday visit — What is the main reason for your holiday visit to the UK?',
+    L(
+      'Turist səfərinin əsas məqsədi.',
+      'The main reason for your holiday visit.',
+      'Основная цель туристической поездки.',
+      'Tatil ziyaretinizin ana nedeni.',
+    ),
+    join(
+      L(
+        'Uyğun bəndi seçin, məsələn Tourism.',
+        'Choose the option that fits, for example Tourism.',
+        'Выберите подходящий вариант, например Tourism.',
+        'Uygun seçeneği seçin, örneğin Tourism.',
+      ),
+      SAVE,
+    ),
+    'Tourism',
+  ),
+  uf(
+    UF.trip,
+    'Your activities',
+    L(
+      'Səfər zamanı nə edəcəyiniz.',
+      'What you will do during the visit.',
+      'Чем вы будете заниматься в поездке.',
+      'Ziyaret sırasında ne yapacağınız.',
+    ),
+    join(
+      L(
+        'Səyahət planınızı qısa yazın.',
+        'Describe your travel plan briefly.',
+        'Кратко опишите план поездки.',
+        'Seyahat planınızı kısaca yazın.',
+      ),
+      SAVE,
+    ),
+    'London: muzeylər və şəhər turu',
+  ),
+  uf(
+    UF.family,
+    'People financially dependent on you',
+    L(
+      'Maddi cəhətdən sizdən asılı olan şəxslər.',
+      'People who depend on you financially.',
+      'Люди, которые финансово от вас зависят.',
+      'Maddi olarak size bağımlı kişiler.',
+    ),
+    join(UK_TRUTHFUL, SAVE),
+  ),
+  uf(
+    UF.family,
+    'Give details about your first parent / Give details about 2 of your parents',
+    L(
+      'Valideynləriniz haqqında məlumat.',
+      'Details about your parents.',
+      'Сведения о родителях.',
+      'Ebeveynleriniz hakkında bilgi.',
+    ),
+    join(
+      L(
+        'Valideynlərinizin adlarını və (bilirsinizsə) doğum tarixlərini yazın.',
+        'Enter your parents’ names and dates of birth (if known).',
+        'Укажите имена родителей и (если знаете) даты рождения.',
+        'Ebeveynlerinizin adlarını ve (biliyorsanız) doğum tarihlerini yazın.',
+      ),
+      SAVE,
+    ),
+    'Nümunə Nümunəyev 01-01-1960',
+    UK_GUIDE,
+  ),
+  uf(
+    UF.family,
+    'Family who live in the UK',
+    L(
+      'Böyük Britaniyada yaşayan ailə üzvləri.',
+      'Family members who live in the UK.',
+      'Родственники, живущие в Великобритании.',
+      'Birleşik Krallık’ta yaşayan aile üyeleri.',
+    ),
+    join(UK_TRUTHFUL, SAVE),
+    null,
+    UK_GUIDE,
+  ),
+  uf(
+    UF.family,
+    'Travelling as part of an organised group',
+    L(
+      'Təşkil olunmuş qrupla səyahət.',
+      'Travelling with an organised group.',
+      'Поездка в составе организованной группы.',
+      'Organize bir grupla seyahat.',
+    ),
+    join(UK_TRUTHFUL, SAVE),
+  ),
+  uf(
+    UF.family,
+    'Travelling with another person',
+    L(
+      'Başqa şəxslə birlikdə səyahət.',
+      'Travelling with another person.',
+      'Поездка с другим человеком.',
+      'Başka biriyle seyahat.',
+    ),
+    join(UK_TRUTHFUL, SAVE),
+  ),
+  uf(
+    UF.stay,
+    'Accommodation in the UK',
+    L(
+      'Böyük Britaniyada qalacağınız yer.',
+      'Where you will stay in the UK.',
+      'Где вы будете жить в Великобритании.',
+      'Birleşik Krallık’ta kalacağınız yer.',
+    ),
+    join(
+      L(
+        'Qalacağınız yer bəllidirsə YES seçin və hotelin (və ya ev sahibinin) adını və ünvanını yazın.',
+        'If you know where you will stay, choose YES and enter the hotel’s (or host’s) name and address.',
+        'Если знаете, где будете жить, выберите YES и укажите название и адрес отеля (или принимающей стороны).',
+        'Kalacağınız yer belliyse YES seçin ve otelin (veya ev sahibinin) adını ve adresini yazın.',
+      ),
+      SAVE,
+    ),
+    'Nümunə Hotel, 1 Example Street, London',
+    UK_GUIDE,
+    L(
+      'GOV.UK qərar çıxmamış səyahəti bron etməməyi tövsiyə edir; otel bronu sübut kimi az faydalı sayılır.',
+      'GOV.UK advises not to book your travel until you get a decision; hotel bookings are less useful as evidence.',
+      'GOV.UK советует не бронировать поездку до решения; бронь отеля считается малополезным доказательством.',
+      'GOV.UK karar çıkmadan seyahat rezervasyonu yapmamanızı önerir; otel rezervasyonu kanıt olarak az yararlı sayılır.',
+    ),
+  ),
+  uf(
+    UF.stay,
+    'Other accommodation in the UK',
+    L(
+      'Böyük Britaniyada başqa yaşayış yeri.',
+      'Any other place you will stay.',
+      'Другое жильё в Великобритании.',
+      'Birleşik Krallık’ta başka konaklama yeri.',
+    ),
+    join(UK_TRUTHFUL, SAVE),
+  ),
+  uf(
+    UF.history,
+    'UK travel history',
+    L(
+      'Böyük Britaniyaya əvvəlki səfərlər.',
+      'Your previous visits to the UK.',
+      'Прежние поездки в Великобританию.',
+      'Birleşik Krallık’a önceki ziyaretleriniz.',
+    ),
+    join(
+      L(
+        'Doğru cavab verin: əvvəllər Böyük Britaniyada olmusunuzsa və ya viza almısınızsa YES seçib yazın; ilk dəfədirsə NO seçin.',
+        'Answer truthfully: if you have been to the UK or had a UK visa before, choose YES and give details; if this is the first time, choose NO.',
+        'Отвечайте правдиво: если вы были в Великобритании или получали визу, выберите YES и укажите; если впервые — NO.',
+        'Doğru cevap verin: daha önce Birleşik Krallık’ta bulunduysanız veya vize aldıysanız YES seçip yazın; ilk kezse NO seçin.',
+      ),
+      SAVE,
+    ),
+  ),
+  uf(
+    UF.history,
+    'Travel to Australia, Canada, New Zealand, USA, Switzerland or the European Economic Area',
+    L(
+      'Bu ölkələrə son 10 ildəki səfərləriniz.',
+      'Your trips to these countries in the past 10 years.',
+      'Поездки в эти страны за последние 10 лет.',
+      'Son 10 yılda bu ülkelere seyahatleriniz.',
+    ),
+    join(
+      L(
+        'Son 10 ildəki bütün belə səfərləri doğru yazın.',
+        'Enter all such trips in the past 10 years truthfully.',
+        'Правдиво укажите все такие поездки за последние 10 лет.',
+        'Son 10 yıldaki tüm bu seyahatleri doğru şekilde yazın.',
+      ),
+      SAVE,
+    ),
+    'Almaniya 2024',
+    UK_GUIDE,
+  ),
+  legal(
+    'Immigration history — For either the UK or any other country, have you ever been:',
+    L(
+      'Böyük Britaniyada və ya başqa ölkədə immiqrasiya tarixçəniz (imtina, deportasiya və s.).',
+      'Your immigration history in the UK or any other country (refusals, removals and so on).',
+      'Иммиграционная история в Великобритании или другой стране (отказы, депортации и т. п.).',
+      'Birleşik Krallık’ta veya başka bir ülkede göç geçmişiniz (ret, sınır dışı vb.).',
+    ),
+  ),
+  legal(
+    'Breach of UK immigration law',
+    L(
+      'Böyük Britaniya immiqrasiya qanununun pozulması.',
+      'Breaking UK immigration law.',
+      'Нарушение иммиграционного закона Великобритании.',
+      'Birleşik Krallık göç yasasının ihlali.',
+    ),
+  ),
+  legal(
+    'Convictions and other penalties',
+    L(
+      'Məhkumluq və digər cəzalar.',
+      'Criminal convictions and other penalties.',
+      'Судимости и другие наказания.',
+      'Mahkûmiyetler ve diğer cezalar.',
+    ),
+  ),
+  legal(
+    'War crimes',
+    L('Hərbi cinayətlər.', 'War crimes.', 'Военные преступления.', 'Savaş suçları.'),
+  ),
+  legal(
+    'Terrorist activities, organisations and views',
+    L(
+      'Terror fəaliyyəti, təşkilatları və baxışları.',
+      'Terrorist activities, organisations and views.',
+      'Террористическая деятельность, организации и взгляды.',
+      'Terör faaliyetleri, örgütleri ve görüşleri.',
+    ),
+  ),
+  legal(
+    'Extremist organisations and views',
+    L(
+      'Ekstremist təşkilatlar və baxışlar.',
+      'Extremist organisations and views.',
+      'Экстремистские организации и взгляды.',
+      'Aşırıcı örgütler ve görüşler.',
+    ),
+  ),
+  legal(
+    'Person of good character',
+    L(
+      'Yaxşı xasiyyətli şəxs (davranış sualları).',
+      'Questions about good character.',
+      'Вопросы о благонадёжности.',
+      'İyi karakter soruları.',
+    ),
+  ),
+  uf(
+    UF.legal,
+    'Your employment history',
+    L(
+      'İş tarixçəniz (sadalanan sahələrdə iş).',
+      'Your employment history (work in the listed fields).',
+      'Ваша трудовая история (работа в перечисленных сферах).',
+      'Çalışma geçmişiniz (listelenen alanlarda iş).',
+    ),
+    join(
+      L(
+        'Doğru cavab verin; sadalanan işlərdə işləməmisinizsə "I have not worked in any of the jobs listed above" seçin.',
+        'Answer truthfully; if you have not worked in the listed jobs, choose "I have not worked in any of the jobs listed above".',
+        'Отвечайте правдиво; если вы не работали в перечисленных сферах, выберите "I have not worked in any of the jobs listed above".',
+        'Doğru cevap verin; listelenen işlerde çalışmadıysanız "I have not worked in any of the jobs listed above" seçin.',
+      ),
+      SAVE,
+    ),
+    null,
+    UK_SUITABILITY,
+    UK_FALSE_INFO,
+  ),
+  uf(
+    UF.finish,
+    'Additional information about your application',
+    L(
+      'Müraciətiniz haqqında əlavə məlumat.',
+      'Additional information about your application.',
+      'Дополнительная информация о заявке.',
+      'Başvurunuz hakkında ek bilgi.',
+    ),
+    join(
+      L(
+        'Vacib əlavə məlumat varsa yazın.',
+        'Add any important extra information.',
+        'Добавьте важные дополнительные сведения, если есть.',
+        'Önemli bir ek bilgi varsa yazın.',
+      ),
+      SAVE,
+    ),
+  ),
+  uf(
+    UF.finish,
+    'Check your answers',
+    L(
+      'Cavablarınızı yoxlayın.',
+      'Check your answers.',
+      'Проверьте ответы.',
+      'Cevaplarınızı kontrol edin.',
+    ),
+    L(
+      'Hamısını diqqətlə yoxlayın, "CONTINUE" ilə davam edin.',
+      'Check everything carefully and continue with "CONTINUE".',
+      'Внимательно всё проверьте и нажмите "CONTINUE".',
+      'Her şeyi dikkatle kontrol edin, "CONTINUE" ile devam edin.',
+    ),
+  ),
+  uf(
+    UF.finish,
+    'Documents',
+    L(
+      'Təqdim edəcəyiniz sənədlər.',
+      'The documents you will provide.',
+      'Документы, которые вы предоставите.',
+      'Sunacağınız belgeler.',
+    ),
+    join(
+      L(
+        'Hər iki xananı oxuyub işarələyin.',
+        'Read and tick both boxes.',
+        'Прочитайте и отметьте оба пункта.',
+        'İki kutuyu okuyup işaretleyin.',
+      ),
+      SAVE,
+    ),
+    null,
+    UK_HOW_TO,
+  ),
+  uf(
+    UF.finish,
+    'Visitor conditions',
+    L(
+      'Qonaq vizasının şərtləri.',
+      'The conditions of a visitor visa.',
+      'Условия гостевой визы.',
+      'Ziyaretçi vizesinin koşulları.',
+    ),
+    join(
+      L(
+        'Şərtləri oxuyun və "I confirm that I understand and accept these conditions" seçin.',
+        'Read the conditions and choose "I confirm that I understand and accept these conditions".',
+        'Прочитайте условия и выберите "I confirm that I understand and accept these conditions".',
+        'Koşulları okuyun ve "I confirm that I understand and accept these conditions" seçin.',
+      ),
+      SAVE,
+    ),
+    null,
+    UK_GUIDE,
+  ),
+  uf(
+    UF.finish,
+    'Declaration',
+    L('Bəyannamə.', 'Declaration.', 'Декларация.', 'Beyan.'),
+    L(
+      'Özünüzə uyğun bəndi seçin (məsələn, "I am the applicant aged 18 or over") və "I ACCEPT ABOVE" ilə təsdiqləyin.',
+      'Choose the option that applies to you (for example, "I am the applicant aged 18 or over") and confirm with "I ACCEPT ABOVE".',
+      'Выберите подходящий пункт (например, "I am the applicant aged 18 or over") и подтвердите кнопкой "I ACCEPT ABOVE".',
+      'Size uyan seçeneği (örneğin "I am the applicant aged 18 or over") seçin ve "I ACCEPT ABOVE" ile onaylayın.',
+    ),
+    null,
+    UK_SUITABILITY,
+    UK_FALSE_INFO,
+  ),
+  uf(
+    UF.finish,
+    'Visa options',
+    L('Viza müddəti.', 'Length of the visa.', 'Срок визы.', 'Vize süresi.'),
+    join(
+      L(
+        'Lazım olan müddəti seçin: 6 ay, 2, 5 və ya 10 il.',
+        'Choose the length you need: 6 months, 2, 5 or 10 years.',
+        'Выберите нужный срок: 6 месяцев, 2, 5 или 10 лет.',
+        'İhtiyacınız olan süreyi seçin: 6 ay, 2, 5 veya 10 yıl.',
+      ),
+      SAVE,
+    ),
+    '6-month',
+    UK_GUIDE,
+  ),
+  uf(
+    UF.finish,
+    'Choose a service',
+    L('Xidmət növü.', 'The type of service.', 'Тип услуги.', 'Hizmet türü.'),
+    join(
+      L(
+        'Xidməti seçin, məsələn "Standard service". Rüsum yerli valyutada göstərilə bilər.',
+        'Choose the service, for example "Standard service". The fee may be shown in a local currency.',
+        'Выберите услугу, например "Standard service". Сбор может быть показан в местной валюте.',
+        'Hizmeti seçin, örneğin "Standard service". Ücret yerel para biriminde gösterilebilir.',
+      ),
+      SAVE,
+    ),
+    'Standard service',
+    UK_GUIDE,
+  ),
+  uf(
+    UF.finish,
+    'Your payment',
+    L('Ödəniş.', 'Payment.', 'Оплата.', 'Ödeme.'),
+    L(
+      'Viza rüsumunu ödəyin. Sonra viza mərkəzi şirkətinin saytı açılır və görüş gününü özünüz seçirsiniz.',
+      'Pay the visa fee. The visa centre company’s website then opens and you choose the appointment day yourself.',
+      'Оплатите визовый сбор. Затем откроется сайт компании визового центра, где вы сами выберете день приёма.',
+      'Vize ücretini ödeyin. Ardından vize merkezi şirketinin sitesi açılır ve randevu gününü kendiniz seçersiniz.',
+    ),
+    null,
+    UK_HOW_TO,
+  ),
+];
 
 // =====================================================================================
 // United Kingdom — Standard Visitor visa
@@ -137,115 +2242,7 @@ const ukGuide: DraftGuide = {
     'По стандартной гостевой визе (Standard Visitor) можно приехать в Великобританию как турист, навестить семью или друзей и для других разрешённых целей. Обычно можно оставаться до 6 месяцев. Если нужна виза, подайте заявку онлайн до поездки и придите на приём в визовый центр.',
     'Standart Ziyaretçi (Standard Visitor) olarak Birleşik Krallık’a turizm, aile veya arkadaş ziyareti ve diğer izin verilen faaliyetler için gidebilirsiniz. Genellikle 6 aya kadar kalınabilir. Vize gerekiyorsa seyahatten önce çevrim içi başvurmalı ve vize başvuru merkezindeki randevuya gitmelisiniz.',
   ),
-  steps: [
-    {
-      title: L(
-        'Viza lazım olub-olmadığını yoxlayın',
-        'Check if you need a visa',
-        'Проверьте, нужна ли вам виза',
-        'Vizeye ihtiyacınız olup olmadığını kontrol edin',
-      ),
-      text: L(
-        'Vətəndaşlığınızdan asılı olaraq ya viza, ya elektron səyahət icazəsi (ETA) lazımdır, ya da heç biri lazım deyil. GOV.UK-dakı "check if you need a visa" alətindən istifadə edin.',
-        'Depending on your nationality you need a visa, an electronic travel authorisation (ETA), or neither. Use the "check if you need a visa" tool on GOV.UK.',
-        'В зависимости от гражданства нужна виза, электронное разрешение на поездку (ETA) или ни то ни другое. Воспользуйтесь инструментом "check if you need a visa" на GOV.UK.',
-        'Vatandaşlığınıza göre vize, elektronik seyahat izni (ETA) gerekir ya da hiçbiri gerekmez. GOV.UK’daki "check if you need a visa" aracını kullanın.',
-      ),
-      officialUrl: 'https://www.gov.uk/check-uk-visa',
-      sourceUrl: UK_GUIDE,
-    },
-    {
-      title: L(
-        'İcazə verilən fəaliyyətləri və tələbləri yoxlayın',
-        'Check permitted activities and eligibility',
-        'Проверьте разрешённые цели и требования',
-        'İzin verilen faaliyetleri ve şartları kontrol edin',
-      ),
-      text: L(
-        'Səfərin sonunda ölkəni tərk edəcəyinizi, özünüzü və himayənizdəkiləri təmin edə biləcəyinizi və geri və ya sonrakı səfəri ödəyə biləcəyinizi göstərməlisiniz. Pasport bütün qalma müddəti üçün etibarlı olmalıdır. Qonaq kimi işləmək və dövlət yardımı almaq olmaz.',
-        'You must be able to show that you will leave the UK at the end of your visit, that you can support yourself and your dependants, and that you can pay for your return or onward journey. Your passport should be valid for the whole of your stay. Visitors cannot work or claim public funds.',
-        'Нужно показать, что вы уедете из страны в конце поездки, сможете обеспечить себя и иждивенцев и оплатить обратную или дальнейшую дорогу. Паспорт должен действовать весь срок пребывания. Гостям нельзя работать и получать государственные пособия.',
-        'Ziyaret sonunda ülkeden ayrılacağınızı, kendinizi ve bakmakla yükümlü olduklarınızı geçindirebileceğinizi ve dönüş ya da devam yolculuğunu ödeyebileceğinizi göstermelisiniz. Pasaport tüm kalış süresince geçerli olmalıdır. Ziyaretçiler çalışamaz ve kamu yardımı alamaz.',
-      ),
-      officialUrl: 'https://www.gov.uk/standard-visitor',
-      sourceUrl: UK_GUIDE,
-    },
-    {
-      title: L(
-        'Sənədləri və sübutları hazırlayın',
-        'Prepare your documents and evidence',
-        'Подготовьте документы и подтверждения',
-        'Belgelerinizi ve kanıtlarınızı hazırlayın',
-      ),
-      text: L(
-        'İngilis və ya uels dilində olmayan hər sənədin təsdiqlənmiş tərcüməsini əlavə edin. Mümkün olduqda surətlərin yox, orijinal sənədlərin rəqəmsal şəklini çəkin.',
-        'Provide a certified translation of any document that is not in English or Welsh. Wherever possible, take digital images of original documents, not copies.',
-        'Приложите заверенный перевод каждого документа не на английском или валлийском языке. По возможности фотографируйте оригиналы документов, а не копии.',
-        'İngilizce veya Galce olmayan her belgenin onaylı çevirisini ekleyin. Mümkünse kopyaların değil, orijinal belgelerin dijital görüntüsünü alın.',
-      ),
-      officialUrl: UK_DOCS,
-      sourceUrl: UK_DOCS,
-    },
-    {
-      title: L(
-        'Onlayn müraciət edin və rüsumu ödəyin',
-        'Apply online and pay the fee',
-        'Подайте заявку онлайн и оплатите сбор',
-        'Çevrim içi başvurun ve ücreti ödeyin',
-      ),
-      text: L(
-        'Ən tez səfərdən 3 ay əvvəl müraciət etmək olar. Formu yadda saxlayıb sonra davam edə bilərsiniz. Ailə üzvləri ilə müraciət edirsinizsə, hər kəsin ayrıca müraciəti və rüsumu olmalıdır.',
-        'The earliest you can apply is 3 months before you travel. You can save your form and complete it later. If you apply with family members, each person needs their own application and fee.',
-        'Подать заявку можно не раньше чем за 3 месяца до поездки. Анкету можно сохранить и заполнить позже. Если вы подаёте с членами семьи, у каждого должна быть своя заявка и свой сбор.',
-        'En erken seyahatten 3 ay önce başvurabilirsiniz. Formu kaydedip daha sonra tamamlayabilirsiniz. Aile üyeleriyle başvuruyorsanız her kişinin kendi başvurusu ve ücreti olmalıdır.',
-      ),
-      officialUrl: UK_APPLY_PART,
-      sourceUrl: UK_GUIDE,
-    },
-    {
-      title: L(
-        'Viza müraciət mərkəzində görüşə gedin',
-        'Attend your visa application centre appointment',
-        'Придите на приём в визовый центр',
-        'Vize başvuru merkezindeki randevuya gidin',
-      ),
-      text: L(
-        'Görüşü müraciətin bir hissəsi kimi təyin edirsiniz. Orada pasportla şəxsiyyətinizi təsdiqləyir, barmaq izi və foto verir, sənədləri təqdim edirsiniz. Müraciəti göndərdikdən sonra 240 gün ərzində görüşə getməlisiniz, əks halda yeni müraciət lazım olacaq. Mərkəz başqa ölkədə ola bilər — vaxt ayırın.',
-        'You book the appointment as part of your application. There you prove your identity with your passport, give fingerprints and a photo, and provide your documents. You must book and attend within 240 days of submitting your application, or start a new one. The centre could be in another country, so allow time.',
-        'Приём назначается в рамках заявки. Там вы подтверждаете личность паспортом, сдаёте отпечатки пальцев и фото и передаёте документы. Записаться и прийти нужно в течение 240 дней после отправки заявки, иначе придётся подавать новую. Центр может быть в другой стране — заложите время.',
-        'Randevuyu başvurunun bir parçası olarak alırsınız. Orada pasaportla kimliğinizi kanıtlar, parmak izi ve fotoğraf verir, belgelerinizi sunarsınız. Başvuruyu gönderdikten sonra 240 gün içinde randevu alıp gitmelisiniz, yoksa yeni başvuru gerekir. Merkez başka bir ülkede olabilir, zaman ayırın.',
-      ),
-      officialUrl: 'https://www.gov.uk/find-a-visa-application-centre',
-      sourceUrl: UK_HOW_TO,
-    },
-    {
-      title: L('Qərarı gözləyin', 'Wait for the decision', 'Дождитесь решения', 'Kararı bekleyin'),
-      text: L(
-        'Onlayn müraciət, şəxsiyyətin təsdiqi və sənədlərdən sonra qərar adətən 3 həftə ərzində verilir. Qərardan əvvəl səyahət bron etməyin və viza təsdiqlənməmiş səfərə çıxmayın.',
-        'After you apply online, prove your identity and provide your documents, you usually get a decision within 3 weeks. Do not book travel until you get a decision, and do not travel before your visa is approved.',
-        'После онлайн-заявки, подтверждения личности и подачи документов решение обычно принимают в течение 3 недель. Не бронируйте поездку до решения и не выезжайте, пока виза не одобрена.',
-        'Çevrim içi başvuru, kimlik doğrulama ve belgelerden sonra karar genellikle 3 hafta içinde verilir. Karar çıkmadan seyahat rezervasyonu yapmayın ve vize onaylanmadan yola çıkmayın.',
-      ),
-      officialUrl: UK_TIMES,
-      sourceUrl: UK_TIMES,
-    },
-    {
-      title: L(
-        'eVisa-ya daxil olun',
-        'Access your eVisa',
-        'Получите доступ к eVisa',
-        'eVisa’nıza erişin',
-      ),
-      text: L(
-        'Müraciət uğurlu olsa, eVisa (şəxsiyyətinizin və immiqrasiya statusunuzun rəqəmsal qeydi) alırsınız. Bunun üçün UKVI hesabı yaradın, şəxsiyyətinizi təsdiqləyin və hesabı eVisa ilə əlaqələndirin. Səfərdən əvvəl eVisa məlumatlarının düzgün olduğunu yoxlayın.',
-        'If your application is successful you get an eVisa (a digital record of your identity and immigration status). Create a UKVI account, confirm your identity and link the account to your eVisa. Check your eVisa details are correct before you travel.',
-        'При одобрении вы получаете eVisa (цифровую запись о личности и иммиграционном статусе). Создайте аккаунт UKVI, подтвердите личность и привяжите аккаунт к eVisa. Перед поездкой проверьте, что данные eVisa верны.',
-        'Başvurunuz olumlu sonuçlanırsa eVisa (kimliğinizin ve göçmenlik statünüzün dijital kaydı) alırsınız. Bir UKVI hesabı oluşturun, kimliğinizi doğrulayın ve hesabı eVisa’nıza bağlayın. Seyahatten önce eVisa bilgilerinizin doğru olduğunu kontrol edin.',
-      ),
-      officialUrl: 'https://www.gov.uk/evisa',
-      sourceUrl: UK_GUIDE,
-    },
-  ],
+  steps: UK_STEPS,
   mistakes: [
     {
       wrong: L(
@@ -370,6 +2367,8 @@ const ukGuide: DraftGuide = {
         'Genellikle 3 hafta içinde (biyometri ve belgelerden sonra)',
       ),
       sourceUrl: UK_GUIDE,
+      adminNote:
+        'Owner text (26 Dec 2026) vs GOV.UK: owner gives £135 ≈ 325 AZN (an estimate; not shown to users) and saw "Standard service: pay 189.00 USD" at payment; users are only told the fee may be shown in a local currency. Owner: answer in 3–15 days; GOV.UK: usually within 3 weeks (used).',
     },
     {
       category: L(
@@ -421,6 +2420,8 @@ const ukGuide: DraftGuide = {
         'Genellikle 3 hafta içinde',
       ),
       sourceUrl: UK_GUIDE,
+      adminNote:
+        'Owner lists 6-month, 2- and 5-year fees only; the 10-year fee is from GOV.UK. Owner says the visa is at least 6 months and multiple-entry; GOV.UK does not state multiple entry, so users are not told. Owner says a UK visa makes US/Canada/Australia/NZ visas easier: left out (no official source).',
     },
     {
       category: L(
@@ -438,363 +2439,24 @@ const ukGuide: DraftGuide = {
         'Çoğu merkez 5 iş günü içinde ücretsiz randevu sunar',
       ),
       sourceUrl: UK_HOW_TO,
+      adminNote:
+        'Owner (not on GOV.UK, please verify): the Baku embassy does not process visas; decisions are made in Ankara, Dubai and elsewhere. Owner enters a hotel booked in advance; GOV.UK says do not book travel before a decision and calls hotel bookings less useful. Owner notarises translations; GOV.UK asks for translator details and calls notarial certificates less useful.',
     },
   ],
-  documents: [
-    {
-      label: L(
-        'Pasport və ya səyahət sənədi — bütün qalma müddəti üçün etibarlı',
-        'Passport or travel document valid for the whole of your stay',
-        'Паспорт или проездной документ, действующий весь срок пребывания',
-        'Tüm kalış süresince geçerli pasaport veya seyahat belgesi',
-      ),
-      description: L(
-        'Görüşdə şəxsiyyəti təsdiqləmək üçün də lazımdır; pasport həmin gün geri qaytarılır.',
-        'Also needed to prove your identity at the appointment; you get it back the same day.',
-        'Нужен и для подтверждения личности на приёме; паспорт возвращают в тот же день.',
-        'Randevuda kimliğinizi kanıtlamak için de gerekir; pasaport aynı gün iade edilir.',
-      ),
-      required: true,
-      sourceUrl: UK_GUIDE,
-    },
-    {
-      label: L(
-        'İş və ya təhsil yerindən məktub',
-        'Letter from your employer or education provider',
-        'Письмо с места работы или учёбы',
-        'İşveren veya eğitim kurumundan yazı',
-      ),
-      description: L(
-        'İşəgötürənin blankında vəzifə, maaş və iş stajı; və ya təhsil müəssisəsinin blankında qeydiyyat və məzuniyyət təsdiqi.',
-        'On company headed paper with your role, salary and length of employment; or from your education provider confirming enrolment and leave of absence.',
-        'На фирменном бланке с должностью, зарплатой и стажем; или от учебного заведения с подтверждением зачисления и отпуска.',
-        'Şirket antetli kâğıdında görev, maaş ve çalışma süresi; ya da eğitim kurumundan kayıt ve izin onayı.',
-      ),
-      required: false,
-      sourceUrl: UK_DOCS,
-    },
-    {
-      label: L('Maliyyə sənədləri', 'Financial documents', 'Финансовые документы', 'Mali belgeler'),
-      description: L(
-        'Vəsaitə çıxışınızı və onun mənbəyini aydın göstərən bank çıxarışları və ya gəlir sübutu.',
-        'Bank statements or proof of earnings that clearly show you have access to the funds and where they come from.',
-        'Банковские выписки или подтверждение дохода, ясно показывающие доступ к средствам и их происхождение.',
-        'Paraya erişiminizi ve kaynağını açıkça gösteren banka dökümleri veya gelir kanıtı.',
-      ),
-      required: false,
-      sourceUrl: UK_DOCS,
-    },
-    {
-      label: L(
-        'Əvvəlki pasportların surətləri (səyahət tarixçəsi)',
-        'Copies of previous passports showing travel',
-        'Копии прежних паспортов с отметками о поездках',
-        'Seyahatleri gösteren eski pasaportların kopyaları',
-      ),
-      description: null,
-      required: false,
-      sourceUrl: UK_DOCS,
-    },
-    {
-      label: L(
-        'Sponsor sübutları (xərcləri başqası ödəyirsə)',
-        'Sponsor evidence (if someone else pays)',
-        'Документы спонсора (если расходы оплачивает другой человек)',
-        'Sponsor kanıtları (masrafları başkası ödüyorsa)',
-      ),
-      description: L(
-        'Hansı dəstəyin və necə verildiyini, sponsorun kifayət qədər vəsaiti olduğunu və sizinlə əlaqəsini göstərin.',
-        'Show what support is provided and how, that the sponsor has enough funds, and your relationship to them.',
-        'Покажите, какая поддержка и как предоставляется, что у спонсора достаточно средств и кем он вам приходится.',
-        'Hangi desteğin nasıl sağlandığını, sponsorun yeterli parası olduğunu ve sizinle ilişkisini gösterin.',
-      ),
-      required: false,
-      sourceUrl: UK_DOCS,
-    },
-    {
-      label: L(
-        'İngilis/uels dilində olmayan sənədlərin təsdiqlənmiş tərcüməsi',
-        'Certified translations of documents not in English or Welsh',
-        'Заверенные переводы документов не на английском или валлийском',
-        'İngilizce veya Galce olmayan belgelerin onaylı çevirileri',
-      ),
-      description: null,
-      required: true,
-      sourceUrl: UK_GUIDE,
-    },
-    {
-      label: L(
-        '18 yaşdan kiçik üçün: valideynlə əlaqəni göstərən sənəd',
-        'If under 18: document showing the relationship to a parent',
-        'Для младше 18 лет: документ о родстве с родителем',
-        '18 yaş altı için: ebeveynle ilişkiyi gösteren belge',
-      ),
-      description: L(
-        'Məsələn, doğum şəhadətnaməsi; valideyn də müraciət etmirsə, onun pasportunun foto səhifəsinin surəti. Valideynsiz səyahətdə valideynin imzalı razılıq məktubu.',
-        'For example a birth certificate; a copy of a parent’s passport photo page if they are not applying too. If not travelling with a parent, a signed consent letter from them.',
-        'Например, свидетельство о рождении; копия страницы паспорта родителя с фото, если он не подаёт заявку. При поездке без родителей — подписанное ими согласие.',
-        'Örneğin doğum belgesi; ebeveyn başvurmuyorsa pasaportunun fotoğraflı sayfasının kopyası. Ebeveynsiz seyahatte ebeveynin imzalı izin yazısı.',
-      ),
-      required: false,
-      sourceUrl: UK_DOCS,
-    },
-  ],
+  documents: UK_DOCUMENTS,
 };
-
-const ukSecInfo = L(
-  'Onlayn müraciətdə soruşulan məlumat',
-  'Information asked in the online application',
-  'Сведения, которые спрашивают в онлайн-заявке',
-  'Çevrim içi başvuruda sorulan bilgiler',
-);
-const ukSecMaybe = L(
-  'Vəziyyətinizdən asılı olaraq',
-  'Depending on your circumstances',
-  'В зависимости от обстоятельств',
-  'Durumunuza bağlı olarak',
-);
-
-const ukField = (
-  section: L,
-  ref: string,
-  label: string,
-  meaning: L,
-  whatToWrite: L,
-  sampleValue: string | null,
-): DraftField => ({
-  section,
-  fieldRef: ref,
-  officialLabel: label,
-  meaning,
-  whatToWrite,
-  sampleValue,
-  tip: null,
-  sourceUrl: UK_GUIDE,
-});
 
 const ukForm: DraftForm = {
   code: 'uk_visitor',
   sourceUrl: UK_GUIDE,
   officialFormUrl: UK_APPLY_PART,
   intro: L(
-    'GOV.UK onlayn formanın hər sahəsini təsvir etmir; aşağıdakılar GOV.UK-nın "müraciətdə verməli olduğunuz məlumat" siyahısıdır (rəsmi ingiliscə ifadə ilə). Nümunə dəyərlər uydurma şəxs Nümunə Nümunəyevə aiddir.',
-    'GOV.UK does not describe every field of the online form; below is GOV.UK’s list of the information you must give in your application (in its official English wording). Sample values belong to the fictional person Nümunə Nümunəyev.',
-    'GOV.UK не описывает каждое поле онлайн-анкеты; ниже — список GOV.UK со сведениями, которые нужно указать в заявке (в официальной английской формулировке). Примеры относятся к вымышленному лицу Nümunə Nümunəyev.',
-    'GOV.UK çevrim içi formun her alanını açıklamaz; aşağıda GOV.UK’nın başvuruda vermeniz gereken bilgiler listesi (resmî İngilizce ifadesiyle) yer alır. Örnek değerler kurgusal kişi Nümunə Nümunəyev’e aittir.',
+    'Onlayn müraciətin səhifələri ardıcıllıqla: hər səhifənin rəsmi ingiliscə adı və nə yazmaq lazım olduğu. Hüquqi və tarixçə suallarında həmişə doğru cavab verin. Nümunə dəyərlər uydurma şəxs Nümunə Nümunəyevə aiddir, real məlumat deyil.',
+    'The pages of the online application in order: each page’s official English title and what to enter. Always answer legal and history questions truthfully. Sample values belong to the fictional person Nümunə Nümunəyev, not real data.',
+    'Страницы онлайн-заявки по порядку: официальное английское название каждой страницы и что в ней указать. На правовые вопросы и вопросы об истории всегда отвечайте правдиво. Примеры относятся к вымышленному лицу Nümunə Nümunəyev, это не реальные данные.',
+    'Çevrim içi başvurunun sayfaları sırasıyla: her sayfanın resmî İngilizce adı ve ne yazılacağı. Hukuki ve geçmişle ilgili sorulara her zaman doğru cevap verin. Örnek değerler kurgusal kişi Nümunə Nümunəyev’e aittir, gerçek veri değildir.',
   ),
-  fields: [
-    ukField(
-      ukSecInfo,
-      '1',
-      'the dates you’re planning to travel to the UK',
-      L(
-        'Böyük Britaniyaya səfər tarixləriniz.',
-        'The dates of your planned trip to the UK.',
-        'Даты планируемой поездки в Великобританию.',
-        'Birleşik Krallık’a planladığınız seyahat tarihleri.',
-      ),
-      L(
-        'Planlaşdırdığınız gəliş və gediş tarixlərini yazın. Ən tez səfərdən 3 ay əvvəl müraciət etmək olar.',
-        'Enter the arrival and departure dates you plan. The earliest you can apply is 3 months before you travel.',
-        'Укажите планируемые даты приезда и отъезда. Подать заявку можно не раньше чем за 3 месяца.',
-        'Planladığınız geliş ve dönüş tarihlerini yazın. En erken seyahatten 3 ay önce başvurulabilir.',
-      ),
-      '01-07-2027 — 10-07-2027',
-    ),
-    ukField(
-      ukSecInfo,
-      '2',
-      'where you’ll be staying during your visit',
-      L(
-        'Səfər zamanı qalacağınız yer.',
-        'Where you will stay during the visit.',
-        'Где вы будете жить во время поездки.',
-        'Ziyaret sırasında kalacağınız yer.',
-      ),
-      L(
-        'Qalacağınız yerin adını və ünvanını yazın.',
-        'Enter the name and address of the place you will stay.',
-        'Укажите название и адрес места проживания.',
-        'Kalacağınız yerin adını ve adresini yazın.',
-      ),
-      'Nümunə Hotel, 1 Example Street, London',
-    ),
-    ukField(
-      ukSecInfo,
-      '3',
-      'how much you think your trip will cost',
-      L(
-        'Səfərin təxmini ümumi dəyəri.',
-        'Your estimate of the total trip cost.',
-        'Примерная стоимость поездки.',
-        'Seyahatin tahmini toplam maliyeti.',
-      ),
-      L(
-        'Səfərin sizcə nə qədər tutacağını yazın.',
-        'Enter how much you think the trip will cost.',
-        'Укажите, сколько, по-вашему, будет стоить поездка.',
-        'Seyahatin size göre ne kadar tutacağını yazın.',
-      ),
-      '1500 GBP',
-    ),
-    ukField(
-      ukSecInfo,
-      '4',
-      'your current home address and how long you’ve lived there',
-      L(
-        'Hazırkı ev ünvanınız və orada nə qədər yaşadığınız.',
-        'Your current home address and how long you have lived there.',
-        'Текущий домашний адрес и как долго вы там живёте.',
-        'Şu anki ev adresiniz ve orada ne kadar süredir yaşadığınız.',
-      ),
-      L(
-        'Tam ünvanı və orada yaşadığınız müddəti yazın.',
-        'Enter the full address and how long you have lived there.',
-        'Укажите полный адрес и срок проживания.',
-        'Tam adresi ve orada yaşadığınız süreyi yazın.',
-      ),
-      'Nümunə küç. 1, Bakı — 5 il',
-    ),
-    ukField(
-      ukSecInfo,
-      '5',
-      'your parents’ names and dates of birth (if known)',
-      L(
-        'Valideynlərinizin adları və doğum tarixləri (bilinirsə).',
-        'Your parents’ names and dates of birth (if known).',
-        'Имена и даты рождения родителей (если известны).',
-        'Ebeveynlerinizin adları ve doğum tarihleri (biliniyorsa).',
-      ),
-      L(
-        'Bildiyiniz qədər yazın.',
-        'Enter them as far as you know them.',
-        'Укажите, насколько они вам известны.',
-        'Bildiğiniz kadarıyla yazın.',
-      ),
-      'Nümunə Nümunəyev 01-01-1960; Nümunə Nümunəyeva 01-01-1962',
-    ),
-    ukField(
-      ukSecInfo,
-      '6',
-      'how much you earn in a year (if you have an income)',
-      L(
-        'İllik gəliriniz (gəliriniz varsa).',
-        'Your yearly income (if you have one).',
-        'Ваш годовой доход (если есть).',
-        'Yıllık geliriniz (varsa).',
-      ),
-      L(
-        'Bir ildə nə qədər qazandığınızı yazın.',
-        'Enter how much you earn in a year.',
-        'Укажите, сколько вы зарабатываете в год.',
-        'Bir yılda ne kadar kazandığınızı yazın.',
-      ),
-      '24000 AZN',
-    ),
-    ukField(
-      ukSecInfo,
-      '7',
-      'details of any criminal, civil or immigration offences you may have committed',
-      L(
-        'Törətmiş ola biləcəyiniz cinayət, mülki və ya immiqrasiya pozuntuları.',
-        'Any criminal, civil or immigration offences you may have committed.',
-        'Уголовные, гражданские или иммиграционные нарушения, если были.',
-        'İşlemiş olabileceğiniz cezai, hukuki veya göçmenlik ihlalleri.',
-      ),
-      L(
-        'Varsa, təfərrüatları yazın.',
-        'If there are any, give the details.',
-        'Если были, укажите подробности.',
-        'Varsa ayrıntıları yazın.',
-      ),
-      'Yoxdur / None',
-    ),
-    ukField(
-      ukSecMaybe,
-      '8',
-      'details of your travel history for the past 10 years',
-      L(
-        'Son 10 ildə səyahət tarixçəniz.',
-        'Your travel history for the past 10 years.',
-        'История поездок за последние 10 лет.',
-        'Son 10 yıldaki seyahat geçmişiniz.',
-      ),
-      L(
-        'Soruşulduqda, son 10 ildəki səfərləri yazın.',
-        'If asked, enter your trips of the past 10 years.',
-        'Если спрашивают, укажите поездки за 10 лет.',
-        'Sorulursa son 10 yıldaki seyahatleri yazın.',
-      ),
-      'Türkiyə 2024; Gürcüstan 2025',
-    ),
-    ukField(
-      ukSecMaybe,
-      '9',
-      'your employer’s address and telephone number',
-      L(
-        'İşəgötürənin ünvanı və telefon nömrəsi.',
-        'Your employer’s address and telephone number.',
-        'Адрес и телефон работодателя.',
-        'İşvereninizin adresi ve telefon numarası.',
-      ),
-      L(
-        'Soruşulduqda yazın.',
-        'Enter them if asked.',
-        'Укажите, если спрашивают.',
-        'Sorulursa yazın.',
-      ),
-      'Nümunə MMC, Nümunə küç. 2, Bakı; +994 00 000 00 00',
-    ),
-    ukField(
-      ukSecMaybe,
-      '10',
-      'your partner’s name, date of birth and passport number',
-      L(
-        'Həyat yoldaşınızın/partnyorunuzun adı, doğum tarixi və pasport nömrəsi.',
-        'Your partner’s name, date of birth and passport number.',
-        'Имя, дата рождения и номер паспорта партнёра.',
-        'Eşinizin/partnerinizin adı, doğum tarihi ve pasaport numarası.',
-      ),
-      L(
-        'Soruşulduqda yazın.',
-        'Enter them if asked.',
-        'Укажите, если спрашивают.',
-        'Sorulursa yazın.',
-      ),
-      'Nümunə Nümunəyeva, 01-01-1992, NÜMUNƏ-000',
-    ),
-    ukField(
-      ukSecMaybe,
-      '11',
-      'the name and address of anyone paying for your trip',
-      L(
-        'Səfəri ödəyən şəxsin adı və ünvanı.',
-        'The name and address of anyone paying for your trip.',
-        'Имя и адрес того, кто оплачивает поездку.',
-        'Seyahatinizi ödeyen kişinin adı ve adresi.',
-      ),
-      L(
-        'Səfəri başqası ödəyirsə yazın.',
-        'Enter this if someone else pays for the trip.',
-        'Укажите, если поездку оплачивает другой человек.',
-        'Seyahati başkası ödüyorsa yazın.',
-      ),
-      null,
-    ),
-    ukField(
-      ukSecMaybe,
-      '12',
-      'the name, address and passport number of any family members you have in the UK',
-      L(
-        'Böyük Britaniyadakı ailə üzvlərinizin adı, ünvanı və pasport nömrəsi.',
-        'The name, address and passport number of family members in the UK.',
-        'Имя, адрес и номер паспорта родственников в Великобритании.',
-        'Birleşik Krallık’taki aile üyelerinizin adı, adresi ve pasaport numarası.',
-      ),
-      L('Varsa yazın.', 'Enter them if you have any.', 'Укажите, если есть.', 'Varsa yazın.'),
-      'Yoxdur / None',
-    ),
-  ],
+  fields: UK_FORM_FIELDS,
 };
 
 // =====================================================================================
@@ -1085,132 +2747,7 @@ const schengenGuide: DraftGuide = {
       sourceUrl: VISA_CODE,
     },
   ],
-  documents: [
-    {
-      label: L('Etibarlı pasport', 'Valid passport', 'Действующий паспорт', 'Geçerli pasaport'),
-      description: L(
-        'Şengendən çıxış tarixindən ən azı 3 ay sonra da etibarlı, ən azı 2 boş səhifə, son 10 ildə verilmiş.',
-        'Valid at least 3 months after you leave the Schengen area, at least 2 blank pages, issued within the previous 10 years.',
-        'Действует не менее 3 месяцев после выезда из Шенгена, минимум 2 чистые страницы, выдан в последние 10 лет.',
-        'Schengen’den çıkıştan en az 3 ay sonrasına kadar geçerli, en az 2 boş sayfa, son 10 yılda verilmiş.',
-      ),
-      required: true,
-      sourceUrl: VISA_CODE,
-    },
-    {
-      label: L(
-        'Doldurulmuş və imzalanmış ərizə forması',
-        'Completed and signed application form',
-        'Заполненная и подписанная анкета',
-        'Doldurulmuş ve imzalanmış başvuru formu',
-      ),
-      description: null,
-      required: true,
-      sourceUrl: VISA_CODE,
-    },
-    {
-      label: L(
-        'ICAO standartlarına uyğun foto',
-        'Photo meeting ICAO standards',
-        'Фото по стандартам ICAO',
-        'ICAO standartlarına uygun fotoğraf',
-      ),
-      description: null,
-      required: true,
-      sourceUrl: EU_APPLY,
-    },
-    {
-      label: L(
-        'Səyahət tibbi sığortası (ən azı 30 000 €)',
-        'Travel medical insurance (at least €30,000)',
-        'Медицинская страховка для поездки (не менее 30 000 €)',
-        'Seyahat sağlık sigortası (en az 30.000 €)',
-      ),
-      description: L(
-        'Təcili tibbi yardım, xəstəxana müalicəsi və tibbi səbəbdən (o cümlədən ölüm halında) vətənə qaytarılmanı əhatə etməli; bütün üzv dövlətlərdə və bütün səfər müddətində etibarlı olmalıdır.',
-        'Must cover urgent medical care, emergency hospital treatment and repatriation for medical reasons (including death); valid in all Member States for the whole stay.',
-        'Должна покрывать неотложную помощь, экстренную госпитализацию и репатриацию по медицинским причинам (включая смерть); действует во всех государствах-членах на весь срок.',
-        'Acil tıbbi bakım, acil hastane tedavisi ve tıbbi nedenle (ölüm dahil) ülkeye geri dönüşü kapsamalı; tüm üye devletlerde ve tüm kalış süresince geçerli olmalıdır.',
-      ),
-      required: true,
-      sourceUrl: VISA_CODE,
-    },
-    {
-      label: L(
-        'Səfərin məqsədini göstərən sənədlər',
-        'Documents showing the purpose of the journey',
-        'Документы о цели поездки',
-        'Seyahat amacını gösteren belgeler',
-      ),
-      description: L(
-        'Turizm üçün: təşkil olunmuş tur bronu və ya səfər planını göstərən digər sənəd.',
-        'For tourism: confirmation of an organised trip booking or another document showing your travel plans.',
-        'Для туризма: подтверждение брони тура или другой документ о планах поездки.',
-        'Turizm için: organize tur rezervasyonu veya seyahat planını gösteren başka bir belge.',
-      ),
-      required: true,
-      sourceUrl: VISA_CODE,
-    },
-    {
-      label: L(
-        'Yaşayış yeri ilə bağlı sənədlər',
-        'Documents about accommodation',
-        'Документы о проживании',
-        'Konaklama belgeleri',
-      ),
-      description: L(
-        'Ev sahibinin dəvəti və ya qalacağınız müəssisədən sənəd; ya da yaşayışı ödəmək üçün kifayət qədər vəsaitin sübutu.',
-        'An invitation from your host or a document from the place you will stay; or proof of enough means to pay for accommodation.',
-        'Приглашение от принимающей стороны или документ от места проживания; либо подтверждение средств на проживание.',
-        'Ev sahibinin daveti veya kalacağınız yerden belge; ya da konaklamayı karşılayacak yeterli paranın kanıtı.',
-      ),
-      required: true,
-      sourceUrl: VISA_CODE,
-    },
-    {
-      label: L(
-        'Kifayət qədər vəsaitin sübutu',
-        'Proof of sufficient means of subsistence',
-        'Подтверждение достаточных средств',
-        'Yeterli geçim parasının kanıtı',
-      ),
-      description: L(
-        'Həm qalma müddəti, həm də geri qayıtmaq üçün.',
-        'For the whole stay and for the return journey.',
-        'На весь срок пребывания и на обратную дорогу.',
-        'Tüm kalış süresi ve dönüş yolculuğu için.',
-      ),
-      required: true,
-      sourceUrl: VISA_CODE,
-    },
-    {
-      label: L(
-        'Geri qayıtmaq niyyətini göstərən sənədlər',
-        'Documents showing you intend to return',
-        'Документы о намерении вернуться',
-        'Geri dönme niyetinizi gösteren belgeler',
-      ),
-      description: L(
-        'Məsələn: gediş-dönüş bilet bronu, yaşadığınız ölkədə maliyyə vəsaiti, iş sübutu, daşınmaz əmlak, ailə bağları və peşə statusu.',
-        'For example: a return ticket reservation, financial means in your country of residence, proof of employment, real estate, family ties and professional status.',
-        'Например: бронь билета туда и обратно, средства в стране проживания, подтверждение работы, недвижимость, семейные связи и профессиональный статус.',
-        'Örneğin: gidiş-dönüş bilet rezervasyonu, ikamet ülkenizdeki mali imkânlar, iş kanıtı, taşınmaz mülk, aile bağları ve mesleki durum.',
-      ),
-      required: true,
-      sourceUrl: VISA_CODE,
-    },
-    {
-      label: L(
-        'Azyaşlı valideynsiz səyahət edirsə: valideyn razılığı',
-        'If a minor travels without parents: parental consent',
-        'Если несовершеннолетний едет без родителей: согласие родителей',
-        'Reşit olmayan ebeveynsiz seyahat ediyorsa: ebeveyn izni',
-      ),
-      description: null,
-      required: false,
-      sourceUrl: VISA_CODE,
-    },
-  ],
+  documents: SCHENGEN_DOCUMENTS,
 };
 
 // ---------- Schengen harmonised application form (Visa Code, Annex I) ----------
@@ -1293,7 +2830,7 @@ const schengenForm: DraftForm = {
     'Поля и официальные названия взяты из единой анкеты в Приложении I Визового кодекса (Регламент (ЕС) № 810/2009). Анкета бесплатна. Примеры относятся к вымышленному лицу Nümunə Nümunəyev, это не реальные данные.',
     'Alanlar ve resmî adlar Vize Kodu’nun (810/2009 sayılı (AT) Tüzük) Ek I’indeki ortak başvuru formundan alınmıştır. Form ücretsizdir. Örnek değerler kurgusal kişi Nümunə Nümunəyev’e aittir, gerçek veri değildir.',
   ),
-  fields: [
+  fields: withOwnerText([
     sf(
       S.personal,
       '1',
@@ -1908,7 +3445,7 @@ const schengenForm: DraftForm = {
       ),
       'Bakı, 01-05-2027',
     ),
-  ],
+  ]),
 };
 
 // =====================================================================================

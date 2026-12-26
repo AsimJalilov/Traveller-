@@ -618,7 +618,11 @@
         "confirmUnpublish": "Rehber siteden kaldırılsın mı? Kullanıcılar yalnızca belge listesini görecek.",
         "cannotPublish": "Henüz yayımlanamaz:",
         "back": "Listeye dön",
-        "lastVerified": "Son doğrulama: {date}, {by}"
+        "lastVerified": "Son doğrulama: {date}, {by}",
+        "docKind": "Tür",
+        "docKindOfficial": "Resmî koşul",
+        "docKindPractical": "Pratik ipucu",
+        "wordingBy": "Metin: {who}"
       },
       "problems": {
         "missingLanguage": "{field}: {lang} boş",
@@ -687,7 +691,9 @@
         "ru": "Rusça",
         "tr": "Türkçe"
       },
-      "neverVerified": "Henüz doğrulanmadı"
+      "neverVerified": "Henüz doğrulanmadı",
+      "optionalTitle": "Ülke ekleri (isteğe bağlı, kullanıcılar görmez)",
+      "optionalHint": "Schengen belgeleri tüm üye ülkeler için aynıdır: kullanıcılar yalnızca ortak Schengen rehberini görür. Bu kayıtlar ileride kullanmak için saklanır ve inceleme kuyruğunda yer almaz."
     }
   },
   "map": {
@@ -2649,6 +2655,9 @@
     },
     "preparingList": "Ayrıntılı rehber hazırlanıyor. Şimdilik aşağıdaki belge listesini ve resmi sayfayı kullanın.",
     "documentsPreparing": "Belge listesi hazırlanıyor. Gerekli belgeleri resmi sayfada kontrol edin.",
-    "officialPage": "Resmi sayfa"
+    "officialPage": "Resmi sayfa",
+    "docsOfficial": "Resmî olarak istenen belgeler",
+    "docsPractical": "Pratik ipuçları",
+    "docsPracticalNote": "Bunlar deneyime dayalı ipuçlarıdır, resmî koşul değildir. Konsolosluk başka belgeler de isteyebilir."
   }
 }

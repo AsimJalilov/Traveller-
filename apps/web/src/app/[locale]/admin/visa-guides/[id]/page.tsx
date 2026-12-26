@@ -92,6 +92,7 @@ export default async function VisaGuideEditPage({
             text: toL10n(s.text),
             officialUrl: s.officialUrl ?? '',
             sourceUrl: s.sourceUrl ?? '',
+            verifiedBy: s.verifiedBy ?? '',
           })),
           mistakes: guide.mistakes.map((m) => ({
             wrong: toL10n(m.wrong),
@@ -111,6 +112,8 @@ export default async function VisaGuideEditPage({
             description: toL10n(d.description),
             required: d.required,
             sourceUrl: d.sourceUrl ?? '',
+            kind: d.kind === 'practical' ? 'practical' : 'official',
+            verifiedBy: d.verifiedBy ?? '',
           })),
         }}
       />

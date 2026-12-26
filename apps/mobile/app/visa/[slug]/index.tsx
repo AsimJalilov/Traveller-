@@ -166,33 +166,52 @@ export default function ChecklistScreen() {
         />
       ) : null}
 
-      {guideDocs.length > 0 ? (
-        <Card style={{ gap: 8 }}>
-          <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
-            {t.visa.checklistTitle}
-          </Text>
-          {guideDocs.map((d, i) => (
-            <View
-              key={i}
-              style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 6, gap: 4 }}
-            >
-              <Text style={{ fontWeight: '600', color: colors.text }}>
-                {d.required ? d.label : `${d.label} (${t.visa.optional})`}
-              </Text>
-              {d.description ? (
-                <Text style={[styles.muted, { fontSize: 14 }]}>{d.description}</Text>
-              ) : null}
-              {d.sourceUrl ? (
-                <Button
-                  kind="secondary"
-                  label={g.officialSource}
-                  onPress={() => void Linking.openURL(d.sourceUrl ?? '')}
-                />
-              ) : null}
-            </View>
-          ))}
-        </Card>
-      ) : null}
+      {guideDocs.length > 0
+        ? (['official', 'practical'] as const).map((kind) => {
+            const docs = guideDocs.filter((d) => (d.kind ?? 'official') === kind);
+            if (docs.length === 0) return null;
+            const practical = kind === 'practical';
+            const labelled = guideDocs.some((d) => d.kind === 'practical');
+            return (
+              <Card key={kind} style={{ gap: 8 }}>
+                <Text
+                  style={{ fontSize: 17, fontWeight: '700', color: colors.text }}
+                  accessibilityRole="header"
+                >
+                  {practical ? g.docsPractical : labelled ? g.docsOfficial : t.visa.checklistTitle}
+                </Text>
+                {practical ? (
+                  <Text style={[styles.muted, { fontSize: 14 }]}>{g.docsPracticalNote}</Text>
+                ) : null}
+                {docs.map((d, i) => (
+                  <View
+                    key={i}
+                    style={{
+                      borderTopWidth: 1,
+                      borderTopColor: colors.border,
+                      paddingTop: 6,
+                      gap: 4,
+                    }}
+                  >
+                    <Text style={{ fontWeight: '600', color: colors.text }}>
+                      {d.required || practical ? d.label : `${d.label} (${t.visa.optional})`}
+                    </Text>
+                    {d.description ? (
+                      <Text style={[styles.muted, { fontSize: 14 }]}>{d.description}</Text>
+                    ) : null}
+                    {d.sourceUrl ? (
+                      <Button
+                        kind="secondary"
+                        label={g.officialSource}
+                        onPress={() => void Linking.openURL(d.sourceUrl ?? '')}
+                      />
+                    ) : null}
+                  </View>
+                ))}
+              </Card>
+            );
+          })
+        : null}
 
       {items.length > 0 ? (
         <Card style={{ gap: 8 }}>

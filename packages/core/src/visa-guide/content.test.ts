@@ -3,6 +3,7 @@ import {
   buildGuideSnapshot,
   canPublish,
   filterFormFields,
+  documentKindOf,
   formPublishInput,
   formView,
   guideInputSchema,
@@ -265,6 +266,7 @@ describe('item sources and guide documents', () => {
         description: null,
         required: true,
         sourceUrl: 'https://www.gov.uk/standard-visitor',
+        kind: 'official',
       },
     ]);
   });
@@ -306,12 +308,42 @@ describe('published guide documents and admin notes', () => {
         required: true,
         sourceUrl: 'https://home-affairs.ec.europa.eu/x',
         scope: 'shared',
+        kind: 'official',
       },
-      { label: 'Extra en', description: null, required: true, sourceUrl: null, scope: 'country' },
+      {
+        label: 'Extra en',
+        description: null,
+        required: true,
+        sourceUrl: null,
+        scope: 'country',
+        kind: 'official',
+      },
     ]);
     // Older snapshots without documents merge to an empty list.
     const old = { ...shared, documents: undefined };
     expect(mergeGuide(old, null, 'en')?.documents).toEqual([]);
+  });
+
+  it('keeps practical tips labelled and never publishes who wrote an item', () => {
+    const parsed = guideInputSchema.parse({
+      intro: {},
+      officialApplyUrl: '',
+      feesSourceUrl: '',
+      sourceUrl: 'https://www.gov.uk/standard-visitor',
+      steps: [{ title: all('t'), text: all('x'), sourceUrl: '', verifiedBy: 'owner:2026-12-26' }],
+      mistakes: [],
+      fees: [],
+      documents: [
+        { label: all('Tip'), sourceUrl: '', kind: 'practical', verifiedBy: 'owner:2026-12-26' },
+        { label: all('Passport'), sourceUrl: 'https://www.gov.uk/standard-visitor' },
+      ],
+    });
+    expect(parsed.documents.map((d) => d.kind)).toEqual(['practical', 'official']);
+    expect(parsed.steps[0]?.verifiedBy).toBe('owner:2026-12-26');
+    const snap = buildGuideSnapshot(guide({ documents: parsed.documents }));
+    expect(snap.documents?.map((d) => d.kind)).toEqual(['practical', 'official']);
+    expect(JSON.stringify(snap)).not.toContain('owner:2026-12-26');
+    expect(documentKindOf('anything else')).toBe('official');
   });
 
   it('never puts an admin note into the published snapshot', () => {

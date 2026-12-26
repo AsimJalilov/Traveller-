@@ -152,7 +152,8 @@ describe.skipIf(!hasDb)('visa guides (integration)', () => {
     expect((await db.visaGuide.findUniqueOrThrow({ where: { id: usId } })).reviewReason).toBeNull();
   });
 
-  it('shows a Schengen state only when both the shared and the country guide are published', async () => {
+  it('shows every Schengen state the shared guide only, never its country record', async () => {
+    // A published per-country record alone shows nothing: it is an admin-only extra.
     await guides.saveGuideDraft(db, frId, input('fr'));
     expect((await guides.publishGuide(db, frId, admin)).ok).toBe(true);
     expect(await guides.publishedGuide(db, P, 'FR')).toBeNull(); // shared still a draft
@@ -166,11 +167,15 @@ describe.skipIf(!hasDb)('visa guides (integration)', () => {
     const fr = await guides.publishedGuide(db, P, 'FR');
     expect(fr?.groupCode).toBe('SCHENGEN');
     expect(fr?.shared?.intro).toEqual(all('shared'));
-    expect(fr?.country?.officialApplyUrl).toBe(
-      'https://www.diplomatie.gouv.fr/en/coming-to-france/',
-    );
+    expect(fr?.country).toBeNull();
     expect(fr?.form).toBeNull(); // form guide not published
     expect((await guides.publishedGuideDestinations(db, P)).has('FR')).toBe(true);
+    // The admin list keeps the country record, outside the review queue.
+    const listed = await guides.adminListGuides(db);
+    const frRow = listed.find((r) => r.id === frId);
+    expect(frRow?.optional).toBe(true);
+    expect(frRow?.review).toBeNull();
+    expect(listed.find((r) => r.id === sharedId)?.optional).toBe(false);
   });
 
   it('publishes a form guide only with valid sample values', async () => {

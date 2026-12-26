@@ -117,9 +117,11 @@ const guideWhere = (
 ) => ({ passportCountryCode, visaKind, ...target });
 
 /**
- * The published guide for one destination, or null. A group member (Schengen state) needs both
- * the shared group guide and its own country guide published; US / GB need their own. Drafts and
- * unpublished edits are never returned; illustrative dev samples never in production.
+ * The published guide for one destination, or null. A group member (Schengen state) shows the
+ * shared group guide only: the documents are the same for all members (owner decision, 26 Dec
+ * 2026), so per-country records are admin-only extras and never reach users. US / GB need their
+ * own. Drafts and unpublished edits are never returned; illustrative dev samples never in
+ * production.
  */
 export async function publishedGuide(
   db: Db,
@@ -128,26 +130,20 @@ export async function publishedGuide(
   visaKind: string = DEFAULT_VISA_KIND,
 ): Promise<PublishedGuide | null> {
   const [groupCode] = await groupsOf(db, destinationCode);
-  const [countryRow, sharedRow] = await Promise.all([
-    db.visaGuide.findFirst({
-      where: guideWhere(passportCountryCode, { destinationCode }, visaKind),
-      select: { published: true },
-    }),
-    groupCode
-      ? db.visaGuide.findFirst({
-          where: guideWhere(passportCountryCode, { groupCode }, visaKind),
-          select: { published: true },
-        })
-      : Promise.resolve(null),
-  ]);
-  const show = (raw: unknown) => {
-    const s = asGuideSnapshot(raw);
-    return isShowableSnapshot(s, isProduction()) ? s : null;
-  };
-  const country = show(countryRow?.published);
-  const shared = show(sharedRow?.published);
-  if (!country || (groupCode && !shared)) return null;
-  const formCode = country.formCode ?? shared?.formCode ?? null;
+  const row = await db.visaGuide.findFirst({
+    where: guideWhere(
+      passportCountryCode,
+      groupCode ? { groupCode } : { destinationCode },
+      visaKind,
+    ),
+    select: { published: true },
+  });
+  const s = asGuideSnapshot(row?.published);
+  const snapshot = isShowableSnapshot(s, isProduction()) ? s : null;
+  if (!snapshot) return null;
+  const shared = groupCode ? snapshot : null;
+  const country = groupCode ? null : snapshot;
+  const formCode = snapshot.formCode;
   let form: FormSnapshot | null = null;
   if (formCode) {
     const f = await db.visaFormGuide.findUnique({
@@ -177,10 +173,10 @@ export async function publishedGuideDestinations(
   });
   const groupOf = new Map(members.map((m) => [m.countryCode, m.groupCode]));
   const out = new Set<string>();
+  // Every member of a published group (its own record is an admin-only extra).
+  for (const m of members) if (groups.has(m.groupCode)) out.add(m.countryCode);
   for (const r of ok) {
-    if (!r.destinationCode) continue;
-    const g = groupOf.get(r.destinationCode);
-    if (!g || groups.has(g)) out.add(r.destinationCode);
+    if (r.destinationCode && !groupOf.has(r.destinationCode)) out.add(r.destinationCode);
   }
   return out;
 }
@@ -195,8 +191,12 @@ export async function guideRecordLink(
   destinationCode: string,
   visaKind: string = DEFAULT_VISA_KIND,
 ): Promise<{ officialUrl: string | null } | null> {
+  // A group member links to the shared guide's official page, never its admin-only extra.
+  const [groupCode] = await groupsOf(db, destinationCode);
   const row = await db.visaGuide.findFirst({
-    where: { passportCountryCode, destinationCode, visaKind },
+    where: groupCode
+      ? { passportCountryCode, groupCode, visaKind }
+      : { passportCountryCode, destinationCode, visaKind },
     select: { sourceUrl: true, officialApplyUrl: true },
   });
   if (!row) return null;
@@ -220,14 +220,27 @@ export async function adminListGuides(db: Db, now = new Date()) {
     },
     orderBy: [{ groupCode: 'asc' }, { destinationCode: 'asc' }],
   });
+  const memberCodes = new Set(
+    (await db.countryGroupMember.findMany({ select: { countryCode: true } })).map(
+      (m) => m.countryCode,
+    ),
+  );
   return rows
-    .map((r) => ({
-      ...r,
-      hasPublished: !!asGuideSnapshot(r.published),
-      review: effectiveReviewReason(r, (d) => needsReview(d, now)) as ReviewReasonView,
-    }))
+    .map((r) => {
+      // Per-country records of group members: optional admin-only extras, outside the queue.
+      const optional = !!r.destinationCode && memberCodes.has(r.destinationCode);
+      return {
+        ...r,
+        optional,
+        hasPublished: !!asGuideSnapshot(r.published),
+        review: optional
+          ? null
+          : (effectiveReviewReason(r, (d) => needsReview(d, now)) as ReviewReasonView),
+      };
+    })
     .sort(
       (a, b) =>
+        Number(a.optional) - Number(b.optional) ||
         reviewRank(a.review) - reviewRank(b.review) ||
         (a.groupCode ? 0 : 1) - (b.groupCode ? 0 : 1) ||
         (a.destinationCode ?? '').localeCompare(b.destinationCode ?? ''),
@@ -334,6 +347,7 @@ export async function saveGuideDraft(db: Db, id: string, input: GuideInput) {
           text: json(s.text),
           officialUrl: s.officialUrl,
           sourceUrl: s.sourceUrl,
+          verifiedBy: s.verifiedBy,
         })),
       });
     if (input.mistakes.length)
@@ -368,6 +382,8 @@ export async function saveGuideDraft(db: Db, id: string, input: GuideInput) {
           description: json(d.description),
           required: d.required,
           sourceUrl: d.sourceUrl,
+          kind: d.kind,
+          verifiedBy: d.verifiedBy,
         })),
       });
   });
@@ -401,6 +417,7 @@ export async function saveFormDraft(db: Db, id: string, input: FormGuideInput) {
           sampleValue: f.sampleValue,
           tip: json(f.tip),
           sourceUrl: f.sourceUrl,
+          verifiedBy: f.verifiedBy,
         })),
       });
   });

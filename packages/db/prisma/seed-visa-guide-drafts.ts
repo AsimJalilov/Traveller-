@@ -41,7 +41,13 @@ interface GuideShape {
   feesSourceUrl: string | null;
   sourceUrl: string;
   formCode: string | null;
-  steps: { title: unknown; text: unknown; officialUrl: string | null; sourceUrl: string | null }[];
+  steps: {
+    title: unknown;
+    text: unknown;
+    officialUrl: string | null;
+    sourceUrl: string | null;
+    verifiedBy?: string | null;
+  }[];
   mistakes: { wrong: unknown; right: unknown; sourceUrl: string | null }[];
   fees: {
     category: unknown;
@@ -56,6 +62,8 @@ interface GuideShape {
     description: unknown;
     required: boolean;
     sourceUrl: string | null;
+    kind?: string | null;
+    verifiedBy?: string | null;
   }[];
 }
 
@@ -67,7 +75,13 @@ export function guideFingerprint(g: GuideShape): string {
     g.feesSourceUrl,
     g.sourceUrl,
     g.formCode,
-    g.steps.map((s) => [loc(s.title), loc(s.text), s.officialUrl, s.sourceUrl]),
+    g.steps.map((s) => [
+      loc(s.title),
+      loc(s.text),
+      s.officialUrl,
+      s.sourceUrl,
+      s.verifiedBy ?? null,
+    ]),
     g.mistakes.map((m) => [loc(m.wrong), loc(m.right), m.sourceUrl]),
     g.fees.map((f) => [
       loc(f.category),
@@ -77,7 +91,14 @@ export function guideFingerprint(g: GuideShape): string {
       f.sourceUrl,
       f.adminNote ?? null,
     ]),
-    g.documents.map((d) => [loc(d.label), loc(d.description), d.required, d.sourceUrl]),
+    g.documents.map((d) => [
+      loc(d.label),
+      loc(d.description),
+      d.required,
+      d.sourceUrl,
+      d.kind ?? 'official',
+      d.verifiedBy ?? null,
+    ]),
   ]);
 }
 
@@ -95,6 +116,7 @@ interface FormShape {
     sampleValue: string | null;
     tip: unknown;
     sourceUrl: string | null;
+    verifiedBy?: string | null;
   }[];
 }
 
@@ -113,6 +135,7 @@ export function formFingerprint(f: FormShape): string {
       x.sampleValue,
       loc(x.tip),
       x.sourceUrl,
+      x.verifiedBy ?? null,
     ]),
   ]);
 }
@@ -208,6 +231,19 @@ export interface DraftSeedResult {
 }
 
 /**
+ * Fingerprints of earlier agent drafts that the owner-content rewrite (26 Dec 2026) replaces:
+ * the part-B Schengen shared and UK guides and the Schengen / UK form guides, as seeded before
+ * the owner's wording. A record still holding one of these (and not touched by an admin) is
+ * updated to the current draft; anything else is kept.
+ */
+export const EARLIER_DRAFT_FINGERPRINTS: ReadonlySet<string> = new Set([
+  '52f9776fea220a62685d3f022fc4b484412bc3a7a3e2671f1daa5dbdd99a28c6', // SCHENGEN shared guide
+  'a1a2921dcf866a7d65e0cca3ef994e4fd4d83c3ae69ed22ea867d00473568007', // GB guide
+  '2e152035529d5581e02d352bcfeb6135233ff3c3fafdc465e21cd81fb9d12c23', // schengen_c form
+  '2430d6d4235e4c4878a3879df1b4e277197dea3097c413702b6a00485fd101f4', // uk_visitor form
+]);
+
+/**
  * Writes the official-source drafts (`fixtures/visa-guide-drafts.ts`) over records that are still
  * the untouched seed skeleton. Idempotent: a record already holding the current draft is left as
  * is; a record an admin edited, verified or published (content differs from both the skeleton
@@ -252,7 +288,10 @@ export async function seedGuideDrafts(
           fields: [{ ...skeletonFormField, sourceUrl: null }],
         })
       : null;
-    if (!untouchedByAdmin(row) || current !== skeleton) {
+    if (
+      !untouchedByAdmin(row) ||
+      (current !== skeleton && !EARLIER_DRAFT_FINGERPRINTS.has(current))
+    ) {
       out.formsKept++;
       continue;
     }
@@ -295,7 +334,10 @@ export async function seedGuideDrafts(
         ? guideFingerprint(legacyCountryGuide(d.target.destinationCode))
         : null,
     ];
-    if (!untouchedByAdmin(row) || !earlier.includes(current)) {
+    if (
+      !untouchedByAdmin(row) ||
+      (!earlier.includes(current) && !EARLIER_DRAFT_FINGERPRINTS.has(current))
+    ) {
       out.guidesKept++;
       continue;
     }
@@ -332,6 +374,7 @@ async function writeForm(prisma: PrismaClient, id: string, d: DraftForm, hosts: 
         sampleValue: f.sampleValue,
         tip: jsonOrNull(f.tip),
         sourceUrl: f.sourceUrl,
+        verifiedBy: f.verifiedBy ?? null,
       })),
     });
   });
@@ -371,6 +414,7 @@ async function writeGuide(
         text: json(s.text),
         officialUrl: s.officialUrl,
         sourceUrl: s.sourceUrl,
+        verifiedBy: s.verifiedBy ?? null,
       })),
     });
     await tx.visaGuideMistake.createMany({
@@ -402,6 +446,8 @@ async function writeGuide(
         description: jsonOrNull(x.description),
         required: x.required,
         sourceUrl: x.sourceUrl,
+        kind: x.kind ?? 'official',
+        verifiedBy: x.verifiedBy ?? null,
       })),
     });
   });

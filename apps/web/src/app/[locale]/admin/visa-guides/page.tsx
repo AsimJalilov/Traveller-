@@ -35,6 +35,49 @@ export default async function VisaGuidesPage({
             : !!r.destinationCode && r.destinationCode !== 'US' && r.destinationCode !== 'GB',
   );
 
+  const main = shown.filter((r) => !r.optional);
+  const extras = shown.filter((r) => r.optional);
+  const guideCard = (r: (typeof rows)[number]) => (
+    <li
+      key={r.id}
+      className={`rounded-2xl bg-white p-5 shadow-soft ring-1 ${r.review ? 'ring-amber-200' : 'ring-ink-100'}`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold">
+            <span aria-hidden>{r.destinationCode ? flagEmoji(r.destinationCode) : '🇪🇺'} </span>
+            {r.destinationCode ? regionName(locale, r.destinationCode) : t.sharedName}
+            <span className="ml-2 text-xs font-normal text-ink-500">
+              {r.passportCountryCode} · {kindLabel(r.visaKind)}
+            </span>
+          </p>
+          <p className="mt-1 text-xs text-ink-500">
+            {format(t.counts, {
+              steps: r._count.steps,
+              mistakes: r._count.mistakes,
+              fees: r._count.fees,
+            })}
+          </p>
+        </div>
+        <Link
+          href={`/${locale}/admin/visa-guides/${r.id}`}
+          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+        >
+          <Pencil className="size-4" aria-hidden /> {t.edit}
+        </Link>
+      </div>
+      <div className="mt-3">
+        <GuideStatusPills
+          t={t}
+          status={r.status}
+          review={r.review}
+          hasPublished={r.hasPublished}
+          neverVerified={r.verifiedBy === GUIDE_SEED_VERIFIER}
+        />
+      </div>
+    </li>
+  );
+
   return (
     <>
       <PageTitle title={t.title} />
@@ -56,50 +99,16 @@ export default async function VisaGuidesPage({
           </Link>
         ))}
       </nav>
-      <ul className="mt-5 grid gap-3 md:grid-cols-2">
-        {shown.map((r) => (
-          <li
-            key={r.id}
-            className={`rounded-2xl bg-white p-5 shadow-soft ring-1 ${r.review ? 'ring-amber-200' : 'ring-ink-100'}`}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-semibold">
-                  <span aria-hidden>
-                    {r.destinationCode ? flagEmoji(r.destinationCode) : '🇪🇺'}{' '}
-                  </span>
-                  {r.destinationCode ? regionName(locale, r.destinationCode) : t.sharedName}
-                  <span className="ml-2 text-xs font-normal text-ink-500">
-                    {r.passportCountryCode} · {kindLabel(r.visaKind)}
-                  </span>
-                </p>
-                <p className="mt-1 text-xs text-ink-500">
-                  {format(t.counts, {
-                    steps: r._count.steps,
-                    mistakes: r._count.mistakes,
-                    fees: r._count.fees,
-                  })}
-                </p>
-              </div>
-              <Link
-                href={`/${locale}/admin/visa-guides/${r.id}`}
-                className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
-              >
-                <Pencil className="size-4" aria-hidden /> {t.edit}
-              </Link>
-            </div>
-            <div className="mt-3">
-              <GuideStatusPills
-                t={t}
-                status={r.status}
-                review={r.review}
-                hasPublished={r.hasPublished}
-                neverVerified={r.verifiedBy === GUIDE_SEED_VERIFIER}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
+      <ul className="mt-5 grid gap-3 md:grid-cols-2">{main.map(guideCard)}</ul>
+      {extras.length > 0 && (
+        <details className="mt-6 rounded-2xl bg-white p-5 ring-1 ring-ink-100">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+            {`${t.optionalTitle} (${extras.length})`}
+          </summary>
+          <p className="mt-1 max-w-3xl text-sm text-ink-500">{t.optionalHint}</p>
+          <ul className="mt-4 grid gap-3 md:grid-cols-2">{extras.map(guideCard)}</ul>
+        </details>
+      )}
     </>
   );
 }

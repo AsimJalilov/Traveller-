@@ -1009,6 +1009,8 @@ model VisaFormField {
   tip           Json?
   /// Exact official page this item was taken from (watched for changes; admin only).
   sourceUrl     String?
+  /// Who wrote this item's wording when it is not the agent draft, e.g. "owner:2026-12-26" (admin only).
+  verifiedBy    String? @db.VarChar(100)
 
   formGuide VisaFormGuide @relation(fields: [formGuideId], references: [id], onDelete: Cascade)
 
@@ -1063,6 +1065,8 @@ model VisaGuideStep {
   officialUrl String?
   /// Exact official page this item was taken from (watched for changes; admin only).
   sourceUrl   String?
+  /// Who wrote this item's wording when it is not the agent draft, e.g. "owner:2026-12-26" (admin only).
+  verifiedBy  String? @db.VarChar(100)
 
   guide VisaGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
 
@@ -1094,6 +1098,10 @@ model VisaGuideDocument {
   required    Boolean @default(true)
   /// Exact official page this item was taken from (watched for changes; admin only).
   sourceUrl   String?
+  /// "official" (required by an official source) or "practical" (advice from experience, not a rule).
+  kind        String  @default("official") @db.VarChar(20)
+  /// Who wrote this item's wording when it is not the agent draft, e.g. "owner:2026-12-26" (admin only).
+  verifiedBy  String? @db.VarChar(100)
 
   guide VisaGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
 

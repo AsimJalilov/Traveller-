@@ -618,7 +618,11 @@
         "confirmUnpublish": "Take the guide off the site? Users will see the document list only.",
         "cannotPublish": "Cannot publish yet:",
         "back": "Back to the list",
-        "lastVerified": "Last verified: {date}, {by}"
+        "lastVerified": "Last verified: {date}, {by}",
+        "docKind": "Kind",
+        "docKindOfficial": "Official requirement",
+        "docKindPractical": "Practical tip",
+        "wordingBy": "Wording: {who}"
       },
       "problems": {
         "missingLanguage": "{field}: {lang} is empty",
@@ -687,7 +691,9 @@
         "ru": "Russian",
         "tr": "Turkish"
       },
-      "neverVerified": "Not verified yet"
+      "neverVerified": "Not verified yet",
+      "optionalTitle": "Per-country extras (optional, not shown to users)",
+      "optionalHint": "Schengen documents are the same for all member states: users only see the shared Schengen guide. These records are kept for later and are not in the review queue."
     }
   },
   "map": {
@@ -2649,6 +2655,9 @@
     },
     "preparingList": "A detailed guide is being prepared. Until then, use the document list below and the official page.",
     "documentsPreparing": "The document list is being prepared. Check the required documents on the official page.",
-    "officialPage": "Official page"
+    "officialPage": "Official page",
+    "docsOfficial": "Officially required documents",
+    "docsPractical": "Practical tips",
+    "docsPracticalNote": "These are tips from experience, not official requirements. The consulate may ask for other documents too."
   }
 }

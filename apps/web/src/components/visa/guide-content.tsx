@@ -1,5 +1,13 @@
 import Link from 'next/link';
-import { AlertTriangle, CheckCircle2, ExternalLink, FileText, Info, XCircle } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ExternalLink,
+  FileText,
+  Info,
+  Lightbulb,
+  XCircle,
+} from 'lucide-react';
 import type { MergedGuide } from '@travelapp/core';
 import { RetryButton } from '@/components/retry-button';
 import { formatMoney, plural, type Locale, type Messages } from '@travelapp/i18n';
@@ -335,50 +343,84 @@ export function GuideDocuments({
   extrasTitle: string;
   guide: MergedGuide;
 }) {
-  const groups = (['shared', 'country'] as const)
-    .map((scope) => ({ scope, items: guide.documents.filter((d) => d.scope === scope) }))
-    .filter((g) => g.items.length > 0);
-  const many = groups.length > 1;
+  // Official requirements first, then practical advice (never presented as a rule). Country
+  // extras get their own heading only next to shared documents.
+  const official = guide.documents.filter((d) => d.kind !== 'practical');
+  const hasShared = official.some((d) => d.scope === 'shared');
+  const groups = [
+    {
+      key: 'official',
+      items: hasShared ? official.filter((d) => d.scope === 'shared') : official,
+    },
+    { key: 'country', items: hasShared ? official.filter((d) => d.scope === 'country') : [] },
+    { key: 'practical', items: guide.documents.filter((d) => d.kind === 'practical') },
+  ].filter((g) => g.items.length > 0);
+  const labelled = groups.some((g) => g.key === 'practical');
+  const title = (key: string) =>
+    key === 'practical' ? t.docsPractical : key === 'country' ? extrasTitle : t.docsOfficial;
   return (
-    <div className="mt-5 space-y-5">
-      {groups.map((grp) => (
-        <div key={grp.scope}>
-          {many && grp.scope === 'country' && (
-            <h3 className="mb-2 text-base font-semibold">{extrasTitle}</h3>
-          )}
-          <ul className="space-y-3">
-            {grp.items.map((d, i) => (
-              <li key={i} className="flex gap-3 rounded-2xl bg-ink-50 p-4 ring-1 ring-ink-100">
-                <FileText className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
-                <div className="min-w-0">
-                  <p className="font-semibold text-ink-900">
-                    {d.label}
-                    {!d.required && (
-                      <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-xs font-medium text-ink-600 ring-1 ring-ink-200">
-                        {optionalLabel}
-                      </span>
+    <div className="mt-5 space-y-6">
+      {groups.map((grp) => {
+        const practical = grp.key === 'practical';
+        const headed = labelled || grp.key === 'country';
+        return (
+          <div key={grp.key}>
+            {headed && (
+              <h3 className="mb-1 flex items-center gap-2 text-base font-semibold">
+                {practical ? (
+                  <Lightbulb className="size-5 shrink-0 text-amber-600" aria-hidden />
+                ) : (
+                  <FileText className="size-5 shrink-0 text-brand-600" aria-hidden />
+                )}
+                {title(grp.key)}
+              </h3>
+            )}
+            {practical && <p className="mb-3 text-sm text-ink-500">{t.docsPracticalNote}</p>}
+            <ul className={`space-y-3 ${headed && !practical ? 'mt-2' : ''}`}>
+              {grp.items.map((d, i) => (
+                <li
+                  key={i}
+                  className={`flex gap-3 rounded-2xl p-4 ring-1 ${
+                    practical ? 'bg-amber-50 ring-amber-100' : 'bg-ink-50 ring-ink-100'
+                  }`}
+                >
+                  {practical ? (
+                    <Lightbulb className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden />
+                  ) : (
+                    <FileText className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-semibold break-words text-ink-900">
+                      {d.label}
+                      {!practical && !d.required && (
+                        <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-xs font-medium text-ink-600 ring-1 ring-ink-200">
+                          {optionalLabel}
+                        </span>
+                      )}
+                    </p>
+                    {d.description && (
+                      <p className="mt-1 text-sm leading-relaxed break-words text-ink-700">
+                        {d.description}
+                      </p>
                     )}
-                  </p>
-                  {d.description && (
-                    <p className="mt-1 text-sm leading-relaxed text-ink-700">{d.description}</p>
-                  )}
-                  {d.sourceUrl && (
-                    <a
-                      href={d.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${t.officialSource}: ${d.label} (${t.opensNewTab})`}
-                      className={`${external} text-sm`}
-                    >
-                      {t.officialSource} <ExternalLink className="size-4" aria-hidden />
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+                    {d.sourceUrl && (
+                      <a
+                        href={d.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${t.officialSource}: ${d.label} (${t.opensNewTab})`}
+                        className={`${external} text-sm`}
+                      >
+                        {t.officialSource} <ExternalLink className="size-4" aria-hidden />
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
     </div>
   );
 }

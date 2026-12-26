@@ -1224,6 +1224,8 @@ export interface VisaGuideResult {
       required: boolean;
       sourceUrl: string | null;
       scope: string;
+      /** official = required by an official source; practical = advice (older servers omit it). */
+      kind?: 'official' | 'practical';
     }[];
     fees: {
       category: string;

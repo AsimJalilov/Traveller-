@@ -618,7 +618,11 @@
         "confirmUnpublish": "Bələdçi saytdan götürülsün? İstifadəçilər yalnız sənəd siyahısını görəcək.",
         "cannotPublish": "Hələ dərc etmək olmaz:",
         "back": "Siyahıya qayıt",
-        "lastVerified": "Son təsdiq: {date}, {by}"
+        "lastVerified": "Son təsdiq: {date}, {by}",
+        "docKind": "Növ",
+        "docKindOfficial": "Rəsmi tələb",
+        "docKindPractical": "Praktik məsləhət",
+        "wordingBy": "Mətn: {who}"
       },
       "problems": {
         "missingLanguage": "{field}: {lang} boşdur",
@@ -687,7 +691,9 @@
         "ru": "Rus dili",
         "tr": "Türk dili"
       },
-      "neverVerified": "Yoxlanmayıb"
+      "neverVerified": "Yoxlanmayıb",
+      "optionalTitle": "Ölkə əlavələri (istəyə bağlı, istifadəçilər görmür)",
+      "optionalHint": "Şengen sənədləri bütün üzv ölkələr üçün eynidir: istifadəçilər yalnız ümumi Şengen bələdçisini görür. Bu qeydlər sonrakı istifadə üçün saxlanılır və yoxlama növbəsinə daxil deyil."
     }
   },
   "map": {
@@ -2649,6 +2655,9 @@
     },
     "preparingList": "Ətraflı bələdçi hazırlanır. Hələlik aşağıdakı sənəd siyahısına və rəsmi səhifəyə baxın.",
     "documentsPreparing": "Sənəd siyahısı hazırlanır. Tələb olunan sənədləri rəsmi səhifədə yoxlayın.",
-    "officialPage": "Rəsmi səhifə"
+    "officialPage": "Rəsmi səhifə",
+    "docsOfficial": "Rəsmi tələb olunan sənədlər",
+    "docsPractical": "Praktik məsləhətlər",
+    "docsPracticalNote": "Bunlar təcrübəyə əsaslanan məsləhətlərdir, rəsmi tələb deyil. Konsulluq başqa sənəd də istəyə bilər."
   }
 }

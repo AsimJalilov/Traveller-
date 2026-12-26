@@ -33,7 +33,7 @@ export interface GuideDraftValues {
   feesSourceUrl: string;
   sourceUrl: string;
   formCode: string;
-  steps: { title: L10n; text: L10n; officialUrl: string; sourceUrl: string }[];
+  steps: { title: L10n; text: L10n; officialUrl: string; sourceUrl: string; verifiedBy: string }[];
   mistakes: { wrong: L10n; right: L10n; sourceUrl: string }[];
   fees: {
     category: L10n;
@@ -43,7 +43,14 @@ export interface GuideDraftValues {
     sourceUrl: string;
     adminNote: string;
   }[];
-  documents: { label: L10n; description: L10n; required: boolean; sourceUrl: string }[];
+  documents: {
+    label: L10n;
+    description: L10n;
+    required: boolean;
+    sourceUrl: string;
+    kind: 'official' | 'practical';
+    verifiedBy: string;
+  }[];
 }
 
 export interface FormDraftValues {
@@ -60,6 +67,7 @@ export interface FormDraftValues {
     sampleValue: string;
     tip: L10n;
     sourceUrl: string;
+    verifiedBy: string;
   }[];
 }
 
@@ -638,6 +646,7 @@ export function VisaGuideEditor({
                   className={inputCls}
                 />
               </Field>
+              <WordingBy t={e.wordingBy} who={s.verifiedBy} />
               <ItemSource
                 label={e.itemSource}
                 hint={e.sourceHint}
@@ -650,7 +659,13 @@ export function VisaGuideEditor({
         <AddButton
           label={e.addStep}
           onClick={() =>
-            steps.add({ title: blank(), text: blank(), officialUrl: '', sourceUrl: '' })
+            steps.add({
+              title: blank(),
+              text: blank(),
+              officialUrl: '',
+              sourceUrl: '',
+              verifiedBy: '',
+            })
           }
         />
       </fieldset>
@@ -838,6 +853,22 @@ export function VisaGuideEditor({
                 />
                 {e.docRequired}
               </label>
+              <Field label={e.docKind}>
+                <select
+                  value={d.kind}
+                  onChange={(ev) =>
+                    documents.update(d.key, (r) => ({
+                      ...r,
+                      kind: ev.target.value === 'practical' ? 'practical' : 'official',
+                    }))
+                  }
+                  className={inputCls}
+                >
+                  <option value="official">{e.docKindOfficial}</option>
+                  <option value="practical">{e.docKindPractical}</option>
+                </select>
+              </Field>
+              <WordingBy t={e.wordingBy} who={d.verifiedBy} />
               <ItemSource
                 label={e.itemSource}
                 hint={e.sourceHint}
@@ -850,7 +881,14 @@ export function VisaGuideEditor({
         <AddButton
           label={e.addDocument}
           onClick={() =>
-            documents.add({ label: blank(), description: blank(), required: true, sourceUrl: '' })
+            documents.add({
+              label: blank(),
+              description: blank(),
+              required: true,
+              sourceUrl: '',
+              kind: 'official',
+              verifiedBy: '',
+            })
           }
         />
       </fieldset>
@@ -872,6 +910,12 @@ export function VisaGuideEditor({
 }
 
 /** Exact official page one row was taken from (optional, watched like the record source). */
+/** Who wrote an item's wording (e.g. owner:2026-12-26); kept on save, admin only. */
+function WordingBy({ t, who }: { t: string; who: string }) {
+  if (!who) return null;
+  return <p className="text-xs text-ink-500">{t.replace('{who}', who)}</p>;
+}
+
 function ItemSource({
   label,
   hint,
@@ -1103,6 +1147,7 @@ export function FormGuideEditor({
                 value={f.sourceUrl}
                 onChange={(v) => fields.update(f.key, (r) => ({ ...r, sourceUrl: v }))}
               />
+              <WordingBy t={e.wordingBy} who={f.verifiedBy} />
             </div>
           </div>
         ))}
@@ -1118,6 +1163,7 @@ export function FormGuideEditor({
               sampleValue: '',
               tip: blank(),
               sourceUrl: '',
+              verifiedBy: '',
             })
           }
         />

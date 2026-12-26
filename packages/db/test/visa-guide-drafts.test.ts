@@ -20,6 +20,7 @@ import {
   formDrafts,
   guideDrafts,
   legacyCountryGuide,
+  OWNER_VERIFIER,
   type DraftGuide,
 } from '../src/fixtures/visa-guide-drafts';
 import { SCHENGEN_STATES } from '../src/fixtures/insurance-requirements';
@@ -156,6 +157,65 @@ describe('visa guide drafts (fixtures)', () => {
     for (let n = 1; n <= 32; n++) expect(refs.has(String(n))).toBe(true);
   });
 
+  it('makes the UK and shared Schengen guides and forms ready to publish (admin verifier only)', () => {
+    const opts = { verifiedBy: 'admin@example.test', confirmed: true, hosts: SEEDED_HOSTS };
+    for (const g of [guideOf('GB'), shared]) {
+      const parsed = asInput(g as DraftGuide);
+      expect(
+        canPublish(guidePublishInput({ ...parsed, fees: (g as DraftGuide).fees }, opts)),
+      ).toEqual([]);
+    }
+    for (const code of ['uk_visitor', 'schengen_c']) {
+      const f = formDrafts.find((x) => x.code === code);
+      const parsed = formGuideInputSchema.parse({
+        ...f,
+        name: { az: 'Forma', en: 'Form', ru: 'Анкета', tr: 'Form' },
+      });
+      expect(canPublish(formPublishInput({ ...parsed, code }, opts))).toEqual([]);
+    }
+  });
+
+  it('keeps official requirements and the owner’s practical tips apart', () => {
+    for (const g of [guideOf('GB'), shared]) {
+      const docs = (g as DraftGuide).documents;
+      const practical = docs.filter((d) => d.kind === 'practical');
+      expect(practical.length).toBeGreaterThan(0);
+      // Advice from the owner never claims an official source.
+      for (const d of practical) {
+        expect(d.sourceUrl).toBeNull();
+        expect(d.verifiedBy).toBe(OWNER_VERIFIER);
+      }
+      for (const d of docs.filter((x) => x.kind !== 'practical')) expect(d.sourceUrl).toBeTruthy();
+    }
+    expect(shared.documents.find((d) => d.label.en.includes('5,000'))?.kind).toBe('practical');
+    const fin = formDrafts.find((f) => f.code === 'schengen_c')?.fields[10];
+    expect(fin?.officialLabel).toBe('National identity number, where applicable');
+    expect(fin?.whatToWrite.az).toContain('FİN');
+  });
+
+  it('never tells people how to answer legal or history questions', () => {
+    const uk = formDrafts.find((f) => f.code === 'uk_visitor');
+    // User-facing text only (admin notes may name what the owner wrote).
+    const all = JSON.stringify([uk, guideOf('GB'), shared], (k, v: unknown) =>
+      k === 'adminNote' ? undefined : v,
+    );
+    expect(all).not.toMatch(/NO seçirik|YES seçirik/);
+    expect(all).not.toMatch(/US\/Canada|ABŞ, Kanada/);
+    for (const label of [
+      'Convictions and other penalties',
+      'War crimes',
+      'Person of good character',
+    ]) {
+      const f = uk?.fields.find((x) => x.officialLabel === label);
+      expect(f?.whatToWrite.en).toContain('Answer truthfully');
+      expect(f?.tip?.az).toContain('imtinaya və gələcək qadağaya');
+      expect(f?.sourceUrl).toContain('immigration-rules-part-suitability');
+    }
+    expect(guideOf('GB')?.steps.length).toBeLessThanOrEqual(30);
+    expect(uk?.fields[0]?.officialLabel).toBe('Please select your language');
+    expect(uk?.fields.at(-1)?.officialLabel).toBe('Your payment');
+  });
+
   it('marks unavailable sources as needing admin input, so they cannot be published', () => {
     const us = guideOf('US');
     expect(us && isDraftMarked(us.intro)).toBe(true);
@@ -250,7 +310,11 @@ describe.skipIf(!hasDb)('visa guide drafts (seed integration)', () => {
     expect(written?.published).toBeNull();
     expect(written?.steps.length).toBe(guideOf('GB')?.steps.length);
     expect(written?.documents.length).toBe(guideOf('GB')?.documents.length);
-    expect(written?.steps.every((s) => !!s.sourceUrl)).toBe(true);
+    // A step without an official source is the owner's wording, never unattributed.
+    expect(written?.steps.every((s) => !!s.sourceUrl || s.verifiedBy === OWNER_VERIFIER)).toBe(
+      true,
+    );
+    expect(written?.documents.some((d) => d.kind === 'practical')).toBe(true);
     // Users and the API see nothing.
     expect(await guides.publishedGuide(db, P, 'GB')).toBeNull();
 
@@ -356,7 +420,11 @@ describe.skipIf(!hasDb)('visa guide drafts (seed integration)', () => {
     expect(after?.sourceKind).toBe('national_mfa');
     expect(after?.published).toBeNull();
     expect(after?.fees[0]?.amountCents).toBe(3500);
-    expect(await guides.publishedGuide(db, P, 'EE')).toBeNull();
+    // Users see only the shared Schengen guide (published above), never the country extra.
+    const shown = await guides.publishedGuide(db, P, 'EE');
+    expect(shown?.groupCode).toBe('SCHENGEN');
+    expect(shown?.country).toBeNull();
+    expect((await guides.publishedGuideDestinations(db, P)).has('EE')).toBe(true);
     expect((await seedGuideDrafts(db, P)).guidesWritten).toBe(0); // idempotent
   });
 

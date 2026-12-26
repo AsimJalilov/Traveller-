@@ -67,11 +67,26 @@ const requiredUrl = z.string().trim().refine(isValidSourceUrl, 'sourceUrl');
 /** Exact official page one item was taken from (optional; checked like the record source). */
 const itemSource = optionalUrl.optional().transform((v) => v ?? null);
 
+/** Who wrote an item's wording when not the agent draft, e.g. "owner:2026-12-26" (admin only). */
+const itemVerifiedBy = z
+  .string()
+  .trim()
+  .max(100, 'tooLong')
+  .nullish()
+  .transform((v) => v || null);
+
+/** Guide document kinds: required by an official source, or practical advice (not a rule). */
+export const GUIDE_DOCUMENT_KINDS = ['official', 'practical'] as const;
+export type GuideDocumentKind = (typeof GUIDE_DOCUMENT_KINDS)[number];
+export const documentKindOf = (v: unknown): GuideDocumentKind =>
+  v === 'practical' ? 'practical' : 'official';
+
 export const guideStepSchema = z.object({
   title: localizedDraft(200),
   text: localizedDraft(1500),
   officialUrl: optionalUrl.default(null),
   sourceUrl: itemSource,
+  verifiedBy: itemVerifiedBy,
 });
 
 export const guideMistakeSchema = z.object({
@@ -85,6 +100,8 @@ export const guideDocumentSchema = z.object({
   description: localizedDraft(600),
   required: z.boolean().default(true),
   sourceUrl: itemSource,
+  kind: z.enum(GUIDE_DOCUMENT_KINDS).default('official'),
+  verifiedBy: itemVerifiedBy,
 });
 
 export const guideFeeSchema = z.object({
@@ -151,6 +168,7 @@ export const formFieldSchema = z.object({
     .default(null),
   tip: localizedDraft(600),
   sourceUrl: itemSource,
+  verifiedBy: itemVerifiedBy,
 });
 
 export const formGuideInputSchema = z.object({
@@ -302,6 +320,8 @@ export interface GuideSnapshot {
     description: LocalizedText | null;
     required: boolean;
     sourceUrl: string | null;
+    /** Older snapshots have none (= official). */
+    kind?: GuideDocumentKind;
   }[];
 }
 
@@ -359,6 +379,7 @@ export interface GuideRows {
     description: unknown;
     required: boolean;
     sourceUrl?: string | null;
+    kind?: string | null;
   }[];
 }
 
@@ -394,6 +415,7 @@ export function buildGuideSnapshot(g: GuideRows, illustrative = false): GuideSna
       description: locOrNull(d.description),
       required: d.required,
       sourceUrl: d.sourceUrl ?? null,
+      kind: documentKindOf(d.kind),
     })),
   };
 }
@@ -559,6 +581,8 @@ export interface MergedGuide {
     required: boolean;
     sourceUrl: string | null;
     scope: 'shared' | 'country';
+    /** official = required by an official source; practical = advice, not a rule. */
+    kind: GuideDocumentKind;
   }[];
   fees: {
     category: string;
@@ -616,6 +640,7 @@ export function mergeGuide(
         required: d.required,
         sourceUrl: d.sourceUrl,
         scope,
+        kind: documentKindOf(d.kind),
       })),
     ),
     fees: (feeSource?.fees ?? []).map((f) => ({
