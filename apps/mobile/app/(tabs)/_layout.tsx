@@ -1,8 +1,9 @@
 import { Tabs } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import type { ColorValue } from 'react-native';
+import { View, type ColorValue } from 'react-native';
 import { useI18n } from '@/i18n';
+import { OfflineBanner } from '@/offline-banner';
 import { colors } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -25,6 +26,12 @@ export default function TabsLayout() {
   const { t } = useI18n();
   return (
     <Tabs
+      screenLayout={({ children }) => (
+        <View style={{ flex: 1 }}>
+          <OfflineBanner />
+          {children}
+        </View>
+      )}
       screenOptions={{
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.muted,

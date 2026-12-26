@@ -33,6 +33,8 @@ export const REQUEST_LIMITS = {
   expenses: { name: 'expenses', max: 60, windowSeconds: 600 },
   /** Invite preview + accept, per user and per IP. */
   expenseJoin: { name: 'expense-join', max: 10, windowSeconds: 600 },
+  /** Offline trip pack downloads (mobile), per user. */
+  offlinePack: { name: 'offline-pack', max: 30, windowSeconds: 600 },
   api: { name: 'api', max: 120, windowSeconds: 60 },
   apiDevLogin: { name: 'api-dev-login', max: 10, windowSeconds: 600 },
 } as const satisfies Record<string, LimitRule>;

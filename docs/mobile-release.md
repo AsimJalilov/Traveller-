@@ -68,6 +68,8 @@ can delete the account in the app and export their data on the website.
 | Push token                                                                        | notifications                                                     | yes            |
 | Crash/diagnostic data (only if Sentry is configured; PII scrubbed)                | app stability                                                     | no             |
 
+Offline trip packs are stored only on your device, encrypted, and removed on sign-out (iOS Keychain / Android Keystore via `expo-secure-store`, this device only; nothing new on the server).
+
 **Privacy policy URL** for both stores: `https://<your-domain>/az/privacy` (also in en/ru/tr).
 Set `LEGAL_NAME`, `LEGAL_ADDRESS` and `SUPPORT_EMAIL` on the server first, so no placeholders show.
 

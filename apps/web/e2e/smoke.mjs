@@ -1267,6 +1267,154 @@ try {
           )),
       'ledger JSON has no e-mails or user ids',
     );
+
+    // ---------- Offline trip pack (mobile): GET /api/v1/trips/:id/offline-pack ----------
+    {
+      const packUrl = (id) => `${BASE}/api/v1/trips/${id}/offline-pack?locale=az`;
+      const anonCtxPage = async (url) => {
+        const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+        const pg = await ctx.newPage();
+        await pg.goto(url, { waitUntil: 'networkidle' });
+        const text = (await pg.locator('main').textContent()) ?? '';
+        if (process.env.SMOKE_SHOTS)
+          await pg.screenshot({ path: `${process.env.SMOKE_SHOTS}/offline-az-375.png` });
+        await ctx.close();
+        return text;
+      };
+      const noTok = await fetch(packUrl(tripA.id));
+      check(noTok.status === 401, `offline pack without token answers 401 (${noTok.status})`);
+      const outsider = await fetch(packUrl(tripA.id), { headers: otherAuth });
+      check(
+        outsider.status === 404,
+        `offline pack: a ledger member who does not own the trip gets 404 (${outsider.status})`,
+      );
+      const missing = await fetch(packUrl('no-such-trip'), { headers: wkAuth });
+      check(
+        missing.status === 404,
+        `offline pack of a missing trip answers 404 (${missing.status})`,
+      );
+      const res = await fetch(packUrl(tripA.id), { headers: wkAuth });
+      const raw = await res.text();
+      const pack = JSON.parse(raw || '{}');
+      check(
+        res.status === 200 && (res.headers.get('cache-control') ?? '').includes('no-store'),
+        `owner gets the offline pack with Cache-Control: no-store (${res.status})`,
+      );
+      // Exactly the fields of the spec, at every level.
+      const ALLOWED = {
+        '': [
+          'version',
+          'tripId',
+          'userKey',
+          'generatedAt',
+          'locale',
+          'trip',
+          'flightHotel',
+          'visa',
+          'links',
+          'country',
+          'budget',
+          'expenses',
+          'notes',
+        ],
+        trip: [
+          'destinationCode',
+          'name',
+          'flag',
+          'originAirport',
+          'startDate',
+          'endDate',
+          'nights',
+          'days',
+          'travelers',
+          'display',
+        ],
+        'trip.display': ['range', 'nights', 'travelers'],
+        flightHotel: [
+          'savedFlightText',
+          'savedHotelText',
+          'flightBought',
+          'hotelBooked',
+          'flightUrl',
+          'hotelUrl',
+        ],
+        visa: ['type', 'visaFree', 'maxStayDays', 'maxStayText', 'notes', 'altEntry', 'checklist'],
+        'visa.altEntry': ['visas', 'maxStayText', 'conditions'],
+        'visa.checklist': ['items', 'progress'],
+        'visa.checklist.items[]': ['id', 'label', 'description', 'required', 'checked'],
+        'visa.checklist.progress': ['done', 'total', 'requiredDone', 'requiredTotal', 'ready'],
+        'links[]': ['kind', 'url', 'provider'],
+        country: ['currency', 'currencyName', 'rate', 'plugType', 'language', 'tips'],
+        'country.rate': ['from', 'to', 'micros', 'value', 'date', 'source'],
+        budget: ['totalCents', 'currency', 'total'],
+        expenses: [
+          'currency',
+          'totalCents',
+          'total',
+          'count',
+          'summary',
+          'me',
+          'transfers',
+          'balances',
+        ],
+        'expenses.me': ['balanceCents', 'balance', 'direction'],
+        'expenses.transfers[]': ['from', 'to', 'amountCents', 'amount'],
+        'expenses.balances[]': ['name', 'isMe', 'balanceCents', 'balance', 'direction', 'word'],
+      };
+      const extra = [];
+      const walk = (v, path) => {
+        if (Array.isArray(v)) return v.forEach((x) => walk(x, `${path}[]`));
+        if (!v || typeof v !== 'object') return;
+        const allowed = ALLOWED[path];
+        if (!allowed) return extra.push(path || '(root)');
+        for (const [k, x] of Object.entries(v)) {
+          if (!allowed.includes(k)) extra.push(`${path ? path + '.' : ''}${k}`);
+          else walk(x, path ? `${path}.${k}` : k);
+        }
+      };
+      walk(pack, '');
+      check(
+        extra.length === 0,
+        `offline pack has no fields beyond the spec (${extra.join(', ') || 'none'})`,
+      );
+      check(
+        pack.version === 1 &&
+          pack.tripId === tripA.id &&
+          /^[0-9a-f]{64}$/.test(pack.userKey ?? '') &&
+          pack.notes === NOTE &&
+          typeof pack.trip?.startDate === 'string',
+        'offline pack: version 1, trip dates, decrypted notes, hashed user key',
+      );
+      check(
+        !/lastVerifiedAt|"stale"|freshness|esim|insurance|tours|buyAdvice/i.test(raw),
+        'offline pack has no verification dates, offers or buy advice',
+      );
+      check(
+        !!pack.expenses &&
+          pack.expenses.count >= 1 &&
+          pack.expenses.balances.length >= 2 &&
+          !raw.includes('Xinkali') &&
+          !raw.includes('@travelapp.test') &&
+          (!hasDb ||
+            !raw.includes(
+              sql(`SELECT id FROM "User" WHERE email = :'e'`, { e: otherEmail }) || 'no-id',
+            )),
+        `offline pack expenses: balances by name only, no descriptions, e-mails or ids (${pack.expenses?.count})`,
+      );
+      const me = await (await fetch(`${BASE}/api/v1/me`, { headers: wkAuth })).json();
+      check(me.offlineKey === pack.userKey, 'GET /api/v1/me offlineKey matches the pack user key');
+      // Web stays online-only: the service worker keeps only the offline pages, which point to the app.
+      const sw = await (await fetch(`${BASE}/sw.js`)).text();
+      check(
+        sw.includes('`/${l}/offline`') && !/trips|offline-pack/.test(sw),
+        'sw.js caches only the /{locale}/offline pages (no trip pages)',
+      );
+      const off = await anonCtxPage(`${BASE}/az/offline`);
+      check(
+        off.includes('mobil tətbiqdə') && off.includes('Oflayn saxla'),
+        '/az/offline points to "Oflayn saxla" in the mobile app',
+      );
+    }
     await page.goto(BASE + expPath, { waitUntil: 'networkidle' });
     await otherPage.goto(BASE + expPath, { waitUntil: 'networkidle' });
     const amt = async (pg) =>

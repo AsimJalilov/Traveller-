@@ -14,6 +14,8 @@ export const colors = {
   danger: '#b42318',
   /** Success text ("Saved"), AA on white. */
   success: '#11643a',
+  /** Background behind success text (chips "✓ Bilet alınıb", "Oflayn"). */
+  successBg: '#e3f6ea',
 };
 
 export const visaColors: Record<VisaType, { bg: string; text: string }> = {

@@ -32,6 +32,7 @@ export default async function OfflinePage({ params }: PageProps<'/[locale]/offli
         </span>
         <h1 className="mt-5 text-2xl font-extrabold tracking-tight">{t.title}</h1>
         <p className="mt-2 text-ink-500">{t.text}</p>
+        <p className="mt-3 text-sm text-ink-600">{t.appHint}</p>
         <div className="mt-6 flex justify-center gap-3">
           <RetryButton label={t.retry} />
           <Link

@@ -1198,7 +1198,8 @@
     "title": "You're offline",
     "text": "This page isn't available offline yet. Try again when you're back online.",
     "retry": "Try again",
-    "home": "Home"
+    "home": "Home",
+    "appHint": "To see trip details without internet, use \"Save offline\" in the mobile app."
   },
   "rateLimit": {
     "message": "Too many requests in a short time. Please try again in a moment."
@@ -1997,7 +1998,8 @@
           "6": "Travel buddy: verified phone number, only the outcome of the identity check (approved and 18+; documents and selfie stay with the verification provider), plans, join requests, chat messages (encrypted), ratings, reports and blocks.",
           "7": "Premium: subscription status. Card details stay with the payment provider and never reach us.",
           "8": "Flight booking: passenger names, dates of birth, contact details and booking reference (encrypted).",
-          "9": "Technical: short-lived counters tied to IP address for anti-abuse request limits, a log of partner link clicks (without IP), error reports with personal data removed and cookieless anonymous statistics (the last two only when enabled)."
+          "9": "Technical: short-lived counters tied to IP address for anti-abuse request limits, a log of partner link clicks (without IP), error reports with personal data removed and cookieless anonymous statistics (the last two only when enabled).",
+          "10": "Offline trip packs (mobile app): stored only on your device, encrypted, and removed on sign-out; nothing extra is stored on our servers."
         }
       },
       "s3": {
@@ -3025,5 +3027,61 @@
       "settled": "Everyone is settled up.",
       "footer": "Worked out with TravelApp. The app doesn't move money."
     }
+  },
+  "offlinePack": {
+    "title": "Offline trip pack",
+    "intro": "Open dates, visa checklist, currency, notes and expense balances without internet.",
+    "save": "Save offline",
+    "saving": "Saving…",
+    "privacy": "Stored only on this phone, encrypted. Removed when you sign out.",
+    "saved": "Available offline",
+    "updated": "Last updated: {time} · {size}",
+    "updatedShort": "Last updated: {time}",
+    "refresh": "Update now",
+    "refreshing": "Updating…",
+    "view": "Offline view",
+    "remove": "Remove offline pack",
+    "removeShort": "Remove",
+    "removeConfirm": "Remove the offline pack from this phone? The trip stays.",
+    "saveError": "Couldn't save offline. Try again.",
+    "tooLarge": "The pack is too large. Shorten the notes and try again.",
+    "ended": "Trip ended — the offline pack will be removed on {date}.",
+    "banner": "No internet. You can open trips saved offline.",
+    "retry": "Check again",
+    "listTitle": "My offline trips",
+    "exploreCard": "Your offline trips ({count})",
+    "emptyOffline": "No offline trips on this phone. When you're online, choose \"Save offline\" on a trip.",
+    "staleChip": "May be out of date",
+    "stale": "Updated {n} days ago and may be out of date. It updates by itself when you're online.",
+    "contentLanguage": "Content: {language}",
+    "readOnly": "Changes need internet.",
+    "country": "About the country",
+    "currency": "Currency",
+    "rate": "Rate",
+    "plug": "Plug",
+    "language": "Language",
+    "tips": "Tips",
+    "rateLine": "1 {from} = {value} {to} · {source}, {date}",
+    "expensesNote": "Balances as of {time}; they update online.",
+    "links": "Official links",
+    "needsInternet": "You need internet to open this.",
+    "linkA11y": "{title}, {host}, needs internet",
+    "copied": "Link copied",
+    "openTrip": "Open trip page",
+    "missing": "Offline pack not found.",
+    "tripDeleted": "The trip was deleted, so its offline pack was removed.",
+    "chip": "Offline",
+    "backToList": "Back to trips",
+    "linkKinds": {
+      "visaSource": "Visa rule source",
+      "evisa": "e-Visa",
+      "checklistSource": "Checklist source",
+      "appointment": "Appointment page"
+    },
+    "required": "required",
+    "transfers": "Who pays whom",
+    "myBalance": "Your balance",
+    "progress": "{done} / {total} ready",
+    "copy": "Copy link"
   }
 }

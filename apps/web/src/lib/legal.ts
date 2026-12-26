@@ -14,4 +14,4 @@ export function legalInfo() {
 }
 
 /** Date of the current privacy policy text (update when the text changes). */
-export const PRIVACY_UPDATED = '2026-12-14';
+export const PRIVACY_UPDATED = '2026-12-27';

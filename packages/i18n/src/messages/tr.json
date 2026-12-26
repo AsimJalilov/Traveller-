@@ -1198,7 +1198,8 @@
     "title": "İnternet bağlantısı yok",
     "text": "Bu sayfa henüz çevrimdışı kullanılamıyor. Bağlantı geri geldiğinde tekrar deneyin.",
     "retry": "Tekrar dene",
-    "home": "Ana sayfa"
+    "home": "Ana sayfa",
+    "appHint": "Seyahat bilgilerini internetsiz görmek için mobil uygulamada \"Çevrimdışı kaydet\"i seçin."
   },
   "rateLimit": {
     "message": "Kısa sürede çok fazla istek gönderildi. Lütfen biraz sonra tekrar deneyin."
@@ -1997,7 +1998,8 @@
           "6": "Seyahat arkadaşı: doğrulanmış telefon numarası, kimlik kontrolünün yalnızca sonucu (onaylandı ve 18+; belge ve özçekim doğrulama sağlayıcısında kalır), planlar, katılma istekleri, sohbet mesajları (şifreli), puanlar, şikâyetler ve engellemeler.",
           "7": "Premium: abonelik durumu. Kart bilgileri yalnızca ödeme sağlayıcısında kalır, bize ulaşmaz.",
           "8": "Bilet rezervasyonu: yolcu adları, doğum tarihleri, iletişim bilgileri ve rezervasyon kodu (şifreli).",
-          "9": "Teknik: kötüye kullanıma karşı istek sınırları için IP adresine bağlı kısa ömürlü sayaçlar, iş ortağı bağlantı tıklamalarının kaydı (IP olmadan), kişisel verileri temizlenmiş hata raporları ve çerezsiz anonim istatistikler (son ikisi yalnızca etkinse)."
+          "9": "Teknik: kötüye kullanıma karşı istek sınırları için IP adresine bağlı kısa ömürlü sayaçlar, iş ortağı bağlantı tıklamalarının kaydı (IP olmadan), kişisel verileri temizlenmiş hata raporları ve çerezsiz anonim istatistikler (son ikisi yalnızca etkinse).",
+          "10": "Çevrimdışı seyahat paketleri (mobil uygulama): yalnızca cihazınızda şifreli saklanır ve çıkışta silinir; sunucularımızda ek bir şey saklanmaz."
         }
       },
       "s3": {
@@ -3025,5 +3027,61 @@
       "settled": "Herkes hesaplaştı.",
       "footer": "TravelApp ile hesaplandı. Uygulama para transferi yapmaz."
     }
+  },
+  "offlinePack": {
+    "title": "Çevrimdışı seyahat paketi",
+    "intro": "Tarihler, vize listesi, para birimi, notlar ve harcama bakiyesi internetsiz açılsın.",
+    "save": "Çevrimdışı kaydet",
+    "saving": "Kaydediliyor…",
+    "privacy": "Yalnızca bu telefonda şifreli saklanır. Çıkışta silinir.",
+    "saved": "Çevrimdışı kullanılabilir",
+    "updated": "Son güncelleme: {time} · {size}",
+    "updatedShort": "Son güncelleme: {time}",
+    "refresh": "Şimdi güncelle",
+    "refreshing": "Güncelleniyor…",
+    "view": "Çevrimdışı görünüm",
+    "remove": "Çevrimdışı paketi sil",
+    "removeShort": "Sil",
+    "removeConfirm": "Bu telefondaki çevrimdışı paket silinsin mi? Seyahat kalır.",
+    "saveError": "Çevrimdışı kaydedilemedi. Tekrar deneyin.",
+    "tooLarge": "Paket çok büyük. Notları kısaltıp tekrar deneyin.",
+    "ended": "Seyahat bitti — çevrimdışı paket {date} tarihinde silinecek.",
+    "banner": "İnternet yok. Çevrimdışı kaydedilen seyahatleri açabilirsiniz.",
+    "retry": "Tekrar dene",
+    "listTitle": "Çevrimdışı seyahatlerim",
+    "exploreCard": "Çevrimdışı seyahatleriniz ({count})",
+    "emptyOffline": "Bu telefonda çevrimdışı seyahat yok. İnternetteyken seyahat sayfasında \"Çevrimdışı kaydet\"i seçin.",
+    "staleChip": "Eski olabilir",
+    "stale": "{n} gün önce güncellendi, eski olabilir. İnternete bağlanınca kendiliğinden güncellenir.",
+    "contentLanguage": "İçerik: {language}",
+    "readOnly": "Değişiklik için internet gerekir.",
+    "country": "Ülke hakkında",
+    "currency": "Para birimi",
+    "rate": "Kur",
+    "plug": "Priz",
+    "language": "Dil",
+    "tips": "İpuçları",
+    "rateLine": "1 {from} = {value} {to} · {source}, {date}",
+    "expensesNote": "Bakiye {time} itibarıyladır; internette güncellenir.",
+    "links": "Resmî bağlantılar",
+    "needsInternet": "Açmak için internet gerekir.",
+    "linkA11y": "{title}, {host}, internet gerekir",
+    "copied": "Bağlantı kopyalandı",
+    "openTrip": "Seyahat sayfasını aç",
+    "missing": "Çevrimdışı paket bulunamadı.",
+    "tripDeleted": "Seyahat silindi, çevrimdışı paket de silindi.",
+    "chip": "Çevrimdışı",
+    "backToList": "Seyahatlere dön",
+    "linkKinds": {
+      "visaSource": "Vize kuralı kaynağı",
+      "evisa": "e-Vize",
+      "checklistSource": "Belge listesi kaynağı",
+      "appointment": "Randevu sayfası"
+    },
+    "required": "zorunlu",
+    "transfers": "Kim kime ödemeli",
+    "myBalance": "Bakiyeniz",
+    "progress": "{done} / {total} hazır",
+    "copy": "Bağlantıyı kopyala"
   }
 }

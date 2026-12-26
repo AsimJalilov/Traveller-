@@ -12,6 +12,7 @@ import {
 import { ApiError, errorMessageKey, type TripUsage } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { LOCALES, countryName, format, isLocale } from '@/i18n-core';
+import { OfflineTripsCard } from '@/offline-ui';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { Button, Card, Chip, Notice, styles } from '@/ui';
@@ -44,10 +45,21 @@ export default function Profile() {
   if (!me) {
     return (
       <View style={{ padding: 16, gap: 16 }}>
-        <Card style={{ gap: 14 }}>
-          <Text style={styles.muted}>{t.mobile.profile.signInPrompt}</Text>
-          <Button label={t.mobile.profile.signIn} onPress={() => router.push('/sign-in')} />
-        </Card>
+        {session.offline ? (
+          // Offline is not "signed out": only the saved packs, no sign-in card.
+          session.packs.length > 0 ? (
+            <OfflineTripsCard />
+          ) : (
+            <Card>
+              <Text style={styles.muted}>{t.offlinePack.emptyOffline}</Text>
+            </Card>
+          )
+        ) : (
+          <Card style={{ gap: 14 }}>
+            <Text style={styles.muted}>{t.mobile.profile.signInPrompt}</Text>
+            <Button label={t.mobile.profile.signIn} onPress={() => router.push('/sign-in')} />
+          </Card>
+        )}
         <LanguagePicker />
       </View>
     );

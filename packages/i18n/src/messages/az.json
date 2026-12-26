@@ -1198,7 +1198,8 @@
     "title": "İnternet bağlantısı yoxdur",
     "text": "Bu səhifə hələ yadda saxlanılmayıb. Bağlantı bərpa olunanda yenidən cəhd edin.",
     "retry": "Yenidən cəhd et",
-    "home": "Ana səhifə"
+    "home": "Ana səhifə",
+    "appHint": "Səfər məlumatlarını internetsiz görmək üçün mobil tətbiqdə \"Oflayn saxla\" seçin."
   },
   "rateLimit": {
     "message": "Qısa müddətdə çox sorğu göndərildi. Bir azdan yenidən cəhd edin."
@@ -1997,7 +1998,8 @@
           "6": "Səyahət yoldaşı: təsdiqlənmiş telefon nömrəsi, şəxsiyyət yoxlamasının yalnız nəticəsi (təsdiq və 18+; sənəd və selfi yoxlama provayderində qalır), planlar, qoşulma sorğuları, çat mesajları (şifrələnmiş), reytinqlər, şikayətlər və bloklar.",
           "7": "Premium: abunəliyin vəziyyəti. Kart məlumatları yalnız ödəniş provayderində saxlanır, bizə gəlmir.",
           "8": "Bilet bronu: sərnişinlərin adı, doğum tarixi, əlaqə məlumatları və bron kodu (şifrələnmiş).",
-          "9": "Texniki: sui-istifadəyə qarşı sorğu limitləri üçün IP ünvanına bağlı qısamüddətli sayğaclar, partnyor keçidlərinin qeydi (IP-siz), şəxsi məlumatı təmizlənmiş xəta hesabatları və kukisiz anonim statistika (bunlar yalnız aktiv olduqda)."
+          "9": "Texniki: sui-istifadəyə qarşı sorğu limitləri üçün IP ünvanına bağlı qısamüddətli sayğaclar, partnyor keçidlərinin qeydi (IP-siz), şəxsi məlumatı təmizlənmiş xəta hesabatları və kukisiz anonim statistika (bunlar yalnız aktiv olduqda).",
+          "10": "Oflayn səfər paketləri (mobil tətbiq): yalnız sizin telefonunuzda, şifrələnmiş saxlanılır və çıxışda silinir; serverdə əlavə heç nə saxlanılmır."
         }
       },
       "s3": {
@@ -3025,5 +3027,61 @@
       "settled": "Hamı hesablaşıb.",
       "footer": "TravelApp ilə hesablanıb. Tətbiq pul köçürmür."
     }
+  },
+  "offlinePack": {
+    "title": "Oflayn səfər paketi",
+    "intro": "Tarixlər, viza siyahısı, valyuta, qeydlər və xərc balansı internetsiz açılsın.",
+    "save": "Oflayn saxla",
+    "saving": "Saxlanılır…",
+    "privacy": "Yalnız bu telefonda, şifrələnmiş saxlanılır. Çıxışda silinir.",
+    "saved": "Oflayn mövcuddur",
+    "updated": "Son yenilənmə: {time} · {size}",
+    "updatedShort": "Son yenilənmə: {time}",
+    "refresh": "İndi yenilə",
+    "refreshing": "Yenilənir…",
+    "view": "Oflayn baxış",
+    "remove": "Oflayn paketi sil",
+    "removeShort": "Sil",
+    "removeConfirm": "Bu telefondakı oflayn paket silinsin? Səfər qalır.",
+    "saveError": "Oflayn saxlamaq alınmadı. Yenidən cəhd edin.",
+    "tooLarge": "Paket çox böyükdür. Qeydləri qısaldıb yenidən cəhd edin.",
+    "ended": "Səfər bitib — oflayn paket {date} silinəcək.",
+    "banner": "İnternet yoxdur. Oflayn saxlanmış səfərləri görə bilərsiniz.",
+    "retry": "Yenidən yoxla",
+    "listTitle": "Oflayn səfərlərim",
+    "exploreCard": "Oflayn səfərləriniz ({count})",
+    "emptyOffline": "Bu telefonda oflayn səfər yoxdur. İnternet olanda səfər səhifəsində \"Oflayn saxla\" seçin.",
+    "staleChip": "Köhnə ola bilər",
+    "stale": "Bu məlumat {n} gün əvvəl yenilənib, köhnə ola bilər. İnternet olanda avtomatik yenilənəcək.",
+    "contentLanguage": "Məzmun: {language}",
+    "readOnly": "Dəyişmək üçün internet lazımdır.",
+    "country": "Ölkə haqqında",
+    "currency": "Valyuta",
+    "rate": "Məzənnə",
+    "plug": "Rozetka",
+    "language": "Dil",
+    "tips": "Məsləhətlər",
+    "rateLine": "1 {from} = {value} {to} · {source}, {date}",
+    "expensesNote": "Balans {time} vəziyyətinədir; internetdə yenilənəcək.",
+    "links": "Rəsmi keçidlər",
+    "needsInternet": "Açmaq üçün internet lazımdır.",
+    "linkA11y": "{title}, {host}, internet lazımdır",
+    "copied": "Keçid kopyalandı",
+    "openTrip": "Səfər səhifəsini aç",
+    "missing": "Oflayn paket tapılmadı.",
+    "tripDeleted": "Səfər silinib, oflayn paket də silindi.",
+    "chip": "Oflayn",
+    "backToList": "Səfərlərə qayıt",
+    "linkKinds": {
+      "visaSource": "Viza qaydası mənbəyi",
+      "evisa": "Elektron viza",
+      "checklistSource": "Sənəd siyahısı mənbəyi",
+      "appointment": "Görüş səhifəsi"
+    },
+    "required": "vacib",
+    "transfers": "Kim kimə ödəməlidir",
+    "myBalance": "Sizin balansınız",
+    "progress": "{done} / {total} hazırdır",
+    "copy": "Keçidi kopyala"
   }
 }

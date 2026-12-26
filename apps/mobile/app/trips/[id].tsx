@@ -21,6 +21,7 @@ import { useI18n } from '@/i18n';
 import { InsuranceSection, ToursSection } from '@/insurance-section';
 import { format, isoDayFromToday, plural } from '@/i18n-core';
 import { ExpensesEntry } from '@/ledger-screen';
+import { OfflinePackCard } from '@/offline-ui';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { countdownColors } from '@/trip-status';
@@ -87,6 +88,32 @@ export default function TripScreen() {
     void load();
   }, [load]);
 
+  // A saved offline pack is refreshed silently when the screen opens (at most every 15 min).
+  const packSaved = session.packs.some((p) => p.tripId === id);
+  const refreshPack = session.offlinePacks.refresh;
+  useEffect(() => {
+    if (session.me && packSaved) void refreshPack(id, 'open');
+  }, [session.me, packSaved, refreshPack, id]);
+  /** After a successful edit: the pack shows the new state too. */
+  const edited = () => {
+    if (packSaved) void refreshPack(id, 'edit');
+  };
+
+  // Offline (no session from the server): this trip's saved pack instead of "sign in".
+  useEffect(() => {
+    if (session.offline && !session.me && packSaved)
+      router.replace({ pathname: '/trips/offline/[id]', params: { id } });
+  }, [session.offline, session.me, packSaved, router, id]);
+
+  if (!session.me && session.offline && !packSaved)
+    return (
+      <View style={{ padding: 16, gap: 12 }}>
+        <Card style={{ gap: 12 }}>
+          <Text style={styles.muted}>{t.offlinePack.emptyOffline}</Text>
+          <Button label={t.offlinePack.backToList} onPress={() => router.replace('/trips')} />
+        </Card>
+      </View>
+    );
   if (!session.me) return <SignInPrompt />;
   if (notFound)
     return (
@@ -114,6 +141,7 @@ export default function TripScreen() {
     setSaveError(false);
     try {
       await session.more.updateTrip(trip.id, patch);
+      edited();
     } catch {
       setTrip(before);
       setSaveError(true);
@@ -127,6 +155,7 @@ export default function TripScreen() {
     setChecked(next);
     try {
       await session.features.tick(itemId, value);
+      edited();
     } catch {
       setChecked(before);
       setSaveError(true);
@@ -137,6 +166,7 @@ export default function TripScreen() {
     try {
       await session.more.updateTrip(trip.id, { notes });
       setNotesState('saved');
+      edited();
     } catch {
       setNotesState('error');
     }
@@ -150,6 +180,7 @@ export default function TripScreen() {
         onPress: async () => {
           try {
             await session.more.deleteTrip(trip.id);
+            await session.offlinePacks.remove(trip.id);
             router.replace('/trips');
           } catch {
             setSaveError(true);
@@ -212,6 +243,9 @@ export default function TripScreen() {
           </View>
         ) : null}
       </Card>
+
+      {/* Offline pack: the thing to do before leaving */}
+      <OfflinePackCard tripId={trip.id} ended={ended} />
 
       {saveError ? <Notice text={r.saveError} tone="error" /> : null}
 

@@ -4,6 +4,7 @@ import { billingRepo, getPrisma } from '@travelapp/db';
 import { apiError, apiJson, apiUser } from '@/lib/api';
 import { deleteUserEverywhere } from '@/lib/auth/delete-account';
 import { userInclude, type AppUser } from '@/lib/auth/session';
+import { offlineUserKey } from '@/lib/offline-key';
 
 async function view(user: AppUser) {
   const plan = await billingRepo.entitlements(getPrisma(), user.id);
@@ -16,6 +17,8 @@ async function view(user: AppUser) {
     locale: user.locale,
     currency: user.currency,
     premium: plan.premium,
+    /** SHA-256 of the id: the phone checks its offline packs belong to this account. */
+    offlineKey: offlineUserKey(user.id),
   };
 }
 

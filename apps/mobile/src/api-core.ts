@@ -75,6 +75,8 @@ export interface Me {
   /** Price display currency: AZN | USD | EUR. */
   currency: string;
   premium: boolean;
+  /** SHA-256 of the user id: offline packs on this phone must carry the same key. */
+  offlineKey?: string;
 }
 
 export interface ApiConfig {
@@ -1176,6 +1178,11 @@ export function createMoreApi(base: Api['raw']) {
       ),
     deleteTrip: (tripId: string) =>
       base<null>(`/trips/${id(tripId)}`, { method: 'DELETE', auth: true }),
+    /** Read-only offline copy of the trip (validated by `isValidPack` before it is stored). */
+    tripPack: (tripId: string, locale: string) =>
+      base<unknown>(`/trips/${id(tripId)}/offline-pack?${new URLSearchParams({ locale })}`, {
+        auth: true,
+      }),
     claims: () => base<{ items: ClaimSummary[] }>('/claims', { auth: true }),
     claim: (claimId: string) => base<ClaimDetail>(`/claims/${id(claimId)}`, { auth: true }),
     buddyStatus: () => base<BuddyStatus>('/buddy/status', { auth: true }),

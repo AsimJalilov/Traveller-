@@ -1,16 +1,27 @@
 import { useFocusEffect, useRouter } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useState } from 'react';
-import { Pressable, SectionList, Text, View } from 'react-native';
+import { Pressable, ScrollView, SectionList, Text, View } from 'react-native';
 import { errorMessageKey, type TripList, type TripSummary } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { format } from '@/i18n-core';
 import { ledgerAppRoute, type SharedLedger } from '@/expenses-api';
+import { OfflineTripsList, PackNotice } from '@/offline-ui';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { countdownColors } from '@/trip-status';
 import { Button, Card, ErrorState, Loading, SignInPrompt, styles } from '@/ui';
 
-function TripRow({ trip, onPress }: { trip: TripSummary; onPress: () => void }) {
+function TripRow({
+  trip,
+  onPress,
+  saved,
+}: {
+  trip: TripSummary;
+  onPress: () => void;
+  /** An offline pack of this trip is on the phone. */
+  saved: boolean;
+}) {
   const { t } = useI18n();
   const tr = t.trips;
   const c = countdownColors(trip.countdown.kind);
@@ -18,7 +29,7 @@ function TripRow({ trip, onPress }: { trip: TripSummary; onPress: () => void }) 
     <View
       style={[
         styles.badge,
-        { backgroundColor: on ? '#e3f6ea' : '#eef0f3', flexDirection: 'row', gap: 4 },
+        { backgroundColor: on ? colors.successBg : '#eef0f3', flexDirection: 'row', gap: 4 },
       ]}
     >
       <Text style={[styles.badgeText, { color: on ? colors.success : colors.muted }]}>
@@ -48,6 +59,24 @@ function TripRow({ trip, onPress }: { trip: TripSummary; onPress: () => void }) 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
           {chip(trip.flightBought, tr.flightBought, tr.flightNotBought)}
           {chip(trip.hotelBooked, tr.hotelBooked, tr.hotelNotBooked)}
+          {saved ? (
+            <View
+              style={[
+                styles.badge,
+                {
+                  backgroundColor: colors.successBg,
+                  flexDirection: 'row',
+                  gap: 4,
+                  alignItems: 'center',
+                },
+              ]}
+            >
+              <Ionicons name="cloud-done-outline" size={14} color={colors.success} />
+              <Text style={[styles.badgeText, { color: colors.success }]}>
+                {t.offlinePack.chip}
+              </Text>
+            </View>
+          ) : null}
         </View>
       </Card>
     </Pressable>
@@ -81,6 +110,13 @@ export default function Trips() {
     }, [load]),
   );
 
+  // Started without network: the packs saved on this phone, not "sign in".
+  if (session.offline && !session.me)
+    return (
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }}>
+        <OfflineTripsList />
+      </ScrollView>
+    );
   if (!session.me) return <SignInPrompt />;
   if (error && !data) return <ErrorState message={error} onRetry={() => void load()} />;
   if (!data) return <Loading />;
@@ -106,6 +142,7 @@ export default function Trips() {
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={
         <View style={{ gap: 6, paddingBottom: 6 }}>
+          <PackNotice />
           <Text style={styles.muted}>{tr.subtitle}</Text>
           <Text
             style={{
@@ -138,7 +175,13 @@ export default function Trips() {
           ) : null}
         </View>
       )}
-      renderItem={({ item }) => <TripRow trip={item} onPress={() => open(item.id)} />}
+      renderItem={({ item }) => (
+        <TripRow
+          trip={item}
+          saved={session.packs.some((p) => p.tripId === item.id)}
+          onPress={() => open(item.id)}
+        />
+      )}
       ListFooterComponent={
         <View style={{ gap: 10, paddingTop: 16 }}>
           <Text accessibilityRole="header" style={styles.label}>

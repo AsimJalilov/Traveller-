@@ -43,3 +43,10 @@ export async function userMoney(preferred: string | null | undefined) {
   };
 }
 export type UserMoney = Awaited<ReturnType<typeof userMoney>>;
+
+/** The cached rate table (CBAR or mock); null when no table could be loaded. */
+export async function currentRates() {
+  return rates()
+    .get()
+    .catch(() => null);
+}

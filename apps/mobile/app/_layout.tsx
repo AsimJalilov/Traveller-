@@ -1,10 +1,12 @@
 import * as Notifications from 'expo-notifications';
 import { Stack, useRouter } from 'expo-router';
 import { useEffect } from 'react';
+import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { appRouteForUrl } from '@/api-core';
 import { I18nProvider, useI18n } from '@/i18n';
+import { OfflineBanner } from '@/offline-banner';
 import { SessionProvider } from '@/session';
 import { colors } from '@/theme';
 
@@ -29,6 +31,17 @@ function Screens() {
   useNotificationLinks();
   return (
     <Stack
+      // Offline banner under the header of every screen (the tabs add their own).
+      screenLayout={({ children, route }) =>
+        route.name === '(tabs)' ? (
+          children
+        ) : (
+          <View style={{ flex: 1 }}>
+            <OfflineBanner />
+            {children}
+          </View>
+        )
+      }
       screenOptions={{
         headerTintColor: colors.brand,
         headerTitleStyle: { color: colors.text },
@@ -41,6 +54,7 @@ function Screens() {
       <Stack.Screen name="calendar" options={{ title: t.calendar.title }} />
       <Stack.Screen name="trips/index" options={{ title: t.trips.title }} />
       <Stack.Screen name="trips/[id]" options={{ title: t.trips.title }} />
+      <Stack.Screen name="trips/offline/[id]" options={{ title: t.offlinePack.title }} />
       <Stack.Screen name="trips/[id]/expenses" options={{ title: t.expenses.title }} />
       <Stack.Screen name="expenses/join" options={{ title: t.expenses.join.codeTitle }} />
       <Stack.Screen name="claims/index" options={{ title: t.mobile.menu.claims }} />

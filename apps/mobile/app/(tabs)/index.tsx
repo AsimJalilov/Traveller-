@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n';
 import { countryName, format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors, visaColors } from '@/theme';
+import { OfflineTripsCard } from '@/offline-ui';
 import { Card, Chip, ErrorState, Loading, styles } from '@/ui';
 import { WeekendSection } from '@/weekend-section';
 
@@ -66,6 +67,7 @@ export default function Explore() {
       <Text style={styles.h1} accessibilityRole="header">
         {t.mobile.explore.title}
       </Text>
+      <OfflineTripsCard />
       <WeekendSection reloadToken={reloadToken} />
       {!session.me && session.config ? (
         <ScrollView
@@ -94,7 +96,17 @@ export default function Explore() {
     </View>
   );
 
-  if (error && !items) return <ErrorState message={error} onRetry={() => void load()} />;
+  if (error && !items)
+    return (
+      <View style={{ flex: 1 }}>
+        {session.offline ? (
+          <View style={{ padding: 16, paddingBottom: 0 }}>
+            <OfflineTripsCard />
+          </View>
+        ) : null}
+        <ErrorState message={error} onRetry={() => void load()} />
+      </View>
+    );
   if (!items) return <Loading />;
 
   return (
