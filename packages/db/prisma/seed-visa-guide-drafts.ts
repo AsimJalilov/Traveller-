@@ -9,8 +9,10 @@ import type { Prisma, PrismaClient } from '../src/generated/prisma/client';
 import {
   GUIDE_DRAFT_VERIFIED_AT,
   GUIDE_DRAFT_VERIFIER,
+  NATIONAL_SOURCE_HOSTS,
   formDrafts,
   guideDrafts,
+  legacyCountryGuide,
   type DraftForm,
   type DraftGuide,
 } from '../src/fixtures/visa-guide-drafts';
@@ -136,10 +138,38 @@ function skeletonGuideShape(target: DraftGuide['target']): GuideShape | null {
   };
 }
 
-const kindOf = (url: string) => {
-  const r = isAllowedGuideSource(url, BUILTIN_GUIDE_HOSTS);
+type HostList = Parameters<typeof isAllowedGuideSource>[1];
+
+/** Source kind from the built-in hosts plus the admin allowlist (null when not allowed). */
+const kindOf = (url: string, hosts: HostList) => {
+  const r = isAllowedGuideSource(url, hosts);
   return r.ok ? r.kind : null;
 };
+
+/** Seed user that adds the owner-approved national hosts to the admin allowlist. */
+export const SEED_HOST_ADDER = 'seed:national-sources';
+
+/**
+ * Adds the owner-approved national ministry hosts to the admin allowlist read by the source
+ * watcher. Idempotent; an existing entry (also an admin's own) is left as it is.
+ */
+export async function seedNationalSourceHosts(prisma: PrismaClient): Promise<number> {
+  const existing = new Set(
+    (await prisma.guideSourceHost.findMany({ select: { host: true } })).map((h) => h.host),
+  );
+  const missing = NATIONAL_SOURCE_HOSTS.filter((h) => !existing.has(h));
+  if (missing.length)
+    await prisma.guideSourceHost.createMany({
+      data: missing.map((host) => ({ host, sourceKind: 'national_mfa', addedBy: SEED_HOST_ADDER })),
+      skipDuplicates: true,
+    });
+  return missing.length;
+}
+
+async function loadHosts(prisma: PrismaClient): Promise<HostList> {
+  const rows = await prisma.guideSourceHost.findMany({ select: { host: true, sourceKind: true } });
+  return [...BUILTIN_GUIDE_HOSTS, ...rows];
+}
 
 /** Seeded working copies may be replaced while nobody verified or published them. */
 const untouchedByAdmin = (r: { verifiedBy: string; published: unknown }) => {
@@ -158,8 +188,9 @@ async function refreshSourceKind(
   kind: 'guide' | 'form',
   row: { id: string; verifiedBy: string; sourceKind: string | null },
   url: string,
+  hosts: HostList,
 ) {
-  const next = kindOf(url);
+  const next = kindOf(url, hosts);
   if (row.verifiedBy !== GUIDE_DRAFT_VERIFIER || row.sourceKind === next) return;
   if (kind === 'guide')
     await prisma.visaGuide.update({ where: { id: row.id }, data: { sourceKind: next } });
@@ -173,6 +204,7 @@ export interface DraftSeedResult {
   formsWritten: number;
   formsUnchanged: number;
   formsKept: number;
+  hostsAdded: number;
 }
 
 /**
@@ -193,7 +225,9 @@ export async function seedGuideDrafts(
     formsWritten: 0,
     formsUnchanged: 0,
     formsKept: 0,
+    hostsAdded: await seedNationalSourceHosts(prisma),
   };
+  const hosts = await loadHosts(prisma);
 
   for (const d of formDrafts) {
     const row = await prisma.visaFormGuide.findUnique({
@@ -206,7 +240,7 @@ export async function seedGuideDrafts(
     const target = formFingerprint({ ...d, name: row.name });
     if (current === target) {
       out.formsUnchanged++;
-      await refreshSourceKind(prisma, 'form', row, d.sourceUrl);
+      await refreshSourceKind(prisma, 'form', row, d.sourceUrl, hosts);
       continue;
     }
     const skeleton = sk
@@ -222,7 +256,7 @@ export async function seedGuideDrafts(
       out.formsKept++;
       continue;
     }
-    await writeForm(prisma, row.id, d);
+    await writeForm(prisma, row.id, d, hosts);
     out.formsWritten++;
   }
 
@@ -248,23 +282,30 @@ export async function seedGuideDrafts(
     const current = guideFingerprint({ ...row, formCode: row.formGuide?.code ?? null });
     if (current === guideFingerprint(d)) {
       out.guidesUnchanged++;
-      await refreshSourceKind(prisma, 'guide', row, d.sourceUrl);
+      await refreshSourceKind(prisma, 'guide', row, d.sourceUrl, hosts);
       continue;
     }
     const sk = skeletonGuideShape(d.target);
-    // Replaceable: the skeleton, or an earlier version of this draft (before admin notes).
-    const earlier = [sk ? guideFingerprint(sk) : null, guideFingerprint(withoutNotes(d))];
+    // Replaceable: the skeleton, an earlier version of this draft (before admin notes), or the
+    // per-country placeholder seeded before national sources were allowed.
+    const earlier = [
+      sk ? guideFingerprint(sk) : null,
+      guideFingerprint(withoutNotes(d)),
+      'destinationCode' in d.target
+        ? guideFingerprint(legacyCountryGuide(d.target.destinationCode))
+        : null,
+    ];
     if (!untouchedByAdmin(row) || !earlier.includes(current)) {
       out.guidesKept++;
       continue;
     }
-    await writeGuide(prisma, row.id, d, d.formCode ? (forms.get(d.formCode) ?? null) : null);
+    await writeGuide(prisma, row.id, d, d.formCode ? (forms.get(d.formCode) ?? null) : null, hosts);
     out.guidesWritten++;
   }
   return out;
 }
 
-async function writeForm(prisma: PrismaClient, id: string, d: DraftForm) {
+async function writeForm(prisma: PrismaClient, id: string, d: DraftForm, hosts: HostList) {
   await prisma.$transaction(async (tx) => {
     await tx.visaFormGuide.update({
       where: { id },
@@ -272,7 +313,7 @@ async function writeForm(prisma: PrismaClient, id: string, d: DraftForm) {
         intro: json(d.intro),
         officialFormUrl: d.officialFormUrl,
         sourceUrl: d.sourceUrl,
-        sourceKind: kindOf(d.sourceUrl),
+        sourceKind: kindOf(d.sourceUrl, hosts),
         status: 'draft',
         lastVerifiedAt: GUIDE_DRAFT_VERIFIED_AT,
         verifiedBy: GUIDE_DRAFT_VERIFIER,
@@ -296,7 +337,13 @@ async function writeForm(prisma: PrismaClient, id: string, d: DraftForm) {
   });
 }
 
-async function writeGuide(prisma: PrismaClient, id: string, d: DraftGuide, formId: string | null) {
+async function writeGuide(
+  prisma: PrismaClient,
+  id: string,
+  d: DraftGuide,
+  formId: string | null,
+  hosts: HostList,
+) {
   await prisma.$transaction(async (tx) => {
     await tx.visaGuide.update({
       where: { id },
@@ -305,7 +352,7 @@ async function writeGuide(prisma: PrismaClient, id: string, d: DraftGuide, formI
         officialApplyUrl: d.officialApplyUrl,
         feesSourceUrl: d.feesSourceUrl,
         sourceUrl: d.sourceUrl,
-        sourceKind: kindOf(d.sourceUrl),
+        sourceKind: kindOf(d.sourceUrl, hosts),
         formGuideId: formId,
         status: 'draft',
         lastVerifiedAt: GUIDE_DRAFT_VERIFIED_AT,

@@ -113,7 +113,7 @@ async function main() {
   const guideSeed = await seedVisaGuides(prisma);
 
   console.log(
-    `Visa guide: ${guideSeed.groupMembers} Schengen members, ${guideSeed.guides} guides, ${guideSeed.forms} forms (drafts; official-source drafts written ${guideSeed.drafts.guidesWritten + guideSeed.drafts.formsWritten}, unchanged ${guideSeed.drafts.guidesUnchanged + guideSeed.drafts.formsUnchanged}, kept admin edits ${guideSeed.drafts.guidesKept + guideSeed.drafts.formsKept})${guideSeed.devSample ? ', dev sample published' : ''}`,
+    `Visa guide: ${guideSeed.groupMembers} Schengen members, ${guideSeed.guides} guides, ${guideSeed.forms} forms (drafts; official-source drafts written ${guideSeed.drafts.guidesWritten + guideSeed.drafts.formsWritten}, unchanged ${guideSeed.drafts.guidesUnchanged + guideSeed.drafts.formsUnchanged}, kept admin edits ${guideSeed.drafts.guidesKept + guideSeed.drafts.formsKept}, national source hosts added ${guideSeed.drafts.hostsAdded})${guideSeed.devSample ? ', dev sample published' : ''}`,
   );
   console.log(
     `Seeded ${countries.length} countries, ${azPassportRules.length} visa rules (AZ passport), ${guides.length} guides, ${azPassportChecklists.length} checklists, ${insuranceRequirementDrafts.length} insurance requirement drafts.`,

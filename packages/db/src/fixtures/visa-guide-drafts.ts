@@ -19,6 +19,12 @@ import { SCHENGEN_STATES } from './insurance-requirements';
  * - home-affairs.ec.europa.eu: /policies/schengen/schengen-visas/applying-schengen-visa_en
  * - eur-lex.europa.eu: Regulation (EC) No 810/2009 (Visa Code), consolidated 2 Feb 2020
  * - travel.state.gov: refused (HTTP 403, also after one retry) → US content needs admin input.
+ *
+ * National ministry pages (26 Dec 2026, owner-allowed hosts in NATIONAL_SOURCE_HOSTS): drafted
+ * from vm.ee (EE), um.fi (FI), www.gov.si (SI); partial from dofi.ibz.be (BE),
+ * vistoperitalia.esteri.it (IT) and the www.exteriores.gob.es London consulate page (ES). The
+ * other states could not be read or gave no facts (reason in each record); France-Visas is
+ * never read.
  */
 
 export const GUIDE_DRAFT_VERIFIED_AT = new Date('2026-12-25T00:00:00Z');
@@ -1972,13 +1978,12 @@ const usForm: DraftForm = {
 };
 
 // =====================================================================================
-// Schengen per-country records (national ministry sources are not allowed here)
+// Schengen per-country records (national ministry pages, read 26 Dec 2026)
 // =====================================================================================
 
 /**
  * National information pages the European Commission links per Schengen state (from
- * EU_APPLY, 25 Dec 2026). Not read: their hosts are not on the allowlist (and France-Visas is
- * a refused application system). The admin decides which to allowlist as sources.
+ * EU_APPLY, 25 Dec 2026). France-Visas is a refused application system and is never read.
  */
 export const NATIONAL_INFO_PAGES: Record<string, string> = {
   AT: 'https://www.bmeia.gv.at/en/travel-stay/entrance-and-residence-in-austria/visa',
@@ -2012,7 +2017,47 @@ export const NATIONAL_INFO_PAGES: Record<string, string> = {
   CH: 'http://www.swiss-visa.ch/',
 };
 
-const countryGuide = (code: string): DraftGuide => {
+/**
+ * National ministry hosts the owner allowed as guide sources (26 Dec 2026). The seed adds them
+ * to the admin allowlist (`GuideSourceHost`, kind national_mfa), which the 7-day source watcher
+ * reads, so items sourced from them are watched.
+ */
+export const NATIONAL_SOURCE_HOSTS = [
+  'www.bmeia.gv.at',
+  'dofi.ibz.be',
+  'www.mfa.bg',
+  'mvep.gov.hr',
+  'www.mzv.cz',
+  'nyidanmark.dk',
+  'vm.ee',
+  'um.fi',
+  'www.auswaertiges-amt.de',
+  'www.mfa.gr',
+  'konzinfo.mfa.gov.hu',
+  'www.government.is',
+  'vistoperitalia.esteri.it',
+  'www.mfa.gov.lv',
+  'www.llv.li',
+  'www.migracija.lt',
+  'guichet.public.lu',
+  'identita.gov.mt',
+  'www.rijksoverheid.nl',
+  'www.udi.no',
+  'www.msz.gov.pl',
+  'vistos.mne.gov.pt',
+  'www.mae.ro',
+  'www.mzv.sk',
+  'www.gov.si',
+  'www.exteriores.gob.es',
+  'www.swedenabroad.se',
+  'www.swiss-visa.ch',
+] as const;
+
+/**
+ * The per-country placeholder seeded on 25 Dec 2026, before national sources were allowed.
+ * Kept so the seed recognises it as an earlier, untouched version it may replace.
+ */
+export const legacyCountryGuide = (code: string): DraftGuide => {
   const page = NATIONAL_INFO_PAGES[code] ?? 'none listed';
   const why = `national ministry source needed (Commission lists: ${page})`;
   return {
@@ -2050,6 +2095,767 @@ const countryGuide = (code: string): DraftGuide => {
     ],
   };
 };
+
+const WHERE_TITLE = L(
+  'Azərbaycandan harada müraciət etmək olar',
+  'Where to apply from Azerbaijan',
+  'Где подавать документы из Азербайджана',
+  'Azerbaycan’dan nereye başvurulur',
+);
+/** None of the national pages read names the Baku embassy or visa centre: always admin input. */
+const whereStep = (why: string, sourceUrl: string): DraftStep => ({
+  title: WHERE_TITLE,
+  text: needsInput(
+    `embassy/consulate or official visa centre for residents of Azerbaijan (text and official link only) — ${why}`,
+  ),
+  officialUrl: null,
+  sourceUrl,
+});
+const NO_BAKU = 'the national page does not name it';
+
+/** Country record whose national page gave no usable facts: every part needs admin input. */
+const unavailableGuide = (code: string, why: string): DraftGuide => ({
+  target: { destinationCode: code },
+  formCode: null,
+  sourceUrl: EU_APPLY,
+  feesSourceUrl: null,
+  officialApplyUrl: null,
+  intro: needsInput(`country notes — ${why}`),
+  steps: [whereStep(why, EU_APPLY)],
+  mistakes: [],
+  fees: [
+    {
+      category: needsInput('country-specific fee notes'),
+      amountCents: null,
+      currency: null,
+      processingText: needsInput(`processing notes — ${why}`),
+      sourceUrl: EU_APPLY,
+    },
+  ],
+  documents: [
+    {
+      label: needsInput('extra documents asked by this state'),
+      description: needsInput(why),
+      required: false,
+      sourceUrl: EU_APPLY,
+    },
+  ],
+});
+
+const ROBOTS = (host: string) =>
+  `robots.txt of ${host} disallows automated reading of the listed page (source unavailable, 26 Dec 2026)`;
+const REFUSED = (host: string, status: string) =>
+  `${host} answered ${status}, also after one retry (source unavailable, 26 Dec 2026)`;
+
+const UNAVAILABLE: Record<string, string> = {
+  AT: ROBOTS('www.bmeia.gv.at'),
+  BG: 'www.mfa.bg answered with a browser-verification page (source unavailable, 26 Dec 2026)',
+  HR: 'the listed mvep.gov.hr page shows Croatian passport information, not visa rules (no visa facts)',
+  CZ: 'www.mzv.cz redirects to mzv.gov.cz, which is not an allowed host (source unavailable)',
+  DK: REFUSED('nyidanmark.dk', 'HTTP 503'),
+  FR: 'France-Visas is off-limits; another official source is needed, e.g. the French embassy in Baku if the owner allows that host',
+  DE: 'www.auswaertiges-amt.de answered with a bot-check redirect, which is not worked around (source unavailable)',
+  GR: 'the www.mfa.gr visas page is an index without visa rules (no facts)',
+  HU: ROBOTS('konzinfo.mfa.gov.hu'),
+  IS: ROBOTS('www.government.is'),
+  LV: 'www.mfa.gov.lv redirects the listed page to its home page (page moved, source unavailable)',
+  LI: 'the www.llv.li page loads its text with JavaScript only (no readable facts)',
+  LT: 'www.migracija.lt is a JavaScript application (no readable facts)',
+  LU: 'the guichet.public.lu page is an index without visa rules (no facts)',
+  MT: 'the identita.gov.mt page gives only general Schengen background (no Malta-specific facts)',
+  NL: 'the listed www.rijksoverheid.nl page returns HTTP 404 (source unavailable)',
+  NO: 'the www.udi.no home page has no visa rules (no facts)',
+  PL: 'www.msz.gov.pl answered with a browser-verification page (source unavailable, 26 Dec 2026)',
+  PT: REFUSED('vistos.mne.gov.pt', 'HTTP 403'),
+  RO: REFUSED('www.mae.ro', 'HTTP 503'),
+  SK: REFUSED('www.mzv.sk', 'HTTP 403'),
+  SE: REFUSED('www.swedenabroad.se', 'HTTP 403'),
+  CH: 'www.swiss-visa.ch redirects to the online application system, which is not read (source unavailable)',
+};
+
+const AZ_FEE = L(
+  'Azərbaycan vətəndaşları (AB viza asanlaşdırma sazişi)',
+  'Citizens of Azerbaijan (EU visa facilitation agreement)',
+  'Граждане Азербайджана (соглашение ЕС об упрощении визового режима)',
+  'Azerbaycan vatandaşları (AB vize kolaylaştırma anlaşması)',
+);
+const TIMING_TITLE = L(
+  'Vaxtında müraciət edin',
+  'Apply in time',
+  'Подайте вовремя',
+  'Zamanında başvurun',
+);
+
+// ---------- Estonia (vm.ee) ----------
+
+const EE_URL = NATIONAL_INFO_PAGES.EE ?? EU_APPLY;
+const eeGuide: DraftGuide = {
+  target: { destinationCode: 'EE' },
+  formCode: null,
+  sourceUrl: EE_URL,
+  feesSourceUrl: EE_URL,
+  officialApplyUrl: null,
+  intro: L(
+    'Estoniya əsas səfər ölkənizdirsə, yaşadığınız ölkədəki Estoniya nümayəndəliyinə və ya orada Estoniyanı təmsil edən Şengen ölkəsinin nümayəndəliyinə müraciət edin. Estoniyanın fəxri konsulları viza vermir. Aşağıda yalnız Estoniyanın əlavə tələbləri verilib.',
+    'If Estonia is your main destination, apply at the Estonian representation in your country of residence, or at the representation of the Schengen state that represents Estonia there. Estonian honorary consuls cannot issue visas. Only Estonia’s additional requirements are listed here.',
+    'Если Эстония — основная страна поездки, подавайте в представительство Эстонии в стране проживания или в представительство страны Шенгена, которая там представляет Эстонию. Почётные консулы Эстонии визы не выдают. Здесь указаны только дополнительные требования Эстонии.',
+    'Ana seyahat ülkeniz Estonya ise, yaşadığınız ülkedeki Estonya temsilciliğine veya orada Estonya’yı temsil eden Schengen ülkesinin temsilciliğine başvurun. Estonya fahri konsoloslukları vize veremez. Burada yalnızca Estonya’nın ek koşulları yer alır.',
+  ),
+  steps: [
+    whereStep(NO_BAKU, EE_URL),
+    {
+      title: L(
+        'Növbə alın və şəxsən gəlin',
+        'Book an appointment and apply in person',
+        'Запишитесь и подайте лично',
+        'Randevu alın ve şahsen başvurun',
+      ),
+      text: L(
+        'Ərizə vermək üçün növbə almaq lazımdır; hər ərizəçi, o cümlədən azyaşlılar, ayrıca növbə almalıdır. Bütün ərizələr şəxsən verilir; konsul müsahibə keçirə bilər.',
+        'You need an appointment to lodge the application; every applicant, including minors, needs a separate appointment. All applications are submitted in person; the consular officer may interview you.',
+        'Для подачи нужна запись; каждому заявителю, включая несовершеннолетних, нужна отдельная запись. Все заявления подаются лично; консул может провести собеседование.',
+        'Başvuru için randevu gerekir; reşit olmayanlar dahil her başvuru sahibi ayrı randevu almalıdır. Tüm başvurular şahsen yapılır; konsolosluk görevlisi mülakat yapabilir.',
+      ),
+      officialUrl: null,
+      sourceUrl: EE_URL,
+    },
+    {
+      title: L(
+        'Ərizə formasını onlayn doldurun',
+        'Fill in the application form online',
+        'Заполните анкету онлайн',
+        'Başvuru formunu çevrim içi doldurun',
+      ),
+      text: L(
+        'Şengen viza ərizəsi onlayn doldurulur, çap edilir və imzalanır. Azyaşlı üçün formanı valideyn hüququ olan valideyn və ya qəyyum imzalayır.',
+        'The Schengen visa application form is filled in online, printed and signed. For a minor, the parent with parental responsibility or the legal guardian signs it.',
+        'Анкета на шенгенскую визу заполняется онлайн, распечатывается и подписывается. За несовершеннолетнего подписывает родитель с родительскими правами или законный опекун.',
+        'Schengen vize başvuru formu çevrim içi doldurulur, yazdırılır ve imzalanır. Reşit olmayanlar için formu velayet sahibi ebeveyn veya yasal vasi imzalar.',
+      ),
+      officialUrl: null,
+      sourceUrl: EE_URL,
+    },
+    {
+      title: TIMING_TITLE,
+      text: L(
+        'Ərizəni səfərdən ən azı 15 gün əvvəl, lakin ən tez 6 ay əvvəl verin. Qərar adətən ərizə qəbul edildikdən sonra 15 gün ərzində verilir; ətraflı yoxlama lazım olarsa, 45 günə qədər uzana bilər.',
+        'Apply at least 15 days before the trip and no earlier than 6 months before it. A decision is usually taken within 15 days after the application is admissible; it can take up to 45 days if a closer examination is needed.',
+        'Подавайте не позднее чем за 15 дней до поездки и не ранее чем за 6 месяцев. Решение обычно принимается в течение 15 дней после приёма заявления; при детальной проверке — до 45 дней.',
+        'Seyahatten en az 15 gün, en erken 6 ay önce başvurun. Karar genellikle başvuru kabul edildikten sonra 15 gün içinde verilir; ayrıntılı inceleme gerekirse 45 güne kadar uzayabilir.',
+      ),
+      officialUrl: null,
+      sourceUrl: EE_URL,
+    },
+    {
+      title: L(
+        'Bank köçürməsi ilə ödəniş',
+        'Paying by bank transfer',
+        'Оплата банковским переводом',
+        'Banka havalesiyle ödeme',
+      ),
+      text: L(
+        'Estoniya nümayəndəlikləri əvvəlcədən edilmiş bank köçürməsini qəbul edir. Estoniyadan kənar bankdan ödəniş 2 həftəyə qədər çata bilər, ona görə vaxtında ödəyin və ödəniş tapşırığını ərizəyə əlavə edin.',
+        'Estonian representations accept bank transfers paid in advance. A payment from a bank outside Estonia may take up to 2 weeks to arrive, so pay in time and attach the payment order to the application.',
+        'Представительства Эстонии принимают предварительный банковский перевод. Платёж из банка за пределами Эстонии может идти до 2 недель — платите заранее и приложите платёжное поручение к заявлению.',
+        'Estonya temsilcilikleri önceden yapılan banka havalesini kabul eder. Estonya dışındaki bir bankadan ödemenin ulaşması 2 haftayı bulabilir; zamanında ödeyin ve ödeme dekontunu başvuruya ekleyin.',
+      ),
+      officialUrl: null,
+      sourceUrl: EE_URL,
+    },
+  ],
+  mistakes: [
+    {
+      wrong: L(
+        'Ərizəni səfərə 15 gündən az qalmış vermək',
+        'Applying less than 15 days before the trip',
+        'Подавать менее чем за 15 дней до поездки',
+        'Seyahate 15 günden az kala başvurmak',
+      ),
+      right: L(
+        'Ən azı 15 gün əvvəl müraciət edin: bu, ərizənin qəbul edilməsi şərtlərindən biridir.',
+        'Apply at least 15 days before: it is one of the conditions for the application to be admissible.',
+        'Подавайте минимум за 15 дней: это одно из условий приёма заявления.',
+        'En az 15 gün önce başvurun: bu, başvurunun kabul edilebilirlik koşullarından biridir.',
+      ),
+      sourceUrl: EE_URL,
+    },
+  ],
+  fees: [
+    {
+      category: AZ_FEE,
+      amountCents: 3500,
+      currency: 'EUR',
+      processingText: L(
+        'Adətən 15 gün; ətraflı yoxlamada 45 günə qədər',
+        'Usually 15 days; up to 45 days with a closer examination',
+        'Обычно 15 дней; при детальной проверке до 45 дней',
+        'Genellikle 15 gün; ayrıntılı incelemede 45 güne kadar',
+      ),
+      sourceUrl: EE_URL,
+    },
+  ],
+  documents: [
+    {
+      label: L(
+        'Kifayət qədər vəsait: Estoniyada hər gün üçün 70 avro',
+        'Sufficient means: 70 euros for each day in Estonia',
+        'Достаточные средства: 70 евро на каждый день в Эстонии',
+        'Yeterli maddi imkân: Estonya’da her gün için 70 avro',
+      ),
+      description: L(
+        'Həm qalacağınız müddət, həm də geri qayıdış üçün vəsaitiniz olduğunu göstərən sənəd.',
+        'A document showing you have enough money for the stay and for the return journey.',
+        'Документ, подтверждающий наличие средств на время пребывания и на возвращение.',
+        'Kalış süresi ve dönüş için yeterli paranız olduğunu gösteren belge.',
+      ),
+      required: true,
+      sourceUrl: EE_URL,
+    },
+    {
+      label: L(
+        'Ödəniş tapşırığı (rüsum bank köçürməsi ilə ödənilibsə)',
+        'Payment order (if the fee was paid by bank transfer)',
+        'Платёжное поручение (если сбор оплачен переводом)',
+        'Ödeme dekontu (ücret havaleyle ödendiyse)',
+      ),
+      description: null,
+      required: false,
+      sourceUrl: EE_URL,
+    },
+    {
+      label: L(
+        'Valideyn icazəsi (azyaşlı hər iki valideynlə səyahət etmirsə)',
+        'Parents’ travel authorisation (if a minor is not travelling with both parents)',
+        'Разрешение родителей (если ребёнок едет не с обоими родителями)',
+        'Ebeveyn izni (reşit olmayan her iki ebeveyniyle seyahat etmiyorsa)',
+      ),
+      description: L(
+        'Azyaşlı bir valideynlə, üçüncü şəxslə və ya tək səyahət edirsə, bir və ya hər iki valideynin icazəsi.',
+        'When a minor travels with one parent, with a third person or alone, the authorisation of one or both parents.',
+        'Если ребёнок едет с одним родителем, с третьим лицом или один — разрешение одного или обоих родителей.',
+        'Reşit olmayan tek ebeveynle, üçüncü bir kişiyle veya yalnız seyahat ediyorsa, bir veya iki ebeveynin izni.',
+      ),
+      required: false,
+      sourceUrl: EE_URL,
+    },
+  ],
+};
+
+// ---------- Finland (um.fi) ----------
+
+const FI_URL = NATIONAL_INFO_PAGES.FI ?? EU_APPLY;
+const fiGuide: DraftGuide = {
+  target: { destinationCode: 'FI' },
+  formCode: null,
+  sourceUrl: FI_URL,
+  feesSourceUrl: FI_URL,
+  officialApplyUrl: null,
+  intro: L(
+    'Finlandiya əsas səfər ölkənizdirsə, Finlandiya nümayəndəliyinin göstərdiyi viza müraciət mərkəzinə, Finlandiya nümayəndəliyinə və ya Finlandiyanı təmsil edən Şengen ölkəsinin nümayəndəliyinə müraciət edin. Ölkəyə görə sənəd tələbləri finlandvisa.fi saytında dərc olunur. Aşağıda yalnız Finlandiyanın əlavə tələbləri verilib.',
+    'If Finland is your main destination, apply at the visa application centre indicated by a Finnish mission, at a Finnish mission, or at the mission of a Schengen state representing Finland. Country-specific document requirements are published on finlandvisa.fi. Only Finland’s additional requirements are listed here.',
+    'Если Финляндия — основная страна поездки, подавайте в визовый центр, указанный представительством Финляндии, в представительство Финляндии или в представительство страны Шенгена, представляющей Финляндию. Требования к документам по странам публикуются на finlandvisa.fi. Здесь указаны только дополнительные требования Финляндии.',
+    'Ana seyahat ülkeniz Finlandiya ise, bir Finlandiya temsilciliğinin belirttiği vize başvuru merkezine, Finlandiya temsilciliğine veya Finlandiya’yı temsil eden Schengen ülkesinin temsilciliğine başvurun. Ülkeye özel belge koşulları finlandvisa.fi sitesinde yayımlanır. Burada yalnızca Finlandiya’nın ek koşulları yer alır.',
+  ),
+  steps: [
+    whereStep(NO_BAKU, FI_URL),
+    {
+      title: L(
+        'Ərizə formasını doldurun',
+        'Fill in the application form',
+        'Заполните анкету',
+        'Başvuru formunu doldurun',
+      ),
+      text: L(
+        'Formanı finlandvisa.fi saytında doldurun; lazımi sənədləri orada hesaba daxil olmadan yoxlamaq olar. Formanı PDF şəklində əl ilə və ya kompüterdə də doldurmaq olar.',
+        'Fill in the form on finlandvisa.fi; you can check the required documents there without logging in. You can also fill in the PDF form by hand or on a computer.',
+        'Заполните анкету на finlandvisa.fi; там же можно без входа проверить нужные документы. Анкету в PDF можно заполнить и от руки или на компьютере.',
+        'Formu finlandvisa.fi sitesinde doldurun; gerekli belgeleri orada giriş yapmadan kontrol edebilirsiniz. PDF formu elle veya bilgisayarda da doldurabilirsiniz.',
+      ),
+      officialUrl: null,
+      sourceUrl: FI_URL,
+    },
+    {
+      title: TIMING_TITLE,
+      text: L(
+        'Ərizəni vaxtında verin, lakin səfərdən ən tez 6 ay əvvəl. Maksimum baxılma müddəti 15 gündür; ətraflı yoxlama lazım olarsa, daha uzun çəkə bilər.',
+        'Apply well in advance, but no earlier than 6 months before the trip. The maximum processing time is 15 days; it can take longer if a closer assessment is needed.',
+        'Подавайте заранее, но не ранее чем за 6 месяцев до поездки. Максимальный срок рассмотрения — 15 дней; при детальной проверке может быть дольше.',
+        'Önceden, ancak seyahatten en erken 6 ay önce başvurun. Azami işlem süresi 15 gündür; ayrıntılı değerlendirme gerekirse daha uzun sürebilir.',
+      ),
+      officialUrl: null,
+      sourceUrl: FI_URL,
+    },
+    {
+      title: L(
+        'Müsahibəyə hazır olun',
+        'Be ready for an interview',
+        'Будьте готовы к собеседованию',
+        'Mülakata hazır olun',
+      ),
+      text: L(
+        'Nümayəndəlik səfərin məqsədini aydınlaşdırmaq üçün sizi şəxsi müsahibəyə çağıra bilər.',
+        'The mission may invite you to a personal interview to find out the purpose of your visit.',
+        'Представительство может пригласить вас на собеседование, чтобы уточнить цель поездки.',
+        'Temsilcilik, ziyaretinizin amacını öğrenmek için sizi kişisel mülakata çağırabilir.',
+      ),
+      officialUrl: null,
+      sourceUrl: FI_URL,
+    },
+    {
+      title: L(
+        'İmtina olarsa: inzibati baxış',
+        'If refused: administrative review',
+        'При отказе: административный пересмотр',
+        'Ret hâlinde: idari inceleme',
+      ),
+      text: L(
+        'İmtina qərarını aldıqdan sonra 30 gün ərzində Xarici İşlər Nazirliyinə fin və ya isveç dilində yazılı inzibati baxış tələbi verə bilərsiniz. Göstərişlər qərara əlavə olunur.',
+        'Within 30 days of receiving a refusal you can request an administrative review from the Ministry for Foreign Affairs, in writing in Finnish or Swedish. Instructions are attached to the decision.',
+        'В течение 30 дней после получения отказа можно письменно запросить административный пересмотр в МИД на финском или шведском языке. Инструкция прилагается к решению.',
+        'Ret kararını aldıktan sonra 30 gün içinde Dışişleri Bakanlığı’ndan Fince veya İsveççe yazılı idari inceleme talep edebilirsiniz. Talimatlar karara eklenir.',
+      ),
+      officialUrl: null,
+      sourceUrl: FI_URL,
+    },
+  ],
+  mistakes: [
+    {
+      wrong: L(
+        'Dəvət məktubunun vizaya zəmanət verdiyini düşünmək',
+        'Thinking an invitation guarantees a visa',
+        'Считать, что приглашение гарантирует визу',
+        'Davetiyenin vizeyi garanti ettiğini düşünmek',
+      ),
+      right: L(
+        'Dəvət viza veriləcəyinə zəmanət vermir; öz maliyyə vəziyyətiniz barədə məlumatı da ərizədə göstərin.',
+        'An invitation does not guarantee a visa; also give information on your own financial situation in the application.',
+        'Приглашение не гарантирует визу; укажите в заявлении и сведения о своём финансовом положении.',
+        'Davetiye vize verileceğini garanti etmez; başvuruda kendi mali durumunuzla ilgili bilgi de verin.',
+      ),
+      sourceUrl: FI_URL,
+    },
+  ],
+  fees: [
+    {
+      category: needsInput(
+        'visa fee amount for Azerbaijani applicants — the page refers to the um.fi service-fee price list, which was not read; a visa application centre adds a service fee',
+      ),
+      amountCents: null,
+      currency: null,
+      processingText: L(
+        'Maksimum 15 gün; ətraflı yoxlamada daha uzun',
+        'Maximum 15 days; longer with a closer assessment',
+        'Максимум 15 дней; при детальной проверке дольше',
+        'Azami 15 gün; ayrıntılı değerlendirmede daha uzun',
+      ),
+      sourceUrl: FI_URL,
+    },
+    {
+      category: L(
+        'İnzibati baxış tələbi (imtinadan sonra)',
+        'Request for administrative review (after a refusal)',
+        'Запрос на административный пересмотр (после отказа)',
+        'İdari inceleme talebi (retten sonra)',
+      ),
+      amountCents: 25500,
+      currency: 'EUR',
+      processingText: L(
+        'Qərarı aldıqdan sonra 30 gün ərzində verilir',
+        'Submitted within 30 days of receiving the decision',
+        'Подаётся в течение 30 дней после получения решения',
+        'Kararın alınmasından sonra 30 gün içinde yapılır',
+      ),
+      sourceUrl: FI_URL,
+    },
+  ],
+  documents: [
+    {
+      label: L(
+        'Kifayət qədər vəsait: Finlandiyada gündə ən azı 50 avro',
+        'Sufficient means: at least 50 euros a day in Finland',
+        'Достаточные средства: не менее 50 евро в день в Финляндии',
+        'Yeterli maddi imkân: Finlandiya’da günde en az 50 avro',
+      ),
+      description: null,
+      required: true,
+      sourceUrl: FI_URL,
+    },
+    {
+      label: L(
+        'Sərbəst formada dəvət məktubu (ev sahibi xərcləri ödəmirsə)',
+        'Free-form invitation letter (if the host does not pay)',
+        'Приглашение в свободной форме (если принимающая сторона не оплачивает поездку)',
+        'Serbest biçimli davet mektubu (ev sahibi masrafları ödemiyorsa)',
+      ),
+      description: L(
+        'Ev sahibinin əlaqə məlumatları və dəvət olunanın adı, doğum tarixi, ünvanı, pasport nömrəsi, səfərin məqsədi və müddəti. Şəxsi səfərdə ev sahibinin dost, həyat yoldaşı və ya qohum olduğunu qeyd etmək tövsiyə olunur.',
+        'The host’s contact details and the invited person’s name, date of birth, address, passport number, and the purpose and length of the visit. For a private visit it is advisable to say whether the host is a friend, spouse or relative.',
+        'Контакты принимающей стороны и имя, дата рождения, адрес, номер паспорта приглашённого, цель и срок поездки. При частном визите желательно указать, кем вам приходится хозяин: друг, супруг(а) или родственник.',
+        'Ev sahibinin iletişim bilgileri ve davet edilenin adı, doğum tarihi, adresi, pasaport numarası, ziyaretin amacı ve süresi. Özel ziyarette ev sahibinin arkadaş, eş veya akraba olduğunu belirtmeniz önerilir.',
+      ),
+      required: false,
+      sourceUrl: FI_URL,
+    },
+    {
+      label: L(
+        'Sponsorluq forması (ev sahibi xərcləri ödəyirsə)',
+        'Proof of sponsorship form (if the host pays)',
+        'Форма спонсорства (если принимающая сторона оплачивает поездку)',
+        'Sponsorluk formu (ev sahibi masrafları ödüyorsa)',
+      ),
+      description: L(
+        'Notarius yanında imzalanır. Əlavələr: dəvət edənin şəxsiyyət vəsiqəsi və (Finlandiya vətəndaşı deyilsə) yaşayış icazəsinin surəti, əmək müqaviləsi, son 3 ayın maaş vərəqələri və bank çıxarışları, sizi evində qəbul edirsə, mənzilə hüququ təsdiq edən sənəd, qohumluq sübutu və ya əvvəlki görüşlərin sübutu.',
+        'Signed before a notary public. Attach copies of: the inviting party’s identity card and residence permit (if not a Finnish citizen), employment contract, last three months’ payslips and bank statements, the right of possession of the dwelling if you stay there, and evidence of family ties or of previous meetings.',
+        'Подписывается у нотариуса. Приложите копии: удостоверения личности и вида на жительство приглашающего (если он не гражданин Финляндии), трудового договора, расчётных листков и банковских выписок за последние 3 месяца, документа о праве на жильё (если вы живёте у него), подтверждения родства или прежних встреч.',
+        'Noter huzurunda imzalanır. Şunların kopyalarını ekleyin: davet edenin kimlik kartı ve (Fin vatandaşı değilse) oturma izni, iş sözleşmesi, son 3 ayın maaş bordroları ve banka dökümleri, onun evinde kalacaksanız konuta ilişkin hak belgesi, akrabalık ya da önceki görüşmelere dair kanıt.',
+      ),
+      required: false,
+      sourceUrl: FI_URL,
+    },
+  ],
+};
+
+// ---------- Slovenia (gov.si) ----------
+
+const SI_URL = NATIONAL_INFO_PAGES.SI ?? EU_APPLY;
+const siGuide: DraftGuide = {
+  target: { destinationCode: 'SI' },
+  formCode: null,
+  sourceUrl: SI_URL,
+  feesSourceUrl: SI_URL,
+  officialApplyUrl: null,
+  intro: L(
+    'Sloveniya əsas səfər ölkənizdirsə, yaşadığınız ölkədə Sloveniyanın diplomatik və ya konsulluq nümayəndəliyinə, yaxud Sloveniya ilə təmsilçilik razılaşması olan Şengen ölkəsinə müraciət edin. Fəxri konsulluqlar viza ərizəsi qəbul etmir. Dəqiq sənəd siyahısı nümayəndəliklərin saytlarında dərc olunur. Aşağıda yalnız Sloveniyanın əlavə tələbləri verilib.',
+    'If Slovenia is your main destination, apply in your country of residence at a Slovenian diplomatic mission or consular post, or at a Schengen state that has a representation arrangement with Slovenia. Honorary consulates do not accept visa applications. The exact document list is published on the missions’ websites. Only Slovenia’s additional requirements are listed here.',
+    'Если Словения — основная страна поездки, подавайте в стране проживания в дипломатическое или консульское представительство Словении либо в страну Шенгена, у которой есть соглашение о представительстве со Словенией. Почётные консульства заявления не принимают. Точный список документов публикуется на сайтах представительств. Здесь указаны только дополнительные требования Словении.',
+    'Ana seyahat ülkeniz Slovenya ise, yaşadığınız ülkede Slovenya’nın diplomatik veya konsolosluk temsilciliğine ya da Slovenya ile temsil anlaşması olan Schengen ülkesine başvurun. Fahri konsolosluklar vize başvurusu kabul etmez. Kesin belge listesi temsilciliklerin sitelerinde yayımlanır. Burada yalnızca Slovenya’nın ek koşulları yer alır.',
+  ),
+  steps: [
+    whereStep(NO_BAKU, SI_URL),
+    {
+      title: L('Şəxsən müraciət edin', 'Apply in person', 'Подайте лично', 'Şahsen başvurun'),
+      text: L(
+        'Ərizə nümayəndəliyə və ya xarici xidmət təminatçısına şəxsən verilir; on barmaq izi elektron qaydada götürülür. Əvvəlcədən növbə almaq lazım ola bilər. Viza xidmət mərkəzi vasitəsilə müraciətdə əlavə xidmət haqqı tutula bilər.',
+        'You apply in person at the mission or through an external service provider; all ten fingerprints are taken electronically. You may have to book an appointment first. An additional fee may apply if you go through a visa service centre.',
+        'Заявление подаётся лично в представительство или через внешнего сервис-провайдера; снимаются отпечатки всех десяти пальцев. Может понадобиться предварительная запись. При подаче через визовый сервисный центр может взиматься дополнительный сбор.',
+        'Başvuru temsilciliğe veya dış hizmet sağlayıcıya şahsen yapılır; on parmak izi elektronik olarak alınır. Önceden randevu almanız gerekebilir. Vize hizmet merkezi üzerinden başvuruda ek ücret alınabilir.',
+      ),
+      officialUrl: null,
+      sourceUrl: SI_URL,
+    },
+    {
+      title: TIMING_TITLE,
+      text: L(
+        'Ərizəni səfərdən ən azı 15 gün əvvəl, lakin ən tez 6 ay əvvəl verin. Adi baxılma müddəti 15 gündür; ətraflı yoxlama və ya əlavə sənəd lazım olarsa, 45 günə qədər uzana bilər.',
+        'Apply at least 15 days before the trip and no earlier than 6 months before it. The normal processing time is 15 days; it can be extended to 45 days if a closer examination or more documents are needed.',
+        'Подавайте не позднее чем за 15 дней до поездки и не ранее чем за 6 месяцев. Обычный срок рассмотрения — 15 дней; при детальной проверке или запросе документов — до 45 дней.',
+        'Seyahatten en az 15 gün, en erken 6 ay önce başvurun. Olağan işlem süresi 15 gündür; ayrıntılı inceleme veya ek belge gerekirse 45 güne kadar uzayabilir.',
+      ),
+      officialUrl: null,
+      sourceUrl: SI_URL,
+    },
+    {
+      title: L(
+        'İmtina olarsa: şikayət',
+        'If refused: appeal',
+        'При отказе: обжалование',
+        'Ret hâlinde: itiraz',
+      ),
+      text: L(
+        'İmtina, ləğv və ya geri çağırma barədə bildirişi aldıqdan sonra 8 gün ərzində qərarı vermiş səfirliyə/baş konsulluğa sloven dilində yazılı şikayət verə bilərsiniz. Şikayətə baxılarkən yeni viza ərizəsinə baxılmır.',
+        'Within 8 days of receiving a refusal, annulment or revocation you can lodge a written appeal in Slovenian at the embassy or consulate general that issued the decision. A new visa application cannot be considered while the appeal is pending.',
+        'В течение 8 дней после получения отказа, аннулирования или отзыва визы можно подать письменную жалобу на словенском языке в посольство или генконсульство, принявшее решение. Пока жалоба рассматривается, новое заявление не рассматривается.',
+        'Ret, iptal veya geri alma bildirimini aldıktan sonra 8 gün içinde, kararı veren büyükelçiliğe veya başkonsolosluğa Slovence yazılı itiraz yapabilirsiniz. İtiraz sürerken yeni vize başvurusu değerlendirilmez.',
+      ),
+      officialUrl: null,
+      sourceUrl: SI_URL,
+    },
+  ],
+  mistakes: [],
+  fees: [
+    {
+      category: AZ_FEE,
+      amountCents: 3500,
+      currency: 'EUR',
+      processingText: L(
+        'Adətən 15 gün; ətraflı yoxlamada 45 günə qədər',
+        'Normally 15 days; up to 45 days with a closer examination',
+        'Обычно 15 дней; при детальной проверке до 45 дней',
+        'Normalde 15 gün; ayrıntılı incelemede 45 güne kadar',
+      ),
+      sourceUrl: SI_URL,
+    },
+    {
+      category: L(
+        'Şikayət üçün konsulluq rüsumu',
+        'Consular fee for an appeal',
+        'Консульский сбор за обжалование',
+        'İtiraz için konsolosluk harcı',
+      ),
+      amountCents: 15300,
+      currency: 'EUR',
+      processingText: L(
+        'Bildirişdən sonra 8 gün ərzində verilir',
+        'Lodged within 8 days of the notification',
+        'Подаётся в течение 8 дней после уведомления',
+        'Bildirimden sonra 8 gün içinde yapılır',
+      ),
+      sourceUrl: SI_URL,
+    },
+  ],
+  documents: [
+    {
+      label: L(
+        'Zəmanət məktubu (letter of guarantee) və ya dəvət məktubu',
+        'Letter of guarantee or invitation letter',
+        'Гарантийное письмо (letter of guarantee) или приглашение',
+        'Garanti mektubu (letter of guarantee) veya davet mektubu',
+      ),
+      description: L(
+        'Ev sahibi sizə yaşayış yeri və ya vəsait təmin edirsə, Sloveniyada inzibati vahiddə təsdiqlənmiş və qeydiyyata alınmış zəmanət məktubu lazımdır. Təmin etmirsə, imzalı dəvət məktubu kifayətdir (Əcnəbilər haqqında qanunun 24-cü maddəsinə uyğun, təsdiq tələb olunmur). Sənədlər səfərin məqsədini, müddətini və qalacağınız ünvanı göstərməlidir.',
+        'If the host provides accommodation or means, you need a letter of guarantee certified and registered at an administrative unit in Slovenia. If not, a signed invitation letter is enough (content as in Article 24 of the Foreigners Act, no certification needed). The documents must show the purpose, the length of stay and the address where you will stay.',
+        'Если принимающая сторона обеспечивает жильё или средства, нужно гарантийное письмо, заверенное и зарегистрированное в административном органе Словении. Если нет — достаточно подписанного приглашения (по статье 24 Закона об иностранцах, без заверения). Документы должны указывать цель, срок пребывания и адрес проживания.',
+        'Ev sahibi konaklama veya maddi imkân sağlıyorsa, Slovenya’da bir idari birimde onaylanıp kaydedilmiş garanti mektubu gerekir. Sağlamıyorsa imzalı davet mektubu yeterlidir (Yabancılar Kanunu 24. madde içeriğinde, onay gerekmez). Belgeler ziyaretin amacını, süresini ve kalacağınız adresi göstermelidir.',
+      ),
+      required: true,
+      sourceUrl: SI_URL,
+    },
+    {
+      label: L(
+        'Zəmanət verənin sənədləri (istənilə bilər)',
+        'Guarantor’s documents (may be requested)',
+        'Документы гаранта (могут запросить)',
+        'Garantörün belgeleri (istenebilir)',
+      ),
+      description: L(
+        'Şəxsi səfər: son 3 ayın bank çıxarışları; torpaq reyestrindən çıxarış və ya mənzilin alqı-satqı/icarə müqaviləsi. İşgüzar səfər: zəmanət məktubunu yalnız Sloveniyada qeydiyyatlı hüquqi şəxs verir; əvvəlki işgüzar əməkdaşlığın sübutu (fakturalar, gömrük bəyannamələri və s.) və qüvvədə olan müqavilələr.',
+        'Private visit: bank statements for the past three months; a land register extract or a purchase or lease contract for the flat. Business visit: only a legal person established in Slovenia may issue the letter; proof of previous business cooperation (invoices, customs declarations, etc.) and valid contracts.',
+        'Частный визит: банковские выписки за последние 3 месяца; выписка из земельного реестра или договор купли-продажи/аренды квартиры. Деловой визит: письмо выдаёт только юрлицо, зарегистрированное в Словении; подтверждение прежнего сотрудничества (счета, таможенные декларации и т. п.) и действующие договоры.',
+        'Özel ziyaret: son 3 ayın banka dökümleri; tapu sicili özeti veya dairenin satış/kira sözleşmesi. İş ziyareti: mektubu yalnızca Slovenya’da kurulu bir tüzel kişi verebilir; önceki ticari işbirliğinin kanıtı (faturalar, gümrük beyannameleri vb.) ve geçerli sözleşmeler.',
+      ),
+      required: false,
+      sourceUrl: SI_URL,
+    },
+  ],
+};
+
+// ---------- Belgium (dofi.ibz.be) — partial ----------
+
+const BE_URL = NATIONAL_INFO_PAGES.BE ?? EU_APPLY;
+const beGuide: DraftGuide = {
+  target: { destinationCode: 'BE' },
+  formCode: null,
+  sourceUrl: BE_URL,
+  feesSourceUrl: null,
+  officialApplyUrl: null,
+  intro: L(
+    'Viza ərizəsinə baxacaq Şengen ölkəsini seçmək olmaz: ərizə yeganə və ya əsas səfər ölkəsinin səlahiyyətli konsulluğuna verilir. Aşağıda Belçikaya gəldikdən sonrakı əlavə qaydalar verilib.',
+    'You cannot choose which Schengen state examines your application: you apply at the competent consulate of the sole or main destination. Belgium’s additional rules after arrival are listed here.',
+    'Нельзя выбрать, какая страна Шенгена рассмотрит заявление: оно подаётся в компетентное консульство единственной или основной страны поездки. Здесь указаны дополнительные правила Бельгии после прибытия.',
+    'Başvurunuzu hangi Schengen ülkesinin inceleyeceğini seçemezsiniz: başvuru tek veya ana seyahat ülkesinin yetkili konsolosluğuna yapılır. Burada Belçika’ya varıştan sonraki ek kurallar yer alır.',
+  ),
+  steps: [
+    whereStep(NO_BAKU, BE_URL),
+    {
+      title: L(
+        'Rəsmi sərhəd keçid məntəqəsindən daxil olun',
+        'Enter through an official border crossing point',
+        'Въезжайте через официальный пункт пропуска',
+        'Resmî bir sınır kapısından girin',
+      ),
+      text: L(
+        'Şengen zonasına Belçikadan daxil olursunuzsa, rəsmi keçid məntəqələrindən birindən keçməlisiniz (məsələn, Brüssel-Milli (Zaventem) hava limanı). Bu qaydaya əməl etməyənə 200 avro inzibati cərimə tətbiq oluna bilər.',
+        'If Belgium is where you enter the Schengen area, you must use one of the official crossing points (for example Brussels-National (Zaventem) airport). A 200 EUR administrative fine may be imposed if you do not.',
+        'Если вы въезжаете в Шенген через Бельгию, нужно пройти через один из официальных пунктов пропуска (например, аэропорт Брюссель-Национальный (Завентем)). За нарушение может быть наложен административный штраф 200 евро.',
+        'Schengen bölgesine Belçika’dan giriyorsanız resmî sınır kapılarından birini kullanmalısınız (örneğin Brüksel-Ulusal (Zaventem) havalimanı). Aksi hâlde 200 avro idari para cezası uygulanabilir.',
+      ),
+      officialUrl: null,
+      sourceUrl: BE_URL,
+    },
+    {
+      title: L(
+        'Gəlişdən sonra qeydiyyat',
+        'Register after arrival',
+        'Регистрация после прибытия',
+        'Varıştan sonra kayıt',
+      ),
+      text: L(
+        'Qonaqların qeydiyyatı aparılan yerdə (məsələn, oteldə) qalmırsınızsa, Belçikaya girişdən sonra 3 iş günü ərzində qaldığınız yerin bələdiyyəsində qeydiyyatdan keçməlisiniz; sizə gəliş bəyannaməsi (Annex 3) verilir.',
+        'If you do not stay in accommodation covered by the traveller-registration rules (such as a hotel), you must register at the municipality where you stay within 3 working days of entering Belgium; you receive an arrival declaration (Annex 3).',
+        'Если вы живёте не там, где ведётся регистрация гостей (например, не в гостинице), в течение 3 рабочих дней после въезда в Бельгию нужно зарегистрироваться в коммуне по месту пребывания; вам выдадут декларацию о прибытии (Annex 3).',
+        'Konuk kaydı tutulan bir yerde (örneğin otelde) kalmıyorsanız, Belçika’ya girişten sonra 3 iş günü içinde kaldığınız yerin belediyesine kaydolmalısınız; size varış beyanı (Annex 3) verilir.',
+      ),
+      officialUrl: null,
+      sourceUrl: BE_URL,
+    },
+  ],
+  mistakes: [],
+  fees: [
+    {
+      category: needsInput('country-specific fee notes — not stated on the Belgian page read'),
+      amountCents: null,
+      currency: null,
+      processingText: needsInput(
+        'processing notes — the page links a separate processing-time page that was not read',
+      ),
+      sourceUrl: BE_URL,
+    },
+  ],
+  documents: [
+    {
+      label: needsInput('extra documents asked by Belgium'),
+      description: needsInput('not stated on the Belgian page read'),
+      required: false,
+      sourceUrl: BE_URL,
+    },
+  ],
+};
+
+// ---------- Italy (vistoperitalia.esteri.it) — partial ----------
+
+const IT_URL = 'https://vistoperitalia.esteri.it/';
+const itGuide: DraftGuide = {
+  target: { destinationCode: 'IT' },
+  formCode: null,
+  sourceUrl: IT_URL,
+  feesSourceUrl: null,
+  officialApplyUrl: null,
+  intro: L(
+    'İtaliya üçün viza lazım olub-olmadığını və lazımi sənədləri İtaliya XİN-in “Il visto per l’Italia” saytında vətəndaşlıq, yaşayış ölkəsi, səfər məqsədi və müddətinə görə öyrənmək olar. Sənədlərin təqdim edilməsi vizanın veriləcəyinə zəmanət vermir.',
+    'Italy’s foreign ministry site “Il visto per l’Italia” tells you, by nationality, country of residence, purpose and length of stay, whether you need a visa and which documents to provide. Submitting the documents does not guarantee a visa.',
+    'На сайте МИД Италии «Il visto per l’Italia» по гражданству, стране проживания, цели и сроку поездки можно узнать, нужна ли виза и какие документы подать. Подача документов не гарантирует выдачу визы.',
+    'İtalya Dışişleri Bakanlığı’nın “Il visto per l’Italia” sitesi; vatandaşlık, ikamet ülkesi, ziyaret amacı ve süresine göre vize gerekip gerekmediğini ve hangi belgelerin verileceğini gösterir. Belgeleri vermek vizeyi garanti etmez.',
+  ),
+  steps: [
+    whereStep(NO_BAKU, IT_URL),
+    {
+      title: L(
+        'Gəlişdən sonra 8 iş günü ərzində bəyan edin',
+        'Declare your presence within 8 working days of arrival',
+        'Заявите о пребывании в течение 8 рабочих дней',
+        'Varıştan sonra 8 iş günü içinde bildirin',
+      ),
+      text: L(
+        'İtaliyaya girişdən sonra 8 iş günü ərzində olduğunuzu bəyan etməli (dichiarazione di presenza) və ya yaşayış icazəsi üçün müraciət etməlisiniz — vizanızın növünə görə göstərilən qaydada.',
+        'Within 8 working days of entering Italy you must declare your presence (dichiarazione di presenza) or apply for a residence permit, as indicated for your type of visa.',
+        'В течение 8 рабочих дней после въезда в Италию нужно заявить о своём пребывании (dichiarazione di presenza) или подать на вид на жительство — в порядке, указанном для вашего типа визы.',
+        'İtalya’ya girişten sonra 8 iş günü içinde varlığınızı bildirmeli (dichiarazione di presenza) veya vize türünüz için belirtilen şekilde oturma izni başvurusu yapmalısınız.',
+      ),
+      officialUrl: null,
+      sourceUrl: IT_URL,
+    },
+  ],
+  mistakes: [
+    {
+      wrong: L(
+        'Gəlişdən sonra olduğunu vaxtında bəyan etməmək',
+        'Not declaring your presence in time after arrival',
+        'Не заявить о пребывании вовремя после прибытия',
+        'Varıştan sonra varlığını zamanında bildirmemek',
+      ),
+      right: L(
+        '8 iş günü ərzində bəyan edin: müddətində bəyan etməyən əcnəbiyə qarşı inzibati qaydada ölkədən çıxarılma qərarı verilə bilər (fors-major halları istisnadır).',
+        'Declare within 8 working days: a foreigner who did not declare in time can be given an administrative expulsion order (unless the delay was due to force majeure).',
+        'Заявите в течение 8 рабочих дней: иностранцу, не заявившему вовремя, может быть вынесено решение об административном выдворении (кроме форс-мажора).',
+        '8 iş günü içinde bildirin: zamanında bildirmeyen yabancı hakkında idari sınır dışı kararı verilebilir (mücbir sebep hariç).',
+      ),
+      sourceUrl: IT_URL,
+    },
+  ],
+  fees: [
+    {
+      category: needsInput('country-specific fee notes — not stated on the Italian page read'),
+      amountCents: null,
+      currency: null,
+      processingText: needsInput('processing notes — not stated on the Italian page read'),
+      sourceUrl: IT_URL,
+    },
+  ],
+  documents: [
+    {
+      label: L(
+        'Yaşayış vəsaitinin sübutu (İtaliya Daxili İşlər Nazirliyinin cədvəlinə görə)',
+        'Proof of means of subsistence (per the Italian Interior Ministry table)',
+        'Подтверждение средств к существованию (по таблице МВД Италии)',
+        'Geçim kaynaklarının kanıtı (İtalya İçişleri Bakanlığı tablosuna göre)',
+      ),
+      description: L(
+        'Tələb olunan məbləğlər Daxili İşlər Nazirliyinin 1 mart 2000-ci il direktivi ilə müəyyən edilir; cədvəl səfirlikdə/konsulluqda asılır.',
+        'The required amounts are set by the Interior Ministry directive of 1 March 2000; the table is displayed at the embassy or consulate.',
+        'Требуемые суммы установлены директивой МВД от 1 марта 2000 года; таблица вывешена в посольстве/консульстве.',
+        'Gerekli tutarlar İçişleri Bakanlığı’nın 1 Mart 2000 tarihli direktifiyle belirlenir; tablo büyükelçilik/konsoloslukta asılıdır.',
+      ),
+      required: true,
+      sourceUrl: IT_URL,
+    },
+  ],
+};
+
+// ---------- Spain (exteriores.gob.es, Consulate General in London page) — partial ----------
+
+const ES_URL = NATIONAL_INFO_PAGES.ES ?? EU_APPLY;
+const ES_LONDON =
+  'the only Spanish page read is the Consulate General in London page (for UK residents); a page for applicants in Azerbaijan is needed';
+const esGuide: DraftGuide = {
+  target: { destinationCode: 'ES' },
+  formCode: null,
+  sourceUrl: ES_URL,
+  feesSourceUrl: ES_URL,
+  officialApplyUrl: null,
+  intro: needsInput(`country notes — ${ES_LONDON}`),
+  steps: [
+    whereStep(ES_LONDON, ES_URL),
+    {
+      title: TIMING_TITLE,
+      text: L(
+        'Ərizə səfər tarixindən 6 ay ilə 15 gün əvvəl arasında verilir. Qərar üçün qanuni müddət 15 təqvim günüdür; müsahibə və ya əlavə sənəd istənərsə, 45 təqvim gününə qədər uzana bilər.',
+        'Applications are submitted between 6 months and 15 days before the travel date. The legal period for a decision is 15 calendar days; it can be extended to 45 calendar days if an interview or more documents are requested.',
+        'Заявление подаётся в период от 6 месяцев до 15 дней до даты поездки. Срок принятия решения — 15 календарных дней; при собеседовании или запросе документов — до 45 календарных дней.',
+        'Başvuru seyahat tarihinden 6 ay ile 15 gün öncesi arasında yapılır. Karar için yasal süre 15 takvim günüdür; mülakat veya ek belge istenirse 45 takvim gününe kadar uzayabilir.',
+      ),
+      officialUrl: null,
+      sourceUrl: ES_URL,
+    },
+  ],
+  mistakes: [],
+  fees: [
+    {
+      category: AZ_FEE,
+      amountCents: null,
+      currency: null,
+      processingText: L(
+        '15 təqvim günü; müsahibə və ya əlavə sənəddə 45 günə qədər',
+        '15 calendar days; up to 45 with an interview or more documents',
+        '15 календарных дней; до 45 при собеседовании или запросе документов',
+        '15 takvim günü; mülakat veya ek belgeyle 45 güne kadar',
+      ),
+      sourceUrl: ES_URL,
+      adminNote:
+        'Spanish London page: nationals of Azerbaijan pay a different fee under the visa facilitation agreement, amount not given there (shared guide: €35). Add the amount and the Baku visa centre fee from a page for Azerbaijan.',
+    },
+  ],
+  documents: [
+    {
+      label: needsInput('extra documents asked by Spain for applicants in Azerbaijan'),
+      description: needsInput(ES_LONDON),
+      required: false,
+      sourceUrl: ES_URL,
+    },
+  ],
+};
+
+const drafted: Record<string, DraftGuide> = {
+  EE: eeGuide,
+  FI: fiGuide,
+  SI: siGuide,
+  BE: beGuide,
+  IT: itGuide,
+  ES: esGuide,
+};
+
+const countryGuide = (code: string): DraftGuide =>
+  drafted[code] ??
+  unavailableGuide(code, UNAVAILABLE[code] ?? `no national source listed for ${code}`);
 
 export const guideDrafts: DraftGuide[] = [
   schengenGuide,

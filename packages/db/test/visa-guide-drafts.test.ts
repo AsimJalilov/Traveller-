@@ -16,19 +16,27 @@ import * as guides from '../src/repositories/visa-guides';
 import {
   GUIDE_DRAFT_VERIFIER,
   NATIONAL_INFO_PAGES,
+  NATIONAL_SOURCE_HOSTS,
   formDrafts,
   guideDrafts,
+  legacyCountryGuide,
   type DraftGuide,
 } from '../src/fixtures/visa-guide-drafts';
 import { SCHENGEN_STATES } from '../src/fixtures/insurance-requirements';
 import { guideSkeletons, skeletonGuideRows } from '../src/fixtures/visa-guides';
-import { seedGuideDrafts } from '../prisma/seed-visa-guide-drafts';
+import { SEED_HOST_ADDER, seedGuideDrafts } from '../prisma/seed-visa-guide-drafts';
 
 const READ_HOSTS = [
   'www.gov.uk',
   'travel.state.gov',
   'home-affairs.ec.europa.eu',
   'eur-lex.europa.eu',
+  ...NATIONAL_SOURCE_HOSTS,
+];
+/** Built-in hosts plus the national hosts the seed adds to the admin allowlist. */
+const SEEDED_HOSTS = [
+  ...BUILTIN_GUIDE_HOSTS,
+  ...NATIONAL_SOURCE_HOSTS.map((host) => ({ host, sourceKind: 'national_mfa' as const })),
 ];
 const isDraftMarked = (v: unknown) =>
   CONTENT_LOCALES.some((l) => /\bDRAFT\b/.test(String((v as Record<string, string>)[l] ?? '')));
@@ -94,9 +102,31 @@ describe('visa guide drafts (fixtures)', () => {
       const host = new URL(u).hostname;
       expect(READ_HOSTS).toContain(host);
       expect(isBlockedGuideHost(host)).toBe(false);
-      // Every source host is built in (no admin allowlist entry needed).
-      expect(isAllowedGuideSource(u, BUILTIN_GUIDE_HOSTS).ok).toBe(true);
+      // Every source host is built in or added to the allowlist by the seed.
+      expect(isAllowedGuideSource(u, SEEDED_HOSTS).ok).toBe(true);
     }
+  });
+
+  it('drafts per-country records from national pages, never naming an unread Baku office', () => {
+    for (const code of SCHENGEN_STATES) {
+      const g = guideOf(code);
+      expect(g).toBeDefined();
+      if (!g) continue;
+      // Where Azerbaijani residents apply is never guessed.
+      expect(g.steps.some((s) => isDraftMarked(s.text) && /Azerbaijan/.test(s.text.en))).toBe(true);
+      expect(g.sourceUrl).not.toContain('france-visas');
+    }
+    for (const code of ['EE', 'SI']) {
+      expect(guideOf(code)?.fees[0]).toMatchObject({ amountCents: 3500, currency: 'EUR' });
+      expect(new URL(guideOf(code)?.sourceUrl ?? '').hostname).not.toBe(
+        'home-affairs.ec.europa.eu',
+      );
+    }
+    expect(guideOf('EE')?.documents[0]?.label.en).toContain('70 euros');
+    expect(guideOf('FI')?.documents[0]?.label.en).toContain('50 euros');
+    expect(isDraftMarked(guideOf('FR')?.intro)).toBe(true);
+    expect(guideOf('FR')?.intro.en).toContain('French embassy in Baku');
+    for (const h of NATIONAL_SOURCE_HOSTS) expect(isBlockedGuideHost(h)).toBe(false);
   });
 
   it('uses only fictional sample values', () => {
@@ -266,6 +296,68 @@ describe.skipIf(!hasDb)('visa guide drafts (seed integration)', () => {
     await guides.publishGuide(db, g.id, { verifiedBy: 'admin@example.test', confirmed: true });
     const after = await db.visaGuide.findUnique({ where: { id: g.id } });
     expect(JSON.stringify(after?.published ?? '')).not.toContain('verify before publishing');
+  });
+
+  it('adds the national hosts to the allowlist and upgrades the earlier country placeholder', async () => {
+    await seedGuideDrafts(db, P);
+    const hosts = await db.guideSourceHost.findMany({
+      where: { host: { in: [...NATIONAL_SOURCE_HOSTS] } },
+    });
+    expect(hosts).toHaveLength(NATIONAL_SOURCE_HOSTS.length);
+    expect(hosts.every((h) => h.sourceKind === 'national_mfa')).toBe(true);
+    expect(hosts.some((h) => h.addedBy === SEED_HOST_ADDER)).toBe(true);
+    expect((await guides.sourceHosts(db)).some((h) => h.host === 'vm.ee')).toBe(true);
+
+    // A record still holding the 25 Dec placeholder gets the national draft.
+    const legacy = legacyCountryGuide('EE');
+    const g = await db.visaGuide.create({
+      data: {
+        passportCountryCode: P,
+        visaKind: 'tourist',
+        destinationCode: 'EE',
+        intro: json(legacy.intro),
+        sourceUrl: legacy.sourceUrl,
+        lastVerifiedAt: new Date('2026-12-25'),
+        verifiedBy: GUIDE_DRAFT_VERIFIER,
+        steps: {
+          create: legacy.steps.map((s, order) => ({
+            order,
+            title: json(s.title),
+            text: json(s.text),
+            officialUrl: s.officialUrl,
+            sourceUrl: s.sourceUrl,
+          })),
+        },
+        fees: {
+          create: legacy.fees.map((f, order) => ({
+            order,
+            category: json(f.category),
+            amountCents: f.amountCents,
+            currency: f.currency,
+            processingText: json(f.processingText),
+            sourceUrl: f.sourceUrl,
+          })),
+        },
+        documents: {
+          create: legacy.documents.map((d, order) => ({
+            order,
+            label: json(d.label),
+            description: json(d.description),
+            required: d.required,
+            sourceUrl: d.sourceUrl,
+          })),
+        },
+      },
+    });
+    const r = await seedGuideDrafts(db, P);
+    expect(r.guidesWritten).toBe(1);
+    const after = await guides.getGuide(db, g.id);
+    expect(after?.sourceUrl).toBe(guideOf('EE')?.sourceUrl);
+    expect(after?.sourceKind).toBe('national_mfa');
+    expect(after?.published).toBeNull();
+    expect(after?.fees[0]?.amountCents).toBe(3500);
+    expect(await guides.publishedGuide(db, P, 'EE')).toBeNull();
+    expect((await seedGuideDrafts(db, P)).guidesWritten).toBe(0); // idempotent
   });
 
   it('watches item sources and flags the record when one changes', async () => {
