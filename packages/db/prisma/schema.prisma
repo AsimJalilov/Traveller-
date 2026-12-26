@@ -61,37 +61,41 @@ model User {
   updatedAt          DateTime  @updatedAt
   deletedAt          DateTime? // soft-delete marker before hard purge
 
-  passports          Passport[]
-  savedSearches      SavedSearch[]
-  priceAlerts        PriceAlert[]
-  reminders          Reminder[]
-  trips              Trip[]
-  affiliateClicks    AffiliateClick[]
-  telegramLinkTokens TelegramLinkToken[]
-  pushSubscriptions  PushSubscription[]
-  checklistProgress  ChecklistProgress[]
-  slotWatches        SlotWatch[]
-  slotReports        SlotReport[]
-  slotVotes          SlotReportVote[]
-  assistantQuestions AssistantQuestion[]
-  claims             Claim[]
-  identity           IdentityVerification?
-  verifiedPhone      VerifiedPhone?
-  tripPlans          TripPlan[]
-  joinRequests       JoinRequest[]
-  reportsMade        MemberReport[]        @relation("ReportReporter")
-  reportsAbout       MemberReport[]        @relation("ReportTarget")
-  blocksMade         MemberBlock[]         @relation("BlockBlocker")
-  blockedBy          MemberBlock[]         @relation("BlockBlocked")
-  buddySuspension    BuddySuspension?      @relation("SuspendedUser")
-  subscription       Subscription?
-  bookings           Booking[]
-  chatMessages       ChatMessage[]
-  chatReads          ChatRead[]
-  ratingsGiven       MemberRating[]        @relation("RatingRater")
-  ratingsReceived    MemberRating[]        @relation("RatingRatee")
-  verifiedVisaRules  VisaRule[]            @relation("VisaRuleVerifier")
-  visaApplications   VisaApplication[]
+  passports             Passport[]
+  savedSearches         SavedSearch[]
+  priceAlerts           PriceAlert[]
+  reminders             Reminder[]
+  trips                 Trip[]
+  affiliateClicks       AffiliateClick[]
+  telegramLinkTokens    TelegramLinkToken[]
+  pushSubscriptions     PushSubscription[]
+  checklistProgress     ChecklistProgress[]
+  slotWatches           SlotWatch[]
+  slotReports           SlotReport[]
+  slotVotes             SlotReportVote[]
+  assistantQuestions    AssistantQuestion[]
+  claims                Claim[]
+  identity              IdentityVerification?
+  verifiedPhone         VerifiedPhone?
+  tripPlans             TripPlan[]
+  joinRequests          JoinRequest[]
+  reportsMade           MemberReport[]        @relation("ReportReporter")
+  reportsAbout          MemberReport[]        @relation("ReportTarget")
+  blocksMade            MemberBlock[]         @relation("BlockBlocker")
+  blockedBy             MemberBlock[]         @relation("BlockBlocked")
+  buddySuspension       BuddySuspension?      @relation("SuspendedUser")
+  subscription          Subscription?
+  bookings              Booking[]
+  chatMessages          ChatMessage[]
+  chatReads             ChatRead[]
+  ratingsGiven          MemberRating[]        @relation("RatingRater")
+  ratingsReceived       MemberRating[]        @relation("RatingRatee")
+  verifiedVisaRules     VisaRule[]            @relation("VisaRuleVerifier")
+  visaApplications      VisaApplication[]
+  expenseLedgers        ExpenseLedger[]
+  expenseParticipations ExpenseParticipant[]
+  expensesCreated       Expense[]             @relation("ExpenseCreator")
+  expenseInvites        ExpenseInvite[]
 }
 
 model Passport {
@@ -443,6 +447,7 @@ model Trip {
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   priceAlert   PriceAlert?
   reminderLogs TripReminderLog[]
+  ledger       ExpenseLedger?
 
   @@index([userId, endDate])
   @@index([startDate])
@@ -670,6 +675,7 @@ model TripPlan {
   requests JoinRequest[]
   reports  MemberReport[]
   ratings  MemberRating[]
+  ledger   ExpenseLedger?
 
   @@index([status, startDate])
   @@index([destinationCode, startDate])
@@ -1216,4 +1222,158 @@ model VisaApplicationReminderLog {
   application VisaApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
 
   @@id([applicationId, kind, step])
+}
+
+/// Trip expense split: one ledger per Səfərlərim trip or buddy plan (exactly one of tripId / planId).
+/// The app never moves money: no card, bank or payment data is stored anywhere here.
+model ExpenseLedger {
+  id        String   @id @default(cuid())
+  tripId    String?  @unique
+  planId    String?  @unique
+  ownerId   String
+  currency  String   @db.VarChar(3) // AZN | USD | EUR | GEL | TRY; locked after the first expense
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip         Trip?                @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  plan         TripPlan?            @relation(fields: [planId], references: [id], onDelete: Cascade)
+  owner        User                 @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  participants ExpenseParticipant[]
+  expenses     Expense[]
+  settlements  ExpenseSettlement[]
+  invites      ExpenseInvite[]
+  notices      ExpenseNotice[]
+
+  @@index([ownerId])
+}
+
+/// An app user (userId, current displayName shown) or a plain name (encrypted). Linking a name sets
+/// userId and clears name. Removed participants stay in history and balances.
+model ExpenseParticipant {
+  id          String    @id @default(cuid())
+  ledgerId    String
+  userId      String?
+  name        String? /// AES-GCM encrypted (FIELD_ENCRYPTION_KEY), max 40 chars plain
+  joinedVia   String    @db.VarChar(8) // owner | name | invite | buddy
+  notify      Boolean   @default(true)
+  removedAt   DateTime?
+  deletedUser Boolean   @default(false) // the account was deleted: shown as "Silinmiş istifadəçi"
+  createdAt   DateTime  @default(now())
+
+  ledger          ExpenseLedger       @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+  user            User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  paid            Expense[]
+  shares          ExpenseShare[]
+  settlementsFrom ExpenseSettlement[] @relation("SettlementFrom")
+  settlementsTo   ExpenseSettlement[] @relation("SettlementTo")
+  invites         ExpenseInvite[]
+  notices         ExpenseNotice[]
+
+  @@unique([ledgerId, userId])
+  @@index([userId])
+}
+
+model Expense {
+  id              String   @id @default(cuid())
+  ledgerId        String
+  createdById     String?
+  payerId         String
+  amountCents     Int
+  currency        String   @db.VarChar(3)
+  rateMicros      Int // trip-currency units per 1 unit × 1e6, stored at save time, never re-applied
+  rateDate        DateTime @db.Date
+  rateSource      String   @db.VarChar(10) // cbar | mock | — (same currency)
+  tripAmountCents Int
+  category        String   @db.VarChar(12)
+  spentOn         DateTime @db.Date
+  description     String? /// AES-GCM encrypted, max 120 chars plain
+  splitMode       String   @db.VarChar(5) // equal | exact
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  ledger    ExpenseLedger      @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+  createdBy User?              @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  payer     ExpenseParticipant @relation(fields: [payerId], references: [id], onDelete: Cascade)
+  shares    ExpenseShare[]
+
+  @@index([ledgerId, spentOn])
+  @@index([payerId])
+}
+
+/// A participant's part of an expense, in the trip currency after rounding (shares add up exactly).
+model ExpenseShare {
+  expenseId       String
+  participantId   String
+  tripAmountCents Int
+
+  expense     Expense            @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  participant ExpenseParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@id([expenseId, participantId])
+  @@index([participantId])
+}
+
+/// "Ödədim" / "Aldım": only confirmed settlements count in balances.
+model ExpenseSettlement {
+  id              String    @id @default(cuid())
+  ledgerId        String
+  fromId          String
+  toId            String
+  tripAmountCents Int
+  settledOn       DateTime  @db.Date
+  status          String    @db.VarChar(9) // pending | confirmed | declined
+  createdById     String?
+  confirmedById   String?
+  decidedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  ledger ExpenseLedger      @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+  from   ExpenseParticipant @relation("SettlementFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to     ExpenseParticipant @relation("SettlementTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@index([ledgerId, status])
+  @@index([fromId])
+  @@index([toId])
+}
+
+/// Invite link / short code. Only SHA-256 hashes of the token and code are stored.
+model ExpenseInvite {
+  id            String    @id @default(cuid())
+  ledgerId      String
+  createdById   String
+  tokenHash     String    @unique
+  codeHash      String    @unique
+  participantId String? // name invite: whoever accepts takes over this plain-name participant (1 use)
+  maxUses       Int
+  uses          Int       @default(0)
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  ledger      ExpenseLedger       @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+  createdBy   User                @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  participant ExpenseParticipant? @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@index([ledgerId])
+}
+
+/// Outbox for the worker: one row per member to tell about an expense or a settle-up. No descriptions;
+/// expense notices to one member about one ledger are merged over 10 minutes.
+model ExpenseNotice {
+  id            String    @id @default(cuid())
+  ledgerId      String
+  participantId String
+  kind          String    @db.VarChar(12) // added | confirmAsk | markedPaid | confirmed | declined
+  actorUserId   String?
+  amountCents   Int? // trip currency
+  shareCents    Int?
+  category      String?   @db.VarChar(12)
+  createdAt     DateTime  @default(now())
+  sentAt        DateTime?
+
+  ledger      ExpenseLedger      @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+  participant ExpenseParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@index([sentAt, createdAt])
+  @@index([participantId])
 }

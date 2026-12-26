@@ -18,3 +18,4 @@ export * from './alert-message';
 export * from './trip-message';
 export * from './guide-message';
 export * from './buy-advice';
+export * from './expense-message';

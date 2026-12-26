@@ -169,6 +169,16 @@ describe('10b endpoints', () => {
     expect(appRouteForUrl('https://travel.az/az/buddy/plans/p1')).toBe('/buddy/plans/p1');
     expect(appRouteForUrl('https://travel.az/az/compensation/claims/c1')).toBe('/claims/c1');
     expect(appRouteForUrl('https://travel.az/az/compensation')).toBeNull();
+    // Trip expense split: ledger pages and invite links.
+    expect(appRouteForUrl('https://travel.az/az/trips/t1/expenses')).toBe('/trips/t1/expenses');
+    expect(appRouteForUrl('https://travel.az/en/buddy/plans/p1/expenses')).toBe(
+      '/buddy/plans/p1/expenses',
+    );
+    expect(appRouteForUrl(`https://travel.az/az/expenses/join/${'a'.repeat(43)}`)).toBe(
+      `/expenses/join?token=${'a'.repeat(43)}`,
+    );
+    expect(appRouteForUrl('https://travel.az/az/expenses/join')).toBe('/expenses/join');
+    expect(appRouteForUrl('https://travel.az/az/expenses/join/bad%20token')).toBe('/expenses/join');
     expect(appRouteForUrl('https://travel.az/az/alerts/..%2F..')).toBe('/alerts');
     expect(appRouteForUrl(42)).toBeNull();
   });

@@ -29,6 +29,10 @@ export const REQUEST_LIMITS = {
   bookingCreate: { name: 'booking-create', max: 5, windowSeconds: 3600 },
   /** Trip create / edit / switches / notes (web + API). */
   trips: { name: 'trips', max: 60, windowSeconds: 600 },
+  /** Trip expense split: writes (expenses, settle-ups, participants, invites). */
+  expenses: { name: 'expenses', max: 60, windowSeconds: 600 },
+  /** Invite preview + accept, per user and per IP. */
+  expenseJoin: { name: 'expense-join', max: 10, windowSeconds: 600 },
   api: { name: 'api', max: 120, windowSeconds: 60 },
   apiDevLogin: { name: 'api-dev-login', max: 10, windowSeconds: 600 },
 } as const satisfies Record<string, LimitRule>;

@@ -1,5 +1,6 @@
 import type { PrismaClient } from '../generated/prisma/client';
 import { decryptChatId, fieldCipher } from '../crypto';
+import { exportLedgers } from './expenses';
 
 /**
  * Everything we hold about one user, as plain JSON (right of access / portability).
@@ -73,6 +74,7 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
   });
   if (!user) return null;
   const cipher = fieldCipher();
+  const expenseLedgers = await exportLedgers(db, userId);
   const strip = <T extends { userId?: string }>(rows: T[]) => rows.map(({ userId: _u, ...r }) => r);
   return {
     exportedAt: now.toISOString(),
@@ -119,6 +121,9 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
       remindersSent: reminderLogs,
     })),
     assistantQuestions: strip(user.assistantQuestions),
+    // Trip expense split: ledgers you own or joined (your descriptions; plain names only in
+    // your own ledgers; invites without tokens or codes).
+    expenseLedgers,
     // Səfərlərim: notes decrypted; the hidden price watch with its checks; reminders sent.
     trips: strip(user.trips).map(({ priceAlert, reminderLogs, notes, ...trip }) => ({
       ...trip,

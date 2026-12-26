@@ -379,7 +379,14 @@ export function appRouteForUrl(url: unknown): string | null {
   const [section, id] = parts;
   if (section === 'alerts') return safe(id) ? `/alerts/${id}` : '/alerts';
   if (section === 'reminders') return '/reminders';
-  if (section === 'trips') return safe(id) && id !== 'new' ? `/trips/${id}` : '/trips';
+  if (section === 'trips') {
+    if (safe(id) && id !== 'new' && parts[2] === 'expenses') return `/trips/${id}/expenses`;
+    return safe(id) && id !== 'new' ? `/trips/${id}` : '/trips';
+  }
+  if (section === 'expenses' && id === 'join') {
+    const token = safe(parts[2]);
+    return token ? `/expenses/join?token=${token}` : '/expenses/join';
+  }
   if (section === 'visa') return safe(id) ? `/visa/${id}` : '/visa';
   if (section === 'country' && safe(id)) return `/country/${id}`;
   if (section === 'compensation' && id === 'claims') {
@@ -387,6 +394,8 @@ export function appRouteForUrl(url: unknown): string | null {
     return claimId ? `/claims/${claimId}` : '/claims';
   }
   if (section === 'buddy') {
+    if (id === 'plans' && safe(parts[2]) && parts[3] === 'expenses')
+      return `/buddy/plans/${parts[2]}/expenses`;
     if (id === 'plans' && safe(parts[2])) return `/buddy/plans/${parts[2]}`;
     if (id === 'chat' && safe(parts[2])) return `/buddy/chat/${parts[2]}`;
     if (id === 'members' && safe(parts[2])) return `/buddy/members/${parts[2]}`;

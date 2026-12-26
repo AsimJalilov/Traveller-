@@ -985,6 +985,494 @@ try {
       (await otherPage.locator('main a[href="/az/search"]').count()) > 0,
     'empty /az/trips shows "Hələ səfəriniz yoxdur" with a search link',
   );
+
+  // ---------- Trip expenses ("Kim kimə borcludur"): two users in one trip ----------
+  if (tripA.id) {
+    const ledgerApi = (auth, path = '', init = {}) =>
+      fetch(`${BASE}/api/v1/ledgers${path}`, {
+        ...init,
+        headers: { ...auth, 'content-type': 'application/json', ...(init.headers ?? {}) },
+      });
+    const expPath = `/az/trips/${tripA.id}/expenses`;
+    // Before a ledger exists: the outsider gets 404, signed-out 401.
+    const noLedger = await ledgerApi(otherAuth, `?tripId=${tripA.id}`);
+    check(
+      noLedger.status === 404,
+      `outsider: GET /api/v1/ledgers?tripId answers 404 (${noLedger.status})`,
+    );
+    check(
+      (await fetch(`${BASE}/api/v1/ledgers?tripId=${tripA.id}`)).status === 401,
+      'ledgers without token answer 401',
+    );
+
+    // Owner starts the split on the web (AZN).
+    await page.goto(BASE + expPath, { waitUntil: 'networkidle' });
+    const startBtn = page.locator('main form button[type=submit]', { hasText: 'Başla' });
+    check((await startBtn.count()) === 1, 'trip owner sees "Xərcləri bölməyə başla"');
+    const ownerName = page.locator('main input[name=displayName]');
+    check(
+      (await ownerName.count()) === 1 && (await ownerName.getAttribute('required')) !== null,
+      'the start form asks for "Adınız" (required)',
+    );
+    if (await startBtn.count()) {
+      if (!(await ownerName.inputValue().catch(() => ''))) await ownerName.fill('Nigar');
+      await page.selectOption('main select[name=currency]', 'AZN');
+      await submit(page, startBtn);
+    }
+    // The server action redirects to the ledger with a client-side navigation.
+    await page
+      .locator('#who-owes')
+      .waitFor({ timeout: 15000 })
+      .catch(() => {});
+    const ownerText = (await page.locator('main').textContent()) ?? '';
+    check(ownerText.includes('Kim kimə borcludur'), 'ledger page shows "Kim kimə borcludur"');
+    check(
+      ownerText.includes('Tətbiq pul köçürmür'),
+      'ledger page says the app does not move money',
+    );
+    const first = await (await ledgerApi(wkAuth, `?tripId=${tripA.id}`)).json();
+    const ledgerId = first.ledger?.id ?? '';
+    check(
+      !!ledgerId && first.ledger.role === 'owner',
+      `owner gets the ledger in the API (${first.ledger?.role})`,
+    );
+
+    // Not a member yet: 404 on web and API, writes refused.
+    check(
+      (await ledgerApi(otherAuth, `/${ledgerId}`)).status === 404,
+      'outsider: GET /api/v1/ledgers/:id answers 404',
+    );
+    const outsiderWrite = await ledgerApi(otherAuth, `/${ledgerId}/expenses`, {
+      method: 'POST',
+      body: JSON.stringify({ amount: '1', currency: 'AZN' }),
+    });
+    check(outsiderWrite.status === 404, `outsider cannot add an expense (${outsiderWrite.status})`);
+    const outsiderInvite = await ledgerApi(otherAuth, `/${ledgerId}/invites`, {
+      method: 'POST',
+      body: JSON.stringify({ ttlDays: 7, maxUses: 5 }),
+    });
+    check(
+      outsiderInvite.status === 404,
+      `outsider cannot create an invite (${outsiderInvite.status})`,
+    );
+    const outsiderWeb = await otherPage.goto(BASE + expPath);
+    check(
+      outsiderWeb?.status() === 404,
+      `outsider: ledger page answers 404 (${outsiderWeb?.status()})`,
+    );
+
+    // Owner creates an invite (7 days, 5 uses) on the web: link + code shown once.
+    await page.goto(BASE + expPath, { waitUntil: 'networkidle' });
+    await page.locator('main button', { hasText: 'Dəvət et' }).first().click();
+    await page.locator('dialog[open] button', { hasText: 'Dəvət yarat' }).click();
+    await page
+      .locator('[data-testid=invite-url]')
+      .waitFor({ timeout: 15000 })
+      .catch(() => {});
+    const inviteUrl = (
+      (await page
+        .locator('[data-testid=invite-url]')
+        .textContent()
+        .catch(() => '')) ?? ''
+    ).trim();
+    const inviteCode = (
+      (await page
+        .locator('[data-testid=invite-code]')
+        .textContent()
+        .catch(() => '')) ?? ''
+    ).trim();
+    check(
+      /\/az\/expenses\/join\/[A-Za-z0-9_-]{43}$/.test(inviteUrl),
+      `invite link is shown (${inviteUrl.slice(0, 40)}…)`,
+    );
+    check(/^[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(inviteCode), `invite code is shown (${inviteCode})`);
+    const invitePath = inviteUrl ? new URL(inviteUrl).pathname : '/az/expenses/join/x';
+    check(
+      !!inviteUrl && !new URL(inviteUrl).host.includes('evil'),
+      `invite link uses the site URL or this server (${inviteUrl ? new URL(inviteUrl).origin : '-'})`,
+    );
+    // A Host header never reaches the link (production uses the configured site URL; a local
+    // server only loopback hosts).
+    {
+      const spoof = await ledgerApi(wkAuth, `/${ledgerId}/invites`, {
+        method: 'POST',
+        headers: {
+          ...wkAuth,
+          'content-type': 'application/json',
+          'x-forwarded-host': 'evil.example',
+        },
+        body: JSON.stringify({ ttlDays: 1, maxUses: 1 }),
+      });
+      const sj = await spoof.json().catch(() => ({}));
+      check(
+        spoof.status === 201 && !String(sj.url ?? sj.invite?.url ?? '').includes('evil.example'),
+        `a spoofed Host header does not change the invite link (${spoof.status})`,
+      );
+      // Revoke: the link stops working at once (same 410 as any invalid invite).
+      const invId = sj.invite?.id ?? sj.id ?? '';
+      const rv = await ledgerApi(wkAuth, `/${ledgerId}/invites/${invId}`, { method: 'DELETE' });
+      check(rv.ok, `the owner revokes an invite (${rv.status})`);
+      const revoked = await fetch(`${BASE}/api/v1/expense-invites/preview`, {
+        method: 'POST',
+        headers: { ...otherAuth, 'content-type': 'application/json' },
+        body: JSON.stringify({ token: sj.token ?? sj.invite?.token ?? '' }),
+      });
+      check(revoked.status === 410, `a revoked invite answers 410 (${revoked.status})`);
+    }
+    if (hasDb)
+      check(
+        sql(
+          `SELECT count(*) FROM "ExpenseInvite" WHERE "ledgerId" = :'l' AND "maxUses" = 5 AND "tokenHash" <> :'t'`,
+          {
+            l: ledgerId,
+            t: invitePath.split('/').pop() ?? '',
+          },
+        ) === '1',
+        'invite is stored as a hash only (7 days, 5 uses)',
+      );
+    await page.keyboard.press('Escape');
+
+    // Signed out: only the sign-in prompt, no trip, owner or members.
+    const anonCtx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+    const anon = await anonCtx.newPage();
+    await anon.goto(BASE + invitePath, { waitUntil: 'networkidle' });
+    const anonText = (await anon.locator('main').textContent()) ?? '';
+    check(
+      anonText.includes('Xərc siyahısına qoşulmaq üçün daxil olun') &&
+        !anonText.includes('Gürcüstan') &&
+        !anonText.includes('üzv'),
+      'signed-out invite link shows only the sign-in prompt',
+    );
+    await anonCtx.close();
+    const badPreview = await fetch(`${BASE}/api/v1/expense-invites/preview`, {
+      method: 'POST',
+      headers: { ...otherAuth, 'content-type': 'application/json' },
+      body: JSON.stringify({ code: 'ZZZZ-ZZZZ' }),
+    });
+    check(badPreview.status === 410, `a wrong invite code answers 410 (${badPreview.status})`);
+
+    // The second user opens the link, sees the preview and joins with a display name.
+    await otherPage.goto(BASE + invitePath, { waitUntil: 'networkidle' });
+    const joinText = (await otherPage.locator('main').textContent()) ?? '';
+    check(
+      joinText.includes('sizi xərc siyahısına dəvət edir') && joinText.includes('Gürcüstan'),
+      'invite preview shows the owner and the trip',
+    );
+    check(
+      joinText.includes('E-poçt və telefon nömrəniz görünmür'),
+      'invite preview says e-mail and phone stay hidden',
+    );
+    const nameInput = otherPage.locator('[data-testid=join-card] input');
+    if (await nameInput.count()) await nameInput.fill('Aysel');
+    await otherPage.locator('[data-testid=join-card] button[type=submit]').click();
+    await otherPage.waitForURL((u) => u.pathname === expPath, { timeout: 20000 }).catch(() => {});
+    await otherPage.waitForLoadState('networkidle');
+    check(
+      new URL(otherPage.url()).pathname === expPath,
+      `joining opens the ledger (${new URL(otherPage.url()).pathname})`,
+    );
+
+    // Owner adds a 50 GEL expense on the web (converted at the stored rate), with a note.
+    await page.goto(BASE + expPath, { waitUntil: 'networkidle' });
+    await page.locator('main button', { hasText: 'Xərc əlavə et' }).first().click();
+    const dlg = page.locator('dialog[open]');
+    await dlg.locator('input[inputmode=decimal]').first().fill('50');
+    await dlg.locator('select').first().selectOption('GEL');
+    await dlg.locator('input[placeholder]').last().fill('Xinkali smoke');
+    await Promise.all([
+      page.waitForResponse((r) => r.request().method() === 'POST', { timeout: 15000 }),
+      dlg.locator('button[type=submit]').click(),
+    ]);
+    await page.waitForLoadState('networkidle');
+    await page
+      .locator('[data-testid=expenses] li')
+      .first()
+      .waitFor({ timeout: 15000 })
+      .catch(() => {});
+    check(
+      (await page.locator('[data-testid=expenses] li').count()) === 1,
+      'the expense appears in the list',
+    );
+    if (hasDb) {
+      const desc = sql(`SELECT description FROM "Expense" WHERE "ledgerId" = :'l' LIMIT 1`, {
+        l: ledgerId,
+      });
+      check(
+        desc.startsWith('v1.') && !desc.includes('Xinkali'),
+        'the expense note is stored encrypted',
+      );
+      const rate = sql(
+        `SELECT "rateSource" || ' ' || "rateMicros" FROM "Expense" WHERE "ledgerId" = :'l' LIMIT 1`,
+        { l: ledgerId },
+      );
+      check(
+        /^\S+ \d+$/.test(rate) && !rate.endsWith(' 1000000'),
+        `the GEL expense stores its rate and source (${rate})`,
+      );
+    }
+    await page.locator('[data-testid=expenses] li button').first().click();
+    const rateLine =
+      (await page
+        .locator('[data-testid=rate-line]')
+        .textContent()
+        .catch(() => '')) ?? '';
+    check(
+      /^1 GEL = \d+,\d{4} AZN · .+, \d\d\.\d\d\.\d{4}$/.test(rateLine.trim()),
+      `expense detail shows the rate, source and date (${rateLine.trim()})`,
+    );
+    await page.keyboard.press('Escape');
+
+    // The member adds 20 AZN through the API, split between both.
+    {
+      const v = (await (await ledgerApi(otherAuth, `/${ledgerId}`)).json()).ledger;
+      const mine = v?.me?.participantId;
+      const all = (v?.participants ?? []).map((p) => p.id);
+      const add = await ledgerApi(otherAuth, `/${ledgerId}/expenses`, {
+        method: 'POST',
+        body: JSON.stringify({
+          payerId: mine,
+          amount: '20',
+          currency: 'AZN',
+          category: 'transport',
+          spentOn: new Date().toISOString().slice(0, 10),
+          splitMode: 'equal',
+          participantIds: all,
+        }),
+      });
+      check(add.status === 201, `the member adds an expense via the API (${add.status})`);
+    }
+
+    // Both see the same balances and the same "who owes whom", on the web and in the API.
+    const ownerJson = await (await ledgerApi(wkAuth, `/${ledgerId}`)).text();
+    const memberJson = await (await ledgerApi(otherAuth, `/${ledgerId}`)).text();
+    const o = JSON.parse(ownerJson).ledger;
+    const m = JSON.parse(memberJson).ledger;
+    const cents = (l) => (l?.balances ?? []).map((b) => b.balanceCents).join(',');
+    const tr = (l) =>
+      (l?.transfers ?? []).map((x) => `${x.fromId}>${x.toId}:${x.amountCents}`).join(',');
+    check(
+      cents(o) === cents(m) && cents(o) !== '',
+      `owner and member see the same balances (${cents(o)})`,
+    );
+    check(
+      tr(o) === tr(m) && (o?.transfers ?? []).length === 1,
+      `owner and member see the same transfer (${tr(o)})`,
+    );
+    check(
+      !ownerJson.includes('@travelapp.test') &&
+        !memberJson.includes('@travelapp.test') &&
+        (!hasDb ||
+          !memberJson.includes(
+            sql(`SELECT id FROM "User" WHERE email = :'e'`, { e: otherEmail }) || 'no-id',
+          )),
+      'ledger JSON has no e-mails or user ids',
+    );
+    await page.goto(BASE + expPath, { waitUntil: 'networkidle' });
+    await otherPage.goto(BASE + expPath, { waitUntil: 'networkidle' });
+    const amt = async (pg) =>
+      (
+        (await pg
+          .locator('[data-testid=transfer-amount]')
+          .first()
+          .textContent()
+          .catch(() => '')) ?? ''
+      ).trim();
+    const [oa, ma] = [await amt(page), await amt(otherPage)];
+    check(!!oa && oa === ma, `web pages show the same amount to both (${oa} / ${ma})`);
+    // Phone: stacked balance rows with the word, not only colour.
+    {
+      await page.setViewportSize({ width: 375, height: 812 });
+      const rows = page.locator('[data-testid=balances-phone]');
+      const txt = (await rows.textContent().catch(() => '')) ?? '';
+      check(
+        (await rows.isVisible().catch(() => false)) &&
+          txt.includes('alacaq') &&
+          txt.includes('borclu'),
+        'phone balances: stacked rows with "alacaq" / "borclu"',
+      );
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      check(!sideways, 'ledger page has no sideways scroll at 375 px');
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const cols = await page.evaluate(() => {
+        const a = document.querySelector('#who-owes')?.getBoundingClientRect();
+        const b = document.querySelector('#expense-list')?.getBoundingClientRect();
+        return a && b ? b.left - a.left : 0;
+      });
+      check(
+        cols > 300,
+        `two columns at 1440 px (expense list ${Math.round(cols)} px to the right)`,
+      );
+      await page.setViewportSize({ width: 375, height: 812 });
+    }
+    const leaveEarly = await ledgerApi(otherAuth, `/${ledgerId}/leave`, { method: 'POST' });
+    check(
+      leaveEarly.status === 409,
+      `a member with a nonzero balance cannot leave (${leaveEarly.status})`,
+    );
+
+    // Settle: the debtor taps "Ödədim" → pending; the receiver confirms "Aldım" → all settled.
+    const x = o?.transfers?.[0];
+    const debtorPage = x?.fromId === m?.me?.participantId ? otherPage : page;
+    const receiverPage = debtorPage === page ? otherPage : page;
+    const paid = debtorPage.locator('[data-testid=transfers] button', { hasText: 'Ödədim' });
+    check((await paid.count()) === 1, 'the debtor sees "Ödədim"');
+    if (await paid.count()) {
+      await Promise.all([
+        debtorPage.waitForResponse((r) => r.request().method() === 'POST', { timeout: 15000 }),
+        paid.click(),
+      ]);
+      await debtorPage.waitForLoadState('networkidle');
+    }
+    await debtorPage
+      .locator('[data-testid=pending]')
+      .waitFor({ timeout: 15000 })
+      .catch(() => {});
+    check(
+      (
+        await debtorPage
+          .locator('[data-testid=pending]')
+          .textContent()
+          .catch(() => '')
+      )?.includes('Təsdiq gözləyir') ?? false,
+      'the payment waits for confirmation',
+    );
+    check(
+      (await debtorPage
+        .locator('[data-testid=transfers] button', { hasText: 'Ödədim' })
+        .count()) === 0,
+      'while pending, the transfer row shows the pending state instead of "Ödədim"',
+    );
+    await receiverPage.goto(BASE + expPath, { waitUntil: 'networkidle' });
+    const got = receiverPage.locator('[data-testid=pending] button', { hasText: 'Aldım' });
+    check((await got.count()) === 1, 'the receiver sees "Aldım"');
+    if (await got.count()) {
+      await Promise.all([
+        receiverPage.waitForResponse((r) => r.request().method() === 'POST', { timeout: 15000 }),
+        got.click(),
+      ]);
+      await receiverPage.waitForLoadState('networkidle');
+    }
+    await receiverPage
+      .locator('[data-testid=all-settled]')
+      .waitFor({ timeout: 15000 })
+      .catch(() => {});
+    check(
+      (await receiverPage.locator('[data-testid=all-settled]').count()) === 1,
+      'after confirming, "Hamı hesablaşıb" is shown',
+    );
+    const after = (await (await ledgerApi(otherAuth, `/${ledgerId}`)).json()).ledger;
+    const afterOwner = (await (await ledgerApi(wkAuth, `/${ledgerId}`)).json()).ledger;
+    check(
+      after?.allSettled === true && afterOwner?.allSettled === true,
+      'both see everyone settled in the API',
+    );
+    check(
+      (after?.balances ?? []).every((b) => b.balanceCents === 0),
+      'all balances are 0 after the settle-up',
+    );
+
+    // A member cannot delete the owner's expense (403); shared list on /trips.
+    const ownerExpense = (afterOwner?.expenses ?? []).find((e) => e.currency === 'GEL');
+    const del = await ledgerApi(otherAuth, `/${ledgerId}/expenses/${ownerExpense?.id ?? 'x'}`, {
+      method: 'DELETE',
+    });
+    check(del.status === 403, `a member cannot delete the owner's expense (${del.status})`);
+    await otherPage.goto(`${BASE}/az/trips`, { waitUntil: 'networkidle' });
+    check(
+      (await otherPage.locator('[data-testid=shared-ledgers] li').count()) === 1,
+      'the member sees the ledger under "Paylaşılan xərclər"',
+    );
+    // Ledger + join pages on phone and desktop.
+    for (const width of [375, 1440]) {
+      await page.setViewportSize({ width, height: width < 768 ? 812 : 900 });
+      await visit(page, expPath, width);
+      await visit(page, '/az/expenses/join', width);
+    }
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const l of ['en', 'ru', 'tr']) {
+      const r = await page.goto(`${BASE}/${l}/trips/${tripA.id}/expenses`, {
+        waitUntil: 'networkidle',
+      });
+      check(r?.status() === 200, `/${l} ledger page answers 200`);
+    }
+    // Members list: the owner adds and removes a plain name; a member cannot remove anyone.
+    {
+      const add = await ledgerApi(wkAuth, `/${ledgerId}/participants`, {
+        method: 'POST',
+        headers: { ...wkAuth, 'content-type': 'application/json' },
+        body: JSON.stringify({ name: 'Leyla' }),
+      });
+      const lj = (await add.json().catch(() => ({}))).ledger;
+      const leyla = (lj?.participants ?? []).find((p) => p.name === 'Leyla');
+      check(add.status === 201 && !!leyla, `the owner adds a plain-name friend (${add.status})`);
+      const memberRm = await ledgerApi(otherAuth, `/${ledgerId}/participants/${leyla?.id ?? 'x'}`, {
+        method: 'DELETE',
+      });
+      check(memberRm.status === 403, `a member cannot remove anyone (${memberRm.status})`);
+      const ownerRm = await ledgerApi(wkAuth, `/${ledgerId}/participants/${leyla?.id ?? 'x'}`, {
+        method: 'DELETE',
+      });
+      check(ownerRm.ok, `the owner removes a member with a 0 balance (${ownerRm.status})`);
+    }
+    // Buddy plan path: an accepted member sees "Xərclərə qoşul"; a pending requester gets 404.
+    if (hasDb) {
+      const planId = `smokeplan${Date.now()}`;
+      sql(
+        `INSERT INTO "TripPlan" (id, "ownerId", "destinationCode", "startDate", "endDate", spots, description, "updatedAt")
+         SELECT :'p', id, 'GE', current_date + 20, current_date + 25, 2, 'smoke plan', now() FROM "User" WHERE email = :'e'`,
+        { p: planId, e: EMAIL },
+      );
+      sql(
+        `INSERT INTO "JoinRequest" (id, "planId", "requesterId", message, status, "updatedAt")
+         SELECT :'j', :'p', id, 'hi', 'accepted', now() FROM "User" WHERE email = :'e'`,
+        { j: `${planId}j`, p: planId, e: otherEmail },
+      );
+      const st = await ledgerApi(wkAuth, '', {
+        method: 'POST',
+        headers: { ...wkAuth, 'content-type': 'application/json' },
+        body: JSON.stringify({ planId, currency: 'TRY', displayName: 'Nigar' }),
+      });
+      check(st.status === 201, `the plan owner starts a plan ledger (${st.status})`);
+      const planPath = `/az/buddy/plans/${planId}/expenses`;
+      await otherPage.goto(BASE + planPath, { waitUntil: 'networkidle' });
+      const joinBtn = otherPage.locator('main form button[type=submit]', {
+        hasText: 'Xərclərə qoşul',
+      });
+      check((await joinBtn.count()) === 1, 'an accepted plan member sees "Xərclərə qoşul"');
+      if (await joinBtn.count()) await submit(otherPage, joinBtn);
+      await otherPage
+        .locator('#who-owes')
+        .waitFor({ timeout: 15000 })
+        .catch(() => {});
+      check(
+        (await otherPage.locator('#who-owes').count()) === 1,
+        'joining the plan ledger opens "Kim kimə borcludur"',
+      );
+      sql(`UPDATE "JoinRequest" SET status = 'pending' WHERE id = :'j'`, { j: `${planId}j` });
+      const rp = await ledgerApi(otherAuth, `?planId=${planId}`);
+      const rpj = await rp.json().catch(() => ({}));
+      // Spec: a member who leaves the plan keeps read-only access so debts stay visible.
+      check(
+        rp.status === 200 && rpj.ledger?.writable === false,
+        `a member who left the plan keeps read-only access (${rp.status}, writable ${rpj.ledger?.writable})`,
+      );
+      const roAdd = await ledgerApi(otherAuth, `/${rpj.ledger?.id ?? 'x'}/expenses`, {
+        method: 'POST',
+        headers: { ...otherAuth, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          amount: '5',
+          currency: 'TRY',
+          spentOn: new Date().toISOString().slice(0, 10),
+        }),
+      });
+      check(roAdd.status === 403, `a read-only member cannot add an expense (${roAdd.status})`);
+      sql(`DELETE FROM "TripPlan" WHERE id = :'p'`, { p: planId });
+    }
+    // Deleting the member keeps their history as "Silinmiş istifadəçi" (checked after deletion below).
+    globalThis.__smokeLedgerId = ledgerId;
+  } else check(false, 'trip expenses: needs a trip');
   await otherCtx.close();
   const otherGone = await fetch(`${BASE}/api/v1/me`, {
     method: 'DELETE',
@@ -992,6 +1480,24 @@ try {
     body: JSON.stringify({ confirm: 'DELETE' }),
   });
   check(otherGone.status === 204, `second test account is deleted (${otherGone.status})`);
+  if (hasDb && globalThis.__smokeLedgerId) {
+    const shown = await (
+      await fetch(`${BASE}/api/v1/ledgers/${globalThis.__smokeLedgerId}`, { headers: wkAuth })
+    ).json();
+    check(
+      (shown.ledger?.participants ?? []).some((p) => p.name === 'Silinmiş istifadəçi'),
+      'a deleted member is shown as "Silinmiş istifadəçi"',
+    );
+    check(
+      sql(
+        `SELECT count(*) FROM "Expense" WHERE "ledgerId" = :'l' AND "createdById" IS NOT NULL AND "currency" = 'AZN'`,
+        {
+          l: globalThis.__smokeLedgerId,
+        },
+      ) === '0',
+      "the deleted member's expenses keep no link to their account",
+    );
+  }
 
   // List and trip page on phone and desktop: no sideways scroll, no console errors.
   for (const width of [375, 1440]) {
@@ -1498,6 +2004,13 @@ try {
         { u: exportUserId, ids: tripIds.join(',') || 'none' },
       );
       check(left === '0', `account deletion removes trips, price watches and logs (${left} left)`);
+      if (globalThis.__smokeLedgerId)
+        check(
+          sql(`SELECT count(*) FROM "ExpenseLedger" WHERE id = :'l'`, {
+            l: globalThis.__smokeLedgerId,
+          }) === '0',
+          "deleting the owner's account removes their expense ledger",
+        );
     } else console.log('skip deletion database check (no database access)');
     await new Promise((r) => setTimeout(r, 20));
     const again = await (

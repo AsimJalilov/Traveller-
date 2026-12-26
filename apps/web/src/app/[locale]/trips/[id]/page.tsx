@@ -48,6 +48,9 @@ import { requireUser } from '@/lib/auth/session';
 import { pageMetadata } from '@/lib/seo';
 import { todayUtc } from '@/lib/search/search';
 import { loadTripDetail } from '@/lib/trips';
+import { ExpensesCard } from '@/components/expenses/expenses-card';
+import { ledgerCard } from '@/lib/expenses';
+import { expenseRepo, getPrisma } from '@travelapp/db';
 import { deleteTripAction } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -98,6 +101,7 @@ export default async function TripPage({
   if (!trip) notFound();
   const t = getMessages(locale);
   const tr = t.trips;
+  const expenseLedger = await expenseRepo.getLedgerFor(getPrisma(), { tripId: trip.id }, user.id);
   const ended = trip.countdown.kind === 'ended';
   // Started trips: the comparison uses the default 7-day window (no cover for past days).
   const upcoming = trip.startDate >= todayUtc();
@@ -292,6 +296,14 @@ export default async function TripPage({
                   </div>
                 )}
               </section>
+
+              {/* Shared expenses: who owes whom */}
+              <ExpensesCard
+                t={t.expenses}
+                href={`/${locale}/trips/${trip.id}/expenses`}
+                card={ledgerCard(expenseLedger, locale)}
+                mode={expenseLedger ? 'ledger' : 'start'}
+              />
 
               {/* 5. Budget */}
               <section aria-labelledby="budget-title" className={card}>

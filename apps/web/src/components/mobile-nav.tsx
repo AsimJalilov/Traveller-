@@ -26,7 +26,8 @@ export function MobileNav({ locale, t }: { locale: Locale; t: Messages['nav'] })
     { href: `${base}/compensation`, label: t.compensation, icon: Plane },
     { href: `${base}/buddy`, label: t.buddy, icon: Users },
   ];
-  const moreActive = more.some((m) => path.startsWith(m.href));
+  const moreActive =
+    more.some((m) => path.startsWith(m.href)) || path.startsWith(`${base}/expenses`);
   const item =
     'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-ink-500 aria-[current]:text-brand-700';
 

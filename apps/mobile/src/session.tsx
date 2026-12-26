@@ -20,6 +20,7 @@ import {
   type Me,
 } from './api-core';
 import { apiBaseUrl } from './config';
+import { createExpenseApi } from './expenses-api';
 import { enablePush, existingPushToken, type PushResult } from './push';
 import { secureStorage } from './secure-storage';
 
@@ -33,6 +34,8 @@ interface Session {
   features: ReturnType<typeof createFeatureApi>;
   more: ReturnType<typeof createMoreApi>;
   guide: ReturnType<typeof createGuideApi>;
+  /** Trip expense split (ledgers, invites). */
+  expenses: ReturnType<typeof createExpenseApi>;
   /** Absolute link to a page of the website, e.g. webUrl('/buddy/verify'). */
   webUrl: (path: string, locale: string) => string;
   /** This phone's push token once registered with the server. */
@@ -86,6 +89,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const features = useMemo(() => createFeatureApi(api.raw), [api]);
   const more = useMemo(() => createMoreApi(api.raw), [api]);
   const guide = useMemo(() => createGuideApi(api.raw), [api]);
+  const expenses = useMemo(() => createExpenseApi(api.raw), [api]);
 
   const loadMe = useCallback(async () => {
     try {
@@ -143,6 +147,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       features,
       more,
       guide,
+      expenses,
       webUrl: (path, locale) => `${apiBaseUrl()}/${locale}${path}`,
       pushToken,
       turnOnPush: async () => {
@@ -212,6 +217,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       features,
       more,
       guide,
+      expenses,
       pushToken,
       config,
       configError,

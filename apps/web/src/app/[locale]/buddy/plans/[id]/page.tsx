@@ -17,7 +17,16 @@ import {
 } from 'lucide-react';
 import { flagEmoji } from '@travelapp/core';
 import { canRate, canRequestJoin, canSeeContacts, isBuddyVerified } from '@travelapp/core/buddy';
-import { buddyRepo, chatRepo, getPrisma, moderationRepo, planRepo } from '@travelapp/db';
+import {
+  buddyRepo,
+  chatRepo,
+  expenseRepo,
+  getPrisma,
+  moderationRepo,
+  planRepo,
+} from '@travelapp/db';
+import { ExpensesCard } from '@/components/expenses/expenses-card';
+import { ledgerCard } from '@/lib/expenses';
 import {
   format,
   formatDate,
@@ -179,6 +188,9 @@ export default async function PlanPage({
   if (!isOwner && !mine && !listed) notFound();
   if (!isOwner && (await moderationRepo.isBlockedEitherWay(db, user.id, plan.ownerId))) notFound();
 
+  const expenseLedger = await expenseRepo.getLedgerFor(db, { planId: plan.id }, user.id);
+  const expenseLedgerExists =
+    !!expenseLedger || !!(await expenseRepo.ledgerIdFor(db, { planId: plan.id }));
   const facts = await buddyRepo.trustFacts(db, user.id);
   const verified = isBuddyVerified(facts);
   const hasName = !!user.displayName?.trim();
@@ -349,6 +361,17 @@ export default async function PlanPage({
         <div className="mt-5">
           <SafetyNote t={b} />
         </div>
+
+        {/* Shared expenses: members see the ledger; an accepted member may join it */}
+        {(expenseLedger || isOwner || (mine?.status === 'accepted' && expenseLedgerExists)) && (
+          <ExpensesCard
+            className="mt-8"
+            t={t.expenses}
+            href={`/${locale}/buddy/plans/${plan.id}/expenses`}
+            card={ledgerCard(expenseLedger, locale)}
+            mode={expenseLedger ? 'ledger' : isOwner ? 'start' : 'join'}
+          />
+        )}
 
         {rateable.length > 0 && (
           <section className="mt-8 space-y-3" aria-labelledby="rate-title">

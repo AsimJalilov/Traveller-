@@ -12,6 +12,10 @@ export interface Entitlements {
   assistantPerDay: number;
   /** Səfərlərim: trips with endDate >= today at the same time (past trips never count). */
   maxUpcomingTrips: number;
+  /** Trip expense split: people in one ledger (the owner counts), read from the owner's plan. */
+  maxExpenseParticipants: number;
+  /** Trip expense split: expenses in one ledger. */
+  maxExpensesPerLedger: number;
 }
 
 /** Free tier: enough to try every feature. Premium: more of each, and faster price checks. */
@@ -22,6 +26,8 @@ export const FREE: Entitlements = {
   maxReminders: 3,
   assistantPerDay: 10,
   maxUpcomingTrips: 3,
+  maxExpenseParticipants: 6,
+  maxExpensesPerLedger: 60,
 };
 export const PREMIUM: Entitlements = {
   premium: true,
@@ -30,6 +36,8 @@ export const PREMIUM: Entitlements = {
   maxReminders: 20,
   assistantPerDay: 100,
   maxUpcomingTrips: 30,
+  maxExpenseParticipants: 12,
+  maxExpensesPerLedger: 300,
 };
 
 /** A card payment that failed keeps Premium for a few days while the provider retries. */

@@ -1,14 +1,15 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { createPaymentProvider, type PaymentProviderName } from '@travelapp/core/billing';
-import { billingRepo, getPrisma } from '@travelapp/db';
+import { billingRepo, expenseRepo, getPrisma } from '@travelapp/db';
 import { getAuthMode, getSupabaseEnv } from './config';
 import { markAccountDeleted } from './tombstone';
 
 /**
  * Deletes a user everywhere (web form and mobile API share this):
  * 0) stops a renewing Premium subscription first, so a deleted account is never charged;
- * 1) deletes our data (cascades to everything the user owns);
+ * 1) deletes our data (cascades to everything the user owns; in others' expense ledgers the
+ *    participant stays as "Silinmiş istifadəçi" without their descriptions);
  * 2) deletes the Supabase auth record when the service role key is configured.
  * Returns 'billing' (nothing deleted) when the subscription could not be stopped.
  */
@@ -28,6 +29,8 @@ export async function deleteUserEverywhere(user: {
   }
 
   await getPrisma().$transaction([
+    // Shared expense ledgers of others keep the amounts as "Silinmiş istifadəçi".
+    ...expenseRepo.forgetUserInLedgers(getPrisma(), user.id),
     getPrisma().user.delete({ where: { id: user.id } }),
     ...(user.authId ? [markAccountDeleted(user.authId)] : []),
   ]);

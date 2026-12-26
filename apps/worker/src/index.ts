@@ -20,6 +20,7 @@ import { runAlertChecks } from './alerts';
 import { runTripReminders } from './trips';
 import { runDueReminders, runOfficialAvailability, runSlotFanout } from './visa';
 import { runBuddyNotifications } from './buddy';
+import { runExpenseNotices } from './expenses';
 import { runClaimNotifications, runClaimSubmissions } from './claims';
 import { createClaimMailer } from '@travelapp/core/compensation';
 import { QUEUES, parseRedisUrl } from './queues';
@@ -169,19 +170,23 @@ const visaWorker = new Worker(
     const claimNotices = await runClaimNotifications(claimDeps);
     // Travel buddy: new join requests and answers.
     const buddy = await runBuddyNotifications(deps);
+    // Trip expense split: expenses that involve members (merged over 10 min) and settle-ups.
+    const expenses = await runExpenseNotices(deps);
     if (
       reminders.due ||
       slots.reports ||
       official?.added ||
       claims.sent ||
       claimNotices.notified ||
-      buddy.notified
+      buddy.notified ||
+      expenses.notified ||
+      expenses.failed
     )
       console.log(
         '[visa] tick:',
-        JSON.stringify({ reminders, slots, official, claims, claimNotices, buddy }),
+        JSON.stringify({ reminders, slots, official, claims, claimNotices, buddy, expenses }),
       );
-    return { reminders, slots, official, claims, claimNotices, buddy };
+    return { reminders, slots, official, claims, claimNotices, buddy, expenses };
   },
   { connection, concurrency: 1 },
 );

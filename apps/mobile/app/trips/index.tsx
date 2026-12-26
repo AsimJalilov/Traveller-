@@ -4,6 +4,7 @@ import { Pressable, SectionList, Text, View } from 'react-native';
 import { errorMessageKey, type TripList, type TripSummary } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { format } from '@/i18n-core';
+import { ledgerAppRoute, type SharedLedger } from '@/expenses-api';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { countdownColors } from '@/trip-status';
@@ -60,16 +61,19 @@ export default function Trips() {
   const tr = t.trips;
   const [data, setData] = useState<TripList | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [shared, setShared] = useState<SharedLedger[]>([]);
 
   const load = useCallback(async () => {
     if (!session.me) return;
     setError(null);
     try {
       setData(await session.more.trips(locale));
+      // Ledgers of other people's trips this user joined ("Paylaşılan xərclər").
+      setShared((await session.expenses.shared().catch(() => ({ ledgers: [] }))).ledgers);
     } catch (e) {
       setError(t.mobile.common[errorMessageKey(e) ?? 'networkError']);
     }
-  }, [session.more, session.me, locale, t]);
+  }, [session.more, session.expenses, session.me, locale, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -135,6 +139,46 @@ export default function Trips() {
         </View>
       )}
       renderItem={({ item }) => <TripRow trip={item} onPress={() => open(item.id)} />}
+      ListFooterComponent={
+        <View style={{ gap: 10, paddingTop: 16 }}>
+          <Text accessibilityRole="header" style={styles.label}>
+            {t.expenses.shared.title}
+          </Text>
+          {shared.length === 0 && <Text style={styles.muted}>{t.expenses.shared.empty}</Text>}
+          {shared.map((l) => (
+            <Pressable
+              key={l.id}
+              accessibilityRole="button"
+              onPress={() => router.push(ledgerAppRoute({ kind: l.kind, id: l.subjectId }))}
+            >
+              <Card style={{ gap: 4 }}>
+                <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
+                  {l.title}
+                </Text>
+                <Text style={styles.muted}>{`${l.dates} · ${l.owner}`}</Text>
+                <Text
+                  style={{
+                    fontWeight: '600',
+                    color:
+                      l.direction === 'owes'
+                        ? colors.danger
+                        : l.direction === 'owed'
+                          ? colors.success
+                          : colors.text,
+                  }}
+                >
+                  {l.readOnly ? `${l.balance} · ${t.expenses.readOnlyBadge}` : l.balance}
+                </Text>
+              </Card>
+            </Pressable>
+          ))}
+          <Button
+            label={t.expenses.shared.joinByCode}
+            kind="secondary"
+            onPress={() => router.push('/expenses/join')}
+          />
+        </View>
+      }
     />
   );
 }

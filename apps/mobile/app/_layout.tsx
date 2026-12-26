@@ -41,10 +41,13 @@ function Screens() {
       <Stack.Screen name="calendar" options={{ title: t.calendar.title }} />
       <Stack.Screen name="trips/index" options={{ title: t.trips.title }} />
       <Stack.Screen name="trips/[id]" options={{ title: t.trips.title }} />
+      <Stack.Screen name="trips/[id]/expenses" options={{ title: t.expenses.title }} />
+      <Stack.Screen name="expenses/join" options={{ title: t.expenses.join.codeTitle }} />
       <Stack.Screen name="claims/index" options={{ title: t.mobile.menu.claims }} />
       <Stack.Screen name="claims/[id]" options={{ title: t.claim.list.title }} />
       <Stack.Screen name="buddy/index" options={{ title: t.mobile.menu.buddy }} />
       <Stack.Screen name="buddy/plans/[id]" options={{ title: t.mobile.menu.buddy }} />
+      <Stack.Screen name="buddy/plans/[id]/expenses" options={{ title: t.expenses.title }} />
       <Stack.Screen name="buddy/new" options={{ title: t.buddy.form.title }} />
       <Stack.Screen name="buddy/chat/[id]" options={{ title: t.buddy.chat.title }} />
       <Stack.Screen name="buddy/members/[id]" options={{ title: t.mobile.menu.buddy }} />

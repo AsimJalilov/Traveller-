@@ -40,3 +40,4 @@ export * from './visa/source-factory';
 export * from './trips/trips';
 export * from './trips/reminders';
 export * from './visa-guide';
+export * from './expenses/expenses';

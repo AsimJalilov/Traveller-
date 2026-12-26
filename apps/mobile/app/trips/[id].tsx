@@ -20,6 +20,7 @@ import {
 import { useI18n } from '@/i18n';
 import { InsuranceSection, ToursSection } from '@/insurance-section';
 import { format, isoDayFromToday, plural } from '@/i18n-core';
+import { ExpensesEntry } from '@/ledger-screen';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { countdownColors } from '@/trip-status';
@@ -335,6 +336,8 @@ export default function TripScreen() {
       </Section>
 
       {/* 5. Budget */}
+      <ExpensesEntry subject={{ kind: 'trip', id: trip.id }} />
+
       <Section title={`${tr.budget} · ${t.calculator.estimateBadge}`}>
         <Text style={styles.muted}>
           {`${styleName} · ${plural(locale, t.calculator.daysCount, trip.days)} · ${trip.display.travelers}`}

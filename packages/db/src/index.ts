@@ -36,3 +36,6 @@ export { SCHENGEN_STATES } from './fixtures/insurance-requirements';
 export * as visaGuideRepo from './repositories/visa-guides';
 export * as visaApplicationRepo from './repositories/visa-applications';
 export { ApplicationLimitError } from './repositories/visa-applications';
+export * as expenseRepo from './repositories/expenses';
+export { ExpenseError } from './repositories/expenses';
+export type { LedgerContext, ParticipantRecord, ExpenseRecord } from './repositories/expenses';

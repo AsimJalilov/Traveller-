@@ -1,7 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { BedDouble, Check, Luggage, Plane, Plus, Search, X } from 'lucide-react';
+import {
+  BedDouble,
+  Check,
+  KeyRound,
+  Luggage,
+  Plane,
+  Plus,
+  ReceiptText,
+  Search,
+  X,
+} from 'lucide-react';
 import { format, getMessages, isLocale, plural, type Locale, type Messages } from '@travelapp/i18n';
 import { Toast } from '@/components/admin/ui';
 import { FocusOnMount } from '@/components/trips/trip-actions';
@@ -11,6 +21,7 @@ import { CountdownPill, tripRange } from '@/components/trips/trip-ui';
 import { requireUser } from '@/lib/auth/session';
 import { pageMetadata } from '@/lib/seo';
 import { listTripSummaries, tripUsage, type TripSummary } from '@/lib/trips';
+import { ledgerPath, sharedLedgerList } from '@/lib/expenses';
 
 export const dynamic = 'force-dynamic';
 
@@ -118,10 +129,12 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
   const user = await requireUser(locale, '/trips');
   const t = getMessages(locale);
   const tr = t.trips;
-  const [{ upcoming, past }, usage] = await Promise.all([
+  const [{ upcoming, past }, usage, shared] = await Promise.all([
     listTripSummaries(user.id, locale),
     tripUsage(user.id),
+    sharedLedgerList(user.id, locale),
   ]);
+  const ex = t.expenses;
   const full = usage.used >= usage.limit;
   const pastShown = past.slice(0, PAST_VISIBLE);
   const pastMore = past.slice(PAST_VISIBLE);
@@ -216,6 +229,46 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
             )}
           </>
         )}
+
+        {/* Ledgers of other people's trips and plans this user joined */}
+        <section aria-labelledby="shared-expenses-title" className="mt-10">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="shared-expenses-title" className="flex items-center gap-2 text-lg font-bold">
+              <ReceiptText aria-hidden className="size-5 text-brand-600" /> {ex.shared.title}
+            </h2>
+            <Link
+              href={`/${locale}/expenses/join`}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
+            >
+              <KeyRound aria-hidden className="size-4" /> {ex.shared.joinByCode}
+            </Link>
+          </div>
+          {shared.length === 0 ? (
+            <p className="mt-3 text-sm text-ink-500">{ex.shared.empty}</p>
+          ) : (
+            <ul className="mt-3 grid gap-4 md:grid-cols-2" data-testid="shared-ledgers">
+              {shared.map((s) => (
+                <li key={s.id}>
+                  <Link
+                    href={ledgerPath(locale, { kind: s.kind, id: s.subjectId })}
+                    className="flex h-full flex-col gap-1 rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 transition hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                  >
+                    <span className="text-lg font-bold">{s.title}</span>
+                    <span className="text-sm text-ink-500">
+                      {s.dates} · {s.owner}
+                    </span>
+                    <span
+                      className={`mt-1 text-sm font-semibold ${s.direction === 'owes' ? 'text-rose-700' : s.direction === 'owed' ? 'text-emerald-700' : 'text-ink-700'}`}
+                    >
+                      {s.balance}
+                      {s.readOnly && ` · ${ex.readOnlyBadge}`}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </main>
       <SiteFooter t={t} locale={locale} />
     </>

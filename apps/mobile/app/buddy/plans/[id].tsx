@@ -6,6 +6,7 @@ import { ContactCard, PlanSummary, ratingLabel } from '@/buddy-ui';
 import { RatingForm } from '@/rating-form';
 import { useI18n } from '@/i18n';
 import { formatDate } from '@/i18n-core';
+import { ExpensesEntry } from '@/ledger-screen';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { Button, Card, ErrorState, Loading, Notice, SignInPrompt, styles } from '@/ui';
@@ -136,6 +137,11 @@ export default function PlanScreen() {
             />
           ) : null}
         </Card>
+      ) : null}
+
+      {/* Shared expenses (shown only to the owner and accepted members by the server) */}
+      {plan.isOwner || plan.myRequest?.status === 'accepted' ? (
+        <ExpensesEntry subject={{ kind: 'plan', id: plan.id }} />
       ) : null}
 
       {!plan.isOwner && !plan.myRequest && plan.joinVerdict === 'ok' ? (

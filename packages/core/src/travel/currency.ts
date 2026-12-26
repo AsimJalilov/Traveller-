@@ -40,7 +40,11 @@ export function convertCents(
 export class MockCurrencyRateProvider implements CurrencyRateProvider {
   readonly name = 'mock';
   async rates(today: string): Promise<RateTable> {
-    return { date: today, source: 'mock', aznPer: { AZN: 1, USD: 1.7, EUR: 1.82 } };
+    return {
+      date: today,
+      source: 'mock',
+      aznPer: { AZN: 1, USD: 1.7, EUR: 1.82, GEL: 0.6312, TRY: 0.0412 },
+    };
   }
 }
 
