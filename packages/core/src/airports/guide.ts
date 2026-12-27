@@ -9,7 +9,7 @@ import {
   isRefusedGuideSource,
   type GuideSourceHostEntry,
 } from '../visa-guide/sources';
-import { AIRPORT_SEED } from './seed-data';
+import { AIRPORT_SEED, GUIDE_MAIN_CITY } from './seed-data';
 
 /**
  * Airport guide ("Hava limanı bələdçisi"): per-airport terminals, transport to the city with
@@ -71,8 +71,28 @@ export function cityAirportsOf(
   return out;
 }
 
+/** Country code → airport codes (sorted as given); rows without a country are skipped. */
+export function countryAirportsOf(
+  rows: readonly { code: string; countryCode?: string | null }[],
+): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const r of rows) if (r.countryCode) (out[r.countryCode] ??= []).push(r.code);
+  return out;
+}
+
 /** Seeded city map (BAK → [GYD], IST → [IST, SAW], …); the DB rows win at run time. */
 export const CITY_AIRPORTS: Readonly<Record<string, string[]>> = cityAirportsOf(AIRPORT_SEED);
+/** Seeded country map (ES → [BCN, MAD, AGP, …]); the DB rows win at run time. */
+export const COUNTRY_AIRPORTS: Readonly<Record<string, string[]>> = countryAirportsOf(AIRPORT_SEED);
+
+/**
+ * Main arrival city of a destination country: the search map (`DESTINATION_AIRPORTS`) first,
+ * else the guide map (capital or main airport city of every European country).
+ */
+export function mainArrivalCity(destinationCode: string): string | null {
+  const cc = destinationCode.toUpperCase();
+  return DESTINATION_AIRPORTS[cc] ?? GUIDE_MAIN_CITY[cc] ?? null;
+}
 
 /** An IATA code typed as home airport / origin (city or airport) → one airport code. */
 export function departureAirportOf(
@@ -91,9 +111,25 @@ export function arrivalAirportsOf(
   destinationCode: string,
   cityAirports: Readonly<Record<string, readonly string[]>> = CITY_AIRPORTS,
 ): string[] {
-  const city = DESTINATION_AIRPORTS[destinationCode.toUpperCase()];
+  const city = mainArrivalCity(destinationCode);
   if (!city) return [];
   return [...(cityAirports[city] ?? [])];
+}
+
+/**
+ * Airports the user may pick as the arrival: the main city's airports first, then every other
+ * airport of the destination country (a trip to ES may land in Málaga).
+ */
+export function arrivalOptionsOf(
+  destinationCode: string,
+  cityAirports: Readonly<Record<string, readonly string[]>> = CITY_AIRPORTS,
+  countryAirports: Readonly<Record<string, readonly string[]>> = COUNTRY_AIRPORTS,
+): string[] {
+  const main = arrivalAirportsOf(destinationCode, cityAirports);
+  const rest = (countryAirports[destinationCode.toUpperCase()] ?? []).filter(
+    (c) => !main.includes(c),
+  );
+  return [...main, ...rest];
 }
 
 export interface TripAirportsInput {
@@ -105,12 +141,14 @@ export interface TripAirportsInput {
 
 /**
  * Airports of a trip in journey order: departure, transits (user order), arrival(s). The
- * arrival is the picked airport, else every airport of the destination's main city.
- * Duplicates are removed (first role wins); the return leg is not repeated.
+ * arrival is the picked airport (any airport of the destination country), else every airport
+ * of the destination's main city. Duplicates are removed (first role wins); the return leg is
+ * not repeated.
  */
 export function tripAirports(
   t: TripAirportsInput,
   cityAirports: Readonly<Record<string, readonly string[]>> = CITY_AIRPORTS,
+  countryAirports: Readonly<Record<string, readonly string[]>> = COUNTRY_AIRPORTS,
 ): { code: string; role: AirportRole }[] {
   const out: { code: string; role: AirportRole }[] = [];
   const add = (code: string, role: AirportRole) => {
@@ -118,9 +156,9 @@ export function tripAirports(
   };
   add(departureAirportOf(t.originAirport, cityAirports), 'departure');
   for (const c of t.transitAirports.slice(0, MAX_TRANSIT_AIRPORTS)) add(c, 'transit');
-  const arrivals = arrivalAirportsOf(t.destinationCode, cityAirports);
-  if (t.arrivalAirport && arrivals.includes(t.arrivalAirport)) add(t.arrivalAirport, 'arrival');
-  else for (const c of arrivals) add(c, 'arrival');
+  const options = arrivalOptionsOf(t.destinationCode, cityAirports, countryAirports);
+  if (t.arrivalAirport && options.includes(t.arrivalAirport)) add(t.arrivalAirport, 'arrival');
+  else for (const c of arrivalAirportsOf(t.destinationCode, cityAirports)) add(c, 'arrival');
   return out;
 }
 
@@ -128,7 +166,7 @@ export type TripAirportsError = 'transit_invalid' | 'arrival_invalid';
 
 /**
  * Checks the user's picks: 0–2 distinct known transit airports that are neither the departure
- * nor an arrival airport, and an arrival airport of the destination's main city (or null).
+ * nor an arrival airport, and an arrival airport of the destination country (or null).
  */
 export function validateTripAirports(
   input: {
@@ -137,7 +175,7 @@ export function validateTripAirports(
     arrivalAirport: unknown;
     transitAirports: unknown;
   },
-  known: readonly { code: string; cityCode: string }[],
+  known: readonly { code: string; cityCode: string; countryCode?: string | null }[],
 ):
   | { ok: true; data: { arrivalAirport: string | null; transitAirports: string[] } }
   | {
@@ -148,13 +186,14 @@ export function validateTripAirports(
   const cityAirports = cityAirportsOf(known);
   const knownCodes = new Set(known.map((k) => k.code));
   const arrivals = arrivalAirportsOf(input.destinationCode, cityAirports);
+  const options = arrivalOptionsOf(input.destinationCode, cityAirports, countryAirportsOf(known));
   const departure = departureAirportOf(input.originAirport, cityAirports, (c) => knownCodes.has(c));
 
   let arrivalAirport: string | null = null;
   const a = input.arrivalAirport;
   if (a != null && a !== '') {
     const code = typeof a === 'string' ? a.trim().toUpperCase() : '';
-    if (!arrivals.includes(code)) errors.arrivalAirport = 'arrival_invalid';
+    if (!options.includes(code)) errors.arrivalAirport = 'arrival_invalid';
     else arrivalAirport = code;
   }
 
@@ -171,7 +210,8 @@ export function validateTripAirports(
         !IATA_CODE.test(c) ||
         !knownCodes.has(c) ||
         c === departure ||
-        arrivals.includes(c) ||
+        // A picked arrival (BAK → MAD → AGP) frees the main city's airports for a change.
+        (arrivalAirport ? c === arrivalAirport : arrivals.includes(c)) ||
         codes.indexOf(c) !== i,
     );
     if (bad || codes.length !== raw.length) errors.transitAirports = 'transit_invalid';

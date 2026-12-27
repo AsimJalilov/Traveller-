@@ -741,7 +741,7 @@
       "nav": "Havalimanları",
       "title": "Havalimanları",
       "add": "+ Havalimanı ekle",
-      "intro": "Kullanıcılar yalnızca yayımlanmış rehberi görür. AZAL adaylarını azal.az'da kontrol edin, sonra onaylayın veya silin.",
+      "intro": "Kullanıcılar yalnızca yayımlanmış rehberi görür. AZAL adaylarını azal.az'da kontrol edin, sonra onaylayın veya silin. “Avrupa listesi” sahibin seçtiği havalimanlarıdır: rota kontrolü gerekmez; içerik resmî kaynaklardan yazıldıktan sonra yayımlayın.",
       "search": "Ara",
       "searchPlaceholder": "Kod, şehir veya ülke",
       "filter": {
@@ -749,7 +749,8 @@
         "routeCheck": "Rota kontrolü (AZAL)",
         "draft": "Taslak",
         "published": "Yayımlandı",
-        "review": "İncelenmeli"
+        "review": "İncelenmeli",
+        "europe": "Avrupa listesi"
       },
       "sort": {
         "label": "Sırala",
@@ -3404,6 +3405,9 @@
     "source": "Kaynak",
     "officialSite": "Resmi site",
     "newWindow": "(yeni pencerede açılır)",
+    "mapsDirections": "Google Haritalar'da yol tarifi",
+    "mapsCentre": "{city} şehir merkezi",
+    "mapsHint": "Havalimanından şehir merkezine toplu taşıma rotası Google Haritalar'da açılır.",
     "needsNetwork": "(internet gerekir)",
     "terminals": "Terminaller",
     "toCity": "Şehre nasıl gidilir",

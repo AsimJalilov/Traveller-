@@ -2,6 +2,7 @@ import {
   AIRPORT_SEED,
   AIRPORT_SEED_VERIFIER,
   AZAL_ROUTE_NOTE,
+  EUROPE_LIST_NOTE,
   canPublishAirport,
   buildAirportSnapshot,
   needsReview,
@@ -30,7 +31,8 @@ export type AirportRow = Prisma.AirportGetPayload<{ include: typeof include }>;
 /**
  * Creates the seeded airports that are missing (never overwrites admin edits): hidden drafts
  * with names only, `seed-draft` verifier and an empty source ("needs admin input"). AZAL
- * candidates get `routeCheck = needed` and the admin note. Returns how many were created.
+ * candidates get `routeCheck = needed` and the admin note; the owner's Europe list gets its own
+ * note and no route check. Returns how many were created.
  */
 export async function seedAirports(db: Db, now = new Date()): Promise<number> {
   const { count } = await db.airport.createMany({
@@ -45,7 +47,7 @@ export async function seedAirports(db: Db, now = new Date()): Promise<number> {
       sourceUrl: '',
       lastVerifiedAt: now,
       verifiedBy: AIRPORT_SEED_VERIFIER,
-      adminNote: a.azalCandidate ? AZAL_ROUTE_NOTE : null,
+      adminNote: a.azalCandidate ? AZAL_ROUTE_NOTE : a.group === 'europe' ? EUROPE_LIST_NOTE : null,
       routeCheck: a.azalCandidate ? ('needed' as const) : null,
     })),
     skipDuplicates: true,
@@ -87,9 +89,12 @@ export async function publishedAirportList(db: Db): Promise<AirportSnapshot[]> {
   return rows.flatMap((r) => parseAirportSnapshot(r.published) ?? []);
 }
 
-/** Codes and city codes of every airport row (city → airports map, trip validation). */
+/** Codes, city and country codes of every airport row (city / country maps, trip validation). */
 export function airportCodes(db: Db) {
-  return db.airport.findMany({ select: { code: true, cityCode: true }, orderBy: { code: 'asc' } });
+  return db.airport.findMany({
+    select: { code: true, cityCode: true, countryCode: true },
+    orderBy: { code: 'asc' },
+  });
 }
 
 // ---------- Admin ----------

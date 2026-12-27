@@ -741,7 +741,7 @@
       "nav": "Hava limanları",
       "title": "Hava limanları",
       "add": "+ Hava limanı əlavə et",
-      "intro": "İstifadəçilər yalnız dərc olunmuş bələdçini görür. AZAL namizədlərini azal.az-da yoxlayın, sonra təsdiqləyin və ya silin.",
+      "intro": "İstifadəçilər yalnız dərc olunmuş bələdçini görür. AZAL namizədlərini azal.az-da yoxlayın, sonra təsdiqləyin və ya silin. «Avropa siyahısı» sahibin seçdiyi Avropa hava limanlarıdır: marşrut yoxlaması lazım deyil, məzmun rəsmi mənbələrdən yazılandan sonra dərc edin.",
       "search": "Axtar",
       "searchPlaceholder": "Kod, şəhər və ya ölkə",
       "filter": {
@@ -749,7 +749,8 @@
         "routeCheck": "Marşrut yoxlanmalı (AZAL)",
         "draft": "Qaralama",
         "published": "Dərc olunub",
-        "review": "Yoxlanmalı"
+        "review": "Yoxlanmalı",
+        "europe": "Avropa siyahısı"
       },
       "sort": {
         "label": "Sırala",
@@ -3404,6 +3405,9 @@
     "source": "Mənbə",
     "officialSite": "Rəsmi sayt",
     "newWindow": "(yeni pəncərədə açılır)",
+    "mapsDirections": "Google Maps-də yol göstər",
+    "mapsCentre": "{city} şəhər mərkəzi",
+    "mapsHint": "Hava limanından şəhər mərkəzinə ictimai nəqliyyatla marşrut Google Maps-də açılır.",
     "needsNetwork": "(internet lazımdır)",
     "terminals": "Terminallar",
     "toCity": "Şəhərə necə getmək",

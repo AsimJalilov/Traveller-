@@ -24,12 +24,14 @@ export interface AdminAirportItem {
   neverVerified: boolean;
   adminNote: string | null;
   routeCheck: 'needed' | 'confirmed' | null;
+  /** Seeded from the owner's Europe list (guide content pending). */
+  europeList: boolean;
   transportCount: number;
   transit: 'verified' | 'draft' | 'none';
   updatedAt: string;
 }
 
-const FILTERS = ['all', 'routeCheck', 'draft', 'published', 'review'] as const;
+const FILTERS = ['all', 'routeCheck', 'draft', 'published', 'review', 'europe'] as const;
 type Filter = (typeof FILTERS)[number];
 const SORTS = ['attention', 'code', 'country', 'updated'] as const;
 type Sort = (typeof SORTS)[number];
@@ -48,6 +50,7 @@ const matches: Record<Filter, (a: AdminAirportItem) => boolean> = {
   draft: (a) => !a.hasPublished,
   published: (a) => a.hasPublished,
   review: (a) => !!a.review,
+  europe: (a) => a.europeList,
 };
 
 function attentionRank(a: AdminAirportItem) {

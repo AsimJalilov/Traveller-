@@ -13,17 +13,20 @@ export interface FormAirport {
   city: string;
 }
 
+/** More arrival choices than this (a whole country, e.g. ES) use a select instead of chips. */
+const ARRIVAL_CHIPS_MAX = 4;
+
 export interface TripAirportOptions {
   /** Published airports only (drafts are never pickable). */
   pickable: FormAirport[];
-  /** Published arrival-city airports per destination country. */
+  /** Published arrival choices per destination country (main city first, then the country). */
   arrivalByDestination: Record<string, string[]>;
 }
 
 /**
  * "Hava limanları (istəyə bağlı)" fieldset of the trip form: arrival airport (only when the
- * arrival city has more than one published airport) and up to two change airports. Hidden when
- * no airport is published.
+ * destination country has more than one published airport: chips for a few, a select for many)
+ * and up to two change airports (grouped by country). Hidden when no airport is published.
  */
 export function TripAirportFields({
   t,
@@ -51,17 +54,23 @@ export function TripAirportFields({
   const arrivals = (options.arrivalByDestination[destination] ?? []).filter((c) => byCode.has(c));
   const o = origin.trim().toUpperCase();
   const isDeparture = (a: FormAirport) => a.code === o || a.cityCode === o;
+  const arrivalValue = arrivals.includes(arrival) ? arrival : '';
+  // Default arrivals are the main city's airports (first of the list, same city code).
+  const mainCity = byCode.get(arrivals[0] ?? '')?.cityCode;
+  const isArrival = (a: FormAirport) =>
+    arrivalValue
+      ? a.code === arrivalValue
+      : !!mainCity && a.cityCode === mainCity && arrivals.includes(a.code);
   const groups = (exclude: string) => {
     const out = new Map<string, FormAirport[]>();
     for (const a of options.pickable) {
-      if (isDeparture(a) || arrivals.includes(a.code) || a.code === exclude) continue;
+      if (isDeparture(a) || isArrival(a) || a.code === exclude) continue;
       const list = out.get(a.countryName) ?? [];
       list.push(a);
       out.set(a.countryName, list);
     }
     return [...out.entries()];
   };
-  const arrivalValue = arrivals.includes(arrival) ? arrival : '';
   const ring = error ? 'ring-2 ring-rose-400' : '';
 
   const select = (
@@ -116,7 +125,7 @@ export function TripAirportFields({
       <legend className="block text-sm font-semibold text-ink-700">{f.legend}</legend>
       <p className="-mt-2 text-sm text-ink-500">{f.hint}</p>
 
-      {arrivals.length > 1 && (
+      {arrivals.length > 1 && arrivals.length <= ARRIVAL_CHIPS_MAX && (
         <div>
           <p id="trip-arrival-label" className="text-sm font-semibold text-ink-700">
             {f.arrival}
@@ -148,6 +157,30 @@ export function TripAirportFields({
               );
             })}
           </div>
+        </div>
+      )}
+      {arrivals.length > ARRIVAL_CHIPS_MAX && (
+        <div>
+          <label htmlFor="trip-arrival" className="block text-sm font-semibold text-ink-700">
+            {f.arrival}
+          </label>
+          <select
+            id="trip-arrival"
+            name="arrivalAirport"
+            value={arrivalValue}
+            onChange={(e) => setArrival(e.target.value)}
+            className="input mt-1.5 min-h-12"
+          >
+            <option value="">{f.arrivalAny}</option>
+            {arrivals.flatMap((code) => {
+              const a = byCode.get(code);
+              return a ? (
+                <option key={code} value={code}>{`${a.city} — ${a.name} (${a.code})`}</option>
+              ) : (
+                []
+              );
+            })}
+          </select>
         </div>
       )}
 

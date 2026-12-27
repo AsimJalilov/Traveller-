@@ -3,6 +3,7 @@ import {
   AIRPORT_SEED,
   AIRPORT_SEED_VERIFIER,
   AZAL_ROUTE_NOTE,
+  EUROPE_LIST_NOTE,
   airportCreateSchema,
   airportTransitRuleInputSchema,
   tripInputSchema,
@@ -89,6 +90,11 @@ describe.skipIf(!hasDb)('airport repository (integration)', () => {
     // The AZAL draft seed may add a reason after the note (no readable source); the note stays first.
     expect(nak).toMatchObject({ routeCheck: 'needed' });
     expect(nak?.adminNote?.startsWith(AZAL_ROUTE_NOTE)).toBe(true);
+    // The owner's Europe list: no route check, its own note (unless an admin edited it).
+    const mad = rows.find((r) => r.code === 'MAD');
+    expect(mad).toMatchObject({ status: 'draft', routeCheck: null, published: null });
+    if (mad?.verifiedBy === AIRPORT_SEED_VERIFIER) expect(mad.adminNote).toBe(EUROPE_LIST_NOTE);
+    expect(rows.filter((r) => r.countryCode === 'ES').length).toBeGreaterThanOrEqual(10);
     // Seeding again creates nothing new.
     expect(await repo.seedAirports(db)).toBe(0);
   });

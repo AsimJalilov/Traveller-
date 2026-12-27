@@ -2,8 +2,9 @@ import 'server-only';
 import {
   COMPACT_TRANSPORT_ROWS,
   airportCard,
-  arrivalAirportsOf,
+  arrivalOptionsOf,
   cityAirportsOf,
+  countryAirportsOf,
   departureAirportOf,
   pickLocalized,
   tripAirports,
@@ -46,7 +47,10 @@ export interface TripAirportsView {
   transitPickable: boolean;
   /** Two or more arrival airports shown because none is picked ("Hansı hava limanına…"). */
   arrivalChoice: boolean;
-  /** Published airports of the arrival city (the app's arrival chips; shown when 2+). */
+  /**
+   * Published arrival choices: the main city's airports first, then the rest of the destination
+   * country (the app's arrival picker; shown when 2+).
+   */
   arrivalOptions: string[];
   /** Loading failed (the rest of the trip page still shows). */
   error: boolean;
@@ -70,7 +74,8 @@ export async function tripAirportCards(
       airportRepo.publishedAirportList(db),
     ]);
     const cityAirports = cityAirportsOf(rows);
-    const list = tripAirports(trip, cityAirports);
+    const countryAirports = countryAirportsOf(rows);
+    const list = tripAirports(trip, cityAirports, countryAirports);
     const byCode = new Map(published.map((s) => [s.code, s]));
     const o = await cardOptions(c);
     const cards = list.flatMap(({ code, role }) => {
@@ -85,8 +90,8 @@ export async function tripAirportCards(
       cards,
       transitPickable,
       arrivalChoice: !trip.arrivalAirport && arrivals.length > 1,
-      arrivalOptions: arrivalAirportsOf(trip.destinationCode, cityAirports).filter((x) =>
-        byCode.has(x),
+      arrivalOptions: arrivalOptionsOf(trip.destinationCode, cityAirports, countryAirports).filter(
+        (x) => byCode.has(x),
       ),
       error: false,
     };
@@ -142,7 +147,10 @@ export async function pickableAirports(locale: Locale): Promise<PickableAirport[
     );
 }
 
-/** Published airport codes per destination country's arrival city (trip form arrival picker). */
+/**
+ * Published arrival choices per destination country (trip form arrival picker): the main city's
+ * airports first, then every other airport of the country.
+ */
 export async function destinationArrivalAirports(
   destinations: readonly string[],
 ): Promise<Record<string, string[]>> {
@@ -152,10 +160,11 @@ export async function destinationArrivalAirports(
     airportRepo.publishedAirportList(db).catch(() => []),
   ]);
   const cityAirports = cityAirportsOf(rows);
+  const countryAirports = countryAirportsOf(rows);
   const live = new Set(published.map((s) => s.code));
   const out: Record<string, string[]> = {};
   for (const d of destinations) {
-    const codes = arrivalAirportsOf(d, cityAirports).filter((c) => live.has(c));
+    const codes = arrivalOptionsOf(d, cityAirports, countryAirports).filter((c) => live.has(c));
     if (codes.length) out[d] = codes;
   }
   return out;

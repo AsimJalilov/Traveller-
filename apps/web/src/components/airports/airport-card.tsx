@@ -7,6 +7,7 @@ import {
   Clock,
   ExternalLink,
   Info,
+  Map as MapIcon,
   MapPin,
   PlaneLanding,
   PlaneTakeoff,
@@ -15,7 +16,12 @@ import {
   TrainFront,
   XCircle,
 } from 'lucide-react';
-import type { AirportCardView, AirportTransportView, TransitLine as Line } from '@travelapp/core';
+import {
+  airportDirectionsUrl,
+  type AirportCardView,
+  type AirportTransportView,
+  type TransitLine as Line,
+} from '@travelapp/core';
 import { format, type Messages } from '@travelapp/i18n';
 
 type T = Messages['airportGuide'];
@@ -28,6 +34,35 @@ function External({ href, label, t }: { href: string; label: string; t: T }) {
     <a href={href} target="_blank" rel="noopener noreferrer" className={linkCls}>
       <ExternalLink aria-hidden className="size-3.5" />
       {label}
+      <span className="sr-only"> {t.newWindow}</span>
+    </a>
+  );
+}
+
+/** Google Maps directions (public transport) from the airport to its city centre, or null. */
+export function directionsUrl(t: T, a: Pick<AirportCardView, 'code' | 'name' | 'city'>) {
+  return airportDirectionsUrl({
+    code: a.code,
+    name: a.name,
+    city: a.city,
+    centre: (city) => format(t.mapsCentre, { city }),
+  });
+}
+
+/** "Google Maps-də yol göstər": opens Google Maps in a new tab (no key, nothing fetched). */
+export function MapsLink({ t, airport }: { t: T; airport: AirportCardView }) {
+  const href = directionsUrl(t, airport);
+  if (!href) return null;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={linkCls}
+      data-testid="airport-maps-link"
+    >
+      <MapIcon aria-hidden className="size-3.5" />
+      {t.mapsDirections}
       <span className="sr-only"> {t.newWindow}</span>
     </a>
   );
@@ -212,7 +247,7 @@ export function AirportCard({
         </div>
       )}
 
-      {(moreHref || a.officialUrl) && (
+      {(moreHref || a.officialUrl || directionsUrl(t, a)) && (
         <div className="mt-2 flex flex-wrap items-center gap-x-4 text-sm">
           {moreHref && (
             <Link href={moreHref} className={linkCls}>
@@ -223,6 +258,7 @@ export function AirportCard({
               <ChevronRight aria-hidden className="size-4" />
             </Link>
           )}
+          <MapsLink t={t} airport={a} />
           {a.officialUrl && <External href={a.officialUrl} label={t.officialSite} t={t} />}
         </div>
       )}

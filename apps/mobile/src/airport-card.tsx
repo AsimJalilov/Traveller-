@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Linking, Pressable, Text, View } from 'react-native';
 import type { AirportCard, AirportTransit, AirportTransportRow } from './api-core';
 import { format } from './i18n-core';
+import { airportDirectionsUrl } from './maps';
 import { useI18n } from './i18n';
 import { colors } from './theme';
 import { styles } from './ui';
@@ -47,7 +48,17 @@ const KIND_ICON: Record<AirportTransportRow['kind'], Ion> = {
   other: 'navigate',
 };
 
-function ExtLink({ url, label, offline }: { url: string; label: string; offline?: boolean }) {
+function ExtLink({
+  url,
+  label,
+  offline,
+  icon = 'open-outline',
+}: {
+  url: string;
+  label: string;
+  offline?: boolean;
+  icon?: Ion;
+}) {
   const { t } = useI18n();
   const g = t.airportGuide;
   const text = offline ? `${label} ${g.needsNetwork}` : label;
@@ -58,7 +69,7 @@ function ExtLink({ url, label, offline }: { url: string; label: string; offline?
       onPress={() => void Linking.openURL(url)}
       style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 }}
     >
-      <Ionicons name="open-outline" size={16} color={colors.brand} />
+      <Ionicons name={icon} size={16} color={colors.brand} />
       <Text style={{ color: colors.brand, fontWeight: '600' }}>{text}</Text>
     </Pressable>
   );
@@ -170,6 +181,12 @@ export function AirportCardView({
   const { t } = useI18n();
   const g = t.airportGuide;
   const extra = card.transportTotal - card.transport.length;
+  const mapsUrl = airportDirectionsUrl({
+    code: card.code,
+    name: card.name,
+    city: card.city,
+    centre: (city) => format(g.mapsCentre, { city }),
+  });
   return (
     <View
       style={{ gap: 8, paddingVertical: 6 }}
@@ -231,6 +248,9 @@ export function AirportCardView({
             {extra > 0 ? ` · ${format(g.moreOptions, { n: extra })}` : ''}
           </Text>
         </Pressable>
+      ) : null}
+      {mapsUrl ? (
+        <ExtLink url={mapsUrl} label={g.mapsDirections} offline={offline} icon="map-outline" />
       ) : null}
       {!compact && card.officialUrl ? (
         <ExtLink url={card.officialUrl} label={g.linkOfficial} offline={offline} />

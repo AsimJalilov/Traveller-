@@ -9,6 +9,11 @@
 import type { LocalizedText } from '../checklist/checklist';
 
 export const AZAL_ROUTE_NOTE = 'AZAL route — verify on azal.az';
+/** Admin note on the owner's Europe list (main airports of every European country). */
+export const EUROPE_LIST_NOTE = 'Europe list — guide content pending';
+
+/** owner: the owner's 9 · azal: AZAL route candidate · europe: owner's Europe list (no route check). */
+export type AirportSeedGroup = 'owner' | 'azal' | 'europe';
 
 /** Picked by the owner (routeCheck stays null whether or not AZAL flies there). */
 export const OWNER_AIRPORT_CODES = ['GYD', 'IST', 'SAW', 'DXB', 'SHJ', 'AUH', 'DOH', 'TBS', 'KUT'];
@@ -22,6 +27,7 @@ export interface AirportSeed {
   name: Required<LocalizedText>;
   /** AZAL candidate (not one of the owner's 9): seeded with routeCheck = needed. */
   azalCandidate: boolean;
+  group: AirportSeedGroup;
 }
 
 type L4 = [az: string, en: string, ru: string, tr: string];
@@ -261,14 +267,546 @@ const ROWS: [string, string, string, string, L4, L4?][] = [
   ],
 ];
 
-export const AIRPORT_SEED: readonly AirportSeed[] = ROWS.map(
-  ([code, cityCode, countryCode, timeZone, city, proper]) => ({
-    code,
-    cityCode,
-    countryCode,
-    timeZone,
-    city: l4(city),
-    name: proper ? l4(proper) : generic(city),
-    azalCandidate: !OWNER_AIRPORT_CODES.includes(code),
-  }),
-);
+/**
+ * The owner's Europe list (27 Dec 2026): each European country's capital airport(s) plus the
+ * other main airports (about 5 million passengers a year or more), from general knowledge.
+ * Hidden drafts with names only; no AZAL route check (owner-chosen), content drafted later
+ * from official sources. Countries without an airport (AD, LI, MC, SM, VA) are left out;
+ * Türkiye, Georgia and Russia are covered by the lists above.
+ */
+const EUROPE_ROWS: [string, string, string, string, L4, L4?][] = [
+  // Albania
+  [
+    'TIA',
+    'TIA',
+    'AL',
+    'Europe/Tirane',
+    ['Tirana', 'Tirana', 'Тирана', 'Tiran'],
+    [
+      'Tirana Beynəlxalq Aeroportu',
+      'Tirana International Airport',
+      'Международный аэропорт Тирана',
+      'Tiran Uluslararası Havalimanı',
+    ],
+  ],
+  // Austria (VIE above)
+  // Belarus
+  [
+    'MSQ',
+    'MSQ',
+    'BY',
+    'Europe/Minsk',
+    ['Minsk', 'Minsk', 'Минск', 'Minsk'],
+    [
+      'Minsk Milli Aeroportu',
+      'Minsk National Airport',
+      'Национальный аэропорт Минск',
+      'Minsk Ulusal Havalimanı',
+    ],
+  ],
+  // Belgium
+  ['BRU', 'BRU', 'BE', 'Europe/Brussels', ['Brüssel', 'Brussels', 'Брюссель', 'Brüksel']],
+  [
+    'CRL',
+    'BRU',
+    'BE',
+    'Europe/Brussels',
+    ['Brüssel', 'Brussels', 'Брюссель', 'Brüksel'],
+    [
+      'Brüssel Cənub Şarlerua hava limanı',
+      'Brussels South Charleroi Airport',
+      'Аэропорт Брюссель-Юг Шарлеруа',
+      'Brüksel Güney Charleroi Havalimanı',
+    ],
+  ],
+  // Bosnia and Herzegovina
+  ['SJJ', 'SJJ', 'BA', 'Europe/Sarajevo', ['Sarayevo', 'Sarajevo', 'Сараево', 'Saraybosna']],
+  // Bulgaria
+  ['SOF', 'SOF', 'BG', 'Europe/Sofia', ['Sofiya', 'Sofia', 'София', 'Sofya']],
+  // Croatia
+  ['ZAG', 'ZAG', 'HR', 'Europe/Zagreb', ['Zaqreb', 'Zagreb', 'Загреб', 'Zagreb']],
+  ['SPU', 'SPU', 'HR', 'Europe/Zagreb', ['Split', 'Split', 'Сплит', 'Split']],
+  // Cyprus
+  ['LCA', 'LCA', 'CY', 'Asia/Nicosia', ['Larnaka', 'Larnaca', 'Ларнака', 'Larnaka']],
+  // Czechia (PRG above) · Denmark
+  ['CPH', 'CPH', 'DK', 'Europe/Copenhagen', ['Kopenhagen', 'Copenhagen', 'Копенгаген', 'Kopenhag']],
+  // Estonia
+  ['TLL', 'TLL', 'EE', 'Europe/Tallinn', ['Tallin', 'Tallinn', 'Таллин', 'Tallinn']],
+  // Finland
+  ['HEL', 'HEL', 'FI', 'Europe/Helsinki', ['Helsinki', 'Helsinki', 'Хельсинки', 'Helsinki']],
+  // France (CDG, NCE above)
+  [
+    'ORY',
+    'PAR',
+    'FR',
+    'Europe/Paris',
+    ['Paris', 'Paris', 'Париж', 'Paris'],
+    [
+      'Paris Orli hava limanı',
+      'Paris Orly Airport',
+      'Аэропорт Париж-Орли',
+      'Paris Orly Havalimanı',
+    ],
+  ],
+  [
+    'BVA',
+    'PAR',
+    'FR',
+    'Europe/Paris',
+    ['Paris', 'Paris', 'Париж', 'Paris'],
+    [
+      'Paris Bove hava limanı',
+      'Paris Beauvais Airport',
+      'Аэропорт Париж-Бове',
+      'Paris Beauvais Havalimanı',
+    ],
+  ],
+  ['LYS', 'LYS', 'FR', 'Europe/Paris', ['Lion', 'Lyon', 'Лион', 'Lyon']],
+  ['MRS', 'MRS', 'FR', 'Europe/Paris', ['Marsel', 'Marseille', 'Марсель', 'Marsilya']],
+  ['TLS', 'TLS', 'FR', 'Europe/Paris', ['Tuluza', 'Toulouse', 'Тулуза', 'Toulouse']],
+  ['BOD', 'BOD', 'FR', 'Europe/Paris', ['Bordo', 'Bordeaux', 'Бордо', 'Bordeaux']],
+  ['NTE', 'NTE', 'FR', 'Europe/Paris', ['Nant', 'Nantes', 'Нант', 'Nantes']],
+  // Germany (BER above)
+  ['FRA', 'FRA', 'DE', 'Europe/Berlin', ['Frankfurt', 'Frankfurt', 'Франкфурт', 'Frankfurt']],
+  ['MUC', 'MUC', 'DE', 'Europe/Berlin', ['Münhen', 'Munich', 'Мюнхен', 'Münih']],
+  ['DUS', 'DUS', 'DE', 'Europe/Berlin', ['Düsseldorf', 'Düsseldorf', 'Дюссельдорф', 'Düsseldorf']],
+  ['HAM', 'HAM', 'DE', 'Europe/Berlin', ['Hamburq', 'Hamburg', 'Гамбург', 'Hamburg']],
+  ['STR', 'STR', 'DE', 'Europe/Berlin', ['Ştutqart', 'Stuttgart', 'Штутгарт', 'Stuttgart']],
+  [
+    'CGN',
+    'CGN',
+    'DE',
+    'Europe/Berlin',
+    ['Köln', 'Cologne', 'Кёльн', 'Köln'],
+    [
+      'Köln/Bonn hava limanı',
+      'Cologne Bonn Airport',
+      'Аэропорт Кёльн/Бонн',
+      'Köln/Bonn Havalimanı',
+    ],
+  ],
+  ['HAJ', 'HAJ', 'DE', 'Europe/Berlin', ['Hannover', 'Hanover', 'Ганновер', 'Hannover']],
+  // Greece
+  [
+    'ATH',
+    'ATH',
+    'GR',
+    'Europe/Athens',
+    ['Afina', 'Athens', 'Афины', 'Atina'],
+    [
+      'Afina Beynəlxalq Aeroportu',
+      'Athens International Airport',
+      'Международный аэропорт Афины',
+      'Atina Uluslararası Havalimanı',
+    ],
+  ],
+  ['SKG', 'SKG', 'GR', 'Europe/Athens', ['Saloniki', 'Thessaloniki', 'Салоники', 'Selanik']],
+  ['HER', 'HER', 'GR', 'Europe/Athens', ['İrakliyon', 'Heraklion', 'Ираклион', 'Kandiye']],
+  ['RHO', 'RHO', 'GR', 'Europe/Athens', ['Rodos', 'Rhodes', 'Родос', 'Rodos']],
+  // Hungary
+  [
+    'BUD',
+    'BUD',
+    'HU',
+    'Europe/Budapest',
+    ['Budapeşt', 'Budapest', 'Будапешт', 'Budapeşte'],
+    [
+      'Budapeşt Ferenc List hava limanı',
+      'Budapest Ferenc Liszt Airport',
+      'Аэропорт Будапешт имени Ференца Листа',
+      'Budapeşte Ferenc Liszt Havalimanı',
+    ],
+  ],
+  // Iceland
+  [
+    'KEF',
+    'REK',
+    'IS',
+    'Atlantic/Reykjavik',
+    ['Reykyavik', 'Reykjavík', 'Рейкьявик', 'Reykjavik'],
+    [
+      'Keflavik Beynəlxalq Aeroportu',
+      'Keflavík International Airport',
+      'Международный аэропорт Кефлавик',
+      'Keflavik Uluslararası Havalimanı',
+    ],
+  ],
+  // Ireland
+  ['DUB', 'DUB', 'IE', 'Europe/Dublin', ['Dublin', 'Dublin', 'Дублин', 'Dublin']],
+  // Italy (FCO, MXP above)
+  [
+    'CIA',
+    'ROM',
+    'IT',
+    'Europe/Rome',
+    ['Roma', 'Rome', 'Рим', 'Roma'],
+    [
+      'Roma Çampino hava limanı',
+      'Rome Ciampino Airport',
+      'Аэропорт Рим Чампино',
+      'Roma Ciampino Havalimanı',
+    ],
+  ],
+  [
+    'LIN',
+    'MIL',
+    'IT',
+    'Europe/Rome',
+    ['Milan', 'Milan', 'Милан', 'Milano'],
+    [
+      'Milan Linate hava limanı',
+      'Milan Linate Airport',
+      'Аэропорт Милан Линате',
+      'Milano Linate Havalimanı',
+    ],
+  ],
+  [
+    'BGY',
+    'MIL',
+    'IT',
+    'Europe/Rome',
+    ['Milan', 'Milan', 'Милан', 'Milano'],
+    [
+      'Milan Berqamo hava limanı',
+      'Milan Bergamo Airport',
+      'Аэропорт Милан Бергамо',
+      'Milano Bergamo Havalimanı',
+    ],
+  ],
+  [
+    'VCE',
+    'VCE',
+    'IT',
+    'Europe/Rome',
+    ['Venesiya', 'Venice', 'Венеция', 'Venedik'],
+    [
+      'Venesiya Marko Polo hava limanı',
+      'Venice Marco Polo Airport',
+      'Аэропорт Венеция Марко Поло',
+      'Venedik Marco Polo Havalimanı',
+    ],
+  ],
+  ['NAP', 'NAP', 'IT', 'Europe/Rome', ['Neapol', 'Naples', 'Неаполь', 'Napoli']],
+  ['CTA', 'CTA', 'IT', 'Europe/Rome', ['Kataniya', 'Catania', 'Катания', 'Katanya']],
+  ['BLQ', 'BLQ', 'IT', 'Europe/Rome', ['Bolonya', 'Bologna', 'Болонья', 'Bologna']],
+  ['PMO', 'PMO', 'IT', 'Europe/Rome', ['Palermo', 'Palermo', 'Палермо', 'Palermo']],
+  ['BRI', 'BRI', 'IT', 'Europe/Rome', ['Bari', 'Bari', 'Бари', 'Bari']],
+  ['PSA', 'PSA', 'IT', 'Europe/Rome', ['Piza', 'Pisa', 'Пиза', 'Pisa']],
+  // Kosovo
+  ['PRN', 'PRN', 'XK', 'Europe/Belgrade', ['Priştina', 'Pristina', 'Приштина', 'Priştine']],
+  // Latvia
+  ['RIX', 'RIX', 'LV', 'Europe/Riga', ['Riqa', 'Riga', 'Рига', 'Riga']],
+  // Lithuania
+  ['VNO', 'VNO', 'LT', 'Europe/Vilnius', ['Vilnüs', 'Vilnius', 'Вильнюс', 'Vilnius']],
+  // Luxembourg
+  [
+    'LUX',
+    'LUX',
+    'LU',
+    'Europe/Luxembourg',
+    ['Lüksemburq', 'Luxembourg', 'Люксембург', 'Lüksemburg'],
+  ],
+  // Malta
+  [
+    'MLA',
+    'MLA',
+    'MT',
+    'Europe/Malta',
+    ['Malta', 'Malta', 'Мальта', 'Malta'],
+    [
+      'Malta Beynəlxalq Aeroportu',
+      'Malta International Airport',
+      'Международный аэропорт Мальта',
+      'Malta Uluslararası Havalimanı',
+    ],
+  ],
+  // Moldova
+  [
+    'KIV',
+    'KIV',
+    'MD',
+    'Europe/Chisinau',
+    ['Kişinyov', 'Chișinău', 'Кишинёв', 'Kişinev'],
+    [
+      'Kişinyov Beynəlxalq Aeroportu',
+      'Chișinău International Airport',
+      'Международный аэропорт Кишинёв',
+      'Kişinev Uluslararası Havalimanı',
+    ],
+  ],
+  // Montenegro
+  ['TGD', 'TGD', 'ME', 'Europe/Podgorica', ['Podqoritsa', 'Podgorica', 'Подгорица', 'Podgorica']],
+  ['TIV', 'TIV', 'ME', 'Europe/Podgorica', ['Tivat', 'Tivat', 'Тиват', 'Tivat']],
+  // Netherlands
+  [
+    'AMS',
+    'AMS',
+    'NL',
+    'Europe/Amsterdam',
+    ['Amsterdam', 'Amsterdam', 'Амстердам', 'Amsterdam'],
+    [
+      'Amsterdam Sxiphol hava limanı',
+      'Amsterdam Airport Schiphol',
+      'Аэропорт Амстердам Схипхол',
+      'Amsterdam Schiphol Havalimanı',
+    ],
+  ],
+  ['EIN', 'EIN', 'NL', 'Europe/Amsterdam', ['Eyndhoven', 'Eindhoven', 'Эйндховен', 'Eindhoven']],
+  // North Macedonia
+  ['SKP', 'SKP', 'MK', 'Europe/Skopje', ['Skopye', 'Skopje', 'Скопье', 'Üsküp']],
+  // Norway
+  [
+    'OSL',
+    'OSL',
+    'NO',
+    'Europe/Oslo',
+    ['Oslo', 'Oslo', 'Осло', 'Oslo'],
+    [
+      'Oslo Qardermuen hava limanı',
+      'Oslo Gardermoen Airport',
+      'Аэропорт Осло Гардермуэн',
+      'Oslo Gardermoen Havalimanı',
+    ],
+  ],
+  ['BGO', 'BGO', 'NO', 'Europe/Oslo', ['Bergen', 'Bergen', 'Берген', 'Bergen']],
+  // Poland
+  [
+    'WAW',
+    'WAW',
+    'PL',
+    'Europe/Warsaw',
+    ['Varşava', 'Warsaw', 'Варшава', 'Varşova'],
+    [
+      'Varşava Şopen hava limanı',
+      'Warsaw Chopin Airport',
+      'Аэропорт Варшава имени Шопена',
+      'Varşova Chopin Havalimanı',
+    ],
+  ],
+  ['KRK', 'KRK', 'PL', 'Europe/Warsaw', ['Krakov', 'Kraków', 'Краков', 'Krakow']],
+  ['GDN', 'GDN', 'PL', 'Europe/Warsaw', ['Qdansk', 'Gdańsk', 'Гданьск', 'Gdańsk']],
+  ['KTW', 'KTW', 'PL', 'Europe/Warsaw', ['Katovitse', 'Katowice', 'Катовице', 'Katowice']],
+  // Portugal
+  ['LIS', 'LIS', 'PT', 'Europe/Lisbon', ['Lissabon', 'Lisbon', 'Лиссабон', 'Lizbon']],
+  ['OPO', 'OPO', 'PT', 'Europe/Lisbon', ['Portu', 'Porto', 'Порту', 'Porto']],
+  ['FAO', 'FAO', 'PT', 'Europe/Lisbon', ['Faru', 'Faro', 'Фару', 'Faro']],
+  [
+    'FNC',
+    'FNC',
+    'PT',
+    'Atlantic/Madeira',
+    ['Funşal (Madeyra)', 'Funchal (Madeira)', 'Фуншал (Мадейра)', 'Funchal (Madeira)'],
+  ],
+  // Romania
+  [
+    'OTP',
+    'BUH',
+    'RO',
+    'Europe/Bucharest',
+    ['Buxarest', 'Bucharest', 'Бухарест', 'Bükreş'],
+    [
+      'Buxarest Henri Koandə hava limanı',
+      'Bucharest Henri Coandă Airport',
+      'Аэропорт Бухарест имени Анри Коанды',
+      'Bükreş Henri Coandă Havalimanı',
+    ],
+  ],
+  // Serbia (BEG above) · Slovakia
+  [
+    'BTS',
+    'BTS',
+    'SK',
+    'Europe/Bratislava',
+    ['Bratislava', 'Bratislava', 'Братислава', 'Bratislava'],
+  ],
+  // Slovenia
+  ['LJU', 'LJU', 'SI', 'Europe/Ljubljana', ['Lyublyana', 'Ljubljana', 'Любляна', 'Ljubljana']],
+  // Spain (BCN above)
+  [
+    'MAD',
+    'MAD',
+    'ES',
+    'Europe/Madrid',
+    ['Madrid', 'Madrid', 'Мадрид', 'Madrid'],
+    [
+      'Madrid Barajas hava limanı',
+      'Madrid-Barajas Airport',
+      'Аэропорт Мадрид-Барахас',
+      'Madrid Barajas Havalimanı',
+    ],
+  ],
+  ['AGP', 'AGP', 'ES', 'Europe/Madrid', ['Malaqa', 'Málaga', 'Малага', 'Malaga']],
+  [
+    'PMI',
+    'PMI',
+    'ES',
+    'Europe/Madrid',
+    ['Palma (Malyorka)', 'Palma (Mallorca)', 'Пальма (Майорка)', 'Palma (Mallorca)'],
+  ],
+  ['ALC', 'ALC', 'ES', 'Europe/Madrid', ['Alikante', 'Alicante', 'Аликанте', 'Alicante']],
+  ['VLC', 'VLC', 'ES', 'Europe/Madrid', ['Valensiya', 'Valencia', 'Валенсия', 'Valensiya']],
+  ['IBZ', 'IBZ', 'ES', 'Europe/Madrid', ['İbitsa', 'Ibiza', 'Ибица', 'İbiza']],
+  ['SVQ', 'SVQ', 'ES', 'Europe/Madrid', ['Sevilya', 'Seville', 'Севилья', 'Sevilla']],
+  ['BIO', 'BIO', 'ES', 'Europe/Madrid', ['Bilbao', 'Bilbao', 'Бильбао', 'Bilbao']],
+  [
+    'LPA',
+    'LPA',
+    'ES',
+    'Atlantic/Canary',
+    ['Qran-Kanariya', 'Gran Canaria', 'Гран-Канария', 'Gran Canaria'],
+  ],
+  [
+    'TFS',
+    'TCI',
+    'ES',
+    'Atlantic/Canary',
+    ['Tenerife', 'Tenerife', 'Тенерифе', 'Tenerife'],
+    [
+      'Tenerife Cənub hava limanı',
+      'Tenerife South Airport',
+      'Аэропорт Тенерифе-Юг',
+      'Tenerife Güney Havalimanı',
+    ],
+  ],
+  ['ACE', 'ACE', 'ES', 'Atlantic/Canary', ['Lansarote', 'Lanzarote', 'Лансароте', 'Lanzarote']],
+  // Sweden
+  [
+    'ARN',
+    'STO',
+    'SE',
+    'Europe/Stockholm',
+    ['Stokholm', 'Stockholm', 'Стокгольм', 'Stockholm'],
+    [
+      'Stokholm Arlanda hava limanı',
+      'Stockholm Arlanda Airport',
+      'Аэропорт Стокгольм-Арланда',
+      'Stockholm Arlanda Havalimanı',
+    ],
+  ],
+  ['GOT', 'GOT', 'SE', 'Europe/Stockholm', ['Göteborq', 'Gothenburg', 'Гётеборг', 'Göteborg']],
+  // Switzerland
+  ['ZRH', 'ZRH', 'CH', 'Europe/Zurich', ['Sürix', 'Zurich', 'Цюрих', 'Zürih']],
+  ['GVA', 'GVA', 'CH', 'Europe/Zurich', ['Cenevrə', 'Geneva', 'Женева', 'Cenevre']],
+  [
+    'BSL',
+    'BSL',
+    'CH',
+    'Europe/Zurich',
+    ['Bazel', 'Basel', 'Базель', 'Basel'],
+    [
+      'Bazel-Mülhauzen Avroaeroportu',
+      'EuroAirport Basel-Mulhouse-Freiburg',
+      'Евроаэропорт Базель-Мюлуз-Фрайбург',
+      'Basel-Mulhouse EuroAirport',
+    ],
+  ],
+  // Ukraine
+  [
+    'KBP',
+    'IEV',
+    'UA',
+    'Europe/Kyiv',
+    ['Kiyev', 'Kyiv', 'Киев', 'Kiev'],
+    [
+      'Kiyev Borispol hava limanı',
+      'Kyiv Boryspil Airport',
+      'Аэропорт Киев Борисполь',
+      'Kiev Boryspil Havalimanı',
+    ],
+  ],
+  // United Kingdom (LHR above)
+  [
+    'LGW',
+    'LON',
+    'GB',
+    'Europe/London',
+    ['London', 'London', 'Лондон', 'Londra'],
+    ['Qetvik hava limanı', 'Gatwick Airport', 'Аэропорт Гатвик', 'Gatwick Havalimanı'],
+  ],
+  [
+    'STN',
+    'LON',
+    'GB',
+    'Europe/London',
+    ['London', 'London', 'Лондон', 'Londra'],
+    ['Stansted hava limanı', 'Stansted Airport', 'Аэропорт Станстед', 'Stansted Havalimanı'],
+  ],
+  [
+    'LTN',
+    'LON',
+    'GB',
+    'Europe/London',
+    ['London', 'London', 'Лондон', 'Londra'],
+    ['Luton hava limanı', 'Luton Airport', 'Аэропорт Лутон', 'Luton Havalimanı'],
+  ],
+  ['MAN', 'MAN', 'GB', 'Europe/London', ['Mançester', 'Manchester', 'Манчестер', 'Manchester']],
+  ['EDI', 'EDI', 'GB', 'Europe/London', ['Edinburq', 'Edinburgh', 'Эдинбург', 'Edinburgh']],
+  ['BHX', 'BHX', 'GB', 'Europe/London', ['Birminhem', 'Birmingham', 'Бирмингем', 'Birmingham']],
+  ['BRS', 'BRS', 'GB', 'Europe/London', ['Bristol', 'Bristol', 'Бристоль', 'Bristol']],
+  ['GLA', 'GLA', 'GB', 'Europe/London', ['Qlazqo', 'Glasgow', 'Глазго', 'Glasgow']],
+  ['BFS', 'BFS', 'GB', 'Europe/London', ['Belfast', 'Belfast', 'Белфаст', 'Belfast']],
+];
+
+/**
+ * Main arrival city of a destination country for the airport guide only (capital, or the main
+ * airport city where the capital has none, e.g. CH → ZRH, CY → LCA). Search keeps using
+ * `DESTINATION_AIRPORTS`, which wins where both are set.
+ */
+export const GUIDE_MAIN_CITY: Readonly<Record<string, string>> = {
+  AL: 'TIA',
+  AT: 'VIE',
+  BA: 'SJJ',
+  BE: 'BRU',
+  BG: 'SOF',
+  CH: 'ZRH',
+  CY: 'LCA',
+  CZ: 'PRG',
+  DK: 'CPH',
+  EE: 'TLL',
+  ES: 'MAD',
+  FI: 'HEL',
+  FR: 'PAR',
+  GR: 'ATH',
+  HR: 'ZAG',
+  HU: 'BUD',
+  IE: 'DUB',
+  IS: 'REK',
+  LT: 'VNO',
+  LU: 'LUX',
+  LV: 'RIX',
+  ME: 'TGD',
+  MK: 'SKP',
+  MT: 'MLA',
+  NL: 'AMS',
+  NO: 'OSL',
+  PL: 'WAW',
+  PT: 'LIS',
+  RO: 'BUH',
+  SE: 'STO',
+  SI: 'LJU',
+  SK: 'BTS',
+  UA: 'IEV',
+  XK: 'PRN',
+};
+
+const toSeed =
+  (group: (code: string) => AirportSeedGroup) =>
+  ([code, cityCode, countryCode, timeZone, city, proper]: (typeof ROWS)[number]): AirportSeed => {
+    const g = group(code);
+    return {
+      code,
+      cityCode,
+      countryCode,
+      timeZone,
+      city: l4(city),
+      name: proper ? l4(proper) : generic(city),
+      azalCandidate: g === 'azal',
+      group: g,
+    };
+  };
+
+/** Owner's 9 + AZAL candidates + the Europe list (each code once; earlier lists win). */
+export const AIRPORT_SEED: readonly AirportSeed[] = [
+  ...ROWS.map(toSeed((code) => (OWNER_AIRPORT_CODES.includes(code) ? 'owner' : 'azal'))),
+  ...EUROPE_ROWS.filter(([code]) => !ROWS.some((r) => r[0] === code)).map(toSeed(() => 'europe')),
+];

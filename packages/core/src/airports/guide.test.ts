@@ -4,6 +4,8 @@ import {
   CITY_AIRPORTS,
   airportCard,
   airportInputSchema,
+  arrivalOptionsOf,
+  mainArrivalCity,
   approxPrice,
   buildAirportSnapshot,
   canPublishAirport,
@@ -12,7 +14,13 @@ import {
   validateTripAirports,
   type AirportRecord,
 } from './guide';
-import { AIRPORT_SEED, AZAL_ROUTE_NOTE, OWNER_AIRPORT_CODES } from './seed-data';
+import {
+  AIRPORT_SEED,
+  AZAL_ROUTE_NOTE,
+  EUROPE_LIST_NOTE,
+  GUIDE_MAIN_CITY,
+  OWNER_AIRPORT_CODES,
+} from './seed-data';
 
 const all = (s: string) => ({ az: `${s} az`, en: `${s} en`, ru: `${s} ru`, tr: `${s} tr` });
 const hosts = [{ host: 'www.airport.example', sourceKind: 'national_mfa' as const }];
@@ -79,11 +87,83 @@ describe('seed list', () => {
     for (const c of OWNER_AIRPORT_CODES) expect(codes).toContain(c);
     for (const c of ['NAJ', 'GNJ', 'GBB', 'LLK', 'ZTU', 'FZL']) expect(codes).toContain(c);
     expect(
-      AIRPORT_SEED.filter((a) => !a.azalCandidate)
+      AIRPORT_SEED.filter((a) => a.group === 'owner')
         .map((a) => a.code)
         .sort(),
     ).toEqual([...OWNER_AIRPORT_CODES].sort());
+    for (const a of AIRPORT_SEED) expect(a.azalCandidate).toBe(a.group === 'azal');
+    expect(AIRPORT_SEED.filter((a) => a.azalCandidate)).toHaveLength(34);
     expect(AZAL_ROUTE_NOTE).toBe('AZAL route — verify on azal.az');
+  });
+  it('adds the Europe list: every European country with an airport, ~80–110 new rows', () => {
+    const europe = AIRPORT_SEED.filter((a) => a.group === 'europe');
+    expect(europe.length).toBeGreaterThanOrEqual(80);
+    expect(europe.length).toBeLessThanOrEqual(110);
+    expect(EUROPE_LIST_NOTE).toBe('Europe list — guide content pending');
+    const countries = new Set(AIRPORT_SEED.map((a) => a.countryCode));
+    // EU, EEA, UK, Switzerland, Balkans, Ukraine, Moldova, Belarus (+ Türkiye, Georgia above).
+    for (const c of [
+      'AL',
+      'AT',
+      'BA',
+      'BE',
+      'BG',
+      'BY',
+      'CH',
+      'CY',
+      'CZ',
+      'DE',
+      'DK',
+      'EE',
+      'ES',
+      'FI',
+      'FR',
+      'GB',
+      'GR',
+      'HR',
+      'HU',
+      'IE',
+      'IS',
+      'IT',
+      'LT',
+      'LU',
+      'LV',
+      'MD',
+      'ME',
+      'MK',
+      'MT',
+      'NL',
+      'NO',
+      'PL',
+      'PT',
+      'RO',
+      'RS',
+      'SE',
+      'SI',
+      'SK',
+      'UA',
+      'XK',
+      'TR',
+      'GE',
+    ])
+      expect(countries, c).toContain(c);
+    // Main hubs and capitals.
+    for (const c of ['MAD', 'AMS', 'FRA', 'MUC', 'ORY', 'LGW', 'STN', 'ATH', 'WAW', 'LIS', 'KBP'])
+      expect(europe.map((a) => a.code)).toContain(c);
+    for (const a of europe) {
+      expect(a.code).toMatch(/^[A-Z]{3}$/);
+      expect(a.cityCode).toMatch(/^[A-Z]{3}$/);
+      expect(() => new Intl.DateTimeFormat('en', { timeZone: a.timeZone })).not.toThrow();
+    }
+  });
+  it('every European country has a main arrival city that has a seeded airport', () => {
+    for (const [country, city] of Object.entries(GUIDE_MAIN_CITY)) {
+      expect(CITY_AIRPORTS[city], `${country} → ${city}`).toBeTruthy();
+      expect(
+        AIRPORT_SEED.some((a) => a.cityCode === city && a.countryCode === country),
+        `${country} → ${city}`,
+      ).toBe(true);
+    }
   });
   it('names every airport in 4 languages and maps BAK and IST', () => {
     for (const a of AIRPORT_SEED)
@@ -136,6 +216,32 @@ describe('tripAirports', () => {
       { code: 'TBS', role: 'arrival' },
     ]);
   });
+  it('a European country without a search city uses the guide main city; any country airport can be picked', () => {
+    const base = { originAirport: 'GYD', destinationCode: 'FR', transitAirports: [] };
+    expect(tripAirports({ ...base, arrivalAirport: null }).map((a) => a.code)).toEqual([
+      'GYD',
+      'CDG',
+      'ORY',
+      'BVA',
+    ]);
+    expect(tripAirports({ ...base, arrivalAirport: 'NCE' }).map((a) => a.code)).toEqual([
+      'GYD',
+      'NCE',
+    ]);
+    // An airport of another country is not an arrival pick: the default arrivals stay.
+    expect(tripAirports({ ...base, arrivalAirport: 'MAD' }).map((a) => a.code)).toEqual([
+      'GYD',
+      'CDG',
+      'ORY',
+      'BVA',
+    ]);
+    expect(arrivalOptionsOf('es').slice(0, 1)).toEqual(['MAD']);
+    expect(arrivalOptionsOf('ES')).toEqual(expect.arrayContaining(['BCN', 'AGP', 'PMI', 'LPA']));
+    expect(arrivalOptionsOf('TR').slice(0, 2)).toEqual(['IST', 'SAW']);
+    expect(mainArrivalCity('DE')).toBe('BER');
+    expect(mainArrivalCity('CH')).toBe('ZRH');
+    expect(mainArrivalCity('XX')).toBeNull();
+  });
   it('unknown destination: departure and transits only; unknown origin kept as code', () => {
     expect(
       tripAirports({
@@ -172,9 +278,30 @@ describe('validateTripAirports', () => {
       expect(r).toEqual({ ok: false, errors: { transitAirports: 'transit_invalid' } });
     },
   );
-  it('refuses an arrival airport of another city', () => {
+  it('refuses an arrival airport of another country', () => {
     const r = validateTripAirports({ ...base, arrivalAirport: 'IST', transitAirports: [] }, known);
     expect(r).toEqual({ ok: false, errors: { arrivalAirport: 'arrival_invalid' } });
+  });
+  it('with country codes, any airport of the destination country is an arrival; not also a change', () => {
+    const withCountry = AIRPORT_SEED.map((a) => ({
+      code: a.code,
+      cityCode: a.cityCode,
+      countryCode: a.countryCode,
+    }));
+    const es = { originAirport: 'BAK', destinationCode: 'ES' };
+    expect(
+      validateTripAirports({ ...es, arrivalAirport: 'agp', transitAirports: ['MAD'] }, withCountry),
+    ).toEqual({ ok: true, data: { arrivalAirport: 'AGP', transitAirports: ['MAD'] } });
+    expect(
+      validateTripAirports({ ...es, arrivalAirport: 'AGP', transitAirports: ['AGP'] }, withCountry),
+    ).toEqual({ ok: false, errors: { transitAirports: 'transit_invalid' } });
+    expect(
+      validateTripAirports({ ...es, arrivalAirport: 'CDG', transitAirports: [] }, withCountry),
+    ).toEqual({ ok: false, errors: { arrivalAirport: 'arrival_invalid' } });
+    // Without country codes only the main city counts (older callers).
+    expect(
+      validateTripAirports({ ...es, arrivalAirport: 'AGP', transitAirports: [] }, known),
+    ).toEqual({ ok: false, errors: { arrivalAirport: 'arrival_invalid' } });
   });
 });
 

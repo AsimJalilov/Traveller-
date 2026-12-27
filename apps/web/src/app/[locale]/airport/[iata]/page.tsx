@@ -4,7 +4,12 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ExternalLink, Plane } from 'lucide-react';
 import { IATA_CODE, flagEmoji } from '@travelapp/core';
 import { format, getMessages, isLocale, regionName, type Locale } from '@travelapp/i18n';
-import { TransitLine, TransportRow } from '@/components/airports/airport-card';
+import {
+  MapsLink,
+  TransitLine,
+  TransportRow,
+  directionsUrl,
+} from '@/components/airports/airport-card';
 import { JsonLd } from '@/components/json-ld';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -132,16 +137,24 @@ export default async function AirportPage({
             )}
           </section>
 
-          {a.transport.length > 0 && (
+          {(a.transport.length > 0 || directionsUrl(t, a)) && (
             <section aria-labelledby="to-city-title" className={card}>
               <h2 id="to-city-title" className="text-lg font-bold">
                 {t.toCity}
               </h2>
-              <ul className="mt-2 divide-y divide-ink-100">
-                {a.transport.map((row, i) => (
-                  <TransportRow key={i} t={t} row={row} full />
-                ))}
-              </ul>
+              {a.transport.length > 0 && (
+                <ul className="mt-2 divide-y divide-ink-100">
+                  {a.transport.map((row, i) => (
+                    <TransportRow key={i} t={t} row={row} full />
+                  ))}
+                </ul>
+              )}
+              {directionsUrl(t, a) && (
+                <div className="mt-3 border-t border-ink-100 pt-2 text-sm">
+                  <MapsLink t={t} airport={a} />
+                  <p className="text-xs text-ink-500">{t.mapsHint}</p>
+                </div>
+              )}
             </section>
           )}
 

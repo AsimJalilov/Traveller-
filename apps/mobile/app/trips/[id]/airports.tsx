@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, SectionList, Text, TextInput, View } from 'react-native';
 import { ApiError, errorMessageKey, type PickableAirport, type TripDetail } from '@/api-core';
 import { markAirportsChanged } from '@/airport-card';
 import { useI18n } from '@/i18n';
@@ -18,17 +18,32 @@ const fold = (s: string) =>
     .replace(/ə/g, 'e')
     .replace(/ı/g, 'i');
 
-/** Searchable list of published airports (full-screen sheet). */
+/** More arrival choices than this (a whole country) open the searchable picker instead of chips. */
+const ARRIVAL_CHIPS_MAX = 4;
+
+/** Airports grouped by country, in the order given (the API sorts by country, then city). */
+function byCountry(list: PickableAirport[]) {
+  const out = new Map<string, PickableAirport[]>();
+  for (const a of list) out.set(a.countryName, [...(out.get(a.countryName) ?? []), a]);
+  return [...out.entries()].map(([title, data]) => ({ title, data }));
+}
+
+/**
+ * Searchable list of published airports (full-screen sheet), grouped by country headers so a
+ * list of 100+ European airports stays scannable. `anyLabel` adds a first "no preference" row.
+ */
 function AirportPicker({
   visible,
   airports,
   onPick,
   onClose,
+  anyLabel,
 }: {
   visible: boolean;
   airports: PickableAirport[];
-  onPick: (code: string) => void;
+  onPick: (code: string | null) => void;
   onClose: () => void;
+  anyLabel?: string;
 }) {
   const { t } = useI18n();
   const f = t.airportGuide.form;
@@ -41,6 +56,7 @@ function AirportPicker({
         )
       : airports;
   }, [airports, q]);
+  const sections = useMemo(() => byCountry(shown), [shown]);
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: 48 }}>
@@ -69,16 +85,49 @@ function AirportPicker({
         >
           {format(f.results, { n: shown.length })}
         </Text>
-        <FlatList
-          data={shown}
+        {anyLabel && !q.trim() ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onPick(null)}
+            style={{
+              minHeight: 56,
+              paddingHorizontal: 16,
+              justifyContent: 'center',
+              borderBottomWidth: 1,
+              borderBottomColor: colors.border,
+              backgroundColor: colors.card,
+            }}
+          >
+            <Text style={{ fontWeight: '700', color: colors.text }}>{anyLabel}</Text>
+          </Pressable>
+        ) : null}
+        <SectionList
+          sections={sections}
           keyExtractor={(a) => a.code}
           keyboardShouldPersistTaps="handled"
+          stickySectionHeadersEnabled
+          initialNumToRender={24}
           ListEmptyComponent={
             <Text style={[styles.muted, { padding: 16 }]}>{format(f.notFound, { q })}</Text>
           }
+          renderSectionHeader={({ section }) => (
+            <Text
+              accessibilityRole="header"
+              style={{
+                paddingHorizontal: 16,
+                paddingVertical: 6,
+                backgroundColor: colors.bg,
+                fontWeight: '700',
+                color: colors.muted,
+              }}
+            >
+              {section.title}
+            </Text>
+          )}
           renderItem={({ item }) => (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={`${item.city}, ${item.name}, ${item.code}`}
               onPress={() => onPick(item.code)}
               style={{
                 minHeight: 56,
@@ -92,7 +141,6 @@ function AirportPicker({
               <Text style={{ fontWeight: '700', color: colors.text }}>
                 {`${item.city} — ${item.name} (${item.code})`}
               </Text>
-              <Text style={styles.muted}>{item.countryName}</Text>
             </Pressable>
           )}
         />
@@ -101,7 +149,10 @@ function AirportPicker({
   );
 }
 
-/** "Hava limanları" for one trip: arrival airport (2+ published) and up to 2 change airports. */
+/**
+ * "Hava limanları" for one trip: arrival airport (2+ published in the destination country: chips
+ * for a few, the picker for many) and up to 2 change airports.
+ */
 export default function TripAirportsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, locale } = useI18n();
@@ -115,6 +166,7 @@ export default function TripAirportsScreen() {
   const [arrival, setArrival] = useState<string | null>(null);
   const [transits, setTransits] = useState<string[]>([]);
   const [picking, setPicking] = useState<number | null>(null);
+  const [pickingArrival, setPickingArrival] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -147,13 +199,21 @@ export default function TripAirportsScreen() {
     return a ? `${a.city} — ${a.name} (${a.code})` : code;
   };
   const origin = trip.originAirport.toUpperCase();
+  // Default arrivals are the main city's airports (first option's city); a picked arrival frees
+  // them for a change (BAK → MAD → AGP), as the server allows.
+  const mainCity = byCode.get(trip.arrivalOptions[0] ?? '')?.cityCode;
+  const isArrival = (a: PickableAirport) =>
+    arrival
+      ? a.code === arrival
+      : !!mainCity && a.cityCode === mainCity && trip.arrivalOptions.includes(a.code);
   const pickable = airports.filter(
     (a) =>
       a.code !== origin &&
       a.cityCode !== origin &&
-      !trip.arrivalOptions.includes(a.code) &&
+      !isArrival(a) &&
       !transits.some((x, i) => x === a.code && i !== picking),
   );
+  const arrivalAirports = trip.arrivalOptions.flatMap((c) => byCode.get(c) ?? []);
 
   const save = async () => {
     setBusy(true);
@@ -224,7 +284,7 @@ export default function TripAirportsScreen() {
           {f.legend}
         </Text>
         <Text style={styles.muted}>{f.hint}</Text>
-        {trip.arrivalOptions.length > 1 ? (
+        {trip.arrivalOptions.length > 1 && trip.arrivalOptions.length <= ARRIVAL_CHIPS_MAX ? (
           <View style={{ gap: 6 }} accessibilityRole="radiogroup" accessibilityLabel={f.arrival}>
             <Text style={{ fontWeight: '600', color: colors.text }}>{f.arrival}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -246,6 +306,19 @@ export default function TripAirportsScreen() {
             </View>
           </View>
         ) : null}
+        {trip.arrivalOptions.length > ARRIVAL_CHIPS_MAX ? (
+          <View style={{ gap: 6 }}>
+            <Text style={{ fontWeight: '600', color: colors.text }}>{f.arrival}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${f.arrival}: ${arrival ? label(arrival) : f.arrivalAny}`}
+              onPress={() => setPickingArrival(true)}
+              style={[styles.input, { justifyContent: 'center' }]}
+            >
+              <Text style={{ color: colors.text }}>{arrival ? label(arrival) : f.arrivalAny}</Text>
+            </Pressable>
+          </View>
+        ) : null}
         {slot(0)}
         {transits.length >= 1 ? slot(1) : null}
         {saveError ? <Notice tone="error" text={saveError} /> : null}
@@ -257,9 +330,21 @@ export default function TripAirportsScreen() {
         onClose={() => setPicking(null)}
         onPick={(code) => {
           const next = [...transits];
-          if (picking !== null) next[Math.min(picking, next.length)] = code;
+          if (picking !== null && code) next[Math.min(picking, next.length)] = code;
           setTransits(next.slice(0, 2));
           setPicking(null);
+        }}
+      />
+      <AirportPicker
+        visible={pickingArrival}
+        airports={arrivalAirports}
+        anyLabel={f.arrivalAny}
+        onClose={() => setPickingArrival(false)}
+        onPick={(code) => {
+          setArrival(code);
+          // A change airport cannot also be the arrival.
+          if (code) setTransits(transits.filter((x) => x !== code));
+          setPickingArrival(false);
         }}
       />
     </ScrollView>

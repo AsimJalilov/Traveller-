@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { pickLocalized } from '@travelapp/core';
+import { EUROPE_LIST_NOTE, pickLocalized } from '@travelapp/core';
 import { airportRepo, getPrisma } from '@travelapp/db';
 import { format, getMessages, regionName, type Locale } from '@travelapp/i18n';
 import { AirportAdminList, type AdminAirportItem } from '@/components/admin/airport-list';
@@ -8,7 +8,7 @@ import { bulkAirportsAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-/** Admin: airport guide list (~70 rows), search, filters, bulk route check / delete. */
+/** Admin: airport guide list (~140 rows), search, filters, bulk route check / delete. */
 export default async function AdminAirportsPage({
   params,
   searchParams,
@@ -40,6 +40,7 @@ export default async function AdminAirportsPage({
     neverVerified: r.neverVerified,
     adminNote: r.adminNote,
     routeCheck: r.routeCheck,
+    europeList: !!r.adminNote?.startsWith(EUROPE_LIST_NOTE),
     transportCount: r.transportCount,
     transit: r.transit,
     updatedAt: r.updatedAt.toISOString(),

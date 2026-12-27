@@ -2247,6 +2247,19 @@ try {
         Array.isArray(list.airports) && !list.airports.some((a) => a.code === 'NAJ'),
         'the airport picker lists no drafts',
       );
+      // The owner's Europe list (e.g. MAD, AMS) is seeded as hidden drafts too.
+      const europe = sql(
+        `SELECT count(*) FROM "Airport" WHERE "adminNote" LIKE 'Europe list%' AND published IS NULL`,
+      );
+      check(Number(europe) >= 80, `the Europe list is seeded as hidden drafts (${europe})`);
+      const mad = await fetch(`${BASE}/api/v1/airports/MAD?locale=en`);
+      check(mad.status === 404, `a Europe-list draft answers 404 in the API (${mad.status})`);
+      const madPage = await fetch(`${BASE}/en/airport/mad`);
+      check(madPage.status === 404, `a Europe-list draft page answers 404 (${madPage.status})`);
+      check(
+        !list.airports.some((a) => ['MAD', 'AMS', 'LGW'].includes(a.code)),
+        'the airport picker lists no Europe-list drafts',
+      );
     }
     if (hasDb) {
       const CODE = 'QQS';
@@ -2329,6 +2342,12 @@ try {
           ),
           transit: !!document.querySelector('[data-testid=transit-line]'),
           hreflang: document.querySelectorAll('link[rel=alternate][hreflang]').length,
+          maps: [...document.querySelectorAll('a[data-testid=airport-maps-link]')].map((a) => ({
+            href: a.getAttribute('href') ?? '',
+            target: a.getAttribute('target'),
+            rel: a.getAttribute('rel') ?? '',
+            text: a.textContent ?? '',
+          })),
         }));
         check(r?.status() === 200 && info.h1.includes(CODE), `/az/airport/qqs opens @${width}`);
         check(
@@ -2342,6 +2361,30 @@ try {
         check(
           info.hreflang >= 4,
           `/az/airport/qqs has hreflang links @${width} (${info.hreflang})`,
+        );
+        const maps = info.maps[0];
+        let mapsUrl = null;
+        try {
+          mapsUrl = maps ? new URL(maps.href) : null;
+        } catch {
+          mapsUrl = null;
+        }
+        check(
+          info.maps.length === 1 &&
+            mapsUrl?.origin === 'https://www.google.com' &&
+            mapsUrl.pathname === '/maps/dir/' &&
+            mapsUrl.searchParams.get('api') === '1' &&
+            (mapsUrl.searchParams.get('origin') ?? '').includes(CODE) &&
+            (mapsUrl.searchParams.get('destination') ?? '').includes('Smoke şəhər az') &&
+            mapsUrl.searchParams.get('travelmode') === 'transit' &&
+            !mapsUrl.searchParams.has('key'),
+          `/az/airport/qqs has a Google Maps directions link to the city centre @${width}`,
+        );
+        check(
+          maps?.target === '_blank' &&
+            maps.rel.includes('noopener') &&
+            maps.text.includes('Google Maps-də yol göstər'),
+          `the Google Maps link opens in a new tab with its az label @${width}`,
         );
       }
       const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
@@ -2404,12 +2447,21 @@ try {
           await page.goto(`${BASE}/az/trips/${tid}`);
           const card = await page.evaluate((c) => {
             const el = document.querySelector(`[data-testid=airport-card][data-code=${c}]`);
+            const maps = el?.querySelector('a[data-testid=airport-maps-link]');
             return {
               shown: !!el,
               role: el?.getAttribute('data-role') ?? '',
               scroll: document.documentElement.scrollWidth,
+              maps: maps?.getAttribute('href') ?? '',
+              mapsTarget: maps?.getAttribute('target') ?? '',
             };
           }, CODE);
+          check(
+            card.maps.startsWith('https://www.google.com/maps/dir/?api=1&') &&
+              card.maps.includes('travelmode=transit') &&
+              card.mapsTarget === '_blank',
+            `trip airport card has the Google Maps directions link @${width}`,
+          );
           check(
             card.shown && card.role === 'transit',
             `trip page shows the change airport card @${width}`,

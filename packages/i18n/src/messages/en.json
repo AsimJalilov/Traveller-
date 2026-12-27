@@ -741,7 +741,7 @@
       "nav": "Airports",
       "title": "Airports",
       "add": "+ Add airport",
-      "intro": "Users only see the published guide. Check AZAL candidates on azal.az, then confirm or delete them.",
+      "intro": "Users only see the published guide. Check AZAL candidates on azal.az, then confirm or delete them. “Europe list” airports were chosen by the owner: no route check needed; publish once the content is written from official sources.",
       "search": "Search",
       "searchPlaceholder": "Code, city or country",
       "filter": {
@@ -749,7 +749,8 @@
         "routeCheck": "Route to check (AZAL)",
         "draft": "Draft",
         "published": "Published",
-        "review": "Needs review"
+        "review": "Needs review",
+        "europe": "Europe list"
       },
       "sort": {
         "label": "Sort",
@@ -3404,6 +3405,9 @@
     "source": "Source",
     "officialSite": "Official site",
     "newWindow": "(opens in a new window)",
+    "mapsDirections": "Directions in Google Maps",
+    "mapsCentre": "{city} city centre",
+    "mapsHint": "Opens a public transport route from the airport to the city centre in Google Maps.",
     "needsNetwork": "(needs internet)",
     "terminals": "Terminals",
     "toCity": "Getting to the city",
