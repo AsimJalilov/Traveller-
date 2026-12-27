@@ -1,5 +1,10 @@
 import { createHash } from 'node:crypto';
-import { AIRPORT_SEED_VERIFIER, AZAL_ROUTE_NOTE, CONTENT_LOCALES } from '@travelapp/core';
+import {
+  AIRPORT_SEED_VERIFIER,
+  AZAL_ROUTE_NOTE,
+  CONTENT_LOCALES,
+  EUROPE_LIST_NOTE,
+} from '@travelapp/core';
 import { Prisma, type PrismaClient } from '../src/generated/prisma/client';
 import {
   AIRPORT_DRAFT_VERIFIED_AT,
@@ -10,22 +15,26 @@ import {
   type AirportSourceGap,
 } from '../src/fixtures/airport-guide-drafts';
 import { azalGuideDrafts, azalSourceGaps } from '../src/fixtures/airport-guide-drafts-azal';
+import { europeGuideDrafts, europeSourceGaps } from '../src/fixtures/airport-guide-drafts-europe';
 
-/** Every draft the seed writes: the owner's 9 airports plus the 34 AZAL candidates. */
+/** Every draft the seed writes: the owner's 9 airports, the 34 AZAL candidates and the 93 Europe-list airports. */
 export const allAirportGuideDrafts: readonly AirportGuideDraft[] = [
   ...airportGuideDrafts,
   ...azalGuideDrafts,
+  ...europeGuideDrafts,
 ];
 /** Every airport left without content (admin note only). */
 export const allAirportSourceGaps: readonly AirportSourceGap[] = [
   ...airportSourceGaps,
   ...azalSourceGaps,
+  ...europeSourceGaps,
 ];
 
 /**
  * Writes the airport guide drafts (`fixtures/airport-guide-drafts.ts` for the owner's 9,
- * `fixtures/airport-guide-drafts-azal.ts` for the 34 AZAL candidates) over airports that are still
- * the untouched seed skeleton (with or without the AZAL route note) or an earlier, unedited agent draft. Drafts only: `status`, `published`, `publishedAt`,
+ * `fixtures/airport-guide-drafts-azal.ts` for the 34 AZAL candidates, `fixtures/airport-guide-drafts-europe.ts`
+ * for the 93 Europe-list airports) over airports that are still the untouched seed skeleton (bare,
+ * with the AZAL route note or with the Europe list note) or an earlier, unedited agent draft. Drafts only: `status`, `published`, `publishedAt`,
  * `routeCheck` and the transit rules are never touched, so nothing becomes visible to users.
  * Idempotent; an airport an admin edited (content differs from both the skeleton and the draft)
  * or published is kept as it is.
@@ -115,6 +124,9 @@ export const EARLIER_AIRPORT_DRAFT_FINGERPRINTS: ReadonlySet<string> = new Set([
 /** What `seedAirports` creates for an AZAL candidate (only the route note). */
 const AZAL_SKELETON: AirportShape = { ...SKELETON, adminNote: AZAL_ROUTE_NOTE };
 
+/** What `seedAirports` creates for a Europe-list airport (only the Europe list note). */
+const EUROPE_SKELETON: AirportShape = { ...SKELETON, adminNote: EUROPE_LIST_NOTE };
+
 const gapShape = (g: AirportSourceGap): AirportShape => ({ ...SKELETON, adminNote: g.adminNote });
 
 /** Hosts used by the drafts' source URLs (the watcher and `canPublishAirport` read them). */
@@ -170,7 +182,11 @@ export async function seedAirportGuideDrafts(
     notesWritten: 0,
     hostsAdded: await seedAirportSourceHosts(prisma, drafts),
   };
-  const skeletons = new Set([airportFingerprint(SKELETON), airportFingerprint(AZAL_SKELETON)]);
+  const skeletons = new Set([
+    airportFingerprint(SKELETON),
+    airportFingerprint(AZAL_SKELETON),
+    airportFingerprint(EUROPE_SKELETON),
+  ]);
 
   const load = (code: string) =>
     prisma.airport.findUnique({
