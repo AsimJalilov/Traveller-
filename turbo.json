@@ -1,11 +1,26 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalEnv": ["NODE_ENV", "NEXT_TELEMETRY_DISABLED", "DATABASE_URL", "REDIS_URL"],
+  "globalEnv": [
+    "NODE_ENV",
+    "NEXT_TELEMETRY_DISABLED",
+    "DATABASE_URL",
+    "REDIS_URL"
+  ],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
-      "env": ["DATABASE_URL", "REDIS_URL", "NEXT_PUBLIC_*"]
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "REDIS_URL",
+        "NEXT_PUBLIC_*"
+      ]
     },
     "dev": {
       "cache": false,
@@ -13,11 +28,19 @@
     },
     "lint": {},
     "typecheck": {
-      "dependsOn": ["^db:generate"]
+      "dependsOn": [
+        "^db:generate",
+        "db:generate"
+      ]
     },
     "test": {
-      "dependsOn": ["^db:generate"],
-      "env": ["DATABASE_URL"]
+      "dependsOn": [
+        "^db:generate",
+        "db:generate"
+      ],
+      "env": [
+        "DATABASE_URL"
+      ]
     },
     "db:generate": {
       "cache": false
