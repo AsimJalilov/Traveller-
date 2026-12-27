@@ -46,3 +46,4 @@ export * from './passport/validity';
 export * from './airports/guide';
 export * from './airports/seed-data';
 export * from './airports/maps';
+export * from './airports/live-routes';

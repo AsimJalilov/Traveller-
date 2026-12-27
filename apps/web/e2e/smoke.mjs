@@ -2390,6 +2390,56 @@ try {
       const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
       check(sm.includes('/az/airport/qqs'), 'the sitemap lists the published airport');
 
+      // Live routes (Google Routes API; the test server uses the mock without a key). Start in a
+      // fresh per-IP minute window so the rest of the airport block stays under REQUEST_LIMITS.api.
+      await new Promise((r) => setTimeout(r, 60_500 - (Date.now() % 60_000)));
+      const live = await fetch(`${BASE}/api/v1/airports/${CODE}/routes?locale=az`);
+      const liveJson = await live.json();
+      check(
+        live.status === 200 &&
+          liveJson.status === 'ok' &&
+          liveJson.source === 'mock' &&
+          liveJson.attribution === 'Google Maps' &&
+          Array.isArray(liveJson.options) &&
+          liveJson.options.length >= 1 &&
+          liveJson.options.length <= 3 &&
+          liveJson.drive?.durationMin > 0,
+        `live routes API answers ≤ 3 options + drive time (${live.status} ${liveJson.status})`,
+      );
+      check(
+        live.headers.get('cache-control')?.includes('no-store') &&
+          !/key=|AIza/.test(JSON.stringify(liveJson)),
+        'live routes API is no-store and carries no API key',
+      );
+      const liveDraft = await fetch(`${BASE}/api/v1/airports/NAJ/routes?locale=az`);
+      check(
+        liveDraft.status === 404,
+        `live routes for a draft airport answer 404 (${liveDraft.status})`,
+      );
+      await page.setViewportSize({ width: 375, height: 900 });
+      await page.goto(`${BASE}/az/airport/${CODE.toLowerCase()}`);
+      try {
+        await page.waitForSelector('[data-testid=live-routes][data-state=ok]', { timeout: 10_000 });
+        const liveInfo = await page.evaluate(() => {
+          const box = document.querySelector('[data-testid=live-routes]');
+          return {
+            text: box?.textContent ?? '',
+            options: box?.querySelectorAll('[data-testid=live-route-option]').length ?? 0,
+            scroll: document.documentElement.scrollWidth,
+          };
+        });
+        check(
+          liveInfo.options >= 1 &&
+            liveInfo.text.includes('Canlı marşrutlar (Google)') &&
+            liveInfo.text.includes('Google Maps') &&
+            liveInfo.text.includes('Test məlumatı') &&
+            liveInfo.scroll <= 375,
+          `/az/airport/qqs shows the live routes block with attribution (${liveInfo.options})`,
+        );
+      } catch (e) {
+        check(false, `/az/airport/qqs live routes block: ${e.message}`);
+      }
+
       // An upcoming trip of the main smoke account gets QQS as its change airport (the free
       // plan is already at 3 upcoming trips, so no new trip is made).
       const tAuth = { ...auth, 'content-type': 'application/json' };
@@ -2467,6 +2517,21 @@ try {
             `trip page shows the change airport card @${width}`,
           );
           check(card.scroll <= width, `trip page with airports has no sideways scroll @${width}`);
+        }
+        try {
+          await page.setViewportSize({ width: 375, height: 900 });
+          await page.goto(`${BASE}/az/trips/${tid}`);
+          const cardSel = `[data-testid=airport-card][data-code=${CODE}]`;
+          const idle = page.locator(`${cardSel} [data-testid=live-routes][data-state=idle] button`);
+          check((await idle.count()) === 1, 'trip airport card offers live routes on demand');
+          await idle.click();
+          await page.waitForSelector(`${cardSel} [data-testid=live-routes][data-state=ok]`, {
+            timeout: 10_000,
+          });
+          const n = await page.locator(`${cardSel} [data-testid=live-route-option]`).count();
+          check(n >= 1 && n <= 3, `trip airport card loads live routes after the tap (${n})`);
+        } catch (e) {
+          check(false, `trip card live routes: ${e.message}`);
         }
         await fetch(`${BASE}/api/v1/trips/${tid}`, {
           method: 'PATCH',

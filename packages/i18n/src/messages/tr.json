@@ -3460,6 +3460,38 @@
       "taxi": "Taksi",
       "other": "Diğer"
     },
-    "notFound": "Bu havalimanı için henüz rehber yok."
+    "notFound": "Bu havalimanı için henüz rehber yok.",
+    "live": {
+      "title": "Canlı rotalar (Google)",
+      "show": "Canlı rotaları göster",
+      "loading": "Rotalar Google'dan yükleniyor…",
+      "empty": "Google bu rota için bilgi vermedi",
+      "error": "Canlı rotalar yüklenemedi.",
+      "retry": "Tekrar dene",
+      "live": "Google'dan, canlı",
+      "mock": "Test verisi",
+      "option": "Seçenek {n}",
+      "total": "~{n} dk",
+      "walk": "Yürüme ~{n} dk",
+      "stops": "Durak sayısı: {n}",
+      "towards": "Yön: {headsign}",
+      "times": "{from}–{to}",
+      "fare": "Ücret (Google): {fare}",
+      "noFare": "Google ücret göstermedi",
+      "drive": "Taksi / arabayla: ~{n} dk",
+      "driveKm": "Taksi / arabayla: ~{n} dk, {km} km",
+      "attribution": "Veri: Google Maps",
+      "hint": "Saatler ve ücretler Google'dan şu an için alınır ve değişebilir. Bizim yaklaşık fiyatlarımız ayrıca gösterilir.",
+      "toCity": "Havalimanından şehir merkezine",
+      "fromCity": "Şehir merkezinden havalimanına",
+      "vehicle": {
+        "bus": "Otobüs",
+        "metro": "Metro",
+        "rail": "Tren",
+        "tram": "Tramvay",
+        "ferry": "Feribot",
+        "other": "Ulaşım"
+      }
+    }
   }
 }

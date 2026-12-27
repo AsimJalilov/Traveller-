@@ -66,7 +66,7 @@ export default function AirportScreen() {
         {data.cityNote ? <Text style={styles.muted}>{data.cityNote}</Text> : null}
       </Card>
       <Card>
-        <AirportCardView card={{ ...data, role: null }} showTransit={false} />
+        <AirportCardView card={{ ...data, role: null }} showTransit={false} liveRoutes="auto" />
       </Card>
     </ScrollView>
   );

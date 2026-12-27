@@ -455,3 +455,35 @@ describe('visa guide API (mobile)', () => {
     expect(filterGuideFields(fields, '').length).toBe(2);
   });
 });
+
+describe('live Google routes (airport)', () => {
+  it('asks /airports/{code}/routes with the locale and direction, without a key', async () => {
+    const seen: string[] = [];
+    const api = createMoreApi(
+      createApi({
+        baseUrl: 'https://x.test',
+        getToken: async () => null,
+        fetch: async (url) => {
+          seen.push(url);
+          return json(200, { status: 'unavailable' });
+        },
+      }).raw,
+    );
+    expect(await api.airportRoutes('ist', 'tr', 'from_city')).toEqual({ status: 'unavailable' });
+    const u = new URL(seen[0] ?? '');
+    expect(u.pathname).toMatch(/\/airports\/ist\/routes$/);
+    expect(u.searchParams.get('locale')).toBe('tr');
+    expect(u.searchParams.get('dir')).toBe('from_city');
+    expect(u.searchParams.has('key')).toBe(false);
+  });
+
+  it('has the live block strings in every language', () => {
+    for (const l of LOCALES) {
+      const live = MESSAGES[l].airportGuide.live;
+      expect(live.title).toContain('Google');
+      expect(live.empty.length).toBeGreaterThan(5);
+      expect(format(live.total, { n: 40 })).toContain('40');
+    }
+    expect(MESSAGES.az.airportGuide.live.empty).toBe('Google bu marşrut üçün məlumat vermədi');
+  });
+});

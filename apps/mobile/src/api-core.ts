@@ -983,6 +983,45 @@ export interface AirportGuide extends AirportCard {
   transitTitle: string;
 }
 
+/** One transit line of a live Google option (texts as Google gives them). */
+export interface LiveTransitLine {
+  kind: 'bus' | 'metro' | 'rail' | 'tram' | 'ferry' | 'other';
+  vehicleName: string | null;
+  shortName: string | null;
+  name: string | null;
+  headsign: string | null;
+  color: string | null;
+  textColor: string | null;
+  agency: string | null;
+  departureStop: string | null;
+  arrivalStop: string | null;
+  stopCount: number | null;
+  departureTime: string | null;
+  arrivalTime: string | null;
+}
+
+export interface LiveRouteOption {
+  durationMin: number;
+  durationText: string | null;
+  distanceKm: number | null;
+  walkMin: number;
+  lines: LiveTransitLine[];
+  fare: { text: string; amount: number | null; currency: string | null } | null;
+}
+
+/** `GET /airports/{iata}/routes`: live Google routes; `unavailable` → hide the block. */
+export type LiveRoutes =
+  | {
+      status: 'ok' | 'empty';
+      source: 'google' | 'mock';
+      attribution: 'Google Maps';
+      direction: 'to_city' | 'from_city';
+      options: LiveRouteOption[];
+      drive: { durationMin: number; distanceKm: number | null } | null;
+      mapsUrl: string | null;
+    }
+  | { status: 'unavailable' };
+
 export interface TripAirportPicks {
   arrivalAirport?: string | null;
   transitAirports?: string[];
@@ -1327,6 +1366,12 @@ export function createMoreApi(base: Api['raw']) {
       base<{ airports: PickableAirport[] }>(`/airports?${new URLSearchParams({ locale })}`),
     airport: (code: string, locale: string) =>
       base<AirportGuide>(`/airports/${id(code)}?${new URLSearchParams({ locale })}`, {
+        auth: true,
+        optionalAuth: true,
+      }),
+    /** Live Google routes for a published airport (fetched only when shown; never stored). */
+    airportRoutes: (code: string, locale: string, dir: 'to_city' | 'from_city' = 'to_city') =>
+      base<LiveRoutes>(`/airports/${id(code)}/routes?${new URLSearchParams({ locale, dir })}`, {
         auth: true,
         optionalAuth: true,
       }),

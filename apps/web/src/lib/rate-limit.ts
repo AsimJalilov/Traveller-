@@ -12,7 +12,7 @@ import { getRedis } from '@/lib/search/redis';
 const globalForLimits = globalThis as unknown as { travelMemoryCounters?: MemoryCounterStore };
 
 /** Redis when configured (shared across instances), otherwise per-process memory. */
-function counterStore(): CounterStore {
+export function counterStore(): CounterStore {
   const redis = getRedis();
   if (redis) return new RedisCounterStore(redis);
   globalForLimits.travelMemoryCounters ??= new MemoryCounterStore();

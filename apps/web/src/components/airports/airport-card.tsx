@@ -23,6 +23,7 @@ import {
   type TransitLine as Line,
 } from '@travelapp/core';
 import { format, type Messages } from '@travelapp/i18n';
+import { LiveRoutes } from './live-routes';
 
 type T = Messages['airportGuide'];
 
@@ -193,12 +194,15 @@ export function AirportCard({
   variant,
   moreHref,
   headingLevel = 'h3',
+  locale,
 }: {
   t: T;
   airport: AirportCardView;
   variant: 'compact' | 'full';
   moreHref?: string;
   headingLevel?: 'h2' | 'h3';
+  /** With a locale the card offers live Google routes (loaded only when the user asks). */
+  locale?: string;
 }) {
   const H = headingLevel;
   const RoleIcon = a.role ? ROLE_ICON[a.role] : null;
@@ -244,6 +248,17 @@ export function AirportCard({
               <TransportRow key={i} t={t} row={row} full={full} />
             ))}
           </ul>
+        </div>
+      )}
+
+      {locale && a.city && (
+        <div className="mt-3">
+          <LiveRoutes
+            g={t}
+            code={a.code}
+            locale={locale}
+            direction={a.role === 'departure' ? 'from_city' : 'to_city'}
+          />
         </div>
       )}
 

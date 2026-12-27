@@ -72,6 +72,7 @@ export function TripAirportsSection({
               t={t}
               airport={a}
               variant="compact"
+              locale={locale}
               moreHref={`/${locale}/airport/${a.code.toLowerCase()}?trip=${tripId}`}
             />
           ))}

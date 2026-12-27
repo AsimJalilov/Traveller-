@@ -10,6 +10,7 @@ import {
   TransportRow,
   directionsUrl,
 } from '@/components/airports/airport-card';
+import { LiveRoutes } from '@/components/airports/live-routes';
 import { JsonLd } from '@/components/json-ld';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -137,7 +138,7 @@ export default async function AirportPage({
             )}
           </section>
 
-          {(a.transport.length > 0 || directionsUrl(t, a)) && (
+          {(a.transport.length > 0 || directionsUrl(t, a) || a.city) && (
             <section aria-labelledby="to-city-title" className={card}>
               <h2 id="to-city-title" className="text-lg font-bold">
                 {t.toCity}
@@ -153,6 +154,11 @@ export default async function AirportPage({
                 <div className="mt-3 border-t border-ink-100 pt-2 text-sm">
                   <MapsLink t={t} airport={a} />
                   <p className="text-xs text-ink-500">{t.mapsHint}</p>
+                </div>
+              )}
+              {a.city && (
+                <div className="mt-3">
+                  <LiveRoutes g={t} code={a.code} locale={locale} auto />
                 </div>
               )}
             </section>

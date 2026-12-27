@@ -3460,6 +3460,38 @@
       "taxi": "Taksi",
       "other": "Digər"
     },
-    "notFound": "Bu hava limanı üçün bələdçi yoxdur."
+    "notFound": "Bu hava limanı üçün bələdçi yoxdur.",
+    "live": {
+      "title": "Canlı marşrutlar (Google)",
+      "show": "Canlı marşrutları göstər",
+      "loading": "Google-dan marşrutlar yüklənir…",
+      "empty": "Google bu marşrut üçün məlumat vermədi",
+      "error": "Canlı marşrutlar yüklənmədi.",
+      "retry": "Yenidən cəhd et",
+      "live": "Google-dan, canlı",
+      "mock": "Test məlumatı",
+      "option": "Variant {n}",
+      "total": "~{n} dəq",
+      "walk": "Piyada ~{n} dəq",
+      "stops": "Dayanacaq sayı: {n}",
+      "towards": "İstiqamət: {headsign}",
+      "times": "{from}–{to}",
+      "fare": "Gediş haqqı (Google): {fare}",
+      "noFare": "Google gediş haqqını göstərmədi",
+      "drive": "Taksi / maşınla: ~{n} dəq",
+      "driveKm": "Taksi / maşınla: ~{n} dəq, {km} km",
+      "attribution": "Məlumat: Google Maps",
+      "hint": "Vaxt və qiymətlər Google-dan bu an üçündür və dəyişə bilər. Bizim təxmini qiymətlərimiz ayrıca göstərilir.",
+      "toCity": "Hava limanından şəhər mərkəzinə",
+      "fromCity": "Şəhər mərkəzindən hava limanına",
+      "vehicle": {
+        "bus": "Avtobus",
+        "metro": "Metro",
+        "rail": "Qatar",
+        "tram": "Tramvay",
+        "ferry": "Bərə",
+        "other": "Nəqliyyat"
+      }
+    }
   }
 }

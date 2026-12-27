@@ -3460,6 +3460,38 @@
       "taxi": "Taxi",
       "other": "Other"
     },
-    "notFound": "There is no guide for this airport yet."
+    "notFound": "There is no guide for this airport yet.",
+    "live": {
+      "title": "Live routes (Google)",
+      "show": "Show live routes",
+      "loading": "Loading routes from Google…",
+      "empty": "Google gave no information for this route",
+      "error": "Live routes didn't load.",
+      "retry": "Try again",
+      "live": "From Google, live",
+      "mock": "Test data",
+      "option": "Option {n}",
+      "total": "~{n} min",
+      "walk": "Walk ~{n} min",
+      "stops": "Stops: {n}",
+      "towards": "Towards: {headsign}",
+      "times": "{from}–{to}",
+      "fare": "Fare (Google): {fare}",
+      "noFare": "Google showed no fare",
+      "drive": "Taxi / by car: ~{n} min",
+      "driveKm": "Taxi / by car: ~{n} min, {km} km",
+      "attribution": "Data: Google Maps",
+      "hint": "Times and fares come from Google for right now and can change. Our approximate prices are shown separately.",
+      "toCity": "From the airport to the city centre",
+      "fromCity": "From the city centre to the airport",
+      "vehicle": {
+        "bus": "Bus",
+        "metro": "Metro",
+        "rail": "Train",
+        "tram": "Tram",
+        "ferry": "Ferry",
+        "other": "Transport"
+      }
+    }
   }
 }

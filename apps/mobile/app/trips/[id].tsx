@@ -360,6 +360,7 @@ export default function TripScreen() {
               key={`${a.role ?? ''}-${a.code}`}
               card={a}
               compact
+              liveRoutes="button"
               onMore={() => router.push({ pathname: '/airport/[iata]', params: { iata: a.code } })}
             />
           ))}

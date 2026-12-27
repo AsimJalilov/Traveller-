@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Linking, Pressable, Text, View } from 'react-native';
 import type { AirportCard, AirportTransit, AirportTransportRow } from './api-core';
 import { format } from './i18n-core';
+import { LiveRoutesBlock } from './live-routes';
 import { airportDirectionsUrl } from './maps';
 import { useI18n } from './i18n';
 import { colors } from './theme';
@@ -171,12 +172,15 @@ export function AirportCardView({
   showTransit,
   offline,
   onMore,
+  liveRoutes,
 }: {
   card: AirportCard;
   compact?: boolean;
   showTransit?: boolean;
   offline?: boolean;
   onMore?: () => void;
+  /** Live Google routes: loaded on view (`auto`) or on tap (`button`); never offline. */
+  liveRoutes?: 'auto' | 'button';
 }) {
   const { t } = useI18n();
   const g = t.airportGuide;
@@ -236,6 +240,13 @@ export function AirportCardView({
             <TransportLine key={i} row={r} offline={offline} />
           ))}
         </View>
+      ) : null}
+      {liveRoutes && !offline && card.city ? (
+        <LiveRoutesBlock
+          code={card.code}
+          auto={liveRoutes === 'auto'}
+          direction={card.role === 'departure' ? 'from_city' : 'to_city'}
+        />
       ) : null}
       {onMore ? (
         <Pressable

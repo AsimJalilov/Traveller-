@@ -35,6 +35,8 @@ export const REQUEST_LIMITS = {
   expenseJoin: { name: 'expense-join', max: 10, windowSeconds: 600 },
   /** Offline trip pack downloads (mobile), per user. */
   offlinePack: { name: 'offline-pack', max: 30, windowSeconds: 600 },
+  /** Live Google routes on airport pages / cards, per IP and per signed-in user. */
+  liveRoutes: { name: 'live-routes', max: 20, windowSeconds: 600 },
   api: { name: 'api', max: 120, windowSeconds: 60 },
   apiDevLogin: { name: 'api-dev-login', max: 10, windowSeconds: 600 },
 } as const satisfies Record<string, LimitRule>;
