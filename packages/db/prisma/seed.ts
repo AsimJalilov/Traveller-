@@ -14,6 +14,7 @@ import { AIRPORT_SEED } from '@travelapp/core';
 import { seedAirports } from '../src/repositories/airports';
 import { passportRuleDrafts, seedPassportRuleDrafts } from '../src/fixtures/passport-rules';
 import { seedVisaGuides } from './seed-visa-guides';
+import { seedAirportGuideDrafts } from './seed-airport-guide-drafts';
 
 const prisma = createPrismaClient();
 
@@ -122,6 +123,11 @@ async function main() {
   // Airport guide: owner's 9 + AZAL candidates, hidden drafts with names only (missing ones only).
   const airportsCreated = await seedAirports(prisma);
   console.log(`Airports: ${airportsCreated} of ${AIRPORT_SEED.length} drafts created.`);
+  // Airport guide content drafts from official pages (never published, never over admin edits).
+  const airportDrafts = await seedAirportGuideDrafts(prisma);
+  console.log(
+    `Airport guide drafts: written ${airportDrafts.written}, admin notes ${airportDrafts.notesWritten}, unchanged ${airportDrafts.unchanged}, kept admin edits ${airportDrafts.kept}, source hosts added ${airportDrafts.hostsAdded}.`,
+  );
 
   console.log(
     `Visa guide: ${guideSeed.groupMembers} Schengen members, ${guideSeed.guides} guides, ${guideSeed.forms} forms (drafts; official-source drafts written ${guideSeed.drafts.guidesWritten + guideSeed.drafts.formsWritten}, unchanged ${guideSeed.drafts.guidesUnchanged + guideSeed.drafts.formsUnchanged}, kept admin edits ${guideSeed.drafts.guidesKept + guideSeed.drafts.formsKept}, national source hosts added ${guideSeed.drafts.hostsAdded})${guideSeed.devSample ? ', dev sample published' : ''}`,

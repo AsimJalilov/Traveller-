@@ -11,6 +11,7 @@ import { createPrismaClient } from '../src/client';
 import { exportUserData } from '../src/repositories/export';
 import * as repo from '../src/repositories/airports';
 import * as trips from '../src/repositories/trips';
+import { AIRPORT_DRAFT_VERIFIER } from '../src/fixtures/airport-guide-drafts';
 
 const hasDb = !!process.env.DATABASE_URL;
 const all = (s: string) => ({ az: `${s} az`, en: `${s} en`, ru: `${s} ru`, tr: `${s} tr` });
@@ -69,11 +70,19 @@ describe.skipIf(!hasDb)('airport repository (integration)', () => {
     });
     expect(rows).toHaveLength(AIRPORT_SEED.length);
     for (const r of rows) {
-      expect(r.terminals).toBeNull();
-      expect(r.transport).toHaveLength(0);
       expect(r.transitRules).toHaveLength(0);
-      if (r.verifiedBy === AIRPORT_SEED_VERIFIER && r.publishedAt === null) {
+      // Plain skeletons have no content; owner airports may hold an agent draft (part B), which
+      // is still an unpublished draft (airport-guide-drafts.test.ts covers its content).
+      if (r.verifiedBy === AIRPORT_SEED_VERIFIER) {
+        expect(r.terminals).toBeNull();
+        expect(r.transport).toHaveLength(0);
+      }
+      if (
+        (r.verifiedBy === AIRPORT_SEED_VERIFIER || r.verifiedBy === AIRPORT_DRAFT_VERIFIER) &&
+        r.publishedAt === null
+      ) {
         expect(r.status).toBe('draft');
+        expect(r.published).toBeNull();
       }
     }
     const nak = rows.find((r) => r.code === 'NAJ');
