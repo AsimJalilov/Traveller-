@@ -2241,7 +2241,8 @@
           "5": "Kompensasiya iddiaları: iddianın aid olduğu aviaşirkət, lazım gələrsə rəsmi qurumlar və tərəfdaş hüquq firması.",
           "6": "Partnyor saytlar: bilet, otel və ya eSIM linkinə kliklədikdə partnyorun saytına keçirsiniz və orada onların siyasəti tətbiq olunur.",
           "7": "Digər üzvlər: səyahət yoldaşı funksiyasında adınız, reytinqiniz və planlarınız görünür; telefon və e-poçt yalnız sorğu qəbul olunduqdan sonra açılır.",
-          "8": "Qanunun tələb etdiyi hallarda səlahiyyətli dövlət orqanları."
+          "8": "Qanunun tələb etdiyi hallarda səlahiyyətli dövlət orqanları.",
+          "9": "Xəritə: hava limanı səhifəsində və ya səfər kartında \"Xəritəni göstər\" düyməsinə basdıqda xəritə Google Maps-dən (Google) yüklənir; bu zaman brauzeriniz Google-a IP ünvanınızı, saytımızın ünvanını və marşrutun nöqtələrini (hava limanı və şəhər mərkəzi) göndərir və Google-un məxfilik siyasəti tətbiq olunur. Düyməyə basmasanız, Google ilə əlaqə yaranmır."
         }
       },
       "s5": {
@@ -3408,6 +3409,14 @@
     "mapsDirections": "Google Maps-də yol göstər",
     "mapsCentre": "{city} şəhər mərkəzi",
     "mapsHint": "Hava limanından şəhər mərkəzinə ictimai nəqliyyatla marşrut Google Maps-də açılır.",
+    "map": {
+      "show": "Xəritəni göstər",
+      "hint": "Toxunanda xəritə Google Maps-dən yüklənir.",
+      "title": "Xəritə: {name} → {centre} (Google Maps)",
+      "label": "Marşrut xəritəsi (Google Maps)",
+      "app": "Xəritədə bax (Google Maps)",
+      "appHint": "Google Maps tətbiqi və ya brauzer açılır."
+    },
     "needsNetwork": "(internet lazımdır)",
     "terminals": "Terminallar",
     "toCity": "Şəhərə necə getmək",

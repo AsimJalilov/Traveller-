@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink, Plane } from 'lucide-react';
 import { IATA_CODE, flagEmoji } from '@travelapp/core';
 import { format, getMessages, isLocale, regionName, type Locale } from '@travelapp/i18n';
 import {
+  AirportMapFor,
   MapsLink,
   TransitLine,
   TransportRow,
@@ -16,6 +17,8 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { airportPage, transitTitle } from '@/lib/airports';
 import { getCurrentUser } from '@/lib/auth/session';
+import { liveRoutesEnabled } from '@/lib/live-routes';
+import { mapsEmbedKey } from '@/lib/maps-embed';
 import { pageMetadata, siteUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -65,6 +68,8 @@ export default async function AirportPage({
   const t = m.airportGuide;
   const path = `/airport/${a.code.toLowerCase()}`;
   const ruleSource = a.transit.kind === 'unknown' ? null : a.transit.sourceUrl;
+  const mapsKey = mapsEmbedKey();
+  const live = liveRoutesEnabled();
 
   return (
     <>
@@ -150,13 +155,20 @@ export default async function AirportPage({
                   ))}
                 </ul>
               )}
+              {mapsKey && (
+                <div className="mt-4">
+                  <AirportMapFor t={t} airport={a} mapsKey={mapsKey} locale={locale} />
+                </div>
+              )}
               {directionsUrl(t, a) && (
-                <div className="mt-3 border-t border-ink-100 pt-2 text-sm">
+                <div
+                  className={`text-sm ${mapsKey ? 'mt-1' : 'mt-3 border-t border-ink-100 pt-2'}`}
+                >
                   <MapsLink t={t} airport={a} />
                   <p className="text-xs text-ink-500">{t.mapsHint}</p>
                 </div>
               )}
-              {a.city && (
+              {live && a.city && (
                 <div className="mt-3">
                   <LiveRoutes g={t} code={a.code} locale={locale} auto />
                 </div>

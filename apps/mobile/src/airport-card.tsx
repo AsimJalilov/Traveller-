@@ -76,6 +76,44 @@ function ExtLink({
   );
 }
 
+/**
+ * "Xəritədə bax (Google Maps)": a prominent button that opens the universal Google Maps
+ * directions URL. Android / iOS hand it to the Google Maps app when installed, else the browser
+ * opens it. No embedded map and no native map library in the app.
+ */
+export function MapsButton({ url, offline }: { url: string; offline?: boolean }) {
+  const { t } = useI18n();
+  const g = t.airportGuide;
+  const label = offline ? `${g.map.app} ${g.needsNetwork}` : g.map.app;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={`${label} ${g.newWindow}`}
+      accessibilityHint={g.map.appHint}
+      onPress={() => void Linking.openURL(url).catch(() => undefined)}
+      testID="airport-maps-button"
+      style={({ pressed }) => ({
+        minHeight: 48,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        paddingHorizontal: 14,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: colors.brand,
+        backgroundColor: colors.brandSoft,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <Ionicons name="map" size={20} color={colors.brand} />
+      <Text style={{ color: colors.brand, fontWeight: '700', flexShrink: 1, textAlign: 'center' }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 /** The transit line: icon + words (never colour only), conditions, disclaimer. */
 export function TransitLineView({
   transit,
@@ -260,9 +298,7 @@ export function AirportCardView({
           </Text>
         </Pressable>
       ) : null}
-      {mapsUrl ? (
-        <ExtLink url={mapsUrl} label={g.mapsDirections} offline={offline} icon="map-outline" />
-      ) : null}
+      {mapsUrl ? <MapsButton url={mapsUrl} offline={offline} /> : null}
       {!compact && card.officialUrl ? (
         <ExtLink url={card.officialUrl} label={g.linkOfficial} offline={offline} />
       ) : null}

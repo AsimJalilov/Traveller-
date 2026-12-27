@@ -2387,6 +2387,79 @@ try {
           `the Google Maps link opens in a new tab with its az label @${width}`,
         );
       }
+      // Free Google Maps Embed map: click to load (the test server sets a placeholder key).
+      // Google is never contacted from the smoke test: embed requests are answered locally.
+      {
+        const embedRequests = [];
+        await page.route('https://www.google.com/maps/embed/**', (route) => {
+          embedRequests.push(route.request().url());
+          return route.fulfill({ status: 200, contentType: 'text/html', body: '<html></html>' });
+        });
+        for (const width of [375, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          embedRequests.length = 0;
+          await page.goto(`${BASE}/az/airport/${CODE.toLowerCase()}`);
+          const before = await page.evaluate(() => {
+            const fig = document.querySelector('[data-testid=airport-map]');
+            const box = fig?.firstElementChild?.getBoundingClientRect();
+            return {
+              state: fig?.getAttribute('data-state') ?? '',
+              text: fig?.textContent ?? '',
+              iframes: document.querySelectorAll('iframe').length,
+              h: box?.height ?? 0,
+              w: box?.width ?? 0,
+              scroll: document.documentElement.scrollWidth,
+            };
+          });
+          check(
+            before.state === 'placeholder' &&
+              before.text.includes('Xəritəni göstər') &&
+              before.iframes === 0 &&
+              embedRequests.length === 0 &&
+              before.h > 100 &&
+              before.scroll <= width,
+            `/az/airport/qqs shows the map placeholder, no Google request before the tap @${width}`,
+          );
+          await page.locator('[data-testid=airport-map-show]').click();
+          await page.waitForSelector('[data-testid=airport-map-frame]', { timeout: 5_000 });
+          const after = await page.evaluate(() => {
+            const fig = document.querySelector('[data-testid=airport-map]');
+            const f = document.querySelector('[data-testid=airport-map-frame]');
+            const box = fig?.firstElementChild?.getBoundingClientRect();
+            return {
+              src: f?.getAttribute('src') ?? '',
+              title: f?.getAttribute('title') ?? '',
+              loading: f?.getAttribute('loading') ?? '',
+              h: box?.height ?? 0,
+              focused: document.activeElement === f,
+            };
+          });
+          let src = null;
+          try {
+            src = new URL(after.src);
+          } catch {
+            src = null;
+          }
+          check(
+            src?.origin === 'https://www.google.com' &&
+              src.pathname === '/maps/embed/v1/directions' &&
+              src.searchParams.get('key') === 'local-test-embed-key' &&
+              src.searchParams.get('mode') === 'transit' &&
+              src.searchParams.get('language') === 'az' &&
+              (src.searchParams.get('origin') ?? '').includes(CODE) &&
+              (src.searchParams.get('destination') ?? '').includes('Smoke şəhər az'),
+            `the map iframe appears only after the tap with the embed directions URL @${width}`,
+          );
+          check(
+            after.title.includes('Google Maps') &&
+              after.loading === 'lazy' &&
+              after.focused &&
+              Math.abs(after.h - before.h) < 1,
+            `the map iframe has a title, lazy loading, focus and no layout shift @${width}`,
+          );
+        }
+        await page.unroute('https://www.google.com/maps/embed/**');
+      }
       const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
       check(sm.includes('/az/airport/qqs'), 'the sitemap lists the published airport');
 
@@ -2504,8 +2577,14 @@ try {
               scroll: document.documentElement.scrollWidth,
               maps: maps?.getAttribute('href') ?? '',
               mapsTarget: maps?.getAttribute('target') ?? '',
+              mapState: el?.querySelector('[data-testid=airport-map]')?.getAttribute('data-state'),
+              iframes: el?.querySelectorAll('iframe').length ?? 0,
             };
           }, CODE);
+          check(
+            card.mapState === 'placeholder' && card.iframes === 0,
+            `trip airport card shows the click-to-load map placeholder @${width}`,
+          );
           check(
             card.maps.startsWith('https://www.google.com/maps/dir/?api=1&') &&
               card.maps.includes('travelmode=transit') &&

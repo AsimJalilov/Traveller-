@@ -15,7 +15,9 @@ const config: NextConfig = {
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
       {
         key: 'Content-Security-Policy',
-        value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+        // frame-src: only the free Google Maps Embed map (loaded after the user taps the map).
+        value:
+          "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src 'self' https://www.google.com",
       },
     ];
     if (process.env.NODE_ENV === 'production')

@@ -79,6 +79,8 @@ export function LiveRoutesBlock({
   const g = t.airportGuide;
   const l = g.live;
   const session = useSession();
+  // Off unless the server turns it on (owner decision: no paid Routes API by default).
+  const enabled = session.config?.features?.liveRoutes === true;
   const [state, setState] = useState<State>({ s: auto ? 'loading' : 'idle' });
 
   const fetchState = useCallback(async (): Promise<State> => {
@@ -97,7 +99,7 @@ export function LiveRoutesBlock({
   }, [fetchState]);
 
   useEffect(() => {
-    if (!auto) return;
+    if (!auto || !enabled) return;
     let live = true;
     void fetchState().then((v) => {
       if (live) setState(v);
@@ -105,9 +107,9 @@ export function LiveRoutesBlock({
     return () => {
       live = false;
     };
-  }, [auto, fetchState]);
+  }, [auto, enabled, fetchState]);
 
-  if (state.s === 'hidden') return null;
+  if (!enabled || state.s === 'hidden') return null;
   if (state.s === 'idle') return <Button kind="secondary" label={l.show} onPress={load} />;
 
   const header = (

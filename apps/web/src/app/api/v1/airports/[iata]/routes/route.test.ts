@@ -27,7 +27,7 @@ vi.mock('@/lib/auth/bearer', () => ({ userFromBearer: async () => null }));
 vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined }));
 
 delete process.env.GOOGLE_MAPS_API_KEY;
-delete process.env.TRANSIT_ROUTES_PROVIDER;
+process.env.TRANSIT_ROUTES_PROVIDER = 'mock';
 
 const route = await import('./route');
 const lib = await import('@/lib/live-routes');

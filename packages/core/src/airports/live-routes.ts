@@ -414,28 +414,29 @@ export class GoogleRoutesProvider implements TransitRoutesProvider {
 }
 
 /**
- * Key → Google. No key → mock outside production (or with ALLOW_MOCK_ROUTES=1, local test
- * server only); no key in production → null (the block is hidden). TRANSIT_ROUTES_PROVIDER=off
- * turns it off everywhere.
+ * Off by default (owner decision, 27 Dec 2026: the paid Routes API stays off; the free Maps
+ * Embed map and the plain directions link are shown instead). Only an explicit choice turns the
+ * "Canlı marşrutlar" block on:
+ * - `TRANSIT_ROUTES_PROVIDER=google` + `GOOGLE_MAPS_API_KEY` → Google (no key → null);
+ * - `TRANSIT_ROUTES_PROVIDER=mock` → mock outside production (in production only with
+ *   ALLOW_MOCK_ROUTES=1, local test server only);
+ * - empty / `off` → null (the block is hidden).
  */
 export function createTransitRoutesProvider(
   env: Record<string, string | undefined> = process.env,
   fetchImpl?: FetchLike,
 ): TransitRoutesProvider | null {
-  const choice = env.TRANSIT_ROUTES_PROVIDER || '';
-  if (choice === 'off') return null;
+  const choice = (env.TRANSIT_ROUTES_PROVIDER ?? '').trim();
+  if (choice === '' || choice === 'off') return null;
   if (choice === 'mock') {
     return env.NODE_ENV === 'production' && env.ALLOW_MOCK_ROUTES !== '1'
       ? null
       : new MockTransitRoutesProvider();
   }
-  if (choice && choice !== 'google')
-    throw new Error(`Unknown TRANSIT_ROUTES_PROVIDER "${choice}" (expected google | mock | off)`);
+  if (choice !== 'google')
+    throw new Error(`Unknown TRANSIT_ROUTES_PROVIDER "${choice}" (expected off | google | mock)`);
   const key = env.GOOGLE_MAPS_API_KEY?.trim();
-  if (key) return new GoogleRoutesProvider(key, fetchImpl);
-  if (choice === 'google') return null;
-  if (env.NODE_ENV === 'production' && env.ALLOW_MOCK_ROUTES !== '1') return null;
-  return new MockTransitRoutesProvider();
+  return key ? new GoogleRoutesProvider(key, fetchImpl) : null;
 }
 
 // ---------- Cache + daily cap ----------

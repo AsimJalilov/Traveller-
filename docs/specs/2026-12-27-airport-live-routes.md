@@ -84,3 +84,52 @@ extra, clearly labelled source.
   Routes API (API restriction; IP restriction where the host allows it). Check current Routes
   API pricing / free usage and set the daily cap to match the budget.
 - Confirm the caching allowance in the current Google terms (see above).
+
+## Addendum — free only: Maps Embed map, paid Routes API off (27 Dec 2026)
+
+Owner decision: the feature must be **free**. So:
+
+- **Routes API off by default.** `TRANSIT_ROUTES_PROVIDER` empty or `off` → no provider → the
+  "Canlı marşrutlar (Google)" block is not rendered at all (web airport page, web trip cards,
+  mobile airport screen and trip cards; the app reads `features.liveRoutes` from
+  `GET /api/v1/config`, missing = off). A key alone no longer turns it on: only
+  `TRANSIT_ROUTES_PROVIDER=google` + `GOOGLE_MAPS_API_KEY`. `mock` stays for dev and tests
+  (production only with `ALLOW_MOCK_ROUTES=1`); `scripts/test-server.sh` sets
+  `TRANSIT_ROUTES_PROVIDER=mock` so the smoke test still covers the block. Adapter code kept.
+- **Route map (web) — Google Maps Embed API** (no usage charge), directions mode:
+  `https://www.google.com/maps/embed/v1/directions?key=…&origin=…&destination=…&mode=transit&language=…`
+  with the same pair as the directions link (`"{airport name} {IATA}"` → localized
+  `"{city} city centre"`), `language` = the UI locale. Core builders `googleMapsEmbedDirectionsUrl`
+  and `airportEmbedUrl` (null without a key or a city).
+  - Key `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY`, read at request time on the server and put into the
+    iframe URL, so it is public: it **must** be HTTP-referrer restricted to our domains and
+    API-restricted to the Maps Embed API. No key → only the "Google Maps-də yol göstər" link.
+  - Shown on the airport page ("Şəhər mərkəzinə" card) and on every web trip airport card.
+  - **Click to load**: a placeholder box ("Xəritəni göstər" + "Toxunanda xəritə Google
+    Maps-dən yüklənir") with a fixed aspect ratio (4:3 on phones, 16:9 from `sm` and on trip
+    cards); the iframe replaces it in the same box only after the tap, so Google is not contacted
+    before that and nothing shifts. iframe: `title` ("Xəritə: {airport} → {centre} (Google
+    Maps)"), `loading="lazy"`, `allowfullscreen`, `referrerpolicy="strict-origin-when-cross-origin"`
+    (Google gets our origin for the referrer restriction, not the page path); focus moves to the
+    map after the tap.
+  - The existing "Google Maps-də yol göstər" link sits right under the map and opens Google Maps
+    in a new tab; the embedded map itself also carries Google's own "open in Maps" link.
+  - CSP gains `frame-src 'self' https://www.google.com`.
+- **Mobile**: no embed and no new native dependency. The airport card and the airport screen show a
+  prominent "Xəritədə bax (Google Maps)" button (was a plain link) that opens the universal
+  `https://www.google.com/maps/dir/?api=1&…&travelmode=transit` URL with `Linking.openURL`; the
+  Google Maps app handles it when installed, else the browser opens it. Offline cards add the
+  "needs network" note as before.
+- **Nothing from Google is fetched by our server, scraped, stored or copied** for the map or the link.
+- **Privacy policy** (section 4, all 4 languages): opening the map loads Google Maps, so the
+  browser sends Google the IP address, our site address and the route points; nothing until the tap.
+- Strings: `airportGuide.map.{show,hint,title,label,app,appHint}`, `privacy.sections.s4.l.9`.
+- Env: `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY` (empty); `TRANSIT_ROUTES_PROVIDER` default now `off`.
+
+### Needs the owner
+
+- A Google Cloud project with the **Maps Embed API** enabled and a browser key restricted to HTTP
+  referrers (production and test domains) and to the Maps Embed API only. Google Maps Platform
+  needs a billing account on the project even for no-charge APIs; check the current Embed API
+  pricing page before launch (it was no-charge when last known; not re-checked here).
+- The Routes API "Needs the owner" items above apply only if the paid block is ever turned on.

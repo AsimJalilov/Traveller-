@@ -2241,7 +2241,8 @@
           "5": "Compensation claims: the airline concerned and, where needed, public authorities and a partner law firm.",
           "6": "Partner sites: when you click a flight, hotel or eSIM link you go to the partner's site, where their policy applies.",
           "7": "Other members: in travel buddy your name, rating and plans are visible; phone and email are shown only after a request is accepted.",
-          "8": "Competent authorities where the law requires it."
+          "8": "Competent authorities where the law requires it.",
+          "9": "Maps: when you tap \"Show the map\" on an airport page or trip card, the map loads from Google Maps (Google); your browser then sends Google your IP address, our site address and the route points (airport and city centre), and Google's privacy policy applies. Until you tap, Google is not contacted."
         }
       },
       "s5": {
@@ -3408,6 +3409,14 @@
     "mapsDirections": "Directions in Google Maps",
     "mapsCentre": "{city} city centre",
     "mapsHint": "Opens a public transport route from the airport to the city centre in Google Maps.",
+    "map": {
+      "show": "Show the map",
+      "hint": "The map loads from Google Maps when you tap.",
+      "title": "Map: {name} → {centre} (Google Maps)",
+      "label": "Route map (Google Maps)",
+      "app": "View on the map (Google Maps)",
+      "appHint": "Opens the Google Maps app or the browser."
+    },
     "needsNetwork": "(needs internet)",
     "terminals": "Terminals",
     "toCity": "Getting to the city",

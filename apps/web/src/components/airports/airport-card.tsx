@@ -18,11 +18,13 @@ import {
 } from 'lucide-react';
 import {
   airportDirectionsUrl,
+  airportEmbedUrl,
   type AirportCardView,
   type AirportTransportView,
   type TransitLine as Line,
 } from '@travelapp/core';
 import { format, type Messages } from '@travelapp/i18n';
+import { AirportMap } from './airport-map';
 import { LiveRoutes } from './live-routes';
 
 type T = Messages['airportGuide'];
@@ -48,6 +50,51 @@ export function directionsUrl(t: T, a: Pick<AirportCardView, 'code' | 'name' | '
     city: a.city,
     centre: (city) => format(t.mapsCentre, { city }),
   });
+}
+
+/** Embed map URL (free Maps Embed API, same pair as the link), or null without a key / city. */
+export function embedUrl(
+  t: T,
+  a: Pick<AirportCardView, 'code' | 'name' | 'city'>,
+  o: { key: string | null; locale: string },
+) {
+  return airportEmbedUrl({
+    key: o.key,
+    code: a.code,
+    name: a.name,
+    city: a.city,
+    centre: (city) => format(t.mapsCentre, { city }),
+    language: o.locale,
+  });
+}
+
+/** The click-to-load Google map for an airport; nothing without a key. */
+export function AirportMapFor({
+  t,
+  airport: a,
+  mapsKey,
+  locale,
+  compact,
+}: {
+  t: T;
+  airport: Pick<AirportCardView, 'code' | 'name' | 'city'>;
+  mapsKey: string | null;
+  locale: string;
+  compact?: boolean;
+}) {
+  const url = embedUrl(t, a, { key: mapsKey, locale });
+  if (!url || !a.city) return null;
+  return (
+    <AirportMap
+      g={t}
+      embedUrl={url}
+      compact={compact}
+      title={format(t.map.title, {
+        name: `${a.name} ${a.code}`,
+        centre: format(t.mapsCentre, { city: a.city }),
+      })}
+    />
+  );
 }
 
 /** "Google Maps-də yol göstər": opens Google Maps in a new tab (no key, nothing fetched). */
@@ -195,14 +242,20 @@ export function AirportCard({
   moreHref,
   headingLevel = 'h3',
   locale,
+  mapsEmbedKey = null,
+  liveRoutes = false,
 }: {
   t: T;
   airport: AirportCardView;
   variant: 'compact' | 'full';
   moreHref?: string;
   headingLevel?: 'h2' | 'h3';
-  /** With a locale the card offers live Google routes (loaded only when the user asks). */
+  /** The UI locale: the map language; also needed for live routes. */
   locale?: string;
+  /** Browser key for the free Maps Embed API (null: only the directions link). */
+  mapsEmbedKey?: string | null;
+  /** Live Google routes are enabled (off by default); loaded only when the user asks. */
+  liveRoutes?: boolean;
 }) {
   const H = headingLevel;
   const RoleIcon = a.role ? ROLE_ICON[a.role] : null;
@@ -251,7 +304,13 @@ export function AirportCard({
         </div>
       )}
 
-      {locale && a.city && (
+      {locale && mapsEmbedKey && a.city && (
+        <div className="mt-3">
+          <AirportMapFor t={t} airport={a} mapsKey={mapsEmbedKey} locale={locale} compact />
+        </div>
+      )}
+
+      {locale && liveRoutes && a.city && (
         <div className="mt-3">
           <LiveRoutes
             g={t}

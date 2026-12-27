@@ -2241,7 +2241,8 @@
           "5": "Tazminat talepleri: ilgili havayolu ve gerekirse resmî kurumlar ile iş ortağı hukuk bürosu.",
           "6": "İş ortağı siteler: bilet, otel veya eSIM bağlantısına tıkladığınızda iş ortağının sitesine geçersiniz ve orada onların politikası geçerlidir.",
           "7": "Diğer üyeler: seyahat arkadaşında adınız, puanınız ve planlarınız görünür; telefon ve e-posta yalnızca istek kabul edildikten sonra açılır.",
-          "8": "Kanunun gerektirdiği hâllerde yetkili makamlar."
+          "8": "Kanunun gerektirdiği hâllerde yetkili makamlar.",
+          "9": "Haritalar: havalimanı sayfasında veya seyahat kartında \"Haritayı göster\"e dokunduğunuzda harita Google Maps'ten (Google) yüklenir; bu sırada tarayıcınız Google'a IP adresinizi, sitemizin adresini ve rota noktalarını (havalimanı ve şehir merkezi) gönderir ve Google'ın gizlilik politikası geçerlidir. Dokunmadığınız sürece Google ile bağlantı kurulmaz."
         }
       },
       "s5": {
@@ -3408,6 +3409,14 @@
     "mapsDirections": "Google Haritalar'da yol tarifi",
     "mapsCentre": "{city} şehir merkezi",
     "mapsHint": "Havalimanından şehir merkezine toplu taşıma rotası Google Haritalar'da açılır.",
+    "map": {
+      "show": "Haritayı göster",
+      "hint": "Dokunduğunuzda harita Google Maps'ten yüklenir.",
+      "title": "Harita: {name} → {centre} (Google Maps)",
+      "label": "Rota haritası (Google Maps)",
+      "app": "Haritada gör (Google Maps)",
+      "appHint": "Google Maps uygulaması veya tarayıcı açılır."
+    },
     "needsNetwork": "(internet gerekir)",
     "terminals": "Terminaller",
     "toCity": "Şehre nasıl gidilir",

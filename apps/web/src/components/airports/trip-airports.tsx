@@ -16,6 +16,8 @@ export function TripAirportsSection({
   view,
   hasTransits,
   card,
+  mapsEmbedKey = null,
+  liveRoutes = false,
 }: {
   t: Messages['airportGuide'];
   locale: Locale;
@@ -23,6 +25,10 @@ export function TripAirportsSection({
   view: TripAirportsView;
   hasTransits: boolean;
   card: string;
+  /** Browser key for the free Maps Embed API map (null: link only). */
+  mapsEmbedKey?: string | null;
+  /** The "Canlı marşrutlar" block is enabled (off by default). */
+  liveRoutes?: boolean;
 }) {
   const edit = `/${locale}/trips/${tripId}/edit#airports`;
   if (!view.error && view.cards.length === 0 && !view.transitPickable) return null;
@@ -73,6 +79,8 @@ export function TripAirportsSection({
               airport={a}
               variant="compact"
               locale={locale}
+              mapsEmbedKey={mapsEmbedKey}
+              liveRoutes={liveRoutes}
               moreHref={`/${locale}/airport/${a.code.toLowerCase()}?trip=${tripId}`}
             />
           ))}

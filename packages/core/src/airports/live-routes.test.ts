@@ -247,17 +247,37 @@ describe('GoogleRoutesProvider (mocked fetch)', () => {
 });
 
 describe('factory', () => {
-  it('picks Google with a key, mock in dev, nothing in production without a key', () => {
-    expect(createTransitRoutesProvider({ GOOGLE_MAPS_API_KEY: 'k' })?.name).toBe('google');
-    expect(createTransitRoutesProvider({})?.name).toBe('mock');
-    expect(createTransitRoutesProvider({ NODE_ENV: 'production' })).toBeNull();
+  it('is off by default (free: no paid Routes API unless explicitly enabled)', () => {
+    expect(createTransitRoutesProvider({})).toBeNull();
+    expect(createTransitRoutesProvider({ TRANSIT_ROUTES_PROVIDER: '' })).toBeNull();
+    expect(createTransitRoutesProvider({ TRANSIT_ROUTES_PROVIDER: ' off ' })).toBeNull();
+    // A key alone does not turn the paid API on.
+    expect(createTransitRoutesProvider({ GOOGLE_MAPS_API_KEY: 'k' })).toBeNull();
     expect(
-      createTransitRoutesProvider({ NODE_ENV: 'production', ALLOW_MOCK_ROUTES: '1' })?.name,
-    ).toBe('mock');
+      createTransitRoutesProvider({ NODE_ENV: 'production', ALLOW_MOCK_ROUTES: '1' }),
+    ).toBeNull();
     expect(
       createTransitRoutesProvider({ GOOGLE_MAPS_API_KEY: 'k', TRANSIT_ROUTES_PROVIDER: 'off' }),
     ).toBeNull();
+  });
+
+  it('google needs a key; mock only outside production or with ALLOW_MOCK_ROUTES=1', () => {
+    expect(
+      createTransitRoutesProvider({ GOOGLE_MAPS_API_KEY: 'k', TRANSIT_ROUTES_PROVIDER: 'google' })
+        ?.name,
+    ).toBe('google');
     expect(createTransitRoutesProvider({ TRANSIT_ROUTES_PROVIDER: 'google' })).toBeNull();
+    expect(createTransitRoutesProvider({ TRANSIT_ROUTES_PROVIDER: 'mock' })?.name).toBe('mock');
+    expect(
+      createTransitRoutesProvider({ TRANSIT_ROUTES_PROVIDER: 'mock', NODE_ENV: 'production' }),
+    ).toBeNull();
+    expect(
+      createTransitRoutesProvider({
+        TRANSIT_ROUTES_PROVIDER: 'mock',
+        NODE_ENV: 'production',
+        ALLOW_MOCK_ROUTES: '1',
+      })?.name,
+    ).toBe('mock');
     expect(() => createTransitRoutesProvider({ TRANSIT_ROUTES_PROVIDER: 'x' })).toThrow();
   });
 

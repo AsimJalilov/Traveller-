@@ -143,6 +143,8 @@ export interface ApiConfig {
     { mode: 'dev' } | { mode: 'supabase'; url: string; publishableKey: string } | { mode: string };
   locales: string[];
   passports: string[];
+  /** Missing on older servers: treat as off. */
+  features?: { liveRoutes?: boolean };
 }
 
 export class ApiError extends Error {

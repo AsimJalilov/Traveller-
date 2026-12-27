@@ -55,6 +55,8 @@ import { ledgerCard } from '@/lib/expenses';
 import { expenseRepo, getPrisma } from '@travelapp/db';
 import { deleteTripAction } from '../actions';
 import { TripAirportsSection } from '@/components/airports/trip-airports';
+import { liveRoutesEnabled } from '@/lib/live-routes';
+import { mapsEmbedKey } from '@/lib/maps-embed';
 
 export const dynamic = 'force-dynamic';
 
@@ -273,6 +275,8 @@ export default async function TripPage({
                 view={trip.airports}
                 hasTransits={trip.transitAirports.length > 0}
                 card={card}
+                mapsEmbedKey={mapsEmbedKey()}
+                liveRoutes={liveRoutesEnabled()}
               />
 
               {/* 3. Visa */}

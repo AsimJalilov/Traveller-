@@ -49,6 +49,15 @@ function defaultProvider(): TransitRoutesProvider | null {
 }
 
 /**
+ * Whether the "Canlı marşrutlar" block is shown at all (off by default: only an explicit
+ * TRANSIT_ROUTES_PROVIDER turns it on). Pages and the app config use this so nothing about live
+ * routes is rendered while it is off.
+ */
+export function liveRoutesEnabled(): boolean {
+  return defaultProvider() !== null;
+}
+
+/**
  * Live routes for a published airport, or null when the airport is a draft / unknown (404).
  * Provider errors are thrown (the route answers 502 so the block offers "try again").
  */
