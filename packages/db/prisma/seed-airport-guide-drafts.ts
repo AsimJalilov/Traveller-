@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { AIRPORT_SEED_VERIFIER, CONTENT_LOCALES } from '@travelapp/core';
-import type { Prisma, PrismaClient } from '../src/generated/prisma/client';
+import { Prisma, type PrismaClient } from '../src/generated/prisma/client';
 import {
   AIRPORT_DRAFT_VERIFIED_AT,
   AIRPORT_DRAFT_VERIFIER,
@@ -12,7 +12,7 @@ import {
 
 /**
  * Writes the airport guide drafts (`fixtures/airport-guide-drafts.ts`) over the owner airports
- * that are still the untouched seed skeleton. Drafts only: `status`, `published`, `publishedAt`,
+ * that are still the untouched seed skeleton or an earlier, unedited agent draft. Drafts only: `status`, `published`, `publishedAt`,
  * `routeCheck` and the transit rules are never touched, so nothing becomes visible to users.
  * Idempotent; an airport an admin edited (content differs from both the skeleton and the draft)
  * or published is kept as it is.
@@ -82,6 +82,23 @@ const SKELETON: AirportShape = {
   transport: [],
 };
 
+/**
+ * Fingerprints of earlier agent drafts (first pass, 27 Dec 2026, before the owner allowed more
+ * hosts). An owner airport still holding one of these, untouched by an admin, gets the current
+ * draft; anything else an admin may have written is kept.
+ */
+export const EARLIER_AIRPORT_DRAFT_FINGERPRINTS: ReadonlySet<string> = new Set([
+  '221285bffc08aef07d5687d8f16310844fbbb102d6b610aabd6e31d98d5859b7', // AUH (admin note only)
+  '45beb99d24df0bd02918f96fabc17f9bd6bd33fc19ea2e7cfb3994d6f2f21b6d', // DOH
+  '87fadb4f8819c1932da076abfe6ea325ce16bfe2380290072928449c35362174', // DXB
+  '2565da269c74238831cabb949aa3298a03cff9e86da84d1ff9338c13699eb00a', // GYD
+  '47cba9ffee28cfd94e514d8aad6110d5fa8a38242243474d0e2959a34013061b', // IST
+  'a1c16db0f2f4e9fd16ae72afed28f1ca0e2dc3b3548e750e79c223a6a6789677', // KUT (admin note only)
+  '6ed4140cfd06e8456b81929e44a7cb9769277f3632e6a42897b3831034c81c2d', // SAW
+  '4eb7aa54f16b3fb74bb4ae83f710d13ac861ce6999b4ef2113aee269ff5c1327', // SHJ
+  '511b4418f6a934969aee77e0f7b55bca2963ff6d832f21626b5829110bf22507', // TBS
+]);
+
 const gapShape = (g: AirportSourceGap): AirportShape => ({ ...SKELETON, adminNote: g.adminNote });
 
 /** Hosts used by the drafts' source URLs (the watcher and `canPublishAirport` read them). */
@@ -127,6 +144,7 @@ export async function seedAirportGuideDrafts(
   prisma: PrismaClient,
   drafts: readonly AirportGuideDraft[] = airportGuideDrafts,
   gaps: readonly AirportSourceGap[] = airportSourceGaps,
+  earlier: ReadonlySet<string> = EARLIER_AIRPORT_DRAFT_FINGERPRINTS,
 ): Promise<AirportDraftSeedResult> {
   const out: AirportDraftSeedResult = {
     written: 0,
@@ -161,7 +179,7 @@ export async function seedAirportGuideDrafts(
       out.unchanged++;
       continue;
     }
-    if (!untouched(row) || current !== skeleton) {
+    if (!untouched(row) || (current !== skeleton && !earlier.has(current))) {
       out.kept++;
       continue;
     }
@@ -169,8 +187,8 @@ export async function seedAirportGuideDrafts(
       await tx.airport.update({
         where: { code: d.code },
         data: {
-          terminals: json(d.terminals),
-          cityNote: d.cityNote ? json(d.cityNote) : undefined,
+          terminals: d.terminals ? json(d.terminals) : Prisma.DbNull,
+          cityNote: d.cityNote ? json(d.cityNote) : Prisma.DbNull,
           officialUrl: d.officialUrl,
           sourceUrl: d.sourceUrl,
           adminNote: d.adminNote,
@@ -210,7 +228,7 @@ export async function seedAirportGuideDrafts(
       out.unchanged++;
       continue;
     }
-    if (!untouched(row) || current !== skeleton) {
+    if (!untouched(row) || (current !== skeleton && !earlier.has(current))) {
       out.kept++;
       continue;
     }

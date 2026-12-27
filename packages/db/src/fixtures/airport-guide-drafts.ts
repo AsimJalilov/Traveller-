@@ -25,11 +25,17 @@
  * - www.sharjahairport.ae: taxis, public transport pages
  * - www.dohahamadairport.com: taxi, bus, metro, limousine pages (no fares published)
  * - tbilisiairport.com: to & from the airport, bus, taxi pages (official fares), airlines list
- * Not readable: www.dubaiairports.ae (redirects to dubaiairports.ae, not allowlisted),
- * www.zayedinternationalairport.ae (Cloudflare block, 403), www.itc.gov.ae, www.metro.istanbul
- * and www.qr.com.qa (connection reset), www.bakubus.az (redirects to metro.gov.az, not
- * allowlisted), www.srta.gov.ae (script redirect to a 404 page), Kutaisi airport site (not on
- * the allowlist).
+ * Second pass (27 Dec 2026, hosts newly allowed by the owner):
+ * - dubaiairports.ae: airline directory (terminal per airline), metro, bus and taxi pages
+ * - metro.gov.az: airport connection page (H1 express bus)
+ * - s.hava.ist: the fare API the hava.ist timetable page calls (official Havaist fares)
+ * - kutaisi.aero: bus transfer, airport taxi, railway and FAQ pages, airline list
+ * - www.dmt.gov.ae: home page (Abu Dhabi Taxi app); the ITC section answers "Request Rejected"
+ *   (also after one retry) and was not bypassed
+ * Not readable: www.zayedinternationalairport.ae (Cloudflare block, 403), www.itc.gov.ae,
+ * www.metro.istanbul and www.qr.com.qa (connection reset), www.srta.gov.ae (script redirect to a
+ * 404 page), www.georgianbus.com (redirects to georgianbus.com, not allowlisted), railway.ge (no
+ * airport timetable or fares on the readable pages).
  */
 
 export const AIRPORT_DRAFT_VERIFIED_AT = new Date('2026-12-27T00:00:00Z');
@@ -53,6 +59,17 @@ export const AIRPORT_SOURCE_HOSTS = [
   'www.qr.com.qa',
   'www.itc.gov.ae',
   'www.srta.gov.ae',
+  // Added by the owner for the second pass (27 Dec 2026).
+  'kutaisi.aero',
+  'www.kutaisi.aero',
+  'dubaiairports.ae',
+  'metro.gov.az',
+  's.hava.ist',
+  'www.dmt.gov.ae',
+  'dmt.gov.ae',
+  'www.georgianbus.com',
+  'railway.ge',
+  'www.railway.ge',
 ] as const;
 
 type L = { az: string; en: string; ru: string; tr: string };
@@ -79,7 +96,7 @@ export interface AirportGuideDraft {
   code: string;
   officialUrl: string;
   sourceUrl: string;
-  terminals: L;
+  terminals: L | null;
   cityNote: L | null;
   /** Admin only (max 500): which prices / notes are estimates and what is missing. */
   adminNote: string;
@@ -97,10 +114,11 @@ export interface AirportSourceGap {
 const GYD_AIRLINES = 'https://airport.az/en/airlines-directory/';
 const GYD_AERO = 'https://airport.az/en/transport/aero-express/';
 const GYD_TAXI = 'https://airport.az/en/transport/airport-taxi/';
+const BAKU_METRO_AIRPORT = 'https://metro.gov.az/en/airport-connection';
+const HAVAIST_TIMES = 'https://hava.ist/sefer-saatleri.php';
 
 const IST_TRANSPORT =
   'https://www.istairport.com/havalimani/havalimani-ulasim/sehir-ici/toplu-tasima-ile-ulasim';
-const IST_FAQ = 'https://www.istairport.com/sikca-sorulan-sorular';
 const IST_TAXI =
   'https://www.istairport.com/ucuslar/havalimani-rehberleri/giden-yolcu-rehberi/hizmetler/ucretsiz-hizmetler/havalimani-ulasim';
 
@@ -109,9 +127,18 @@ const HAVABUS_TAKSIM = 'https://www.havabus.com/yolcuservisi/taksim-sabihagokcen
 const HAVABUS_KADIKOY = 'https://www.havabus.com/yolcuservisi/kadikoy-sabihagokcenhavalimani.aspx';
 
 const RTA_FARES = 'https://www.rta.ae/wps/portal/rta/ae/public-transport/Nol-Fares?lang=en';
-const RTA_STATIONS =
-  'https://www.rta.ae/wps/portal/rta/ae/public-transport/metro-stations-map?lang=en';
-const RTA_PT = 'https://www.rta.ae/wps/portal/rta/ae/public-transport?lang=en';
+const DXB_AIRLINES = 'https://dubaiairports.ae/airlines';
+const DXB_METRO = 'https://dubaiairports.ae/transport/metro';
+const DXB_BUS = 'https://dubaiairports.ae/transport/bus';
+const DXB_TAXI = 'https://dubaiairports.ae/transport/taxi';
+
+const DMT_HOME = 'https://www.dmt.gov.ae/en';
+
+const KUT_BASE = 'https://kutaisi.aero/en';
+const KUT_FAQ = `${KUT_BASE}/faq`;
+const KUT_BUS = `${KUT_BASE}/transport/bus-transfer`;
+const KUT_TAXI = `${KUT_BASE}/transport/airport-taxi`;
+const KUT_RAIL = `${KUT_BASE}/transport/railway`;
 
 const SHJ_TAXIS = 'https://www.sharjahairport.ae/en/traveller/to-and-from-the-airport/taxis/';
 const SHJ_TRANSPORT =
@@ -143,27 +170,49 @@ export const airportGuideDrafts: AirportGuideDraft[] = [
       'Bakü’nün uluslararası uçuşlar için ana havalimanı burasıdır.',
     ),
     adminNote:
-      'Agent draft 27 Dec 2026 (airport.az). Official: Aeroexpress 1,30 AZN per trip + BakuCard 2 AZN, ~30 min. Estimate (not from official page): Baku Taxi 20–35 AZN and ~30 min to the centre (airport.az lists the tariff bands without amounts). City note from general knowledge. bakubus.az redirects to metro.gov.az (not allowlisted).',
+      'Agent draft 27 Dec 2026 (airport.az, metro.gov.az). Official: H1 Aeroexpress 1,30 AZN + BakuCard 2 AZN, ~30 min; metro/city bus 0,40–1,00 AZN. Interval differs: airport.az every 20 min, metro.gov.az every 15 min (text says 15–20). Estimate (not from official page): Baku Taxi 20–35 AZN, ~30 min. No other airport bus line published. City note from general knowledge.',
     transport: [
       {
         kind: 'bus',
         title: L(
-          'Aeroekspress avtobusu → 28 May (Dəmir yolu vağzalı)',
-          'Aeroexpress bus → 28 May (Railway Station)',
-          'Автобус Aeroexpress → 28 Мая (ж/д вокзал)',
-          'Aeroexpress otobüsü → 28 May (Tren Garı)',
+          'H1 Aeroekspress avtobusu → 28 May (Dəmir yolu vağzalı)',
+          'H1 Aeroexpress bus → 28 May (Railway Station)',
+          'Автобус H1 Aeroexpress → 28 Мая (ж/д вокзал)',
+          'H1 Aeroexpress otobüsü → 28 May (Tren Garı)',
         ),
         text: L(
-          'Terminal 1 və Terminal 2-dən 28 May metro stansiyasına (Bakı Dəmir yolu vağzalı) gedir, yolda Suraxanı körpüsü və Koroğlu metro stansiyasında dayanır. 06:00–23:15 arası hər 20 dəqiqədən, gecə hər 45 dəqiqədən bir. Ödəniş BakıKart ilə: kartı terminal çıxışındakı BakıKart avtomatlarından alın (kart 2 AZN) və balans artırın. Bir kartla bir neçə nəfər ödəyə bilər. Yol təxminən 30 dəqiqədir, tıxacdan asılıdır.',
-          'Runs from Terminal 1 and Terminal 2 to 28 May metro station (Baku Railway Station), stopping at Surakhani bridge and Koroghlu metro station. Every 20 minutes from 06:00 to 23:15, every 45 minutes at night. Pay with a BakuCard: buy it at the BakuCard machines outside the terminal exits (card 2 AZN) and top it up. One card can pay for a group. About 30 minutes, depending on traffic.',
-          'Идёт от Терминала 1 и Терминала 2 до станции метро «28 Мая» (Бакинский ж/д вокзал) с остановками у Сураханского моста и станции метро «Короглу». С 06:00 до 23:15 каждые 20 минут, ночью каждые 45 минут. Оплата картой BakuCard: её продают автоматы BakuCard у выходов из терминала (карта 2 AZN), затем пополните баланс. Одной картой может платить группа. В пути около 30 минут, в зависимости от пробок.',
-          'Terminal 1 ve Terminal 2’den 28 May metro istasyonuna (Bakü Tren Garı) gider; Surahanı köprüsü ve Koroğlu metro istasyonunda durur. 06:00–23:15 arası 20 dakikada bir, gece 45 dakikada bir. Ödeme BakıKart ile: kartı terminal çıkışlarındaki BakıKart makinelerinden alın (kart 2 AZN) ve bakiye yükleyin. Tek kartla bir grup ödeyebilir. Yolculuk trafiğe göre yaklaşık 30 dakika.',
+          'Terminal 1 və Terminal 2-dən 28 May metro stansiyasına (Bakı Dəmir yolu vağzalı) gedir, yolda Suraxanı körpüsü və Koroğlu metro stansiyasında dayanır. 06:00–23:15 arası hər 15–20 dəqiqədən, gecə hər 45 dəqiqədən bir. Ödəniş BakıKart (terminal çıxışındakı avtomatlarda, kart 2 AZN; bir kartla bir neçə nəfər ödəyə bilər) və ya təmassız bank kartı ilə. Yol təxminən 30 dəqiqədir, tıxacdan asılıdır.',
+          'Runs from Terminal 1 and Terminal 2 to 28 May metro station (Baku Railway Station), stopping at Surakhani bridge and Koroghlu metro station. Every 15–20 minutes from 06:00 to 23:15, every 45 minutes at night. Pay with a BakuCard (machines outside the terminal exits, card 2 AZN; one card can pay for a group) or a contactless bank card. About 30 minutes, depending on traffic.',
+          'Идёт от Терминала 1 и Терминала 2 до станции метро «28 Мая» (Бакинский ж/д вокзал) с остановками у Сураханского моста и станции метро «Короглу». С 06:00 до 23:15 каждые 15–20 минут, ночью каждые 45 минут. Оплата картой BakuCard (автоматы у выходов из терминала, карта 2 AZN; одной картой может платить группа) или бесконтактной банковской картой. В пути около 30 минут, в зависимости от пробок.',
+          'Terminal 1 ve Terminal 2’den 28 May metro istasyonuna (Bakü Tren Garı) gider; Surahanı köprüsü ve Koroğlu metro istasyonunda durur. 06:00–23:15 arası 15–20 dakikada bir, gece 45 dakikada bir. Ödeme BakıKart (terminal çıkışlarındaki makinelerde, kart 2 AZN; tek kartla bir grup ödeyebilir) veya temassız banka kartı ile. Yolculuk trafiğe göre yaklaşık 30 dakika.',
         ),
         priceMin: 130,
         priceMax: 130,
         currency: 'AZN',
         durationMin: 30,
-        officialUrl: GYD_AERO,
+        officialUrl: BAKU_METRO_AIRPORT,
+        sourceUrl: GYD_AERO,
+        priceBasis: 'official',
+      },
+      {
+        kind: 'metro',
+        title: L(
+          'Metro (Koroğlu və ya 28 May stansiyasından)',
+          'Metro (from Koroghlu or 28 May station)',
+          'Метро (от станции «Короглу» или «28 Мая»)',
+          'Metro (Koroğlu veya 28 May istasyonundan)',
+        ),
+        text: L(
+          'Hava limanının yanında metro yoxdur: H1 avtobusu ilə Koroğlu və ya 28 May stansiyasına çatın və metroya keçin. Metro və şəhər avtobusları üçün bir gediş 0,40–1,00 AZN-dir, BakıKart ilə ödənilir. Yol vaxtı təyinat yerindən asılıdır; qiymət təxminidir.',
+          'There is no metro at the airport: take the H1 bus to Koroghlu or 28 May station and change to the metro. One metro or city bus trip costs 0.40–1.00 AZN, paid with a BakuCard. Travel time depends on where you go; the price is approximate.',
+          'У аэропорта нет метро: доедьте автобусом H1 до станции «Короглу» или «28 Мая» и пересядьте на метро. Поездка на метро или городском автобусе стоит 0,40–1,00 AZN, оплата картой BakuCard. Время в пути зависит от места назначения; цена примерная.',
+          'Havalimanında metro yoktur: H1 otobüsüyle Koroğlu veya 28 May istasyonuna gidip metroya geçin. Metro veya şehir otobüsünde bir yolculuk 0,40–1,00 AZN’dir, BakıKart ile ödenir. Süre gideceğiniz yere bağlıdır; fiyat yaklaşıktır.',
+        ),
+        priceMin: 40,
+        priceMax: 100,
+        currency: 'AZN',
+        durationMin: null,
+        officialUrl: BAKU_METRO_AIRPORT,
         sourceUrl: GYD_AERO,
         priceBasis: 'official',
       },
@@ -208,7 +257,7 @@ export const airportGuideDrafts: AirportGuideDraft[] = [
       'İstanbul’un ikinci havalimanı Sabiha Gökçen (SAW) Anadolu yakasındadır. İki havalimanı arasında Havaist otobüsü çalışır; yolculuk trafiğe göre yaklaşık 1,5–2 saattir.',
     ),
     adminNote:
-      'Agent draft 27 Dec 2026 (istairport.com, hava.ist). All IST prices are estimates, not from an official page: M11 metro 60–110 TRY, Havaist to Taksim 300–450 TRY, taxi to Taksim 1300–2000 TRY; all durations estimates. Havaist fares load from s.hava.ist (not allowlisted); metro.istanbul refused the connection. IST↔SAW travel time is an estimate.',
+      'Agent draft 27 Dec 2026 (istairport.com, hava.ist). Official: Havaist fares and average times per line from the s.hava.ist fare API used by the hava.ist timetable (Taksim 470, Sultanahmet 420, Aksaray 470, Kadıköy 515 TRY). Estimates (not from an official page): M11 metro 60–110 TRY ~35 min, taxi to Taksim 1300–2000 TRY ~60 min, IST↔SAW time. metro.istanbul refused the connection.',
     transport: [
       {
         kind: 'metro',
@@ -235,24 +284,24 @@ export const airportGuideDrafts: AirportGuideDraft[] = [
       {
         kind: 'shuttle',
         title: L(
-          'Havaist avtobusu → Taksim və başqa nöqtələr',
-          'Havaist bus → Taksim and other stops',
-          'Автобус Havaist → Таксим и другие районы',
-          'Havaist otobüsü → Taksim ve diğer noktalar',
+          'Havaist avtobusu → Taksim, Sultanahmet, Kadıköy',
+          'Havaist bus → Taksim, Sultanahmet, Kadıköy',
+          'Автобус Havaist → Таксим, Султанахмет, Кадыкёй',
+          'Havaist otobüsü → Taksim, Sultanahmet, Kadıköy',
         ),
         text: L(
-          'Havaistin 11 xətti hava limanını şəhərin müxtəlif nöqtələri ilə birləşdirir. Avtobuslar -2 mərtəbədən (Ulaşım Katı) yola düşür. Ödəniş avtobusda bank kartı ilə, satış məntəqələrində nağd və ya əvvəlcədən Havaist tətbiqində. Xəttin vaxtını və qiymətini hava.ist saytında yoxlayın; Taksimə qiymət və vaxt təxminidir.',
-          'Havaist runs 11 lines between the airport and many parts of the city. Buses leave from floor -2 (Ulaşım Katı). Pay by bank card on board, in cash at ticket points, or in advance in the Havaist app. Check times and fares for your line on hava.ist; the price and time to Taksim are approximate.',
-          'Havaist обслуживает 11 линий между аэропортом и разными районами города. Автобусы отправляются с этажа -2 (Ulaşım Katı). Оплата банковской картой в автобусе, наличными в пунктах продажи или заранее в приложении Havaist. Расписание и цену своей линии смотрите на hava.ist; цена и время до Таксима примерные.',
-          'Havaist’in 11 hattı havalimanını şehrin birçok noktasına bağlar. Otobüsler -2 Ulaşım Katı’ndan kalkar. Ödeme araçta banka/kredi kartı ile, satış noktalarında nakit veya önceden Havaist uygulamasından. Hattınızın saatini ve ücretini hava.ist’te kontrol edin; Taksim için fiyat ve süre yaklaşıktır.',
+          'Havaist avtobusları -2 mərtəbədən (Ulaşım Katı) yola düşür. Hava limanından: Taksim (HVL-9, peron 16) 470 TRY, təxminən 90 dəq.; Sultanahmet (HVL-13, peron 11) 420 TRY, təxminən 110 dəq.; Aksaray (HVL-1) 470 TRY; Kadıköy (HVL-6, peron 14) 515 TRY, təxminən 120 dəq. Ödəniş avtobusda bank kartı ilə, satış məntəqələrində nağd və ya Havaist tətbiqində. Vaxt tıxacdan asılıdır.',
+          'Havaist buses leave from floor -2 (Ulaşım Katı). From the airport: Taksim (HVL-9, platform 16) 470 TRY, about 90 min; Sultanahmet (HVL-13, platform 11) 420 TRY, about 110 min; Aksaray (HVL-1) 470 TRY; Kadıköy (HVL-6, platform 14) 515 TRY, about 120 min. Pay by bank card on board, in cash at ticket points or in the Havaist app. Times depend on traffic.',
+          'Автобусы Havaist отправляются с этажа -2 (Ulaşım Katı). Из аэропорта: Таксим (HVL-9, перрон 16) 470 TRY, около 90 мин; Султанахмет (HVL-13, перрон 11) 420 TRY, около 110 мин; Аксарай (HVL-1) 470 TRY; Кадыкёй (HVL-6, перрон 14) 515 TRY, около 120 мин. Оплата банковской картой в автобусе, наличными в пунктах продажи или в приложении Havaist. Время зависит от пробок.',
+          'Havaist otobüsleri -2 Ulaşım Katı’ndan kalkar. Havalimanından: Taksim (HVL-9, peron 16) 470 TRY, yaklaşık 90 dk; Sultanahmet (HVL-13, peron 11) 420 TRY, yaklaşık 110 dk; Aksaray (HVL-1) 470 TRY; Kadıköy (HVL-6, peron 14) 515 TRY, yaklaşık 120 dk. Ödeme araçta banka kartı ile, satış noktalarında nakit veya Havaist uygulamasından. Süre trafiğe bağlıdır.',
         ),
-        priceMin: 30000,
-        priceMax: 45000,
+        priceMin: 42000,
+        priceMax: 51500,
         currency: 'TRY',
-        durationMin: 75,
-        officialUrl: 'https://hava.ist/sefer-saatleri.php',
-        sourceUrl: IST_FAQ,
-        priceBasis: 'estimate',
+        durationMin: 90,
+        officialUrl: HAVAIST_TIMES,
+        sourceUrl: HAVAIST_TIMES,
+        priceBasis: 'official',
       },
       {
         kind: 'bus',
@@ -418,22 +467,22 @@ export const airportGuideDrafts: AirportGuideDraft[] = [
   },
   {
     code: 'DXB',
-    officialUrl: 'https://www.dubaiairports.ae/',
-    sourceUrl: RTA_STATIONS,
+    officialUrl: 'https://dubaiairports.ae/',
+    sourceUrl: DXB_AIRLINES,
     terminals: L(
-      'Dubay metrosunun Qırmızı xəttində iki hava limanı stansiyası var: Airport Terminal 3 (R13) və Airport Terminal 1 (R14). Hansı terminaldan uçduğunuzu biletinizdə və aviaşirkətdə yoxlayın.',
-      'The Dubai Metro Red Line has two airport stations: Airport Terminal 3 (R13) and Airport Terminal 1 (R14). Check your terminal on your ticket and with your airline.',
-      'На Красной линии метро Дубая две станции аэропорта: Airport Terminal 3 (R13) и Airport Terminal 1 (R14). Свой терминал проверяйте в билете и у авиакомпании.',
-      'Dubai Metro Kırmızı Hat’ta iki havalimanı istasyonu vardır: Airport Terminal 3 (R13) ve Airport Terminal 1 (R14). Terminalinizi biletinizde ve havayolunuzda kontrol edin.',
+      'Terminal 1: AZAL (Azerbaijan Airlines, J2), Turkish Airlines, Qatar Airways, Pegasus, AJet, Air Astana, Uzbekistan Airways, Lufthansa, Saudia və başqa xarici aviaşirkətlərin çoxu. Terminal 2: flydubai, Wizz Air, Georgian Airways və başqaları. Terminal 3: Emirates (həmçinin Qantas, United, Air Canada); flydubai-ın bəzi reysləri də T3-dən. Metronun Qırmızı xəttinin stansiyaları T1 (R14) və T3 (R13) yanındadır. Siyahı dəyişə bilər: terminalı biletinizdə və aviaşirkətdə yoxlayın.',
+      'Terminal 1: AZAL (Azerbaijan Airlines, J2), Turkish Airlines, Qatar Airways, Pegasus, AJet, Air Astana, Uzbekistan Airways, Lufthansa, Saudia and most other foreign airlines. Terminal 2: flydubai, Wizz Air, Georgian Airways and others. Terminal 3: Emirates (also Qantas, United, Air Canada); some flydubai flights use T3 too. Red Line metro stations are at T1 (R14) and T3 (R13). The list can change: check the terminal on your ticket and with your airline.',
+      'Терминал 1: AZAL (Azerbaijan Airlines, J2), Turkish Airlines, Qatar Airways, Pegasus, AJet, Air Astana, Uzbekistan Airways, Lufthansa, Saudia и большинство других иностранных авиакомпаний. Терминал 2: flydubai, Wizz Air, Georgian Airways и другие. Терминал 3: Emirates (а также Qantas, United, Air Canada); часть рейсов flydubai тоже из T3. Станции Красной линии метро — у T1 (R14) и T3 (R13). Список может меняться: проверяйте терминал в билете и у авиакомпании.',
+      'Terminal 1: AZAL (Azerbaijan Airlines, J2), Turkish Airlines, Qatar Airways, Pegasus, AJet, Air Astana, Uzbekistan Airways, Lufthansa, Saudia ve diğer yabancı havayollarının çoğu. Terminal 2: flydubai, Wizz Air, Georgian Airways ve diğerleri. Terminal 3: Emirates (ayrıca Qantas, United, Air Canada); bazı flydubai uçuşları da T3’ten. Kırmızı Hat metro istasyonları T1 (R14) ve T3 (R13) yanındadır. Liste değişebilir: terminali biletinizde ve havayolunuzda kontrol edin.',
     ),
     cityNote: L(
-      'Dubayın ikinci hava limanı Al Maktoum (DWC) şəhərin cənubundadır. Qonşu Şarqa əmirliyinin hava limanı (SHJ) da Dubaya yaxındır: biletinizdə hansı hava limanının yazıldığını yoxlayın.',
-      'Dubai’s second airport, Al Maktoum (DWC), is south of the city. Sharjah Airport (SHJ) in the neighbouring emirate is also close to Dubai: check which airport is on your ticket.',
-      'Второй аэропорт Дубая — Аль-Мактум (DWC) — на юге города. Рядом с Дубаем и аэропорт соседнего эмирата Шарджа (SHJ): проверяйте, какой аэропорт указан в билете.',
-      'Dubai’nin ikinci havalimanı Al Maktoum (DWC) şehrin güneyindedir. Komşu emirlikteki Şarika Havalimanı (SHJ) da Dubai’ye yakındır: biletinizde hangi havalimanı yazdığını kontrol edin.',
+      'Dubayın ikinci hava limanı Al Maktoum (DWC) şəhərin cənubundadır; ora Ibn Battuta və Expo 2020 metro stansiyalarından RTA avtobusu və ya taksi ilə getmək olar. Qonşu Şarqa əmirliyinin hava limanı (SHJ) da yaxındır: biletinizdə hansı hava limanının yazıldığını yoxlayın.',
+      'Dubai’s second airport, Al Maktoum (DWC), is south of the city; reach it by RTA bus or taxi from Ibn Battuta or Expo 2020 metro stations. Sharjah Airport (SHJ) in the neighbouring emirate is also close: check which airport is on your ticket.',
+      'Второй аэропорт Дубая — Аль-Мактум (DWC) — на юге города; туда ходят автобусы RTA и такси от станций метро Ibn Battuta и Expo 2020. Рядом и аэропорт соседнего эмирата Шарджа (SHJ): проверяйте, какой аэропорт указан в билете.',
+      'Dubai’nin ikinci havalimanı Al Maktoum (DWC) şehrin güneyindedir; Ibn Battuta ve Expo 2020 metro istasyonlarından RTA otobüsü veya taksiyle gidilir. Komşu emirlikteki Şarika Havalimanı (SHJ) da yakındır: biletinizde hangi havalimanı yazdığını kontrol edin.',
     ),
     adminNote:
-      'Agent draft 27 Dec 2026 (rta.ae). dubaiairports.ae could not be read (www redirects to dubaiairports.ae, not allowlisted): terminal ↔ airline list needs admin input. Official: metro 4–8.50 AED (red ticket), hours. Estimates: metro ~30 min to Downtown, taxi 60–100 AED ~25 min. City note (DWC, SHJ) from general knowledge.',
+      'Agent draft 27 Dec 2026 (dubaiairports.ae airline directory + transport pages, rta.ae). Official: metro 4–8.50 AED (red ticket), hours; taxi starting fare AED 25. Estimates (not from an official page): taxi total 60–100 AED ~25 min to Downtown, metro ~30 min. City note: DWC link from dubaiairports.ae; "south of the city" and SHJ from general knowledge.',
     transport: [
       {
         kind: 'metro',
@@ -444,18 +493,40 @@ export const airportGuideDrafts: AirportGuideDraft[] = [
           'Dubai Metro, Kırmızı Hat',
         ),
         text: L(
-          'Terminal 1 və Terminal 3-də Qırmızı xəttin stansiyaları var. Qiymət keçdiyiniz zonaların sayından asılıdır: nol Red Ticket ilə 4–8,50 AED, nol Silver kartla 3–7,50 AED. Metro bazar ertəsi–cümə axşamı və şənbə 05:00–00:00, cümə 05:00–01:00, bazar 08:00–00:00 işləyir. Mərkəzə (Downtown) vaxt təxminidir.',
-          'Terminal 1 and Terminal 3 have Red Line stations. The fare depends on how many zones you cross: 4–8.50 AED with a nol Red Ticket, 3–7.50 AED with a nol Silver card. The metro runs Monday–Thursday and Saturday 05:00–00:00, Friday 05:00–01:00, Sunday 08:00–00:00. The time to Downtown is approximate.',
-          'У Терминала 1 и Терминала 3 есть станции Красной линии. Цена зависит от числа зон: 4–8,50 AED по nol Red Ticket, 3–7,50 AED по карте nol Silver. Метро работает пн–чт и в субботу 05:00–00:00, в пятницу 05:00–01:00, в воскресенье 08:00–00:00. Время до Даунтауна примерное.',
-          'Terminal 1 ve Terminal 3’te Kırmızı Hat istasyonları vardır. Ücret geçtiğiniz bölge sayısına bağlıdır: nol Red Ticket ile 4–8,50 AED, nol Silver kartla 3–7,50 AED. Metro pazartesi–perşembe ve cumartesi 05:00–00:00, cuma 05:00–01:00, pazar 08:00–00:00 çalışır. Downtown’a süre yaklaşıktır.',
+          'Terminal 1 və Terminal 3-də Qırmızı xəttin stansiyaları var; bilet və nol kartı terminallardakı kassa və avtomatlarda satılır. Qiymət zonaların sayından asılıdır: nol Red Ticket ilə 4–8,50 AED, nol Silver kartla 3–7,50 AED. Metro bazar ertəsi–cümə axşamı və şənbə 05:00–00:00, cümə 05:00–01:00, bazar 08:00–00:00 işləyir. Mərkəzə (Downtown) vaxt təxminidir.',
+          'Terminal 1 and Terminal 3 have Red Line stations; tickets and nol cards are sold at the ticket offices and machines in the terminals. The fare depends on how many zones you cross: 4–8.50 AED with a nol Red Ticket, 3–7.50 AED with a nol Silver card. The metro runs Monday–Thursday and Saturday 05:00–00:00, Friday 05:00–01:00, Sunday 08:00–00:00. The time to Downtown is approximate.',
+          'У Терминала 1 и Терминала 3 есть станции Красной линии; билеты и карты nol продают в кассах и автоматах терминалов. Цена зависит от числа зон: 4–8,50 AED по nol Red Ticket, 3–7,50 AED по карте nol Silver. Метро работает пн–чт и в субботу 05:00–00:00, в пятницу 05:00–01:00, в воскресенье 08:00–00:00. Время до Даунтауна примерное.',
+          'Terminal 1 ve Terminal 3’te Kırmızı Hat istasyonları vardır; bilet ve nol kartı terminallerdeki gişe ve makinelerde satılır. Ücret geçilen bölge sayısına bağlıdır: nol Red Ticket ile 4–8,50 AED, nol Silver kartla 3–7,50 AED. Metro pazartesi–perşembe ve cumartesi 05:00–00:00, cuma 05:00–01:00, pazar 08:00–00:00 çalışır. Downtown’a süre yaklaşıktır.',
         ),
         priceMin: 400,
         priceMax: 850,
         currency: 'AED',
         durationMin: 30,
-        officialUrl: RTA_STATIONS,
+        officialUrl: DXB_METRO,
         sourceUrl: RTA_FARES,
         priceBasis: 'official',
+      },
+      {
+        kind: 'bus',
+        title: L(
+          'RTA şəhər avtobusları',
+          'RTA city buses',
+          'Городские автобусы RTA',
+          'RTA şehir otobüsleri',
+        ),
+        text: L(
+          'Avtobus dayanacaqları Terminal 1, 2 və 3-ün gəliş zonasındadır. Yalnız nol kartı ilə ödəniş, nağd qəbul edilmir; kartı terminallarda almaq və artırmaq olar. Marşrut və cədvəli RTA saytında yoxlayın.',
+          'Bus stands are at Arrivals in Terminals 1, 2 and 3. Pay with a nol card only; cash is not accepted. You can buy and top up nol cards in the terminals. Check routes and times on the RTA website.',
+          'Автобусные остановки — в зоне прилёта Терминалов 1, 2 и 3. Оплата только картой nol, наличные не принимают; карту можно купить и пополнить в терминалах. Маршруты и расписание смотрите на сайте RTA.',
+          'Otobüs durakları Terminal 1, 2 ve 3’ün gelen yolcu bölümündedir. Yalnızca nol kartı ile ödeme, nakit kabul edilmez; kart terminallerde alınıp yüklenebilir. Hat ve saatleri RTA sitesinde kontrol edin.',
+        ),
+        priceMin: null,
+        priceMax: null,
+        currency: null,
+        durationMin: null,
+        officialUrl: DXB_BUS,
+        sourceUrl: DXB_BUS,
+        priceBasis: null,
       },
       {
         kind: 'taxi',
@@ -466,17 +537,17 @@ export const airportGuideDrafts: AirportGuideDraft[] = [
           'Taksi (Dubai Taxi)',
         ),
         text: L(
-          'Dubay taksiləri gecə-gündüz, həftənin 7 günü işləyir. Qiymət taksometrlə hesablanır; hava limanından mərkəzə (Downtown) qiymət və vaxt təxminidir.',
-          'Dubai taxis run around the clock, 7 days a week. The fare is metered; the price and time from the airport to Downtown are approximate.',
-          'Такси Дубая работают круглосуточно, 7 дней в неделю. Цена по счётчику; цена и время от аэропорта до Даунтауна примерные.',
-          'Dubai taksileri haftanın 7 günü, 24 saat çalışır. Ücret taksimetreyle hesaplanır; havalimanından Downtown’a fiyat ve süre yaklaşıktır.',
+          'Dubai Taxi (DTC) taksiləri hər terminalda ayrılmış dayanacaqlarda 24/7 gözləyir. Başlanğıc qiymət 25 AED-dir, üstünə məsafəyə görə ödəniş gəlir. Mərkəzə (Downtown) ümumi qiymət və vaxt təxminidir.',
+          'Dubai Taxi (DTC) cars wait 24/7 at the taxi ranks of each terminal. The starting fare is AED 25, plus a charge by distance. The total price and time to Downtown are approximate.',
+          'Такси Dubai Taxi (DTC) ждут круглосуточно на стоянках у каждого терминала. Посадка стоит 25 AED, далее оплата по расстоянию. Общая цена и время до Даунтауна примерные.',
+          'Dubai Taxi (DTC) taksileri her terminaldeki taksi duraklarında 7/24 bekler. Açılış ücreti 25 AED’dir, üzerine mesafeye göre ücret eklenir. Downtown’a toplam fiyat ve süre yaklaşıktır.',
         ),
         priceMin: 6000,
         priceMax: 10000,
         currency: 'AED',
         durationMin: 25,
-        officialUrl: null,
-        sourceUrl: RTA_PT,
+        officialUrl: DXB_TAXI,
+        sourceUrl: DXB_TAXI,
         priceBasis: 'estimate',
       },
     ],
@@ -678,18 +749,161 @@ export const airportGuideDrafts: AirportGuideDraft[] = [
       },
     ],
   },
-];
-
-/** Owner airports left without content (no readable allowlisted official page). */
-export const airportSourceGaps: AirportSourceGap[] = [
   {
     code: 'AUH',
+    officialUrl: 'https://www.zayedinternationalairport.ae/',
+    sourceUrl: DMT_HOME,
+    terminals: null,
+    cityNote: null,
     adminNote:
-      'Agent draft 27 Dec 2026: nothing drafted. zayedinternationalairport.ae answered with a Cloudflare block (403) and itc.gov.ae reset the connection; neither was bypassed. Add terminals and transport (bus, taxi) from the official pages by hand.',
+      'Agent draft 27 Dec 2026 (dmt.gov.ae home page only). zayedinternationalairport.ae: Cloudflare block (403); dmt.gov.ae/itc: "Request Rejected" twice; itc.gov.ae: connection reset; none bypassed. No terminals, airport bus (A1 etc.) or fares drafted. Estimate (not from an official page): taxi to the city centre 70–110 AED, ~35 min. Add terminals and buses from the official pages by hand.',
+    transport: [
+      {
+        kind: 'taxi',
+        title: L(
+          'Taksi (Abu Dhabi Taxi tətbiqi)',
+          'Taxi (Abu Dhabi Taxi app)',
+          'Такси (приложение Abu Dhabi Taxi)',
+          'Taksi (Abu Dhabi Taxi uygulaması)',
+        ),
+        text: L(
+          'Əbu-Dabidə taksini Abu Dhabi Taxi tətbiqi ilə sifariş etmək olar: xəritədə götürülmə və çatma yerini, sərnişin sayına görə maşını seçin; kartla ödəniş mümkündür. Hava limanından şəhər mərkəzinə qiymət və vaxt təxminidir.',
+          'In Abu Dhabi you can book a taxi in the Abu Dhabi Taxi app: pick the pickup and drop-off points on the map and a car for your group size; card payment is possible. The price and time from the airport to the city centre are approximate.',
+          'В Абу-Даби такси можно заказать в приложении Abu Dhabi Taxi: отметьте на карте место посадки и назначения, выберите машину по числу пассажиров; можно платить картой. Цена и время от аэропорта до центра города примерные.',
+          'Abu Dabi’de taksiyi Abu Dhabi Taxi uygulamasından çağırabilirsiniz: haritada alınış ve varış noktasını, yolcu sayısına göre aracı seçin; kartla ödeme yapılabilir. Havalimanından şehir merkezine fiyat ve süre yaklaşıktır.',
+        ),
+        priceMin: 7000,
+        priceMax: 11000,
+        currency: 'AED',
+        durationMin: 35,
+        officialUrl: null,
+        sourceUrl: DMT_HOME,
+        priceBasis: 'estimate',
+      },
+    ],
   },
   {
     code: 'KUT',
+    officialUrl: `${KUT_BASE}`,
+    sourceUrl: KUT_FAQ,
+    terminals: L(
+      'Kutaisi hava limanının bir sərnişin terminalı var. Buradan Wizz Air, Pegasus, FlyArystan, Belavia və başqa aviaşirkətlər uçur; daxili reyslərin biletini terminalda da almaq olar. Avtobus biletləri, SIM-kart və valyuta dəyişmə gəliş zalındadır (baqaj zonasından çıxandan sonra).',
+      'Kutaisi has one passenger terminal. Wizz Air, Pegasus, FlyArystan, Belavia and other airlines fly from here; domestic flight tickets are also sold in the terminal. Bus tickets, SIM cards and currency exchange are in the arrivals hall (after the baggage claim area).',
+      'В Кутаиси один пассажирский терминал. Отсюда летают Wizz Air, Pegasus, FlyArystan, Belavia и другие; билеты на внутренние рейсы тоже продают в терминале. Билеты на автобус, SIM-карты и обмен валюты — в зале прилёта (после зоны выдачи багажа).',
+      'Kutaisi’de tek yolcu terminali vardır. Buradan Wizz Air, Pegasus, FlyArystan, Belavia ve diğer havayolları uçar; iç hat biletleri terminalde de satılır. Otobüs bileti, SIM kart ve döviz bürosu gelen yolcu salonundadır (bagaj alanından çıktıktan sonra).',
+    ),
+    cityNote: L(
+      'Kutaisi şəhər mərkəzi maşınla təxminən 30 dəqiqəlikdir. Gürcüstanın digər beynəlxalq hava limanları Tbilisi (TBS, təxminən 230 km şərqdə) və Batumidir: biletinizdə hansı hava limanının yazıldığını yoxlayın.',
+      'Kutaisi city centre is about 30 minutes by car. Georgia’s other international airports are Tbilisi (TBS, about 230 km east) and Batumi: check which airport is on your ticket.',
+      'До центра Кутаиси около 30 минут на машине. Другие международные аэропорты Грузии — Тбилиси (TBS, примерно в 230 км к востоку) и Батуми: проверяйте, какой аэропорт указан в билете.',
+      'Kutaisi şehir merkezi arabayla yaklaşık 30 dakikadır. Gürcistan’ın diğer uluslararası havalimanları Tiflis (TBS, yaklaşık 230 km doğuda) ve Batum’dur: biletinizde hangi havalimanı yazdığını kontrol edin.',
+    ),
     adminNote:
-      'Agent draft 27 Dec 2026: nothing drafted. The Kutaisi airport site is not on the network allowlist, so no official page was read. Add terminals and transport (bus to Kutaisi centre / Tbilisi, taxi) from the official airport site by hand.',
+      'Agent draft 27 Dec 2026 (kutaisi.aero). No fares on the airport site and georgianbus.com is not allowlisted (www redirects there): all bus prices/times are estimates — Kutaisi centre 5–10 GEL ~30 min, Tbilisi 20–35 GEL ~4 h, Batumi 20–35 GEL ~2.5 h. Taxi: only Bene Exclusive (premium) is listed, no price. Rail: Georgian Railway desk only; no station or timetable sourced. TBS distance general knowledge.',
+    transport: [
+      {
+        kind: 'shuttle',
+        title: L(
+          'Avtobus → Kutaisi mərkəzi',
+          'Bus → Kutaisi centre',
+          'Автобус → центр Кутаиси',
+          'Otobüs → Kutaisi merkezi',
+        ),
+        text: L(
+          'Georgian Bus və Omnibus Express avtobusları uçuş cədvəlinə uyğun işləyir və Kutaisi şəhərinə də gedir. Bilet gəliş zalında, şirkətlərin saytında və ya dayanacaqda satılır. Georgian Bus: +995 555 397 387, Omnibus: +995 322 159 259 (24/7). Qiymət və vaxt təxminidir.',
+          'Georgian Bus and Omnibus Express buses run to match the flight schedule and also go to Kutaisi city. Tickets are sold in the arrivals hall, on the companies’ websites or at the bus stop. Georgian Bus: +995 555 397 387, Omnibus: +995 322 159 259 (24/7). Price and time are approximate.',
+          'Автобусы Georgian Bus и Omnibus Express ходят под расписание рейсов, в том числе в город Кутаиси. Билеты — в зале прилёта, на сайтах компаний или на остановке. Georgian Bus: +995 555 397 387, Omnibus: +995 322 159 259 (24/7). Цена и время примерные.',
+          'Georgian Bus ve Omnibus Express otobüsleri uçuş saatlerine göre çalışır ve Kutaisi şehrine de gider. Bilet gelen yolcu salonunda, firmaların sitesinde veya durakta satılır. Georgian Bus: +995 555 397 387, Omnibus: +995 322 159 259 (7/24). Fiyat ve süre yaklaşıktır.',
+        ),
+        priceMin: 500,
+        priceMax: 1000,
+        currency: 'GEL',
+        durationMin: 30,
+        officialUrl: KUT_BUS,
+        sourceUrl: KUT_FAQ,
+        priceBasis: 'estimate',
+      },
+      {
+        kind: 'shuttle',
+        title: L('Avtobus → Tbilisi', 'Bus → Tbilisi', 'Автобус → Тбилиси', 'Otobüs → Tiflis'),
+        text: L(
+          'Georgian Bus və Omnibus Express hava limanından Tbilisiyə avtobus işlədir, cədvəl reyslərə uyğunlaşdırılıb. Bileti gəliş zalında və ya şirkətlərin saytında alın. Qiymət və vaxt (təxminən 4 saat) təxminidir.',
+          'Georgian Bus and Omnibus Express run buses from the airport to Tbilisi, timed to the flights. Buy tickets in the arrivals hall or on the companies’ websites. Price and time (about 4 hours) are approximate.',
+          'Georgian Bus и Omnibus Express возят из аэропорта в Тбилиси, расписание подстроено под рейсы. Билеты — в зале прилёта или на сайтах компаний. Цена и время (около 4 часов) примерные.',
+          'Georgian Bus ve Omnibus Express havalimanından Tiflis’e otobüs çalıştırır, saatler uçuşlara göre ayarlanır. Bileti gelen yolcu salonundan veya firmaların sitesinden alın. Fiyat ve süre (yaklaşık 4 saat) yaklaşıktır.',
+        ),
+        priceMin: 2000,
+        priceMax: 3500,
+        currency: 'GEL',
+        durationMin: 240,
+        officialUrl: KUT_BUS,
+        sourceUrl: KUT_FAQ,
+        priceBasis: 'estimate',
+      },
+      {
+        kind: 'shuttle',
+        title: L('Avtobus → Batumi', 'Bus → Batumi', 'Автобус → Батуми', 'Otobüs → Batum'),
+        text: L(
+          'Georgian Bus və Omnibus Express hava limanından Batumiyə də avtobus işlədir. Bileti gəliş zalında və ya şirkətlərin saytında alın. Qiymət və vaxt (təxminən 2,5 saat) təxminidir.',
+          'Georgian Bus and Omnibus Express also run buses from the airport to Batumi. Buy tickets in the arrivals hall or on the companies’ websites. Price and time (about 2.5 hours) are approximate.',
+          'Georgian Bus и Omnibus Express возят из аэропорта и в Батуми. Билеты — в зале прилёта или на сайтах компаний. Цена и время (около 2,5 часа) примерные.',
+          'Georgian Bus ve Omnibus Express havalimanından Batum’a da otobüs çalıştırır. Bileti gelen yolcu salonundan veya firmaların sitesinden alın. Fiyat ve süre (yaklaşık 2,5 saat) yaklaşıktır.',
+        ),
+        priceMin: 2000,
+        priceMax: 3500,
+        currency: 'GEL',
+        durationMin: 150,
+        officialUrl: KUT_BUS,
+        sourceUrl: KUT_FAQ,
+        priceBasis: 'estimate',
+      },
+      {
+        kind: 'taxi',
+        title: L(
+          'Transfer (Bene Exclusive)',
+          'Transfer (Bene Exclusive)',
+          'Трансфер (Bene Exclusive)',
+          'Transfer (Bene Exclusive)',
+        ),
+        text: L(
+          'Bene Exclusive premium sinif maşınlarla bütün Gürcüstana transfer edir; masası gəliş zalındadır, 24/7. Qiyməti əvvəlcədən soruşun; vaxt təyinat yerindən asılıdır.',
+          'Bene Exclusive offers premium-class transfers across Georgia; its desk is in the arrivals hall, 24/7. Ask for the price in advance; the time depends on where you go.',
+          'Bene Exclusive — трансферы на машинах премиум-класса по всей Грузии; стойка в зале прилёта, круглосуточно. Цену уточняйте заранее; время зависит от места назначения.',
+          'Bene Exclusive tüm Gürcistan’a premium sınıf araçlarla transfer yapar; masası gelen yolcu salonundadır, 7/24. Fiyatı önceden sorun; süre gideceğiniz yere bağlıdır.',
+        ),
+        priceMin: null,
+        priceMax: null,
+        currency: null,
+        durationMin: null,
+        officialUrl: KUT_TAXI,
+        sourceUrl: KUT_TAXI,
+        priceBasis: null,
+      },
+      {
+        kind: 'rail',
+        title: L(
+          'Gürcüstan Dəmir Yolu (məlumat masası)',
+          'Georgian Railway (information desk)',
+          'Грузинская железная дорога (стойка)',
+          'Gürcistan Demiryolları (bilgi masası)',
+        ),
+        text: L(
+          'Gəliş zalında Gürcüstan Dəmir Yolunun (Georgian Railway) masası var, 24/7. Qatar cədvəli və biletlər üçün oradan və ya 1331 nömrəsindən soruşun.',
+          'Georgian Railway has a desk in the arrivals hall, 24/7. Ask there or call 1331 about train times and tickets.',
+          'В зале прилёта есть стойка Грузинской железной дороги (Georgian Railway), круглосуточно. Расписание поездов и билеты уточняйте там или по номеру 1331.',
+          'Gelen yolcu salonunda Gürcistan Demiryolları (Georgian Railway) masası vardır, 7/24. Tren saatleri ve biletler için orada veya 1331 numarasından sorun.',
+        ),
+        priceMin: null,
+        priceMax: null,
+        currency: null,
+        durationMin: null,
+        officialUrl: 'https://www.railway.ge/en/',
+        sourceUrl: KUT_RAIL,
+        priceBasis: null,
+      },
+    ],
   },
 ];
+
+/** Owner airports left without content (no readable allowlisted official page). */
+export const airportSourceGaps: AirportSourceGap[] = [];

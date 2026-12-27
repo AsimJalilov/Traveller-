@@ -22,6 +22,8 @@ import {
 } from '../src/fixtures/airport-guide-drafts';
 import {
   AIRPORT_HOST_ADDER,
+  EARLIER_AIRPORT_DRAFT_FINGERPRINTS,
+  airportFingerprint,
   airportDraftHosts,
   seedAirportGuideDrafts,
 } from '../prisma/seed-airport-guide-drafts';
@@ -96,7 +98,7 @@ describe('airport guide drafts (fixtures)', () => {
       expect(r.success, `${d.code}: ${JSON.stringify(r.error?.issues)}`).toBe(true);
       expect(d.adminNote.length).toBeLessThanOrEqual(AIRPORT_LIMITS.adminNote);
       for (const l of CONTENT_LOCALES) {
-        expect(d.terminals[l].trim(), `${d.code} ${l}`).not.toBe('');
+        if (d.terminals) expect(d.terminals[l].trim(), `${d.code} ${l}`).not.toBe('');
         for (const t of d.transport) {
           expect(t.title[l].trim()).not.toBe('');
           expect(t.text[l].trim()).not.toBe('');
@@ -135,6 +137,14 @@ describe('airport guide drafts (fixtures)', () => {
       if (d.transport.some((t) => t.priceBasis === 'estimate'))
         expect(d.adminNote).toMatch(/[Ee]stimate/);
     }
+  });
+
+  it('lists as earlier drafts only first-pass content that the second pass replaced', () => {
+    const changed = ['GYD', 'IST', 'DXB', 'AUH', 'KUT'];
+    for (const d of airportGuideDrafts)
+      expect(EARLIER_AIRPORT_DRAFT_FINGERPRINTS.has(airportFingerprint(d)), d.code).toBe(
+        !changed.includes(d.code),
+      );
   });
 
   it('makes no transit or visa claim anywhere', () => {
@@ -214,13 +224,27 @@ describe.skipIf(!hasDb)('airport guide drafts (seed integration)', () => {
     const again = await seedAirportGuideDrafts(db, drafts, gaps);
     expect(again).toMatchObject({ written: 0, notesWritten: 0, unchanged: 2, hostsAdded: 0 });
 
-    // An admin edit is kept on the next seed run.
+    // An earlier unedited agent draft is upgraded to the current one (second pass).
+    const tbs = must(airportGuideDrafts.find((d) => d.code === 'TBS'));
+    const next = [{ ...tbs, code: A }];
+    const kept = await seedAirportGuideDrafts(db, next, gaps);
+    expect(kept).toMatchObject({ written: 0, kept: 1 }); // not listed as an earlier draft
+    const earlier = new Set([airportFingerprint(must(await repo.getAirport(db, A)))]);
+    const upgraded = await seedAirportGuideDrafts(db, next, gaps, earlier);
+    expect(upgraded).toMatchObject({ written: 1, kept: 0 });
+    const up = must(await repo.getAirport(db, A));
+    expect(up.sourceUrl).toBe(tbs.sourceUrl);
+    expect(up.transport).toHaveLength(tbs.transport.length);
+    expect(up.status).toBe('draft');
+    expect(up.published).toBeNull();
+
+    // An admin edit is kept on the next seed run, even when the old draft was listed as earlier.
     await db.airport.update({
       where: { code: A },
       data: { terminals: { az: 'Admin', en: 'Admin', ru: 'Admin', tr: 'Admin' } },
     });
     await db.airport.update({ where: { code: B }, data: { adminNote: 'admin wrote this' } });
-    const third = await seedAirportGuideDrafts(db, drafts, gaps);
+    const third = await seedAirportGuideDrafts(db, next, gaps, earlier);
     expect(third).toMatchObject({ written: 0, notesWritten: 0, kept: 2 });
     expect(must(await db.airport.findUnique({ where: { code: A } })).terminals).toMatchObject({
       az: 'Admin',
