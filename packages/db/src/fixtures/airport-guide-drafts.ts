@@ -32,6 +32,8 @@
  * - kutaisi.aero: bus transfer, airport taxi, railway and FAQ pages, airline list
  * - www.dmt.gov.ae: home page (Abu Dhabi Taxi app); the ITC section answers "Request Rejected"
  *   (also after one retry) and was not bypassed
+ * Third pass (27 Dec 2026): visitabudhabi.ae (Department of Culture and Tourism – Abu Dhabi):
+ *   airport page (Terminal A, AUH Express) and Al Maryah Island page (A1 bus, taxi).
  * Not readable: www.zayedinternationalairport.ae (Cloudflare block, 403), www.itc.gov.ae,
  * www.metro.istanbul and www.qr.com.qa (connection reset), www.srta.gov.ae (script redirect to a
  * 404 page), www.georgianbus.com (redirects to georgianbus.com, not allowlisted), railway.ge (no
@@ -70,6 +72,8 @@ export const AIRPORT_SOURCE_HOSTS = [
   'www.georgianbus.com',
   'railway.ge',
   'www.railway.ge',
+  // Added for the third pass (27 Dec 2026).
+  'visitabudhabi.ae',
 ] as const;
 
 type L = { az: string; en: string; ru: string; tr: string };
@@ -132,7 +136,9 @@ const DXB_METRO = 'https://dubaiairports.ae/transport/metro';
 const DXB_BUS = 'https://dubaiairports.ae/transport/bus';
 const DXB_TAXI = 'https://dubaiairports.ae/transport/taxi';
 
-const DMT_HOME = 'https://www.dmt.gov.ae/en';
+const AUH_VAD =
+  'https://visitabudhabi.ae/en/plan-your-trip/travelling-to-abu-dhabi/abu-dhabi-international-airport';
+const AUH_VAD_MARYAH = 'https://visitabudhabi.ae/en/where-to-go/islands/al-maryah-island';
 
 const KUT_BASE = 'https://kutaisi.aero/en';
 const KUT_FAQ = `${KUT_BASE}/faq`;
@@ -752,32 +758,76 @@ export const airportGuideDrafts: AirportGuideDraft[] = [
   {
     code: 'AUH',
     officialUrl: 'https://www.zayedinternationalairport.ae/',
-    sourceUrl: DMT_HOME,
-    terminals: null,
+    sourceUrl: AUH_VAD,
+    terminals: L(
+      'Zayed beynəlxalq hava limanında uçuşlar Terminal A-dan həyata keçirilir; Terminal A Etihad Airways-in əsas bazasıdır (Əbu-Dabi turizm idarəsinin rəsmi saytına görə). Gəliş zalında, taksi dayanacağının yanında turist məlumat mərkəzi var. Terminalı biletinizdə və aviaşirkətdə yoxlayın.',
+      'Departures at Zayed International Airport are from Terminal A, the main hub of Etihad Airways (according to the official site of Abu Dhabi’s tourism authority). A visitor information centre is in the arrivals hall next to the taxi stand. Check the terminal on your ticket and with your airline.',
+      'Вылеты в аэропорту Заид выполняются из Терминала A — главного хаба Etihad Airways (по данным официального сайта туристического ведомства Абу-Даби). В зале прилёта рядом со стоянкой такси есть информационный центр для туристов. Проверяйте терминал в билете и у авиакомпании.',
+      'Zayed Uluslararası Havalimanı’nda gidiş uçuşları Terminal A’dan yapılır; Terminal A, Etihad Airways’in ana üssüdür (Abu Dabi turizm otoritesinin resmî sitesine göre). Geliş salonunda taksi durağının yanında turist danışma merkezi vardır. Terminali biletinizden ve havayolunuzdan kontrol edin.',
+    ),
     cityNote: null,
     adminNote:
-      'Agent draft 27 Dec 2026 (dmt.gov.ae home page only). zayedinternationalairport.ae: Cloudflare block (403); dmt.gov.ae/itc: "Request Rejected" twice; itc.gov.ae: connection reset; none bypassed. No terminals, airport bus (A1 etc.) or fares drafted. Estimate (not from an official page): taxi to the city centre 70–110 AED, ~35 min. Add terminals and buses from the official pages by hand.',
+      'Agent draft 27 Dec 2026 (visitabudhabi.ae, the official site of the Department of Culture and Tourism – Abu Dhabi). zayedinternationalairport.ae Cloudflare 403, itc.gov.ae / dmt.gov.ae ITC rejected, not bypassed. Official: A1 bus AED 4 via Hafilat card, ~50 min; taxi to Al Maryah AED 80–100 (tourism-board approximation); AUH Express to Ibn Battuta (Dubai) 24/7, no fare printed. Estimate (not from official page): AUH Express AED 25–35, ~70 min.',
     transport: [
       {
-        kind: 'taxi',
+        kind: 'bus',
         title: L(
-          'Taksi (Abu Dhabi Taxi tətbiqi)',
-          'Taxi (Abu Dhabi Taxi app)',
-          'Такси (приложение Abu Dhabi Taxi)',
-          'Taksi (Abu Dhabi Taxi uygulaması)',
+          'A1 hava limanı avtobusu → şəhər mərkəzi',
+          'A1 airport bus → city centre',
+          'Автобус A1 → центр города',
+          'A1 havalimanı otobüsü → şehir merkezi',
         ),
         text: L(
-          'Əbu-Dabidə taksini Abu Dhabi Taxi tətbiqi ilə sifariş etmək olar: xəritədə götürülmə və çatma yerini, sərnişin sayına görə maşını seçin; kartla ödəniş mümkündür. Hava limanından şəhər mərkəzinə qiymət və vaxt təxminidir.',
-          'In Abu Dhabi you can book a taxi in the Abu Dhabi Taxi app: pick the pickup and drop-off points on the map and a car for your group size; card payment is possible. The price and time from the airport to the city centre are approximate.',
-          'В Абу-Даби такси можно заказать в приложении Abu Dhabi Taxi: отметьте на карте место посадки и назначения, выберите машину по числу пассажиров; можно платить картой. Цена и время от аэропорта до центра города примерные.',
-          'Abu Dabi’de taksiyi Abu Dhabi Taxi uygulamasından çağırabilirsiniz: haritada alınış ve varış noktasını, yolcu sayısına göre aracı seçin; kartla ödeme yapılabilir. Havalimanından şehir merkezine fiyat ve süre yaklaşıktır.',
+          'A1 avtobusu hava limanından şəhər mərkəzinə (Al Zahiyah, Abu Dhabi Mall, Mərkəzi avtovağzal) gedir. Gediş Hafilat kartı ilə 4 AED-dir; yol təxminən 50 dəqiqə çəkir. Qiymət və vaxt təxminidir.',
+          'The A1 bus runs from the airport to the city centre (Al Zahiyah, Abu Dhabi Mall, Central Bus Station). A ride costs AED 4 with a Hafilat card and takes about 50 minutes. Price and time are approximate.',
+          'Автобус A1 идёт из аэропорта в центр города (Al Zahiyah, Abu Dhabi Mall, Центральный автовокзал). Проезд 4 AED по карте Hafilat, в пути около 50 минут. Цена и время примерные.',
+          'A1 otobüsü havalimanından şehir merkezine (Al Zahiyah, Abu Dhabi Mall, Merkez Otogar) gider. Hafilat kartıyla ücret 4 AED, yolculuk yaklaşık 50 dakikadır. Fiyat ve süre yaklaşıktır.',
         ),
-        priceMin: 7000,
-        priceMax: 11000,
+        priceMin: 400,
+        priceMax: 400,
+        currency: 'AED',
+        durationMin: 50,
+        officialUrl: null,
+        sourceUrl: AUH_VAD_MARYAH,
+        priceBasis: 'official',
+      },
+      {
+        kind: 'taxi',
+        title: L('Taksi', 'Taxi', 'Такси', 'Taksi'),
+        text: L(
+          'Sayğaclı taksilər (hava limanı mikroavtobusları da), həmçinin Uber və Careem bütün gəliş çıxışlarında var. Əbu-Dabi turizm idarəsinin saytına görə Al Maryah adasına (mərkəz) yol təxminən 80–100 AED-dir. Taksini Abu Dhabi Taxi tətbiqində də sifariş etmək olar. Qiymət və vaxt təxminidir.',
+          'Metered taxis (including airport vans), Uber and Careem wait outside all arrivals exits. According to Abu Dhabi’s tourism authority, the ride to Al Maryah Island (central Abu Dhabi) costs about AED 80–100. You can also book in the Abu Dhabi Taxi app. Price and time are approximate.',
+          'Такси со счётчиком (в том числе минивэны аэропорта), Uber и Careem ждут у всех выходов из зала прилёта. По данным туристического ведомства Абу-Даби, поездка до острова Аль-Мария (центр) стоит около 80–100 AED. Такси можно заказать и в приложении Abu Dhabi Taxi. Цена и время примерные.',
+          'Taksimetreli taksiler (havalimanı minibüsleri dahil), Uber ve Careem tüm geliş çıkışlarında bekler. Abu Dabi turizm otoritesine göre Al Maryah Adası’na (merkez) yolculuk yaklaşık 80–100 AED’dir. Taksiyi Abu Dhabi Taxi uygulamasından da çağırabilirsiniz. Fiyat ve süre yaklaşıktır.',
+        ),
+        priceMin: 8000,
+        priceMax: 10000,
         currency: 'AED',
         durationMin: 35,
         officialUrl: null,
-        sourceUrl: DMT_HOME,
+        sourceUrl: AUH_VAD_MARYAH,
+        priceBasis: 'official',
+      },
+      {
+        kind: 'shuttle',
+        title: L(
+          'AUH Express → Dubay (Ibn Battuta)',
+          'AUH Express → Dubai (Ibn Battuta)',
+          'AUH Express → Дубай (Ibn Battuta)',
+          'AUH Express → Dubai (Ibn Battuta)',
+        ),
+        text: L(
+          'AUH Express avtobusu hava limanını Dubaydakı Ibn Battuta avtobus dayanacağı ilə birləşdirir; il boyu gecə-gündüz işləyir. Qiymət və vaxt təxminidir.',
+          'The AUH Express shuttle links the airport with the Ibn Battuta bus station in Dubai; it runs 24/7 all year. Price and time are approximate.',
+          'Шаттл AUH Express соединяет аэропорт с автостанцией Ibn Battuta в Дубае; работает круглосуточно весь год. Цена и время примерные.',
+          'AUH Express servisi havalimanını Dubai’deki Ibn Battuta otobüs durağına bağlar; yıl boyunca 7/24 çalışır. Fiyat ve süre yaklaşıktır.',
+        ),
+        priceMin: 2500,
+        priceMax: 3500,
+        currency: 'AED',
+        durationMin: 70,
+        officialUrl: null,
+        sourceUrl: AUH_VAD,
         priceBasis: 'estimate',
       },
     ],

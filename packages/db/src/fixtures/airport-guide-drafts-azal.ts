@@ -13,6 +13,10 @@
  * - Every admin note starts with the seeded AZAL route note, so the route check stays visible.
  * - Airports with no readable official page get only an admin note (`azalSourceGaps`).
  *
+ * Second pass (27 Dec 2026): PKX (english.beijing.gov.cn), ADB (izmir.bel.tr), TAS (uzbekistan.travel)
+ * and TLV (gov.il transport guide) drafted from other official sources; the 7 domestic airports
+ * stay gaps (no Azerbaijani government page describes their ground transport).
+ *
  * Not readable (never bypassed): azal.az (Cloudflare challenge), www.parisaeroport.fr (Incapsula),
  * tfl.gov.uk ("Verification required"), www.aerobusbcn.com (redirect to a host not allowed), the
  * operator pages listed per airport in the admin notes.
@@ -28,18 +32,26 @@ import type {
 export const AZAL_SOURCE_HOSTS = [
   'aeroexpress.ru',
   'ber.berlin-airport.de',
+  'english.beijing.gov.cn',
   'nn-airport.kz',
+  'uzairports.com',
+  'uzbekistan.travel',
+  'www.adnanmenderesairport.com',
   'www.adr.it',
   'www.aena.es',
   'www.antalya-airport.aero',
   'www.batumiairport.com',
+  'www.bdia.com.cn',
   'www.cityairporttrain.com',
   'www.delhimetrorail.com',
   'www.dpp.cz',
   'www.ego.gov.tr',
   'www.esenbogaairport.com',
+  'www.gov.il',
   'www.heathrow.com',
   'www.heathrowexpress.com',
+  'www.iaa.gov.il',
+  'www.izmir.bel.tr',
   'www.lignesdazur.com',
   'www.malpensaexpress.it',
   'www.milanomalpensa-airport.com',
@@ -105,6 +117,14 @@ const BCN_TRAINS = `${BCN_BASE}/getting-there/trains.html`;
 const BCN_TAXI = `${BCN_BASE}/getting-there/taxi.html`;
 const TMB_AIRPORT = 'https://www.tmb.cat/en/visit-barcelona/public-transport/metro-airport';
 const TMB_TICKET = 'https://www.tmb.cat/en/barcelona-fares-metro-bus/aeroport-ticket';
+
+const PKX_GUIDE = 'https://english.beijing.gov.cn/specials/beijingservice/pkx/trafficsix/';
+const PKX_GUIDE_FARE =
+  'https://english.beijing.gov.cn/livinginbeijing/transportation/airport/202610/t20261027_4919736.html';
+const ADB_IBB = 'https://www.izmir.bel.tr/tr/ulasim-hizmetleri/18/81';
+const TAS_TIPS = 'https://uzbekistan.travel/en/i/travel-tips/';
+const TLV_GUIDE =
+  'https://www.gov.il/BlobFolder/generalpage/general_tuota/he/transportation_en.pdf';
 
 // ---------- Drafts ----------
 
@@ -1170,43 +1190,222 @@ export const azalGuideDrafts: AirportGuideDraft[] = [
       ),
     ],
   },
+  // ----- Second pass (27 Dec 2026): other official sources where the airport site was blocked -----
+  // ----- Beijing Daxing -----
+  {
+    code: 'PKX',
+    officialUrl: 'https://www.bdia.com.cn/',
+    sourceUrl: PKX_GUIDE,
+    terminals: L(
+      'Pekin Daxing hava limanının bir sərnişin terminalı var (Pekin şəhər hökumətinin rəsmi saytına görə). Terminal çox böyükdür: girişinizi və qeydiyyat zonasını biletinizdə və aviaşirkətdə yoxlayın.',
+      'Beijing Daxing has one passenger terminal (according to the Beijing municipal government’s official site). It is very large: check your entrance and check-in area on your ticket and with the airline.',
+      'В аэропорту Пекин Дасин один пассажирский терминал (по данным официального сайта правительства Пекина). Он очень большой: проверяйте вход и зону регистрации в билете и у авиакомпании.',
+      'Pekin Daxing’in tek bir yolcu terminali vardır (Pekin belediyesinin resmî sitesine göre). Terminal çok büyüktür: girişinizi ve check-in alanını biletinizden ve havayolundan kontrol edin.',
+    ),
+    cityNote: L(
+      'Pekinin ikinci beynəlxalq hava limanı Paytaxt hava limanıdır (PEK). Biletinizdə hansı hava limanının yazıldığını yoxlayın.',
+      'Beijing’s other international airport is Capital Airport (PEK). Check which airport is on your ticket.',
+      'Второй международный аэропорт Пекина — Шоуду (PEK). Проверяйте, какой аэропорт указан в билете.',
+      'Pekin’in diğer uluslararası havalimanı Capital Havalimanı’dır (PEK). Biletinizde hangi havalimanı yazdığını kontrol edin.',
+    ),
+    adminNote: note(
+      'Agent draft 27 Dec 2026 (english.beijing.gov.cn; bdia.com.cn script-only, bjsubway.com refused). Official: Daxing Airport Express Caoqiao–airport 35 CNY, 19 min; tickets with ID at self-service machines. Estimate (not from official page): taxi to the centre 100–150 CNY, ~50–60 min. City note from general knowledge.',
+    ),
+    transport: [
+      row(
+        'rail',
+        L(
+          'Daxing Airport Express → Caoqiao',
+          'Daxing Airport Express → Caoqiao',
+          'Daxing Airport Express → Цаоцяо',
+          'Daxing Airport Express → Caoqiao',
+        ),
+        L(
+          'Ekspress metro xətti hava limanını Caoqiao stansiyası ilə 19 dəqiqəyə birləşdirir; orada 10-cu və 19-cu metro xətlərinə keçmək olar. Bir gediş adətən 35 yuandır. Bileti şəxsiyyət sənədi ilə avtomatlardan almaq olar; bəzi aviaşirkətlər endirimli bilet təklif edir. Qiymət və vaxt təxminidir.',
+          'The express metro line links the airport with Caoqiao station in 19 minutes, where you can change to the city metro. A one-way ticket normally costs 35 yuan. Buy it with your ID at the self-service machines; some airlines offer discounted tickets. Price and time are approximate.',
+          'Экспресс-линия метро связывает аэропорт со станцией Цаоцяо за 19 минут, там пересадка на городское метро. Билет в одну сторону обычно стоит 35 юаней. Его покупают по документу в автоматах; некоторые авиакомпании дают скидки. Цена и время примерные.',
+          'Ekspres metro hattı havalimanını 19 dakikada Caoqiao istasyonuna bağlar; burada şehir metrosuna aktarma yapılır. Tek yön bilet normalde 35 yuandır. Bilet kimlikle otomatlardan alınır; bazı havayolları indirim sunar. Fiyat ve süre yaklaşıktır.',
+        ),
+        [3500, 3500, 'CNY'],
+        19,
+        null,
+        PKX_GUIDE_FARE,
+        'official',
+      ),
+      row(
+        'taxi',
+        TAXI,
+        L(
+          'Hava limanında taksi və onlayn maşın sifarişi xidmətləri var. Şəhər mərkəzinə qiymət və vaxt təxminidir.',
+          'Taxis and online car-hailing are available at the airport. The price and time to the city centre are approximate.',
+          'В аэропорту есть такси и онлайн-заказ машин. Цена и время до центра примерные.',
+          'Havalimanında taksi ve çevrim içi araç çağırma hizmetleri vardır. Şehir merkezine fiyat ve süre yaklaşıktır.',
+        ),
+        [10000, 15000, 'CNY'],
+        55,
+        null,
+        PKX_GUIDE,
+        'estimate',
+      ),
+    ],
+  },
+  // ----- İzmir -----
+  {
+    code: 'ADB',
+    officialUrl: 'https://www.adnanmenderesairport.com/',
+    sourceUrl: ADB_IBB,
+    terminals: null,
+    cityNote: null,
+    adminNote: note(
+      'Agent draft 27 Dec 2026 (izmir.bel.tr public transport page; airport site redirects off the allowlist, izban.com.tr / eshot.gov.tr refused). Official: bus 202 from Gazi Osmanpaşa Bulvarı, 206 via Şirinyer; İZBAN airport stop; bus fare by airport tariff (2 kontör). Estimate (not from official page): bus 40–80 TRY ~50 min; İZBAN 20–40 TRY ~30 min; taxi 600–900 TRY ~25 min. Havaş not drafted.',
+    ),
+    transport: [
+      row(
+        'bus',
+        L(
+          'ESHOT avtobusu 202 / 206',
+          'ESHOT bus 202 / 206',
+          'Автобус ESHOT 202 / 206',
+          'ESHOT otobüsü 202 / 206',
+        ),
+        L(
+          '202 nömrəli hava limanı avtobusu Cumhuriyet meydanı yaxınlığındakı Gazi Osmanpaşa bulvarı dayanacağından Konak və sahil yolu ilə gedir; 206 nömrəli avtobus Şirinyer aktarma mərkəzindən gəlir. Ödəniş elektron kartla hava limanı tarifi ilə. Qiymət və vaxt təxminidir.',
+          'Airport bus 202 starts at the Gazi Osmanpaşa Bulvarı stop near Cumhuriyet Square and runs via Konak and the coast road; bus 206 comes from the Şirinyer transfer centre. Pay with the electronic card at the airport fare. Price and time are approximate.',
+          'Автобус 202 в аэропорт отправляется от остановки Gazi Osmanpaşa Bulvarı у площади Cumhuriyet и идёт через Конак и набережную; автобус 206 — от пересадочного узла Şirinyer. Оплата электронной картой по тарифу аэропорта. Цена и время примерные.',
+          '202 numaralı havalimanı otobüsü Cumhuriyet Meydanı yakınındaki Gazi Osmanpaşa Bulvarı durağından kalkar, Konak ve sahil yolu üzerinden gider; 206 numaralı otobüs Şirinyer Aktarma Merkezi’nden gelir. Ödeme elektronik kartla havalimanı tarifesinden. Fiyat ve süre yaklaşıktır.',
+        ),
+        [4000, 8000, 'TRY'],
+        50,
+        null,
+        ADB_IBB,
+        'estimate',
+      ),
+      row(
+        'rail',
+        L(
+          'İZBAN şəhərətrafı qatarı',
+          'İZBAN suburban train',
+          'Пригородный поезд İZBAN',
+          'İZBAN banliyö treni',
+        ),
+        L(
+          'İZBAN qatarının hava limanında dayanacağı var. Metrodan Hilal, Halkapınar və ya Alsancak stansiyasında İZBAN-a keçib cənub istiqamətini seçin. Qiymət gedilən dayanacağa görədir; kartda kifayət qədər balans olmalıdır. Qiymət və vaxt təxminidir.',
+          'The İZBAN suburban train has an airport stop. From the metro, change to İZBAN at Hilal, Halkapınar or Alsancak and take the southbound train. The fare depends on the stop; your card needs enough balance. Price and time are approximate.',
+          'У пригородного поезда İZBAN есть остановка в аэропорту. С метро пересаживайтесь на İZBAN на станциях Hilal, Halkapınar или Alsancak, направление — на юг. Цена зависит от остановки; на карте должно быть достаточно средств. Цена и время примерные.',
+          'İZBAN banliyö treninin havalimanında durağı vardır. Metrodan Hilal, Halkapınar veya Alsancak’ta İZBAN’a aktarma yapıp güney yönünü seçin. Ücret gidilen durağa göredir; kartta yeterli bakiye olmalıdır. Fiyat ve süre yaklaşıktır.',
+        ),
+        [2000, 4000, 'TRY'],
+        30,
+        null,
+        ADB_IBB,
+        'estimate',
+      ),
+      row(
+        'taxi',
+        TAXI,
+        L(
+          'Hava limanından şəhərin hər yerinə taksi ilə getmək olar. Konak və Alsancak istiqamətinə qiymət və vaxt təxminidir.',
+          'Taxis go from the airport to every part of the city. The price and time to Konak and Alsancak are approximate.',
+          'Из аэропорта такси довезёт в любую часть города. Цена и время до Конака и Алсанджака примерные.',
+          'Havalimanından şehrin her yerine taksiyle gidilebilir. Konak ve Alsancak yönüne fiyat ve süre yaklaşıktır.',
+        ),
+        [60000, 90000, 'TRY'],
+        25,
+        null,
+        ADB_IBB,
+        'estimate',
+      ),
+    ],
+  },
+  // ----- Tashkent -----
+  {
+    code: 'TAS',
+    officialUrl: 'https://uzairports.com/',
+    sourceUrl: TAS_TIPS,
+    terminals: null,
+    cityNote: null,
+    adminNote: note(
+      'Agent draft 27 Dec 2026 (uzbekistan.travel, national tourism portal: taxi apps Yandex Taxi / MyTaxi; uzairports.com script-only). No airport bus or metro details on a readable official page. Estimate (not from official page): taxi to the centre 40 000–70 000 UZS, ~20 min. Terminals not drafted.',
+    ),
+    transport: [
+      row(
+        'taxi',
+        TAXI,
+        L(
+          'Daşkənddə taksini Yandex Taxi və MyTaxi tətbiqləri ilə sifariş etmək olar; rəsmi taksilərdə “TAXI” nişanı var. Küçədə tutulan taksidə qiyməti əvvəlcədən razılaşdırın. Şəhər mərkəzinə qiymət və vaxt təxminidir.',
+          'In Tashkent you can order a taxi in the Yandex Taxi and MyTaxi apps; official taxis carry a “TAXI” sign. In a street taxi agree the price first. The price and time to the city centre are approximate.',
+          'В Ташкенте такси можно заказать в приложениях Yandex Taxi и MyTaxi; у официальных такси есть знак «TAXI». С уличным такси договоритесь о цене заранее. Цена и время до центра примерные.',
+          'Taşkent’te taksi Yandex Taxi ve MyTaxi uygulamalarından çağrılabilir; resmî taksilerde “TAXI” işareti vardır. Sokakta binilen takside fiyatı önceden konuşun. Şehir merkezine fiyat ve süre yaklaşıktır.',
+        ),
+        [4000000, 7000000, 'UZS'],
+        20,
+        null,
+        TAS_TIPS,
+        'estimate',
+      ),
+    ],
+  },
+  // ----- Tel Aviv -----
+  {
+    code: 'TLV',
+    officialUrl: 'https://www.iaa.gov.il/en/',
+    sourceUrl: TLV_GUIDE,
+    terminals: null,
+    cityNote: null,
+    adminNote: note(
+      'Agent draft 27 Dec 2026 (gov.il transportation guide PDF: taxis metered, up to +25% 21:01–05:29, Sabbath and holidays, airport surcharge; iaa.gov.il and rail.co.il bot checks, not bypassed). Estimate (not from official page): taxi to central Tel Aviv 150–220 ILS, ~25 min. Train and terminals not drafted.',
+    ),
+    transport: [
+      row(
+        'taxi',
+        TAXI,
+        L(
+          'İsraildə taksilər sayğacla işləməlidir. Gecə 21:01–05:29 arası, şənbə və bayram günlərində sürücü qiymətə 25%-ə qədər əlavə edə bilər; hava limanından gedişlərə əlavə haqq var. Tel-Əviv mərkəzinə qiymət və vaxt təxminidir.',
+          'Taxis in Israel must use the meter. A surcharge of up to 25% applies at night (21:01–05:29), on the Sabbath and on holidays; trips from the airport carry a surcharge. The price and time to central Tel Aviv are approximate.',
+          'Такси в Израиле должны работать по счётчику. Ночью (21:01–05:29), в шаббат и праздники водитель может добавить до 25%; за поездку из аэропорта берут доплату. Цена и время до центра Тель-Авива примерные.',
+          'İsrail’de taksiler taksimetre kullanmak zorundadır. Gece 21:01–05:29 arası, Şabat ve bayramlarda şoför ücrete %25’e kadar ek yapabilir; havalimanından yolculuklara ek ücret uygulanır. Tel Aviv merkezine fiyat ve süre yaklaşıktır.',
+        ),
+        [15000, 22000, 'ILS'],
+        25,
+        null,
+        TLV_GUIDE,
+        'estimate',
+      ),
+    ],
+  },
 ];
 
-/** AZAL candidates with no readable official source: only the admin note is written. */
+/** AZAL candidates with no readable official source (also after the second pass): only the admin note is written. */
 export const azalSourceGaps: AirportSourceGap[] = [
   ...(
     [
       [
         'NAJ',
-        'No official Nakhchivan airport website found on an allowed host; AZAL pages (azal.az) show a Cloudflare challenge (not bypassed). Add terminals and ground transport from an official source by hand.',
+        'No official Nakhchivan airport website found on an allowed host; AZAL pages (azal.az) show a Cloudflare challenge (not bypassed). Add terminals and ground transport from an official source by hand. Second pass: web search found no ground-transport page on nk.gov.az or azertag.az.',
       ],
       [
         'GNJ',
-        'Regional airport; airport.az has no Ganja page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport.',
+        'Regional airport; airport.az has no Ganja page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport. Second pass: web search of ganja-ih.gov.az, mincom.gov.az and ayna.gov.az found no airport bus or taxi page.',
       ],
       [
         'GBB',
-        'Regional airport; airport.az has no Gabala page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport.',
+        'Regional airport; airport.az has no Gabala page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport. Second pass: qebele-ih.gov.az airport page has history only (opened 17 Nov 2011, international status), no terminals or transport.',
       ],
       [
         'LLK',
-        'Regional airport; airport.az has no Lankaran page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport.',
+        'Regional airport; airport.az has no Lankaran page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport. Second pass: web search of lenkeran-ih.gov.az and mincom.gov.az found nothing on airport transport.',
       ],
       [
         'ZTU',
-        'Regional airport; airport.az has no Zagatala page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport.',
+        'Regional airport; airport.az has no Zagatala page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport. Second pass: web search of zaqatala-ih.gov.az and mincom.gov.az found nothing on airport transport.',
       ],
       [
         'FZL',
-        'Regional airport; airport.az has no Fuzuli page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport.',
+        'Regional airport; airport.az has no Fuzuli page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport. Second pass: mincom.gov.az bus news (Baku–Fuzuli intercity route, online tickets) has no airport transfer details.',
       ],
       [
         'ZZE',
-        'Regional airport; airport.az has no Zangilan page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport.',
-      ],
-      [
-        'ADB',
-        'adnanmenderesairport.com redirects to izmirairport.com (not allowed); TAV site content loads by script from cms.tav.aero. izban.com.tr and eshot.gov.tr refused the connection. Nothing drafted: add İZBAN, ESHOT and Havaş rows by hand.',
+        'Regional airport; airport.az has no Zangilan page and azal.az shows a Cloudflare challenge (not bypassed). No official source for terminals or ground transport. Second pass: web search (president.az, mincom.gov.az) found only opening and construction news, no transport.',
       ],
       [
         'BJV',
@@ -1214,11 +1413,7 @@ export const azalSourceGaps: AirportSourceGap[] = [
       ],
       [
         'JED',
-        'kaia.sa answers 403; hhr.sa refused the connection; sar.com.sa answers 401. No official page read: add terminals (AZAL terminal), Haramain train and SAPTCO bus by hand.',
-      ],
-      [
-        'TLV',
-        'iaa.gov.il and rail.co.il show bot checks (Radware / "not a robot"), not bypassed. Nothing drafted: add terminals, Israel Railways and taxi rows by hand.',
+        'kaia.sa answers 403; hhr.sa refused the connection; sar.com.sa answers 401. No official page read: add terminals (AZAL terminal), Haramain train and SAPTCO bus by hand. Second pass: visitsaudi.com Haramain pages load by script (no text).',
       ],
       [
         'LED',
@@ -1229,24 +1424,16 @@ export const azalSourceGaps: AirportSourceGap[] = [
         'alaport.com (TAV) loads its content by script from cms.tav.aero; the page body was empty. Nothing drafted: add terminals, buses and taxi by hand.',
       ],
       [
-        'TAS',
-        'uzairports.com pages load their content by script (empty body). Nothing drafted: add terminals (international / domestic), buses and taxi by hand.',
-      ],
-      [
         'FRU',
-        'airport.kg loads by script (empty body); bishkek.gov.kg redirects to www.bishkek.gov.kg (not allowed). Nothing drafted: add bus 153 and taxi by hand.',
+        'airport.kg loads by script (empty body); bishkek.gov.kg redirects to www.bishkek.gov.kg (not allowed). Nothing drafted: add bus 153 and taxi by hand. Second pass: www.bishkek.gov.kg has no readable airport page.',
       ],
       [
         'CDG',
-        'parisaeroport.fr shows an Incapsula bot check and ratp.fr answers 403 (not bypassed). Nothing drafted: add terminals (AZAL terminal), RER B, Roissybus and the taxi fixed fare by hand.',
+        'parisaeroport.fr shows an Incapsula bot check and ratp.fr answers 403 (not bypassed). Nothing drafted: add terminals (AZAL terminal), RER B, Roissybus and the taxi fixed fare by hand. Second pass: iledefrance-mobilites.fr and parisjetaime.com show Cloudflare blocks; not bypassed.',
       ],
       [
         'BEG',
-        'beg.aero answers 403 (Cloudflare); gsp.rs has no airport line page. Nothing drafted: add bus A1 / 72 and taxi by hand.',
-      ],
-      [
-        'PKX',
-        'bdia.com.cn loads by script (empty body); bjsubway.com refused the connection. Nothing drafted: add the Daxing Airport Express metro and taxi by hand.',
+        'beg.aero answers 403 (Cloudflare); gsp.rs has no airport line page. Nothing drafted: add bus A1 / 72 and taxi by hand. Second pass: tob.rs (Belgrade tourist board) connection closed on every try.',
       ],
       [
         'URC',

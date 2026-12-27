@@ -2290,7 +2290,7 @@ const southEurope: AirportGuideDraft[] = [
     official: 'https://www.aeroportolisboa.pt/',
     source: 'https://www.metrolisboa.pt/en/lisboa-by-metro-from-airport/',
     terminals: null,
-    note: 'aeroportolisboa.pt (ANA) Incapsula bot check, not bypassed; metro from metrolisboa.pt: Red line Aeroporto → Saldanha, €1.92 per trip printed. Terminals and taxi not drafted',
+    note: 'aeroportolisboa.pt (ANA) Incapsula bot check, not bypassed; metrolisboa.pt: Red line Aeroporto → Saldanha, €1.92 printed; carris.pt line 744 stops listed (Aeroporto – Saldanha – Marquês de Pombal – Restauradores). Terminals and taxi not drafted',
     rows: [
       {
         mode: 'metro',
@@ -2314,6 +2314,27 @@ const southEurope: AirportGuideDraft[] = [
         official: 'https://www.metrolisboa.pt/en/',
         source: 'https://www.metrolisboa.pt/en/lisboa-by-metro-from-airport/',
       },
+      {
+        mode: 'bus',
+        title: L(
+          'Carris avtobusu 744',
+          'Carris bus 744',
+          'Автобус Carris 744',
+          'Carris otobüsü 744',
+        ),
+        to: 'Saldanha, Marquês de Pombal, Restauradores',
+        min: 40,
+        price: [2.1, 2.1, 'EUR'],
+        extra: L(
+          'Dayanacaq “Aeroporto” adlanır; xətt Entrecampos, Saldanha, Marquês de Pombal və Avenida da Liberdade ilə Restauradores-ə gedir.',
+          'The stop is called “Aeroporto”; the line runs via Entrecampos, Saldanha, Marquês de Pombal and Avenida da Liberdade to Restauradores.',
+          'Остановка называется «Aeroporto»; линия идёт через Entrecampos, Saldanha, Marquês de Pombal и Avenida da Liberdade до Restauradores.',
+          'Durak “Aeroporto” adını taşır; hat Entrecampos, Saldanha, Marquês de Pombal ve Avenida da Liberdade üzerinden Restauradores’e gider.',
+        ),
+        ticket: ['driver'],
+        official: 'https://www.carris.pt/',
+        source: 'https://www.carris.pt/viaje/carreiras/744/',
+      },
     ],
   }),
 
@@ -2321,7 +2342,7 @@ const southEurope: AirportGuideDraft[] = [
     official: 'https://www.aeroportoporto.pt/',
     source: 'https://www.metrodoporto.pt/',
     terminals: null,
-    note: 'aeroportoporto.pt (ANA) Incapsula bot check, not bypassed; metrodoporto.pt names line Trindade–Aeroporto; fare and time not printed. Terminals and taxi not drafted',
+    note: 'aeroportoporto.pt (ANA) Incapsula bot check, not bypassed; metrodoporto.pt price page: Andante Z4 €2.30 (1h15) and card €0.60 printed, but the zone of the airport trip is not, so the range is an estimate. Terminals and taxi not drafted',
     rows: [
       {
         mode: 'metro',
@@ -2333,15 +2354,15 @@ const southEurope: AirportGuideDraft[] = [
         ),
         to: 'Trindade',
         min: 30,
-        price: [2, 3, 'EUR'],
+        price: [2.3, 2.9, 'EUR'],
         extra: L(
-          'Bilet üçün təkrar doldurulan Andante kartı lazımdır.',
-          'You need a rechargeable Andante card for the ticket.',
-          'Для проезда нужна пополняемая карта Andante.',
-          'Bilet için yeniden yüklenebilir Andante kart gerekir.',
+          'Bilet üçün təkrar doldurulan Andante kartı lazımdır (kart 0,60 €). Z4 bileti 1 saat 15 dəqiqə keçərlidir.',
+          'You need a rechargeable Andante card for the ticket (the card is €0.60). A Z4 ticket is valid for 1 hour 15 minutes.',
+          'Для проезда нужна пополняемая карта Andante (карта 0,60 €). Билет Z4 действует 1 час 15 минут.',
+          'Bilet için yeniden yüklenebilir Andante kart gerekir (kart 0,60 €). Z4 bileti 1 saat 15 dakika geçerlidir.',
         ),
         ticket: ['machine'],
-        source: 'https://www.metrodoporto.pt/',
+        source: 'https://www.metrodoporto.pt/pages/287',
       },
     ],
   }),
@@ -2769,6 +2790,888 @@ const northEast: AirportGuideDraft[] = [
 ];
 
 // =====================================================================================
+// Second pass (27 Dec 2026): airports whose own site was blocked, drafted from other official
+// sources — city / regional transport authorities and operators, national rail operators and
+// government-run tourism boards (never bypassing a bot check). Terminals are left out unless an
+// official page names them.
+// =====================================================================================
+
+const STIB_AIRPORT = 'https://www.stib-mivb.be/travel/other-mobility-solutions/airport-line';
+const VVS_AIRPORT = 'https://www.vvs.de/flughafen';
+const BKK_AIRPORT = 'https://bkk.hu/en/travel-information/airport-express/';
+const BKK_TAXI = 'https://bkk.hu/en/travel-information/taxi-services/';
+const LJU_REACH =
+  'https://www.visitljubljana.com/en/visitors/travel-information/how-to-reach-ljubljana';
+const LJU_TAXI =
+  'https://www.visitljubljana.com/en/visitors/travel-information/getting-around/taxis';
+const SOF_STATION = 'https://www.metropolitan.bg/en/scheme/operating-metro/sofia-airport';
+const SOF_FARES = 'https://www.metropolitan.bg/en/information-for-citizens/trip-cards-sofia-metro';
+const CTA_ALIBUS = 'https://www.amts.ct.it/alibus';
+const CPH_CITY =
+  'https://www.visitcopenhagen.com/copenhagen/planning/transportation/copenhagen-airport-to-city-center-all-your-options';
+const VNO_ARRIVAL = 'https://www.govilnius.lt/visit-vilnius/plan-your-trip/arrival/planes';
+const RIX_PT = 'https://www.liveriga.com/en/17';
+const SJJ_ARRIVAL = 'https://www.visitsarajevo.ba/arriving-to-sarajevo/';
+const KEF_STRAETO = 'https://www.straeto.is/en/route-planner/to-and-from-kef-airport';
+const KEF_RE = 'https://www.re.is/blog/getting-from-keflavik-airport-to-reykjavik/';
+const VCE_ACTV = 'https://actv.avmspa.it/en/content/venice-urban-services-0';
+const BGY_ATB = 'https://www.atb.bergamo.it/en/other-services/tourist-services';
+const AMS_NS = 'https://www.ns.nl/en/travel/destinations/schiphol';
+const LIN_M4 =
+  'https://www.atm.it/en/ViaggiaConNoi/InfoTraffico/Pages/M4passengerserviceinformation2.aspx';
+const PMO_TRAIN =
+  'https://www.trenitalia.com/it/regionale/collegamenti-regionale/collegamenti-con-aeroporto-falcone-e-borsellino.html';
+const PSA_MOVER =
+  'https://www.trenitalia.com/it/regionale/collegamenti-regionale/collegamenti-con-l-aeroporto-galileo-galilei-di-pisa.html';
+const SKG_OASTH = 'https://www.oasth.gr/en/tourism/airport-macedonia/';
+const ZAG_PLESO = 'https://www.plesoprijevoz.hr/en';
+const ZRH_ZVV = 'https://www.zvv.ch/en/service/customer-service/frequently-asked-questions.html';
+const HEL_VR = 'https://www.vr.fi/en/railway-stations-and-routes/get-to-the-airport-by-train';
+const KIV_30 =
+  'https://www.chisinau.md/ro/deschiderea-rutei-de-troleibuz-nr-30-aeroportul-international-chisinau-20292_241396.html';
+
+const secondPass: AirportGuideDraft[] = [
+  ap('BRU', {
+    official: 'https://www.brusselsairport.be/',
+    source: STIB_AIRPORT,
+    terminals: null,
+    note: 'brusselsairport.be 403 and belgiantrain.be 403, not bypassed; STIB-MIVB Airport Line page: bus 12, Airport2City €7.90 contactless / MOBIB, €8.40 paper, printed',
+    rows: [
+      {
+        mode: 'bus',
+        title: 'Airport Line 12 → Schuman, Trône',
+        to: 'Schuman, Trône',
+        min: 30,
+        price: [7.9, 8.4, 'EUR'],
+        basis: 'official',
+        extra: L(
+          'Hava limanından şəhərə “Airport2City” bileti lazımdır: təmassız kartla və ya MOBIB ilə 7,90 €, kağız biletlə 8,40 €. Bilet ilk 1 saat ərzində bütün STIB-MIVB şəbəkəsində keçərlidir; Schuman-da (1, 5) və Trône-da (2, 6) metroya keçmək olar.',
+          'From the airport into the city you need an “Airport2City” ticket: €7.90 by contactless card or MOBIB, €8.40 on paper. It is valid on the whole STIB-MIVB network for the first hour; change to the metro at Schuman (lines 1, 5) or Trône (lines 2, 6).',
+          'Из аэропорта в город нужен билет «Airport2City»: 7,90 € бесконтактной картой или MOBIB, 8,40 € бумажный. Первый час он действует на всей сети STIB-MIVB; пересадка на метро на Schuman (линии 1, 5) или Trône (линии 2, 6).',
+          'Havalimanından şehre “Airport2City” bileti gerekir: temassız kartla veya MOBIB ile 7,90 €, kâğıt biletle 8,40 €. İlk 1 saat boyunca tüm STIB-MIVB ağında geçerlidir; Schuman’da (1, 5) veya Trône’da (2, 6) metroya aktarma yapılabilir.',
+        ),
+        ticket: ['contactless'],
+        official: 'https://www.stib-mivb.be/',
+        source: STIB_AIRPORT,
+        tag: 'Bus 12 Airport2City',
+      },
+      {
+        mode: 'taxi',
+        to: L('Brüssel mərkəzi', 'central Brussels', 'центра Брюсселя', 'Brüksel merkezi'),
+        min: 25,
+        price: [45, 60, 'EUR'],
+        source: STIB_AIRPORT,
+      },
+    ],
+  }),
+
+  ap('STR', {
+    official: 'https://www.stuttgart-airport.com/',
+    source: VVS_AIRPORT,
+    terminals: null,
+    note: 'stuttgart-airport.com 403, not bypassed; vvs.de airport page: S2/S3 27 min from Hauptbahnhof, U6 every 10 min about 30 min, printed; VVS single fares printed (2 zones €4.90) but the airport zone count is not, so the price is an estimate',
+    rows: [
+      {
+        mode: 'rail',
+        title: 'S-Bahn S2 / S3 → Stuttgart Hbf',
+        to: 'Stuttgart Hauptbahnhof',
+        min: 27,
+        price: [3.7, 4.9, 'EUR'],
+        ticket: ['machine', 'online'],
+        official: 'https://www.vvs.de/',
+        source: VVS_AIRPORT,
+      },
+      {
+        mode: 'tram',
+        title: L(
+          'Stadtbahn U6',
+          'Stadtbahn U6 (light rail)',
+          'Городская электричка U6',
+          'Stadtbahn U6 (hafif raylı)',
+        ),
+        to: 'Stuttgart Hauptbahnhof',
+        min: 30,
+        every: 10,
+        price: [3.7, 4.9, 'EUR'],
+        ticket: ['machine'],
+        source: VVS_AIRPORT,
+      },
+      {
+        mode: 'taxi',
+        to: L('Ştutqart mərkəzi', 'Stuttgart centre', 'центра Штутгарта', 'Stuttgart merkezi'),
+        min: 25,
+        price: [35, 50, 'EUR'],
+        source: VVS_AIRPORT,
+      },
+    ],
+  }),
+
+  ap('BUD', {
+    official: 'https://www.bud.hu/',
+    source: BKK_AIRPORT,
+    terminals: null,
+    note: 'bud.hu script-only; bkk.hu (Budapest transport authority): 100E Airport Express 2,500 HUF, 40 min, 24/7 printed; taxi airport base fare HUF 2,100 from Aug 2026 printed (full fare estimated)',
+    rows: [
+      {
+        mode: 'shuttle',
+        title: '100E Airport Express → Kálvin tér, Deák Ferenc tér',
+        to: 'Kálvin tér, Deák Ferenc tér',
+        min: 40,
+        price: [2500, 2500, 'HUF'],
+        basis: 'official',
+        extra: L(
+          'Gecə-gündüz işləyir: gündüz hər 6–15 dəqiqədən, gecə orta hesabla hər 30–40 dəqiqədən bir. Yalnız xüsusi hava limanı bileti keçərlidir; onu avtobusda bank kartı ilə (Budapest Pay&GO) və ya BudapestGO tətbiqində alın. Minik yalnız ön qapıdandır.',
+          'It runs around the clock: every 6–15 minutes by day, about every 30–40 minutes at night. Only the special airport shuttle ticket is valid; buy it on board by bank card (Budapest Pay&GO) or in the BudapestGO app. Board at the front door only.',
+          'Работает круглосуточно: днём каждые 6–15 минут, ночью в среднем каждые 30–40 минут. Действует только специальный билет на аэроэкспресс; его покупают в автобусе банковской картой (Budapest Pay&GO) или в приложении BudapestGO. Вход только через переднюю дверь.',
+          '24 saat çalışır: gündüz 6–15 dakikada bir, gece ortalama 30–40 dakikada bir. Yalnızca özel havalimanı otobüsü bileti geçerlidir; otobüste banka kartıyla (Budapest Pay&GO) veya BudapestGO uygulamasından alın. Biniş yalnızca ön kapıdan.',
+        ),
+        official: 'https://bkk.hu/en/',
+        source: BKK_AIRPORT,
+      },
+      {
+        mode: 'taxi',
+        to: L('Budapeşt mərkəzi', 'central Budapest', 'центра Будапешта', 'Budapeşte merkezi'),
+        min: 35,
+        price: [11000, 15000, 'HUF'],
+        extra: L(
+          'Budapeştdə taksi qiyməti rəsmi tariflə sayğacla hesablanır; 2026-cı ilin avqustundan hava limanına və hava limanından gedişlərdə 2 100 HUF baza haqqı var.',
+          'Budapest taxi fares are set by the official tariff and metered; since August 2026 a base fare of HUF 2,100 applies to trips to and from the airport.',
+          'Такси в Будапеште работают по официальному тарифу со счётчиком; с августа 2026 года для поездок в аэропорт и из него действует базовый тариф 2 100 HUF.',
+          'Budapeşte’de taksi ücreti resmi tarifeyle taksimetreden hesaplanır; Ağustos 2026’dan itibaren havalimanı yolculuklarında 2.100 HUF açılış ücreti uygulanır.',
+        ),
+        source: BKK_TAXI,
+      },
+    ],
+  }),
+
+  ap('LJU', {
+    official: 'https://www.lju-airport.si/',
+    source: LJU_REACH,
+    terminals: null,
+    note: 'lju-airport.si not allowlisted earlier; Visit Ljubljana (city tourism board): airport 26 km, regular bus to the bus and railway station, shuttles, taxi 25–35 min, city taxi maximum €2 start + €1.50/km printed; airport fares not printed',
+    rows: [
+      {
+        mode: 'bus',
+        title: L(
+          'Şəhər avtobusu → Avtovağzal və dəmir yolu vağzalı',
+          'Regular bus → Central bus and railway station',
+          'Рейсовый автобус → автовокзал и ж/д вокзал',
+          'Hat otobüsü → Otogar ve tren garı',
+        ),
+        to: L(
+          'Lyublyana avtovağzalı',
+          'Ljubljana bus and railway station',
+          'автовокзала Любляны',
+          'Ljubljana otogarı',
+        ),
+        min: 45,
+        price: [4, 5, 'EUR'],
+        extra: L(
+          'Hava limanı şəhərdən təxminən 26 km uzaqdadır. GoOpti, Nomago və başqa şirkətlərin ödənişli şatlları da var.',
+          'The airport is about 26 km from the city. Paid shuttles by GoOpti, Nomago and others are also available.',
+          'Аэропорт примерно в 26 км от города. Есть и платные шаттлы GoOpti, Nomago и других компаний.',
+          'Havalimanı şehre yaklaşık 26 km uzaklıktadır. GoOpti, Nomago ve diğer firmaların ücretli servisleri de vardır.',
+        ),
+        ticket: ['driver'],
+        source: LJU_REACH,
+      },
+      {
+        mode: 'taxi',
+        to: L('Lyublyana mərkəzi', 'central Ljubljana', 'центра Любляны', 'Ljubljana merkezi'),
+        min: 30,
+        price: [35, 50, 'EUR'],
+        extra: L(
+          'Şəhər daxilində ən yüksək tarif: 2 € minik və 1,50 €/km. Minməzdən əvvəl qiyməti soruşun.',
+          'The maximum city tariff is €2 to start plus €1.50 per km. Ask for the price before you get in.',
+          'Максимальный городской тариф: 2 € посадка и 1,50 € за км. Уточните цену до посадки.',
+          'Şehir içi en yüksek tarife: 2 € açılış ve km başına 1,50 €. Binmeden önce fiyatı sorun.',
+        ),
+        source: LJU_TAXI,
+      },
+    ],
+  }),
+
+  ap('SOF', {
+    official: 'https://www.sofia-airport.eu/',
+    source: SOF_STATION,
+    terminals: null,
+    note: 'sofia-airport.eu connection reset; metropolitan.bg (Sofia metro operator): Sofia Airport station next to Terminal 2, single ticket €0.80 printed; time to the centre estimated',
+    rows: [
+      {
+        mode: 'metro',
+        title: L('Metro, M4 xətti', 'Metro line M4', 'Метро, линия M4', 'Metro M4 hattı'),
+        to: 'Serdika',
+        min: 20,
+        price: [0.8, 0.8, 'EUR'],
+        basis: 'official',
+        extra: L(
+          '“Sofia Airport” stansiyası Terminal 2-nin yanındadır və birbaşa gediş zalına çıxır. Bir gediş bileti (köçürməsiz) 0,80 €-dur; təmassız bank kartı ilə turniketdə ödəmək olar.',
+          'Sofia Airport station is right next to Terminal 2 with direct access to departures. A single ticket (no transfer) is €0.80; you can also pay by contactless bank card at the gates.',
+          'Станция «Sofia Airport» рядом с Терминалом 2, с прямым выходом в зал вылета. Разовый билет (без пересадки) 0,80 €; можно оплатить бесконтактной картой на турникете.',
+          '“Sofia Airport” istasyonu Terminal 2’nin hemen yanındadır, gidiş salonuna doğrudan geçilir. Tek biniş bileti (aktarmasız) 0,80 €; turnikede temassız banka kartıyla da ödenebilir.',
+        ),
+        ticket: ['machine'],
+        official: 'https://www.metropolitan.bg/en',
+        source: SOF_FARES,
+      },
+      {
+        mode: 'taxi',
+        to: L('Sofiya mərkəzi', 'central Sofia', 'центра Софии', 'Sofya merkezi'),
+        min: 25,
+        price: [12, 20, 'EUR'],
+        source: SOF_STATION,
+      },
+    ],
+  }),
+
+  ap('CTA', {
+    official: 'https://www.aeroporto.catania.it/',
+    source: CTA_ALIBUS,
+    terminals: null,
+    note: 'aeroporto.catania.it script-only; amts.ct.it (Catania city transport): Alibus €4.00, valid 90 min on all AMTS lines, printed; time estimated',
+    rows: [
+      {
+        mode: 'shuttle',
+        title: 'Alibus → Stazione Centrale',
+        to: 'Catania Centrale',
+        min: 25,
+        price: [4, 4, 'EUR'],
+        basis: 'official',
+        extra: L(
+          'Bilet 90 dəqiqə ərzində AMTS-in bütün şəhər xətlərində də keçərlidir; onu AMTS tətbiqində və hava limanındakı avtomatda almaq olar.',
+          'The ticket is also valid for 90 minutes on all AMTS city lines; buy it in the AMTS app or from the machine at the airport.',
+          'Билет 90 минут действует и на всех городских линиях AMTS; купить можно в приложении AMTS или в автомате в аэропорту.',
+          'Bilet 90 dakika boyunca tüm AMTS şehir hatlarında da geçerlidir; AMTS uygulamasından veya havalimanındaki otomattan alın.',
+        ),
+        ticket: ['online'],
+        official: 'https://www.amts.ct.it/',
+        source: CTA_ALIBUS,
+      },
+    ],
+  }),
+
+  ap('CPH', {
+    official: 'https://www.cph.dk/en',
+    source: CPH_CITY,
+    terminals: null,
+    note: 'cph.dk Access Denied; VisitCopenhagen (official tourism organisation): metro M2 ~15 min to Nørreport DKK 30, train ~15 min to Central Station DKK 30, taxi approx DKK 250–400, all printed',
+    rows: [
+      {
+        mode: 'metro',
+        title: L('Metro, M2 xətti', 'Metro line M2', 'Метро, линия M2', 'Metro M2 hattı'),
+        to: 'Kongens Nytorv, Nørreport',
+        min: 15,
+        every: 6,
+        price: [30, 30, 'DKK'],
+        basis: 'official',
+        extra: L(
+          'Metro stansiyası Terminal 3-dədir. Bileti stansiyada və ya Terminal 3-dəki DSB kassasında alın.',
+          'The metro station is at Terminal 3. Buy tickets at the station or at the DSB ticket office in Terminal 3.',
+          'Станция метро — у Терминала 3. Билеты продаются на станции или в кассе DSB в Терминале 3.',
+          'Metro istasyonu Terminal 3’tedir. Bileti istasyondan veya Terminal 3’teki DSB gişesinden alın.',
+        ),
+        source: CPH_CITY,
+      },
+      {
+        mode: 'rail',
+        title: L(
+          'Qatar → Kopenhagen Mərkəzi vağzalı',
+          'Train → Copenhagen Central Station',
+          'Поезд → Центральный вокзал Копенгагена',
+          'Tren → Kopenhag Merkez Garı',
+        ),
+        to: L(
+          'Kopenhagen Mərkəzi vağzalı',
+          'Copenhagen Central Station',
+          'Центрального вокзала',
+          'Kopenhag Merkez Garı',
+        ),
+        min: 15,
+        price: [30, 30, 'DKK'],
+        basis: 'official',
+        extra: L(
+          'Qatarlar Terminal 3-ün 1 və 2-ci yollarından gedir.',
+          'Trains leave from tracks 1 and 2 at Terminal 3.',
+          'Поезда отправляются с путей 1 и 2 у Терминала 3.',
+          'Trenler Terminal 3’teki 1 ve 2 numaralı perondan kalkar.',
+        ),
+        ticket: ['machine'],
+        official: 'https://www.dsb.dk/en',
+        source: CPH_CITY,
+      },
+      {
+        mode: 'taxi',
+        to: CENTRE,
+        min: 25,
+        price: [250, 400, 'DKK'],
+        basis: 'official',
+        source: CPH_CITY,
+        tag: 'Taxi (approx., tourism board)',
+      },
+    ],
+  }),
+
+  ap('VNO', {
+    official: 'https://www.vilnius-airport.lt/',
+    source: VNO_ARRIVAL,
+    terminals: null,
+    note: 'vilnius-airport.lt 403 and ltglink.lt 403; Go Vilnius (city agency): bus 1, 2, 88 (88N at night) €1 from the driver ~20 min, train 7 min €0.70, taxi to Old Town ≈ €10, all printed',
+    rows: [
+      {
+        mode: 'rail',
+        title: L(
+          'Qatar → Vilnüs dəmir yolu vağzalı',
+          'Train → Vilnius railway station',
+          'Поезд → ж/д вокзал Вильнюса',
+          'Tren → Vilnius tren garı',
+        ),
+        to: L('Vilnüs vağzalı', 'Vilnius station', 'вокзала Вильнюса', 'Vilnius garı'),
+        min: 7,
+        price: [0.7, 0.7, 'EUR'],
+        basis: 'official',
+        extra: L(
+          'Gündə təxminən 16 reys var; bileti onlayn, qatarda və ya vağzalda almaq olar.',
+          'There are about 16 trains a day; buy tickets online, on the train or at the station.',
+          'Около 16 поездов в день; билет — онлайн, в поезде или на вокзале.',
+          'Günde yaklaşık 16 sefer vardır; bilet internetten, trende veya garda alınır.',
+        ),
+        source: VNO_ARRIVAL,
+      },
+      {
+        mode: 'bus',
+        title: L('Avtobus 1, 2, 88', 'Bus 1, 2, 88', 'Автобус 1, 2, 88', 'Otobüs 1, 2, 88'),
+        to: CENTRE,
+        min: 20,
+        price: [1, 1, 'EUR'],
+        basis: 'official',
+        extra: L(
+          '1 və 2 nömrəli avtobuslar vağzala, 88 mərkəzə və Avropa meydanına gedir; gecə 22:30–05:30 arası 88N işləyir.',
+          'Buses 1 and 2 go to the station, 88 to the centre and Europa Square; 88N runs at night, 22:30–05:30.',
+          'Автобусы 1 и 2 идут к вокзалу, 88 — в центр и на площадь Европы; ночью, 22:30–05:30, ходит 88N.',
+          '1 ve 2 numaralı otobüsler gara, 88 merkeze ve Avrupa Meydanı’na gider; gece 22:30–05:30 arası 88N çalışır.',
+        ),
+        ticket: ['driver'],
+        source: VNO_ARRIVAL,
+      },
+      {
+        mode: 'taxi',
+        to: L('Köhnə şəhər', 'the Old Town', 'Старого города', 'Eski Şehir'),
+        min: 15,
+        price: [9, 12, 'EUR'],
+        basis: 'official',
+        source: VNO_ARRIVAL,
+        tag: 'Taxi (approx., city agency)',
+      },
+    ],
+  }),
+
+  ap('RIX', {
+    official: 'https://www.riga-airport.com/',
+    source: RIX_PT,
+    terminals: null,
+    note: 'riga-airport.com Cloudflare and rigassatiksme.lv 403, not bypassed; Live Riga (city tourism agency): bus 22 €1.81 from the driver by card, €1.50 in advance, N22 at night, printed; latvia.travel: ~30 min, every 10–30 min',
+    rows: [
+      {
+        mode: 'bus',
+        title: L('Avtobus 22', 'Bus 22', 'Автобус 22', 'Otobüs 22'),
+        to: CENTRE,
+        min: 30,
+        price: [1.5, 1.81, 'EUR'],
+        basis: 'official',
+        extra: L(
+          'Sürücüdən bilet yalnız bank kartı ilə 1,81 €-dur; əvvəlcədən (Narvesen, avtomat və ya tətbiq) alınan 90 dəqiqəlik bilet 1,50 €-dur. Gecə N22 avtobusu saatda bir işləyir (hava limanından 00:30–04:30).',
+          'From the driver a ticket is €1.81, by bank card only; a 90-minute ticket bought in advance (Narvesen, machines or app) is €1.50. At night bus N22 runs hourly (from the airport 00:30–04:30).',
+          'У водителя билет 1,81 €, только банковской картой; 90-минутный билет заранее (Narvesen, автоматы, приложение) — 1,50 €. Ночью раз в час ходит N22 (из аэропорта 00:30–04:30).',
+          'Şoförden bilet yalnızca banka kartıyla 1,81 €; önceden (Narvesen, otomat veya uygulama) alınan 90 dakikalık bilet 1,50 €. Gece N22 otobüsü saatte bir çalışır (havalimanından 00:30–04:30).',
+        ),
+        official: 'https://www.liveriga.com/en',
+        source: RIX_PT,
+      },
+      {
+        mode: 'taxi',
+        to: L('Riqa mərkəzi', 'central Riga', 'центра Риги', 'Riga merkezi'),
+        min: 20,
+        price: [15, 25, 'EUR'],
+        source: RIX_PT,
+      },
+    ],
+  }),
+
+  ap('SJJ', {
+    official: 'https://www.sarajevo-airport.ba/',
+    source: SJJ_ARRIVAL,
+    terminals: null,
+    note: 'sarajevo-airport.ba bus page script-only; Visit Sarajevo (Tourism Association of Canton Sarajevo): airport 12 km, Airport Bus 5.00 KM one way / 8.00 KM return, taxi approx. 20 KM, printed; times estimated',
+    rows: [
+      {
+        mode: 'shuttle',
+        title: 'Airport Bus → Baščaršija',
+        to: CENTRE,
+        min: 35,
+        price: [5, 5, 'BAM'],
+        basis: 'official',
+        extra: L(
+          'Gediş-dönüş bileti 8 KM-dir. Soyuq aylarda səhər tezdən duman olur, reyslər gecikə bilər.',
+          'A return ticket is 8 KM. In the cold months morning fog can delay early flights.',
+          'Билет туда-обратно 8 KM. В холодные месяцы утренний туман может задерживать ранние рейсы.',
+          'Gidiş-dönüş bileti 8 KM’dir. Soğuk aylarda sabah sisi erken uçuşları geciktirebilir.',
+        ),
+        ticket: ['driver'],
+        source: SJJ_ARRIVAL,
+      },
+      {
+        mode: 'taxi',
+        to: CENTRE,
+        min: 20,
+        price: [20, 20, 'BAM'],
+        basis: 'official',
+        source: SJJ_ARRIVAL,
+        tag: 'Taxi (approx., tourism board)',
+      },
+    ],
+  }),
+
+  ap('KEF', {
+    official: 'https://www.kefairport.is/',
+    source: KEF_STRAETO,
+    terminals: null,
+    note: 'kefairport.is script-only; straeto.is: route 55 (regional network of the Icelandic Road and Coastal Administration), not every trip to BSÍ; re.is (Flybus operator): ~50 km, 45–60 min to BSÍ, timed to arrivals; fares not readable',
+    rows: [
+      {
+        mode: 'shuttle',
+        title: 'Flybus → BSÍ',
+        to: L(
+          'Reykyavikdəki BSÍ avtovağzalı',
+          'BSÍ bus terminal, Reykjavík',
+          'автовокзала BSÍ в Рейкьявике',
+          'Reykjavik BSÍ otogarı',
+        ),
+        min: 50,
+        price: [3900, 4500, 'ISK'],
+        extra: L(
+          'Hava limanı Reykyavikdən təxminən 50 km uzaqdadır. Flybus gələn reyslərə uyğun işləyir; bileti onlayn, Icelandair reyslərində və ya hava limanında almaq olar.',
+          'The airport is about 50 km from Reykjavík. Flybus runs to match arriving flights; tickets are sold online, on Icelandair flights or at the airport.',
+          'Аэропорт примерно в 50 км от Рейкьявика. Flybus подстроен под прилёты; билеты — онлайн, на рейсах Icelandair или в аэропорту.',
+          'Havalimanı Reykjavik’e yaklaşık 50 km uzaklıktadır. Flybus gelen uçuşlara göre çalışır; bilet internetten, Icelandair uçuşlarında veya havalimanında satılır.',
+        ),
+        official: 'https://www.re.is/',
+        source: KEF_RE,
+      },
+      {
+        mode: 'bus',
+        title: L('Avtobus 55', 'Bus 55', 'Автобус 55', 'Otobüs 55'),
+        to: L('Reykyavik', 'Reykjavík', 'Рейкьявика', 'Reykjavik'),
+        min: 65,
+        price: [2000, 2600, 'ISK'],
+        extra: L(
+          'Hər gün işləyir, təxminən 2 saatdan bir. Bütün reyslər BSÍ-yə getmir: həftəsonu və bəzi iş günü reysləri yalnız Hafnarfjörður-dakı Fjörður dayanacağına qədərdir.',
+          'It runs daily, about every 2 hours. Not every trip goes to BSÍ: at weekends and on some weekday trips it runs only to Fjörður in Hafnarfjörður.',
+          'Ходит ежедневно, примерно раз в 2 часа. Не все рейсы идут до BSÍ: по выходным и на части рейсов в будни — только до Fjörður в Хабнарфьордюре.',
+          'Her gün, yaklaşık 2 saatte bir çalışır. Her sefer BSÍ’ye gitmez: hafta sonu ve bazı hafta içi seferlerde yalnızca Hafnarfjörður’daki Fjörður’e kadar gider.',
+        ),
+        official: 'https://www.straeto.is/',
+        source: KEF_STRAETO,
+      },
+      {
+        mode: 'taxi',
+        to: L('Reykyavik', 'Reykjavík', 'Рейкьявика', 'Reykjavik'),
+        min: 45,
+        price: [18000, 25000, 'ISK'],
+        source: KEF_RE,
+      },
+    ],
+  }),
+
+  ap('VCE', {
+    official: 'https://www.veneziaairport.it/',
+    source: VCE_ACTV,
+    terminals: null,
+    note: 'veneziaairport.it Access Denied; actv.avmspa.it (Venice transport operator) fares page: Aerobus 75-min ticket €10, return €18, Aerobus + 90-min waterbus ticket €18, printed; time estimated',
+    rows: [
+      {
+        mode: 'shuttle',
+        title: 'Aerobus 5 → Piazzale Roma',
+        to: 'Piazzale Roma',
+        min: 25,
+        price: [10, 10, 'EUR'],
+        basis: 'official',
+        extra: L(
+          '75 dəqiqəlik Aerobus bileti 10 €, gediş-dönüş 18 €-dur. Aerobus + 90 dəqiqəlik vaporetto bileti 18 €-dur. 15 nömrəli xətt Mestreyə gedir.',
+          'The 75-minute Aerobus ticket is €10, return €18. Aerobus plus a 90-minute waterbus (vaporetto) ticket is €18. Line 15 goes to Mestre.',
+          'Билет Aerobus на 75 минут 10 €, туда-обратно 18 €. Aerobus + 90 минут на вапоретто — 18 €. Линия 15 идёт в Местре.',
+          '75 dakikalık Aerobus bileti 10 €, gidiş-dönüş 18 €. Aerobus + 90 dakikalık vaporetto bileti 18 €. 15 numaralı hat Mestre’ye gider.',
+        ),
+        ticket: ['machine'],
+        official: 'https://actv.avmspa.it/en',
+        source: VCE_ACTV,
+        tag: 'Aerobus 75-min',
+      },
+      {
+        mode: 'taxi',
+        to: 'Piazzale Roma',
+        min: 20,
+        price: [40, 50, 'EUR'],
+        source: VCE_ACTV,
+      },
+    ],
+  }),
+
+  ap('BGY', {
+    official: 'https://www.milanbergamoairport.it/',
+    source: BGY_ATB,
+    terminals: null,
+    note: 'milanbergamoairport.it Cloudflare, not bypassed; atb.bergamo.it (Bergamo city transport): Airport Bus to Bergamo every 20 min, fare C (three zones) printed without amount; Milan coaches not drafted',
+    rows: [
+      {
+        mode: 'shuttle',
+        title: 'Airport Bus → Bergamo',
+        to: L(
+          'Berqamo dəmir yolu vağzalı',
+          'Bergamo railway station',
+          'вокзала Бергамо',
+          'Bergamo tren garı',
+        ),
+        min: 20,
+        every: 20,
+        price: [2.7, 3, 'EUR'],
+        extra: L(
+          'Bu xəttə ATB-nin “C” (üç zona) tarifi tətbiq olunur. Milan üçün ayrıca şəhərlərarası avtobuslar var.',
+          'ATB’s fare “C” (three zones) applies on this line. Separate coaches go to Milan.',
+          'На этой линии действует тариф ATB «C» (три зоны). В Милан ходят отдельные междугородние автобусы.',
+          'Bu hatta ATB’nin “C” (üç bölge) tarifesi uygulanır. Milano’ya ayrı şehirlerarası otobüsler gider.',
+        ),
+        ticket: ['machine', 'online'],
+        official: 'https://www.atb.bergamo.it/en',
+        source: BGY_ATB,
+      },
+      {
+        mode: 'taxi',
+        to: L('Berqamo mərkəzi', 'Bergamo centre', 'центра Бергамо', 'Bergamo merkezi'),
+        min: 15,
+        price: [20, 30, 'EUR'],
+        source: BGY_ATB,
+      },
+    ],
+  }),
+
+  ap('AMS', {
+    official: 'https://www.schiphol.nl/en/',
+    source: AMS_NS,
+    terminals: null,
+    note: 'schiphol.nl bot check, not bypassed; ns.nl (Dutch Railways): eight Sprinters an hour to Amsterdam Centraal via Sloterdijk and Lelylaan, about 17 min, printed; fare not in the page text (estimate)',
+    rows: [
+      {
+        mode: 'rail',
+        title: 'NS Sprinter → Amsterdam Centraal',
+        to: 'Amsterdam Centraal',
+        min: 17,
+        every: 8,
+        price: [5, 6, 'EUR'],
+        extra: L(
+          'Saatda səkkiz Sprinter qatarı Sloterdijk və Lelylaan üzərindən gedir; stansiya terminalın altındadır.',
+          'Eight Sprinters an hour run via Sloterdijk and Lelylaan; the station is beneath the terminal.',
+          'Восемь поездов Sprinter в час идут через Sloterdijk и Lelylaan; станция находится под терминалом.',
+          'Saatte sekiz Sprinter treni Sloterdijk ve Lelylaan üzerinden gider; istasyon terminalin altındadır.',
+        ),
+        ticket: ['machine', 'contactless'],
+        official: 'https://www.ns.nl/en',
+        source: AMS_NS,
+      },
+      {
+        mode: 'taxi',
+        to: L('Amsterdam mərkəzi', 'central Amsterdam', 'центра Амстердама', 'Amsterdam merkezi'),
+        min: 25,
+        price: [50, 60, 'EUR'],
+        source: AMS_NS,
+      },
+    ],
+  }),
+
+  ap('LIN', {
+    official: 'https://www.milanolinate-airport.com/',
+    source: LIN_M4,
+    terminals: null,
+    note: 'milanolinate-airport.com script-only; atm.it (Milan transport operator) M4 page: centre to the airport in 12 min, €2.20 ticket (90 min, zones Mi1–Mi3), night NM4 buses, printed',
+    rows: [
+      {
+        mode: 'metro',
+        title: L(
+          'Metro, M4 xətti → San Babila',
+          'Metro line M4 → San Babila',
+          'Метро, линия M4 → San Babila',
+          'Metro M4 hattı → San Babila',
+        ),
+        to: 'San Babila',
+        min: 12,
+        price: [2.2, 2.2, 'EUR'],
+        basis: 'official',
+        extra: L(
+          'M4 səhər tezdən gecə 00:30-a qədər işləyir; gecə onun yerinə NM4 avtobusları gedir. 2,20 €-luq bilet 90 dəqiqə keçərlidir; San Babila-da M1 xəttinə keçmək olar.',
+          'M4 runs from early morning to 00:30; at night NM4 buses replace it. The €2.20 ticket is valid for 90 minutes; change to line M1 at San Babila.',
+          'M4 работает с раннего утра до 00:30; ночью её заменяют автобусы NM4. Билет за 2,20 € действует 90 минут; на San Babila пересадка на M1.',
+          'M4 sabah erkenden 00:30’a kadar çalışır; gece yerine NM4 otobüsleri gider. 2,20 €’luk bilet 90 dakika geçerlidir; San Babila’da M1 hattına aktarma yapılır.',
+        ),
+        ticket: ['machine', 'contactless'],
+        official: 'https://www.atm.it/en',
+        source: LIN_M4,
+      },
+      {
+        mode: 'taxi',
+        to: L('Milan mərkəzi', 'central Milan', 'центра Милана', 'Milano merkezi'),
+        min: 20,
+        price: [20, 30, 'EUR'],
+        source: LIN_M4,
+      },
+    ],
+  }),
+
+  ap('PMO', {
+    official: 'https://www.aeroportodipalermo.it/',
+    source: PMO_TRAIN,
+    terminals: null,
+    note: 'aeroportodipalermo.it Cloudflare, not bypassed; trenitalia.com airport page: train €6.80, fastest a little over 30 min, first 04:00 from Palermo Centrale / 05:18 from the airport, last 22:12 / 00:20, printed',
+    rows: [
+      {
+        mode: 'rail',
+        title: L(
+          'Qatar → Palermo Centrale',
+          'Train → Palermo Centrale',
+          'Поезд → Palermo Centrale',
+          'Tren → Palermo Centrale',
+        ),
+        to: 'Palermo Centrale',
+        min: 35,
+        price: [6.8, 6.8, 'EUR'],
+        basis: 'official',
+        extra: L(
+          'İlk qatar hava limanından 05:18-də, sonuncu 00:20-də yola düşür. “Genio express” qatarları yolda yalnız Palermo Notarbartolo-da dayanır.',
+          'The first train leaves the airport at 05:18, the last at 00:20. “Genio express” trains stop only at Palermo Notarbartolo on the way.',
+          'Первый поезд из аэропорта в 05:18, последний в 00:20. Поезда «Genio express» по пути останавливаются только на Palermo Notarbartolo.',
+          'İlk tren havalimanından 05:18’de, son tren 00:20’de kalkar. “Genio express” trenleri yolda yalnızca Palermo Notarbartolo’da durur.',
+        ),
+        ticket: ['machine', 'online'],
+        official: 'https://www.trenitalia.com/',
+        source: PMO_TRAIN,
+      },
+      {
+        mode: 'taxi',
+        to: L('Palermo mərkəzi', 'central Palermo', 'центра Палермо', 'Palermo merkezi'),
+        min: 35,
+        price: [35, 45, 'EUR'],
+        source: PMO_TRAIN,
+      },
+    ],
+  }),
+
+  ap('PSA', {
+    official: 'https://www.pisa-airport.com/',
+    source: PSA_MOVER,
+    terminals: null,
+    note: 'pisa-airport.com connection reset; trenitalia.com Pisa page: PisaMover from Pisa Centrale (platform 14) every 5–15 min, 06:00–24:00, under 3 min, printed; fare not in the page text (estimate)',
+    rows: [
+      {
+        mode: 'rail',
+        title: 'PisaMover → Pisa Centrale',
+        to: 'Pisa Centrale',
+        min: 5,
+        every: 15,
+        price: [6, 7, 'EUR'],
+        extra: L(
+          'Avtomatik qatar (people mover) hər gün 06:00–24:00 işləyir, yol 3 dəqiqədən azdır. Pisa Centrale-də 14-cü yolun yanındakı “AEROPORTO / AIRPORT” göstəricilərinə baxın.',
+          'The automatic people mover runs daily 06:00–24:00 and takes under 3 minutes. At Pisa Centrale follow the “AEROPORTO / AIRPORT” signs by platform 14.',
+          'Автоматический people mover работает ежедневно 06:00–24:00, в пути меньше 3 минут. На Pisa Centrale идите по указателям «AEROPORTO / AIRPORT» у пути 14.',
+          'Otomatik people mover her gün 06:00–24:00 arası çalışır, yolculuk 3 dakikadan kısadır. Pisa Centrale’de 14. peron yanındaki “AEROPORTO / AIRPORT” tabelalarını izleyin.',
+        ),
+        ticket: ['machine'],
+        source: PSA_MOVER,
+      },
+      {
+        mode: 'taxi',
+        to: L('Piza mərkəzi', 'central Pisa', 'центра Пизы', 'Pisa merkezi'),
+        min: 10,
+        price: [10, 15, 'EUR'],
+        source: PSA_MOVER,
+      },
+    ],
+  }),
+
+  ap('SKG', {
+    official: 'https://www.skg-airport.gr/',
+    source: SKG_OASTH,
+    terminals: null,
+    note: 'skg-airport.gr transport page not found; oasth.gr (Thessaloniki urban transport) airport page: lines 01X KTEL–Airport, 01N night, 79 IKEA–Airport; fares not in the page text (estimate)',
+    rows: [
+      {
+        mode: 'bus',
+        title: L('Avtobus 01X / 01N', 'Bus 01X / 01N', 'Автобус 01X / 01N', 'Otobüs 01X / 01N'),
+        to: L(
+          'mərkəz və KTEL avtovağzalı',
+          'the centre and the KTEL coach station',
+          'центра и автовокзала KTEL',
+          'merkez ve KTEL otogarı',
+        ),
+        min: 50,
+        price: [1.8, 2, 'EUR'],
+        extra: L(
+          '01N gecə xəttidir. 79 nömrəli xətt IKEA dayanacağına gedir.',
+          '01N is the night line. Line 79 goes to the IKEA stop.',
+          '01N — ночная линия. Линия 79 идёт до остановки IKEA.',
+          '01N gece hattıdır. 79 numaralı hat IKEA durağına gider.',
+        ),
+        ticket: ['machine'],
+        official: 'https://www.oasth.gr/en/',
+        source: SKG_OASTH,
+      },
+      {
+        mode: 'taxi',
+        to: L('Saloniki mərkəzi', 'central Thessaloniki', 'центра Салоник', 'Selanik merkezi'),
+        min: 25,
+        price: [25, 35, 'EUR'],
+        source: SKG_OASTH,
+      },
+    ],
+  }),
+
+  ap('ZAG', {
+    official: 'https://www.zagreb-airport.hr/',
+    source: ZAG_PLESO,
+    terminals: null,
+    note: 'zagreb-airport.hr connection reset; plesoprijevoz.hr (airport shuttle operator): shuttle every 30 min between Zagreb Bus Station and the airport, online tickets, printed; fare not in the page text (estimate)',
+    rows: [
+      {
+        mode: 'shuttle',
+        title: L(
+          'Pleso avtobusu → Zaqreb avtovağzalı',
+          'Pleso shuttle → Zagreb Bus Station',
+          'Шаттл Pleso → автовокзал Загреба',
+          'Pleso servisi → Zagreb otogarı',
+        ),
+        to: L('Zaqreb avtovağzalı', 'Zagreb Bus Station', 'автовокзала Загреба', 'Zagreb otogarı'),
+        min: 30,
+        every: 30,
+        price: [8, 10, 'EUR'],
+        ticket: ['online', 'driver'],
+        official: 'https://www.plesoprijevoz.hr/en',
+        source: ZAG_PLESO,
+      },
+      {
+        mode: 'taxi',
+        to: L('Zaqreb mərkəzi', 'central Zagreb', 'центра Загреба', 'Zagreb merkezi'),
+        min: 25,
+        price: [20, 30, 'EUR'],
+        source: ZAG_PLESO,
+      },
+    ],
+  }),
+
+  ap('ZRH', {
+    official: 'https://www.flughafen-zuerich.ch/',
+    source: ZRH_ZVV,
+    terminals: null,
+    note: 'flughafen-zuerich.ch script-only; zvv.ch (Zurich transport network) FAQ: Zurich Airport is in zone 121, tickets need at least two zones; train time and fares estimated',
+    rows: [
+      {
+        mode: 'rail',
+        title: L('Qatar → Zürix HB', 'Train → Zürich HB', 'Поезд → Zürich HB', 'Tren → Zürih HB'),
+        to: 'Zürich HB',
+        min: 12,
+        price: [7, 7.5, 'CHF'],
+        extra: L(
+          'Hava limanı ZVV-nin 121-ci zonasındadır; bilet ən azı iki zona üçün alınır.',
+          'The airport is in ZVV zone 121; tickets are sold for at least two zones.',
+          'Аэропорт находится в зоне ZVV 121; билет продаётся минимум на две зоны.',
+          'Havalimanı ZVV’nin 121. bölgesindedir; bilet en az iki bölge için alınır.',
+        ),
+        ticket: ['machine', 'online'],
+        official: 'https://www.zvv.ch/en',
+        source: ZRH_ZVV,
+      },
+      {
+        mode: 'taxi',
+        to: L('Zürix mərkəzi', 'central Zürich', 'центра Цюриха', 'Zürih merkezi'),
+        min: 20,
+        price: [55, 70, 'CHF'],
+        source: ZRH_ZVV,
+      },
+    ],
+  }),
+
+  ap('HEL', {
+    official: 'https://www.finavia.fi/en/airports/helsinki-airport',
+    source: HEL_VR,
+    terminals: null,
+    note: 'finavia.fi transport page 404 and hsl.fi 403; vr.fi (Finnish railways): trains I and P to Helsinki Central, HSL ABC ticket needed, station reached indoors from both terminal areas, printed; fare and time estimated',
+    rows: [
+      {
+        mode: 'rail',
+        title: L(
+          'I / P qatarı → Helsinki Mərkəzi vağzalı',
+          'Train I / P → Helsinki Central Station',
+          'Поезд I / P → Центральный вокзал Хельсинки',
+          'I / P treni → Helsinki Merkez Garı',
+        ),
+        to: L(
+          'Helsinki Mərkəzi vağzalı',
+          'Helsinki Central Station',
+          'Центрального вокзала',
+          'Helsinki Merkez Garı',
+        ),
+        min: 30,
+        price: [4, 5.5, 'EUR'],
+        extra: L(
+          'Hava limanından mərkəzə HSL-in ABC bileti lazımdır. Stansiyaya terminaldan çölə çıxmadan getmək olar.',
+          'You need an HSL ABC ticket between the airport and the centre. The station is reached from the terminal without going outside.',
+          'Между аэропортом и центром нужен билет HSL зоны ABC. До станции можно дойти, не выходя на улицу.',
+          'Havalimanı ile merkez arasında HSL ABC bileti gerekir. İstasyona terminalden dışarı çıkmadan ulaşılır.',
+        ),
+        ticket: ['machine', 'online'],
+        official: 'https://www.vr.fi/en',
+        source: HEL_VR,
+      },
+      {
+        mode: 'taxi',
+        to: L('Helsinki mərkəzi', 'central Helsinki', 'центра Хельсинки', 'Helsinki merkezi'),
+        min: 30,
+        price: [40, 55, 'EUR'],
+        source: HEL_VR,
+      },
+    ],
+  }),
+
+  ap('KIV', {
+    official: 'https://www.airport.md/',
+    source: KIV_30,
+    terminals: null,
+    note: 'airport.md 404; chisinau.md (Chișinău City Hall): trolleybus 30 Airport – Piața Marii Adunări Naționale via bd. Dacia and bd. Ștefan cel Mare (route notice, 2017); fares and times estimated',
+    rows: [
+      {
+        mode: 'bus',
+        title: L('Trolleybus 30', 'Trolleybus 30', 'Троллейбус 30', 'Troleybüs 30'),
+        to: 'Piața Marii Adunări Naționale',
+        min: 35,
+        price: [6, 6, 'MDL'],
+        extra: L(
+          'Xətt Dacia bulvarı və Ştefan cel Mare bulvarı ilə mərkəzə gedir.',
+          'The route runs via Dacia Boulevard and Ștefan cel Mare Boulevard to the centre.',
+          'Маршрут идёт по бульвару Дачия и бульвару Штефан чел Маре в центр.',
+          'Hat Dacia Bulvarı ve Ștefan cel Mare Bulvarı üzerinden merkeze gider.',
+        ),
+        ticket: ['driver'],
+        official: 'https://www.chisinau.md/ro',
+        source: KIV_30,
+      },
+      {
+        mode: 'taxi',
+        to: L('Kişinyov mərkəzi', 'central Chișinău', 'центра Кишинёва', 'Kişinev merkezi'),
+        min: 20,
+        price: [100, 150, 'MDL'],
+        source: KIV_30,
+      },
+    ],
+  }),
+];
+
+// =====================================================================================
 
 /** Every Europe-list draft (country batches, in the order they were written). */
 export const europeGuideDrafts: AirportGuideDraft[] = [
@@ -2778,65 +3681,62 @@ export const europeGuideDrafts: AirportGuideDraft[] = [
   ...dePl,
   ...southEurope,
   ...northEast,
+  ...secondPass,
 ];
 
 /** Europe-list airports with no readable official source: only the admin note is written. */
 export const europeSourceGaps: AirportSourceGap[] = (
   [
     ['BHX', 'birminghamairport.co.uk shows a Cloudflare check; not bypassed.'],
-    ['BRS', 'bristolairport.co.uk shows a Cloudflare check; not bypassed.'],
-    ['GLA', 'glasgowairport.com shows a Cloudflare check; not bypassed.'],
-    ['ORY', 'parisaeroport.fr shows an Incapsula bot check; not bypassed.'],
-    ['NTE', 'nantes.aeroport.fr shows a Cloudflare check; not bypassed.'],
-    ['AMS', 'schiphol.nl shows a bot check ("checking your connection"); not bypassed.'],
-    ['BRU', 'brusselsairport.be answers Access Denied (403).'],
     [
-      'ZRH',
-      'flughafen-zuerich.ch loads transport content by script only; no readable transport page found.',
+      'BRS',
+      'bristolairport.co.uk shows a Cloudflare check; not bypassed. Second pass: firstbus.co.uk Airport Flyer page answers 404.',
     ],
-    ['STR', 'flughafen-stuttgart.de answers Akamai Access Denied.'],
-    ['BTS', 'bts.aero shows a Cloudflare check; not bypassed.'],
-    ['BUD', 'bud.hu renders content by script only; no readable page.'],
     [
-      'LJU',
-      'fraport-slovenija.si is the company site without transport details; the passenger site lju-airport.si was not on the allowlist.',
+      'GLA',
+      'glasgowairport.com shows a Cloudflare check; not bypassed. Second pass: firstbus.co.uk (Glasgow Airport Express) answers 403.',
     ],
-    ['ZAG', 'zagreb-airport.hr: connection reset on every try.'],
-    ['SPU', 'split-airport.hr: connection reset on every try.'],
+    [
+      'ORY',
+      'parisaeroport.fr shows an Incapsula bot check; not bypassed. Second pass: iledefrance-mobilites.fr and parisjetaime.com show Cloudflare blocks; not bypassed.',
+    ],
+    [
+      'NTE',
+      'nantes.aeroport.fr shows a Cloudflare check; not bypassed. Second pass: tan.fr redirects to naolib.fr (not on the allowlist).',
+    ],
+    [
+      'BTS',
+      'bts.aero shows a Cloudflare check; not bypassed. Second pass: dpb.sk connection failed.',
+    ],
+    [
+      'SPU',
+      'split-airport.hr: connection reset on every try. Second pass: promet-split.hr connection failed.',
+    ],
     ['PRN', 'airportpristina.com: connection reset on every try.'],
-    ['SOF', 'sofia-airport.eu: connection reset on every try.'],
-    ['CIA', 'adr.it (Aeroporti di Roma) returns an empty bot-check response; not bypassed.'],
-    ['LIN', 'milanolinate-airport.com transport page loads by script only (empty text).'],
-    ['BGY', 'milanbergamoairport.it shows a Cloudflare check; not bypassed.'],
-    ['VCE', 'veniceairport.it answers Access Denied.'],
-    ['CTA', 'aeroporto.catania.it renders by script only; no readable transport page.'],
-    ['PMO', 'aeroportodipalermo.it shows a Cloudflare check; not bypassed.'],
+    [
+      'CIA',
+      'adr.it (Aeroporti di Roma) returns an empty bot-check response; not bypassed. Second pass: atac.roma.it readable, but no Ciampino line page was found.',
+    ],
     ['BRI', 'aeroportidipuglia.it bus page answers 404; no other readable transport page.'],
-    ['PSA', 'pisa-airport.com: connection reset on every try.'],
     ['FAO', 'aeroportofaro.pt (ANA) shows an Incapsula bot check; not bypassed.'],
-    ['FNC', 'aeroportomadeira.pt (ANA) shows an Incapsula bot check; not bypassed.'],
-    ['SKG', 'skg-airport.gr: transport page not found (old path 404, menu link not readable).'],
+    [
+      'FNC',
+      'aeroportomadeira.pt (ANA) shows an Incapsula bot check; not bypassed. Second pass: sam.pt connection failed.',
+    ],
     ['RHO', 'rho-airport.gr: transport section is an in-page script tab; no readable text.'],
-    ['HER', 'heraklion-airport.gr shows a maintenance page / 404.'],
     [
-      'CPH',
-      'cph.dk answers Access Denied; m.dk not reachable from this session, dsb.dk has no airport page in text.',
+      'HER',
+      'heraklion-airport.gr shows a maintenance page / 404. Second pass: astikoiraklio.gr connection failed.',
     ],
-    ['HEL', 'finavia.fi transport page not found (404); hsl.fi answers 403.'],
-    ['KEF', 'kefairport.is renders transport by script only; no readable page.'],
-    [
-      'RIX',
-      'riga-airport.com shows a Cloudflare check and rigassatiksme.lv answers 403; not bypassed.',
-    ],
-    ['VNO', 'vilnius-airport.lt answers 403.'],
-    ['KIV', 'airport.md answers 404.'],
     ['MSQ', 'airport.by: connection failed on every try.'],
     ['KBP', 'kbp.aero bus page has no readable text (script / empty editor content).'],
-    ['SJJ', 'sarajevo-airport.ba bus page has no readable text (script only).'],
-    ['SKP', 'airports.com.mk (TAV) renders by script only; no readable page.'],
+    [
+      'SKP',
+      'airports.com.mk (TAV) renders by script only; no readable page. Second pass: the airports.com.mk bus page has no text.',
+    ],
     [
       'TIV',
-      'montenegroairports.com Tivat transport link redirects to the Podgorica page; no Tivat details.',
+      'montenegroairports.com Tivat transport link redirects to the Podgorica page; no Tivat details. Second pass: montenegro.travel has no airport transport page.',
     ],
   ] as (readonly [code: string, why: string])[]
 ).map(([code, why]) => ({
@@ -2846,39 +3746,59 @@ export const europeSourceGaps: AirportSourceGap[] = (
 
 /** Official hosts used by the Europe drafts (source and official links), allowed by the owner. */
 export const EUROPE_SOURCE_HOSTS = [
+  'actv.avmspa.it',
   'airport.ee',
+  'bkk.hu',
   'krakowairport.pl',
   'lotnisko-chopina.pl',
   'maltairport.com',
   'montenegroairports.com',
   'www.aena.es',
+  'www.aeroporto.catania.it',
   'www.aeroportodinapoli.it',
+  'www.aeroportodipalermo.it',
   'www.aeroportolisboa.pt',
   'www.aeroportoporto.pt',
   'www.aeroportparisbeauvais.com',
   'www.aia.gr',
   'www.airport.gdansk.pl',
+  'www.airport.md',
+  'www.amts.ct.it',
+  'www.atb.bergamo.it',
+  'www.atm.it',
   'www.avinor.no',
   'www.belfastairport.com',
   'www.bologna-airport.it',
   'www.bordeaux.aeroport.fr',
   'www.brussels-charleroi-airport.com',
+  'www.brusselsairport.be',
   'www.bucharestairports.ro',
+  'www.bud.hu',
+  'www.carris.pt',
   'www.cfrcalatori.ro',
+  'www.chisinau.md',
+  'www.cph.dk',
+  'www.dsb.dk',
   'www.dublinairport.com',
   'www.dus.com',
   'www.edinburghairport.com',
   'www.eindhovenairport.nl',
   'www.euroairport.com',
+  'www.finavia.fi',
+  'www.flughafen-zuerich.ch',
   'www.frankfurt-airport.com',
   'www.gatwickairport.com',
   'www.gatwickexpress.com',
+  'www.govilnius.lt',
   'www.gva.ch',
   'www.hamburg-airport.de',
   'www.hannover-airport.de',
   'www.hermesairports.com',
   'www.katowice-airport.com',
+  'www.kefairport.is',
   'www.koeln-bonn-airport.de',
+  'www.liveriga.com',
+  'www.lju-airport.si',
   'www.london-luton.co.uk',
   'www.lothianbuses.com',
   'www.lux-airport.lu',
@@ -2887,16 +3807,42 @@ export const EUROPE_SOURCE_HOSTS = [
   'www.marseille.aeroport.fr',
   'www.metrodoporto.pt',
   'www.metrolisboa.pt',
+  'www.metropolitan.bg',
+  'www.milanbergamoairport.it',
+  'www.milanolinate-airport.com',
   'www.mobiliteit.lu',
   'www.munich-airport.de',
+  'www.ns.nl',
   'www.oasa.gr',
+  'www.oasth.gr',
+  'www.pisa-airport.com',
+  'www.plesoprijevoz.hr',
+  'www.re.is',
   'www.rhonexpress.fr',
+  'www.riga-airport.com',
+  'www.sarajevo-airport.ba',
   'www.sbb.ch',
+  'www.schiphol.nl',
+  'www.skg-airport.gr',
+  'www.sofia-airport.eu',
   'www.stanstedairport.com',
+  'www.stib-mivb.be',
+  'www.straeto.is',
+  'www.stuttgart-airport.com',
   'www.swedavia.com',
   'www.tirana-airport.com',
   'www.toulouse.aeroport.fr',
   'www.translink.co.uk',
+  'www.trenitalia.com',
+  'www.veneziaairport.it',
+  'www.vilnius-airport.lt',
+  'www.visitcopenhagen.com',
+  'www.visitljubljana.com',
+  'www.visitsarajevo.ba',
+  'www.vr.fi',
+  'www.vvs.de',
+  'www.zagreb-airport.hr',
+  'www.zvv.ch',
 ] as const;
 
 export { LANGS as EUROPE_DRAFT_LANGS };

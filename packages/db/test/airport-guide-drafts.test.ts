@@ -204,6 +204,35 @@ describe('airport guide drafts (fixtures)', () => {
       expect(EARLIER_AIRPORT_DRAFT_FINGERPRINTS.has(airportFingerprint(d)), d.code).toBe(false);
   });
 
+  it('third pass: drafts the gaps other official sources could fill, keeps the rest as gaps', () => {
+    const azalGapCodes = azalSourceGaps.map((g) => g.code).sort();
+    const stillGaps = ['NAJ', 'GNJ', 'GBB', 'LLK', 'ZTU', 'FZL', 'ZZE', 'BJV', 'JED', 'LED'];
+    stillGaps.push('ALA', 'FRU', 'CDG', 'BEG', 'URC');
+    expect(azalGapCodes).toEqual(stillGaps.sort());
+    for (const c of ['PKX', 'ADB', 'TAS', 'TLV'])
+      expect(
+        azalGuideDrafts.some((d) => d.code === c),
+        c,
+      ).toBe(true);
+    expect(europeSourceGaps).toHaveLength(18);
+    const filled = ['BRU', 'STR', 'BUD', 'LJU', 'SOF', 'CTA', 'CPH', 'VNO', 'RIX', 'SJJ', 'KEF'];
+    filled.push('VCE', 'BGY', 'AMS', 'LIN', 'PMO', 'PSA', 'SKG', 'ZAG', 'ZRH', 'HEL', 'KIV');
+    for (const c of filled) {
+      const d = must(europeGuideDrafts.find((x) => x.code === c));
+      expect(d.transport.length, c).toBeGreaterThan(0);
+      // The airport's own site was blocked, so the source is another official host.
+      expect(new URL(d.sourceUrl).hostname, c).not.toBe(new URL(d.officialUrl).hostname);
+    }
+    // Thin drafts got more rows; AUH has terminals from the official tourism authority.
+    const auh = must(airportGuideDrafts.find((d) => d.code === 'AUH'));
+    expect(auh.terminals).not.toBeNull();
+    expect(auh.transport.length).toBeGreaterThanOrEqual(3);
+    expect(must(europeGuideDrafts.find((d) => d.code === 'LIS')).transport).toHaveLength(2);
+    // Seven domestic Azerbaijani airports: no official transport source found, gap note only.
+    for (const c of ['NAJ', 'GNJ', 'GBB', 'LLK', 'ZTU', 'FZL', 'ZZE'])
+      expect(must(azalSourceGaps.find((g) => g.code === c)).adminNote).toMatch(/Second pass/);
+  });
+
   it('makes no transit or visa claim anywhere', () => {
     for (const d of allAirportGuideDrafts) {
       expect(d).not.toHaveProperty('transitRules');
@@ -224,6 +253,8 @@ const D = 'QQK';
 // Europe-list skeletons (Europe list note, no route check), test-owned codes.
 const E = 'QQL';
 const F = 'QQM';
+// A Europe-list airport holding an earlier gap note (test-owned code).
+const G = 'QQN';
 
 describe.skipIf(!hasDb)('airport guide drafts (seed integration)', () => {
   const db = hasDb ? createPrismaClient() : (null as never);
@@ -248,7 +279,7 @@ describe.skipIf(!hasDb)('airport guide drafts (seed integration)', () => {
         ...(europe ? { adminNote: EUROPE_LIST_NOTE } : {}),
       },
     });
-  const cleanup = () => db.airport.deleteMany({ where: { code: { in: [A, B, C, D, E, F] } } });
+  const cleanup = () => db.airport.deleteMany({ where: { code: { in: [A, B, C, D, E, F, G] } } });
 
   beforeAll(async () => {
     await cleanup();
@@ -258,6 +289,7 @@ describe.skipIf(!hasDb)('airport guide drafts (seed integration)', () => {
     await skeleton(D, true);
     await skeleton(E, false, true);
     await skeleton(F, false, true);
+    await skeleton(G, false, true);
   });
   afterAll(async () => {
     await cleanup();
@@ -405,5 +437,21 @@ describe.skipIf(!hasDb)('airport guide drafts (seed integration)', () => {
     expect(must(await db.airport.findUnique({ where: { code: F } })).adminNote).toBe(
       'admin wrote this',
     );
+  });
+  it('upgrades an untouched earlier gap note to the new draft, never an edited one', async () => {
+    const gap = must(europeSourceGaps[0]);
+    const gapNote = [{ ...gap, code: G }];
+    expect(await seedAirportGuideDrafts(db, [], gapNote)).toMatchObject({ notesWritten: 1 });
+    const bru = must(europeGuideDrafts.find((d) => d.code === 'BRU'));
+    const draft = [{ ...bru, code: G }];
+    // Not listed as earlier: the gap note stays.
+    expect(await seedAirportGuideDrafts(db, draft, [])).toMatchObject({ written: 0, kept: 1 });
+    const earlier = new Set([airportFingerprint(must(await repo.getAirport(db, G)))]);
+    expect(await seedAirportGuideDrafts(db, draft, [], earlier)).toMatchObject({ written: 1 });
+    const g = must(await repo.getAirport(db, G));
+    expect(g).toMatchObject({ status: 'draft', published: null, routeCheck: null });
+    expect(g.sourceUrl).toBe(bru.sourceUrl);
+    expect(g.transport).toHaveLength(bru.transport.length);
+    expect(await seedAirportGuideDrafts(db, draft, [], earlier)).toMatchObject({ unchanged: 1 });
   });
 });
