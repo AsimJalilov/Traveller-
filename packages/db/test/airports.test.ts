@@ -86,7 +86,9 @@ describe.skipIf(!hasDb)('airport repository (integration)', () => {
       }
     }
     const nak = rows.find((r) => r.code === 'NAJ');
-    expect(nak).toMatchObject({ routeCheck: 'needed', adminNote: AZAL_ROUTE_NOTE });
+    // The AZAL draft seed may add a reason after the note (no readable source); the note stays first.
+    expect(nak).toMatchObject({ routeCheck: 'needed' });
+    expect(nak?.adminNote?.startsWith(AZAL_ROUTE_NOTE)).toBe(true);
     // Seeding again creates nothing new.
     expect(await repo.seedAirports(db)).toBe(0);
   });

@@ -3,6 +3,7 @@ import {
   AIRPORT_LIMITS,
   AIRPORT_SEED,
   AIRPORT_SEED_VERIFIER,
+  AZAL_ROUTE_NOTE,
   BUILTIN_GUIDE_HOSTS,
   CONTENT_LOCALES,
   OWNER_AIRPORT_CODES,
@@ -21,7 +22,14 @@ import {
   type AirportGuideDraft,
 } from '../src/fixtures/airport-guide-drafts';
 import {
+  AZAL_SOURCE_HOSTS,
+  azalGuideDrafts,
+  azalSourceGaps,
+} from '../src/fixtures/airport-guide-drafts-azal';
+import {
   AIRPORT_HOST_ADDER,
+  allAirportGuideDrafts,
+  allAirportSourceGaps,
   EARLIER_AIRPORT_DRAFT_FINGERPRINTS,
   airportFingerprint,
   airportDraftHosts,
@@ -77,14 +85,33 @@ describe('airport guide drafts (fixtures)', () => {
     expect([...codes].sort()).toEqual([...OWNER_AIRPORT_CODES].sort());
   });
 
+  it('covers each AZAL candidate once, and all 43 seeded airports together', () => {
+    const azal = [...azalGuideDrafts.map((d) => d.code), ...azalSourceGaps.map((g) => g.code)];
+    const candidates = AIRPORT_SEED.filter((a) => a.azalCandidate).map((a) => a.code);
+    expect(candidates).toHaveLength(34);
+    expect([...azal].sort()).toEqual([...candidates].sort());
+    const all = [
+      ...allAirportGuideDrafts.map((d) => d.code),
+      ...allAirportSourceGaps.map((g) => g.code),
+    ];
+    expect(new Set(all).size).toBe(all.length);
+    expect([...all].sort()).toEqual(AIRPORT_SEED.map((a) => a.code).sort());
+    expect(all).toHaveLength(43);
+  });
+
+  it('keeps the AZAL route note first in every AZAL admin note', () => {
+    for (const n of [...azalGuideDrafts, ...azalSourceGaps])
+      expect(n.adminNote.startsWith(AZAL_ROUTE_NOTE), n.code).toBe(true);
+  });
+
   it('pass canPublishAirport (only publishing itself is left to an admin)', () => {
-    for (const d of airportGuideDrafts) {
+    for (const d of allAirportGuideDrafts) {
       expect(canPublishAirport(recordOf(d), SEEDED_HOSTS), d.code).toEqual([]);
     }
   });
 
   it('fit the admin editor schema and its limits in all four languages', () => {
-    for (const d of airportGuideDrafts) {
+    for (const d of allAirportGuideDrafts) {
       const seed = must(AIRPORT_SEED.find((a) => a.code === d.code));
       const r = airportInputSchema.safeParse({
         ...seed,
@@ -105,13 +132,13 @@ describe('airport guide drafts (fixtures)', () => {
         }
       }
     }
-    for (const g of airportSourceGaps)
+    for (const g of allAirportSourceGaps)
       expect(g.adminNote.length).toBeLessThanOrEqual(AIRPORT_LIMITS.adminNote);
   });
 
   it('uses only https sources on the owner-allowed hosts, never a refused system', () => {
-    const allowed = new Set<string>(AIRPORT_SOURCE_HOSTS);
-    for (const d of airportGuideDrafts) {
+    const allowed = new Set<string>([...AIRPORT_SOURCE_HOSTS, ...AZAL_SOURCE_HOSTS]);
+    for (const d of allAirportGuideDrafts) {
       for (const u of urlsOf(d)) {
         if (u === null) continue;
         expect(u.startsWith('https://'), u).toBe(true);
@@ -124,7 +151,7 @@ describe('airport guide drafts (fixtures)', () => {
   });
 
   it('marks prices as ranges with a currency and lists every estimate in the admin note', () => {
-    for (const d of airportGuideDrafts) {
+    for (const d of allAirportGuideDrafts) {
       for (const t of d.transport) {
         const priced = t.priceMin !== null || t.priceMax !== null;
         expect(priced, `${d.code} ${t.title.en}`).toBe(t.priceBasis !== null);
@@ -137,6 +164,9 @@ describe('airport guide drafts (fixtures)', () => {
       if (d.transport.some((t) => t.priceBasis === 'estimate'))
         expect(d.adminNote).toMatch(/[Ee]stimate/);
     }
+    for (const d of azalGuideDrafts)
+      if (d.transport.some((t) => t.priceBasis === 'estimate'))
+        expect(d.adminNote, d.code).toMatch(/Estimate \(not from official page\)/);
   });
 
   it('lists as earlier drafts only first-pass content that the second pass replaced', () => {
@@ -145,15 +175,17 @@ describe('airport guide drafts (fixtures)', () => {
       expect(EARLIER_AIRPORT_DRAFT_FINGERPRINTS.has(airportFingerprint(d)), d.code).toBe(
         !changed.includes(d.code),
       );
+    for (const d of azalGuideDrafts)
+      expect(EARLIER_AIRPORT_DRAFT_FINGERPRINTS.has(airportFingerprint(d)), d.code).toBe(false);
   });
 
   it('makes no transit or visa claim anywhere', () => {
-    for (const d of airportGuideDrafts) {
+    for (const d of allAirportGuideDrafts) {
       expect(d).not.toHaveProperty('transitRules');
       const text = JSON.stringify([d.terminals, d.cityNote, d.transport, d.adminNote]);
       expect(text, d.code).not.toMatch(TRANSIT_WORDS);
     }
-    expect(JSON.stringify(airportSourceGaps)).not.toMatch(TRANSIT_WORDS);
+    expect(JSON.stringify(allAirportSourceGaps)).not.toMatch(TRANSIT_WORDS);
   });
 });
 
@@ -161,6 +193,9 @@ const hasDb = !!process.env.DATABASE_URL;
 // Test-owned codes (not in the seed list); the seeded owner airports are never changed here.
 const A = 'QQG';
 const B = 'QQH';
+// AZAL-candidate skeletons (route note + routeCheck needed), test-owned codes.
+const C = 'QQJ';
+const D = 'QQK';
 
 describe.skipIf(!hasDb)('airport guide drafts (seed integration)', () => {
   const db = hasDb ? createPrismaClient() : (null as never);
@@ -168,7 +203,7 @@ describe.skipIf(!hasDb)('airport guide drafts (seed integration)', () => {
   const drafts = [{ ...gyd, code: A }];
   const gaps = [{ code: B, adminNote: 'source blocked (test)' }];
   const seedRow = must(AIRPORT_SEED.find((a) => a.code === 'GYD'));
-  const skeleton = (code: string) =>
+  const skeleton = (code: string, azal = false) =>
     db.airport.create({
       data: {
         code,
@@ -181,14 +216,17 @@ describe.skipIf(!hasDb)('airport guide drafts (seed integration)', () => {
         sourceUrl: '',
         lastVerifiedAt: new Date(),
         verifiedBy: AIRPORT_SEED_VERIFIER,
+        ...(azal ? { adminNote: AZAL_ROUTE_NOTE, routeCheck: 'needed' as const } : {}),
       },
     });
-  const cleanup = () => db.airport.deleteMany({ where: { code: { in: [A, B] } } });
+  const cleanup = () => db.airport.deleteMany({ where: { code: { in: [A, B, C, D] } } });
 
   beforeAll(async () => {
     await cleanup();
     await skeleton(A);
     await skeleton(B);
+    await skeleton(C, true);
+    await skeleton(D, true);
   });
   afterAll(async () => {
     await cleanup();
@@ -250,6 +288,46 @@ describe.skipIf(!hasDb)('airport guide drafts (seed integration)', () => {
       az: 'Admin',
     });
     expect(must(await db.airport.findUnique({ where: { code: B } })).adminNote).toBe(
+      'admin wrote this',
+    );
+  });
+  it('writes AZAL drafts and gap notes over untouched AZAL skeletons, routeCheck stays needed', async () => {
+    const lhr = must(azalGuideDrafts.find((d) => d.code === 'LHR'));
+    const gap = must(azalSourceGaps[0]);
+    const azalDrafts = [{ ...lhr, code: C }];
+    const azalGaps = [{ ...gap, code: D }];
+    const first = await seedAirportGuideDrafts(db, azalDrafts, azalGaps);
+    expect(first).toMatchObject({ written: 1, notesWritten: 1, kept: 0 });
+
+    const c = must(await repo.getAirport(db, C));
+    expect(c).toMatchObject({
+      status: 'draft',
+      published: null,
+      routeCheck: 'needed',
+      verifiedBy: AIRPORT_DRAFT_VERIFIER,
+      sourceUrl: lhr.sourceUrl,
+      adminNote: lhr.adminNote,
+    });
+    expect(c.transport).toHaveLength(lhr.transport.length);
+    // Only the route check is left before an admin may publish.
+    expect(await repo.publishProblems(db, c)).toEqual([{ code: 'routeCheck' }]);
+    const d = must(await db.airport.findUnique({ where: { code: D } }));
+    expect(d).toMatchObject({ adminNote: gap.adminNote, routeCheck: 'needed', sourceUrl: '' });
+    expect(await db.guideSourceHost.count({ where: { host: 'www.heathrow.com' } })).toBe(1);
+
+    const again = await seedAirportGuideDrafts(db, azalDrafts, azalGaps);
+    expect(again).toMatchObject({ written: 0, notesWritten: 0, unchanged: 2 });
+
+    // An admin confirming the route (note stamped) or editing is never overwritten.
+    await db.airport.update({
+      where: { code: C },
+      data: { routeCheck: 'confirmed', adminNote: `${lhr.adminNote} — confirmed (test)` },
+    });
+    await db.airport.update({ where: { code: D }, data: { adminNote: 'admin wrote this' } });
+    const third = await seedAirportGuideDrafts(db, azalDrafts, azalGaps);
+    expect(third).toMatchObject({ written: 0, notesWritten: 0, kept: 2 });
+    expect(must(await db.airport.findUnique({ where: { code: C } })).routeCheck).toBe('confirmed');
+    expect(must(await db.airport.findUnique({ where: { code: D } })).adminNote).toBe(
       'admin wrote this',
     );
   });

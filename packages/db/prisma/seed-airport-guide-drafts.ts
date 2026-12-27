@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { AIRPORT_SEED_VERIFIER, CONTENT_LOCALES } from '@travelapp/core';
+import { AIRPORT_SEED_VERIFIER, AZAL_ROUTE_NOTE, CONTENT_LOCALES } from '@travelapp/core';
 import { Prisma, type PrismaClient } from '../src/generated/prisma/client';
 import {
   AIRPORT_DRAFT_VERIFIED_AT,
@@ -9,10 +9,23 @@ import {
   type AirportGuideDraft,
   type AirportSourceGap,
 } from '../src/fixtures/airport-guide-drafts';
+import { azalGuideDrafts, azalSourceGaps } from '../src/fixtures/airport-guide-drafts-azal';
+
+/** Every draft the seed writes: the owner's 9 airports plus the 34 AZAL candidates. */
+export const allAirportGuideDrafts: readonly AirportGuideDraft[] = [
+  ...airportGuideDrafts,
+  ...azalGuideDrafts,
+];
+/** Every airport left without content (admin note only). */
+export const allAirportSourceGaps: readonly AirportSourceGap[] = [
+  ...airportSourceGaps,
+  ...azalSourceGaps,
+];
 
 /**
- * Writes the airport guide drafts (`fixtures/airport-guide-drafts.ts`) over the owner airports
- * that are still the untouched seed skeleton or an earlier, unedited agent draft. Drafts only: `status`, `published`, `publishedAt`,
+ * Writes the airport guide drafts (`fixtures/airport-guide-drafts.ts` for the owner's 9,
+ * `fixtures/airport-guide-drafts-azal.ts` for the 34 AZAL candidates) over airports that are still
+ * the untouched seed skeleton (with or without the AZAL route note) or an earlier, unedited agent draft. Drafts only: `status`, `published`, `publishedAt`,
  * `routeCheck` and the transit rules are never touched, so nothing becomes visible to users.
  * Idempotent; an airport an admin edited (content differs from both the skeleton and the draft)
  * or published is kept as it is.
@@ -99,10 +112,13 @@ export const EARLIER_AIRPORT_DRAFT_FINGERPRINTS: ReadonlySet<string> = new Set([
   '511b4418f6a934969aee77e0f7b55bca2963ff6d832f21626b5829110bf22507', // TBS
 ]);
 
+/** What `seedAirports` creates for an AZAL candidate (only the route note). */
+const AZAL_SKELETON: AirportShape = { ...SKELETON, adminNote: AZAL_ROUTE_NOTE };
+
 const gapShape = (g: AirportSourceGap): AirportShape => ({ ...SKELETON, adminNote: g.adminNote });
 
 /** Hosts used by the drafts' source URLs (the watcher and `canPublishAirport` read them). */
-export function airportDraftHosts(drafts: readonly AirportGuideDraft[] = airportGuideDrafts) {
+export function airportDraftHosts(drafts: readonly AirportGuideDraft[] = allAirportGuideDrafts) {
   const hosts = new Set<string>();
   for (const d of drafts)
     for (const u of [d.sourceUrl, ...d.transport.map((t) => t.sourceUrl)])
@@ -113,7 +129,7 @@ export function airportDraftHosts(drafts: readonly AirportGuideDraft[] = airport
 /** Adds the drafts' official hosts to the admin allowlist (an existing entry is kept). */
 export async function seedAirportSourceHosts(
   prisma: PrismaClient,
-  drafts: readonly AirportGuideDraft[] = airportGuideDrafts,
+  drafts: readonly AirportGuideDraft[] = allAirportGuideDrafts,
 ): Promise<number> {
   const existing = new Set(
     (await prisma.guideSourceHost.findMany({ select: { host: true } })).map((h) => h.host),
@@ -142,8 +158,8 @@ export interface AirportDraftSeedResult {
 
 export async function seedAirportGuideDrafts(
   prisma: PrismaClient,
-  drafts: readonly AirportGuideDraft[] = airportGuideDrafts,
-  gaps: readonly AirportSourceGap[] = airportSourceGaps,
+  drafts: readonly AirportGuideDraft[] = allAirportGuideDrafts,
+  gaps: readonly AirportSourceGap[] = allAirportSourceGaps,
   earlier: ReadonlySet<string> = EARLIER_AIRPORT_DRAFT_FINGERPRINTS,
 ): Promise<AirportDraftSeedResult> {
   const out: AirportDraftSeedResult = {
@@ -154,7 +170,7 @@ export async function seedAirportGuideDrafts(
     notesWritten: 0,
     hostsAdded: await seedAirportSourceHosts(prisma, drafts),
   };
-  const skeleton = airportFingerprint(SKELETON);
+  const skeletons = new Set([airportFingerprint(SKELETON), airportFingerprint(AZAL_SKELETON)]);
 
   const load = (code: string) =>
     prisma.airport.findUnique({
@@ -179,7 +195,7 @@ export async function seedAirportGuideDrafts(
       out.unchanged++;
       continue;
     }
-    if (!untouched(row) || (current !== skeleton && !earlier.has(current))) {
+    if (!untouched(row) || (!skeletons.has(current) && !earlier.has(current))) {
       out.kept++;
       continue;
     }
@@ -228,7 +244,7 @@ export async function seedAirportGuideDrafts(
       out.unchanged++;
       continue;
     }
-    if (!untouched(row) || (current !== skeleton && !earlier.has(current))) {
+    if (!untouched(row) || (!skeletons.has(current) && !earlier.has(current))) {
       out.kept++;
       continue;
     }
