@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { containsLink } from '../text/links';
 
 export const MAX_SLOT_WATCHES = 10;
 /** Per-user limits that keep crowd reports useful and spam-free. */
@@ -9,9 +10,8 @@ export const SLOT_NOTIFY_THROTTLE_MINUTES = 30;
 export const SLOT_REPORT_TTL_HOURS = 72;
 
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
-/** Free text must not carry links: notifications only ever link to the admin-verified official URL. */
-const LINKISH =
-  /(https?:|www\.|[a-z0-9-]+\.(com|az|org|net|ru|tr|uz|kz|io|me|info|link|gov)\b|[<>@])/i;
+/** Free text must not carry links (shared detector) or markup: notifications only ever link to the admin-verified official URL. */
+const LINKISH = (v: string) => containsLink(v) || /[<>]/.test(v);
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -47,7 +47,7 @@ export function slotReportSchema(now: Date = new Date()) {
       .max(60, 'tooLong')
       .transform((v) => (v === '' ? null : v.replace(/\s+/g, ' ')))
       .nullable()
-      .refine((v) => v === null || !LINKISH.test(v), 'noLinks'),
+      .refine((v) => v === null || !LINKISH(v), 'noLinks'),
   });
 }
 

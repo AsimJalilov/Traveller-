@@ -11,12 +11,22 @@ import {
   Menu,
   Plane,
   Search,
+  TicketPercent,
   Users,
 } from 'lucide-react';
 import type { Locale, Messages } from '@travelapp/i18n';
 
 /** Phone-only tab bar: the header links are hidden below md. */
-export function MobileNav({ locale, t }: { locale: Locale; t: Messages['nav'] }) {
+export function MobileNav({
+  locale,
+  t,
+  discountCodes = true,
+}: {
+  locale: Locale;
+  t: Messages['nav'];
+  /** Endirim kodları (hidden when the kill switch is off). */
+  discountCodes?: boolean;
+}) {
   const path = usePathname() ?? `/${locale}`;
   const base = `/${locale}`;
   const tabs = [
@@ -33,6 +43,9 @@ export function MobileNav({ locale, t }: { locale: Locale; t: Messages['nav'] })
   ].map((tab) => ({ ...tab, active: tab.active ?? path.startsWith(tab.href) }));
   const more = [
     { href: `${base}/trips`, label: t.trips, icon: Luggage },
+    ...(discountCodes
+      ? [{ href: `${base}/discount-codes`, label: t.discountCodes, icon: TicketPercent }]
+      : []),
     { href: `${base}/passport`, label: t.passport, icon: IdCard },
     { href: `${base}/compensation`, label: t.compensation, icon: Plane },
     { href: `${base}/buddy`, label: t.buddy, icon: Users },

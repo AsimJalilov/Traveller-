@@ -6,7 +6,16 @@ import { format, type Messages } from '@travelapp/i18n';
 import { phoneAction, type PhoneState } from '@/app/[locale]/buddy/actions';
 import { inputCls } from '@/components/admin/ui';
 
-export function PhoneForm({ locale, t }: { locale: string; t: Messages['buddy'] }) {
+export function PhoneForm({
+  locale,
+  t,
+  next,
+}: {
+  locale: string;
+  t: Messages['buddy'];
+  /** Where to go back after the phone is verified (discount codes). */
+  next?: string | null;
+}) {
   const [state, action, pending] = useActionState<PhoneState, FormData>(phoneAction, null);
   const step = state?.step ?? 'phone';
   const error = state?.error
@@ -17,6 +26,7 @@ export function PhoneForm({ locale, t }: { locale: string; t: Messages['buddy'] 
   return (
     <form action={action} className="mt-4 space-y-3" noValidate>
       <input type="hidden" name="locale" value={locale} />
+      {next && <input type="hidden" name="next" value={next} />}
       {step === 'phone' ? (
         <>
           <label className="block text-sm font-medium text-ink-700" htmlFor="phone">

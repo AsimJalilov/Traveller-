@@ -28,7 +28,8 @@
       "more": "Daha çox"
     },
     "trips": "Səfərlərim",
-    "passport": "Pasportum"
+    "passport": "Pasportum",
+    "discountCodes": "Endirim kodları"
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -170,7 +171,8 @@
       "guides": "Ölkə bələdçiləri",
       "backToSite": "Sayta qayıt",
       "open": "Admin panel",
-      "checklists": "Sənəd siyahıları"
+      "checklists": "Sənəd siyahıları",
+      "discountCodes": "Endirim kodları"
     },
     "dashboard": {
       "title": "Ümumi baxış",
@@ -911,6 +913,74 @@
         "passportCountryCode": "Pasport ölkəsini yazın.",
         "invalid": "Yoxlayın."
       }
+    },
+    "discountCodes": {
+      "title": "Endirim kodları",
+      "queues": {
+        "pending": "Gözləyir",
+        "reported": "Şikayətlər",
+        "autoHidden": "Avtomatik gizlədilib",
+        "label": "Növbələr"
+      },
+      "revealAudited": "Kodu göstər (qeydə alınır)",
+      "flags": {
+        "firstThree": "İlk 3 koddan biri",
+        "tldLike": "Domenə oxşar kod",
+        "reports": {
+          "one": "{count} şikayət",
+          "other": "{count} şikayət"
+        }
+      },
+      "posterCodes": "Bütün kodları",
+      "actions": {
+        "approve": "Təsdiqlə",
+        "editBrand": "Brendi düzəlt",
+        "reject": "Rədd et",
+        "hide": "Gizlət",
+        "unhide": "Göstər",
+        "delete": "Sil",
+        "suspend": "Üzvü dayandır",
+        "unsuspend": "Dayandırmanı götür",
+        "saveBrand": "Brendi saxla",
+        "resolve": "Şikayəti bağla"
+      },
+      "rejectReasonLabel": "Rədd səbəbi",
+      "suspendReasonLabel": "Dayandırma səbəbi",
+      "hideReasonLabel": "Gizlətmə səbəbi",
+      "toast": {
+        "approved": "Təsdiqləndi",
+        "brandUpdated": "Brend yeniləndi",
+        "rejected": "Rədd edildi",
+        "hidden": "Gizlədildi",
+        "unhidden": "Göstərildi",
+        "deleted": "Silindi",
+        "suspended": "Dayandırıldı",
+        "unsuspended": "Dayandırma götürüldü",
+        "resolved": "Şikayət bağlandı",
+        "error": "Alınmadı"
+      },
+      "empty": "Gözləyən kod yoxdur",
+      "navCountA11y": "{n} gözləyən",
+      "searchLabel": "Brend və ya şərtlərdə axtar",
+      "categoryLabel": "Kateqoriya",
+      "allCategories": "Bütün kateqoriyalar",
+      "filter": "Süz",
+      "posterLabel": "Paylaşan",
+      "phoneVerified": "Telefon təsdiqlənib",
+      "suspendedPill": "Dayandırılıb",
+      "posterCounts": "{published} dərc · {rejected} rədd",
+      "posterFilter": "Yalnız {poster} kodları",
+      "clearPoster": "Filtri götür",
+      "reportsTitle": "Şikayətlər",
+      "resolveNote": "Qeyd",
+      "resolveAction": "Nəticə",
+      "resolveDismiss": "Əsassızdır",
+      "resolveActioned": "Tədbir görüldü",
+      "deleteConfirm": "Kod və bütün qeydləri silinsin?",
+      "caption": "Endirim kodları: {queue}",
+      "brandKey": "Açar",
+      "created": "Göndərilib: {date}",
+      "kindLabel": "Növ"
     }
   },
   "map": {
@@ -2157,7 +2227,8 @@
       "claims": "Kompensasiya iddialarım",
       "reminders": "Xatırlatmalarım",
       "privacy": "Məxfilik siyasəti",
-      "trips": "Səfərlərim"
+      "trips": "Səfərlərim",
+      "discountCodes": "Endirim kodları"
     },
     "buddy": {
       "verifyText": "Planları görmək və qoşulmaq üçün e-poçt, telefon və şəxsiyyət təsdiqi lazımdır. Təsdiqləmə saytda edilir.",
@@ -2181,6 +2252,18 @@
     "search": {
       "newSearch": "Yeni axtarış",
       "openPartner": "Partnyor saytında açılır"
+    },
+    "discountCodes": {
+      "title": "Endirim kodları",
+      "sortShort": {
+        "best": "Ən yaxşı",
+        "newest": "Yeni",
+        "expiring": "Bitən",
+        "percent": "Ən böyük"
+      },
+      "verifyPhoneWeb": "Telefonu təsdiqlə (vebdə)",
+      "signInToReveal": "Kodu görmək üçün daxil olun",
+      "pickDate": "Tarix seçin"
     }
   },
   "privacy": {
@@ -2216,7 +2299,8 @@
           "7": "Premium: abunəliyin vəziyyəti. Kart məlumatları yalnız ödəniş provayderində saxlanır, bizə gəlmir.",
           "8": "Bilet bronu: sərnişinlərin adı, doğum tarixi, əlaqə məlumatları və bron kodu (şifrələnmiş).",
           "9": "Texniki: sui-istifadəyə qarşı sorğu limitləri üçün IP ünvanına bağlı qısamüddətli sayğaclar, partnyor keçidlərinin qeydi (IP-siz), şəxsi məlumatı təmizlənmiş xəta hesabatları və kukisiz anonim statistika (bunlar yalnız aktiv olduqda).",
-          "10": "Oflayn səfər paketləri (mobil tətbiq): yalnız sizin telefonunuzda, şifrələnmiş saxlanılır və çıxışda silinir; serverdə əlavə heç nə saxlanılmır."
+          "10": "Oflayn səfər paketləri (mobil tətbiq): yalnız sizin telefonunuzda, şifrələnmiş saxlanılır və çıxışda silinir; serverdə əlavə heç nə saxlanılmır.",
+          "11": "Endirim kodları: paylaşdığınız kod (şifrələnmiş), brend, bitmə tarixi, faiz və şərtlər (açıq mətn, sizin adınız göstərilmədən), kodu açmağınız, götürməyiniz, rəyiniz və şikayətləriniz. Paylaşan heç vaxt adla, e-poçtla və ya profillə göstərilmir."
         }
       },
       "s3": {
@@ -2256,7 +2340,8 @@
         "l": {
           "1": "Hesab məlumatları hesabınızı silənə qədər saxlanılır. Hesabı sildikdə məlumatlarınız dərhal bizim bazadan silinir; ehtiyat nüsxələr varsa, onlar adi dövrlə yenilənəndə silinir. Köhnə girişlərin hesabı yenidən yaratmaması üçün yalnız giriş identifikatorunuzun geri çevrilməz heşi (SHA-256) saxlanılır; e-poçt, ad və ya başqa məlumat saxlanılmır.",
           "2": "Qanun tələb edən qeydlər (məsələn, ödənişlər və iddialar üzrə) qanunla müəyyən edilmiş müddət ərzində saxlanılır.",
-          "3": "Sorğu limitləri üçün sayğaclar bir neçə dəqiqədən bir neçə saata qədər saxlanılır."
+          "3": "Sorğu limitləri üçün sayğaclar bir neçə dəqiqədən bir neçə saata qədər saxlanılır.",
+          "4": "Endirim kodları bitəndən (vaxtı bitib, geri götürülüb, rədd edilib və ya götürülüb) 180 gün sonra açılmaları, rəyləri və şikayətləri ilə birlikdə silinir."
         }
       },
       "s7": {
@@ -3501,6 +3586,281 @@
         "ferry": "Bərə",
         "other": "Nəqliyyat"
       }
+    }
+  },
+  "discountCodes": {
+    "title": "Endirim kodları",
+    "nav": "Endirim kodları",
+    "subtitle": "İstifadəçilərin paylaşdığı endirim kodları: otel, hava yolları, turlar, avtobus və qatar.",
+    "disclaimer": "Endirim kodlarını istifadəçilər paylaşır. TravelApp kodlarda adı çəkilən şirkətlərlə bağlı deyil, kodları yoxlamır və işləyəcəyinə zəmanət vermir. Şərtləri şirkətin öz saytında yoxlayın. Kod üçün heç vaxt pul ödəməyin, şifrə və ya kart məlumatı verməyin.",
+    "categories": {
+      "all": "Hamısı",
+      "hotel": "Otel",
+      "airline": "Hava yolları",
+      "tour": "Turlar",
+      "bus": "Avtobus",
+      "train": "Qatar"
+    },
+    "categoriesLabel": "Kateqoriyalar",
+    "brandsLabel": "Brendlər",
+    "allBrands": "Bütün brendlər",
+    "brandChipA11y": {
+      "one": "{brand}, {count} kod",
+      "other": "{brand}, {count} kod"
+    },
+    "share": "Kod paylaş",
+    "mine": "Mənim kodlarım",
+    "searchLabel": "Brend və ya şərtlərdə axtar",
+    "searchPlaceholder": "Məsələn: AZAL, Booking, Bakı–Tbilisi",
+    "searchSubmit": "Axtar",
+    "sortLabel": "Sırala",
+    "sort": {
+      "best": "Ən yaxşı işləyən",
+      "newest": "Ən yeni",
+      "expiring": "Tezliklə bitən",
+      "percent": "Ən böyük endirim"
+    },
+    "resultCount": {
+      "one": "{count} kod",
+      "other": "{count} kod"
+    },
+    "loadMore": "Daha çox göstər",
+    "loading": "Yüklənir…",
+    "signedOutHint": "Kodu görmək üçün daxil olun.",
+    "fields": {
+      "category": "Kateqoriya",
+      "brand": "Brend",
+      "code": "Kod",
+      "validUntil": "Bitmə tarixi",
+      "percent": "Endirim faizi",
+      "conditions": "Hansı şərtlərdə keçərlidir",
+      "kind": "Növ"
+    },
+    "card": {
+      "code": "Kod",
+      "expiry": "Bitmə tarixi",
+      "percent": "Endirim",
+      "conditions": "Şərtlər"
+    },
+    "maskedA11y": "Kod gizlidir",
+    "reveal": "Kodu göstər",
+    "revealing": "Açılır…",
+    "revealA11y": "Kodu göstər: {brand}, −{percent} %",
+    "claim": "Götür",
+    "claimA11y": "Götür: {brand}, −{percent} %",
+    "claimHint": "Bu kod yalnız bir dəfə işləyir. Götürsəniz, başqaları onu görməyəcək.",
+    "codeA11y": "Kod: {spaced}",
+    "copy": "Kopyala",
+    "copyA11y": "Kopyala: {brand} kodu",
+    "copied": "Kopyalandı",
+    "copyFailed": "Kopyalamaq alınmadı, kodu əl ilə seçin",
+    "percentValue": "−{n} %",
+    "percentA11y": "{n} faiz endirim",
+    "daysLeft": {
+      "one": "{count} gün qalıb",
+      "other": "{count} gün qalıb"
+    },
+    "endsToday": "Bu gün bitir",
+    "readMore": "Davamını oxu",
+    "readLess": "Qısalt",
+    "kind": {
+      "public": "Hamı üçün",
+      "single_use": "Bir dəfəlik"
+    },
+    "kindOption": {
+      "public": "Hamı istifadə edə bilər",
+      "publicHint": "Daxil olan hər kəs kodu görə bilər",
+      "single_use": "Bir dəfəlik",
+      "singleUseHint": "Kodu yalnız ilk götürən görür"
+    },
+    "feedback": {
+      "question": "Kod işlədi?",
+      "worked": "İşlədi",
+      "failed": "İşləmədi",
+      "summary": "Son 30 gündə {worked} nəfərdə işlədi · {failed} nəfərdə işləmədi",
+      "none": "Hələ rəy yoxdur",
+      "saved": "Rəyiniz yadda saxlandı"
+    },
+    "stale": "Ehtimal ki, işləmir",
+    "posterLine": {
+      "one": "İstifadəçi · Telefon təsdiqlənib · {count} dəfə işləyib",
+      "other": "İstifadəçi · Telefon təsdiqlənib · {count} dəfə işləyib"
+    },
+    "yours": "Sizin kodunuz",
+    "claimedByYou": "Siz götürdünüz",
+    "claimedLabel": "Götürülüb",
+    "form": {
+      "title": "Kod paylaş",
+      "editTitle": "Kodu redaktə et",
+      "submit": "Kodu paylaş",
+      "save": "Dəyişikliyi saxla",
+      "cancel": "Ləğv et",
+      "brandHint": "Kod hansı şirkətə aiddir? Məsələn: AZAL, AJet, Booking. Link yazmayın.",
+      "brandNoDomain": "Saytsız yazın: Booking",
+      "codeHint": "Yalnız hərf, rəqəm, - və _. Boşluq olmadan.",
+      "expiryHint": "Kodun son istifadə günü. Ən çox 1 il sonra.",
+      "datePlaceholder": "Tarix seçin",
+      "percentHint": "1-dən 90-a qədər tam ədəd",
+      "conditionsHint": "Minimum məbləğ, istiqamət, tarixlər, yalnız yeni istifadəçilər üçün və s. Link yazmayın.",
+      "noLinksNote": "Link qəbul edilmir",
+      "counter": "{n} / {max}",
+      "declarationsLegend": "Təsdiqlər",
+      "declarations": {
+        "transferable": "Bu, başqasına verilə bilən promo koddur, mənim adıma deyil",
+        "notPaid": "Pulla alınmayıb, bal, bron nömrəsi və ya geri qaytarma deyil",
+        "free": "Pulsuz paylaşıram"
+      },
+      "terms": "Endirim kodları qaydalarını qəbul edirəm",
+      "termsToggle": "Qaydalar",
+      "rules": {
+        "1": "Yalnız başqasına verilə bilən promo kodları paylaşın.",
+        "2": "Kodlar pulsuz paylaşılır: satış, dəyişmə və pul istəmək olmaz.",
+        "3": "Heç bir formada link, e-poçt, telefon, login və ya şifrə yazmayın.",
+        "4": "İlk 3 kodunuz admin yoxlamasından keçir. Şikayət olunan kodlar gizlədilə bilər.",
+        "5": "Kodlar bitəndən 180 gün sonra silinir."
+      },
+      "errorSummary": {
+        "one": "{count} sahədə düzəliş lazımdır",
+        "other": "{count} sahədə düzəliş lazımdır"
+      },
+      "readOnly": "Dəyişmək olmaz",
+      "lockedNote": "Kod artıq açılıb: yalnız bitmə tarixini qısalda və ya kodu geri götürə bilərsiniz."
+    },
+    "whatNot": {
+      "title": "Nəyi paylaşmaq olmaz",
+      "items": "Adınıza yazılmış vauçer və kuponlar; geri qaytarma vauçerləri; bal və millər; pulla alınmış hədiyyə kartları; bron və bilet nömrələri; login və şifrələr; referal və dəvət kodları"
+    },
+    "errors": {
+      "categoryRequired": "Kateqoriya seçin",
+      "brandRequired": "Brendi yazın",
+      "brandLength": "Brend 2–40 simvol olmalıdır",
+      "brandFormat": "Brenddə yalnız hərf, rəqəm, boşluq və & - . ' ola bilər",
+      "codeFormat": "Kodda yalnız hərf, rəqəm, - və _ ola bilər, boşluq olmadan",
+      "codeLength": "Kod 3–40 simvol olmalıdır",
+      "expiryRequired": "Bitmə tarixini seçin",
+      "expiryPast": "Keçmiş tarix seçmək olmaz",
+      "expiryTooFar": "Ən çox 1 il sonrakı tarix seçin",
+      "percentRequired": "Endirim faizini yazın",
+      "percentRange": "Faiz 1 ilə 90 arasında olmalıdır",
+      "percentInteger": "Faiz tam ədəd olmalıdır",
+      "conditionsRequired": "Şərtləri yazın",
+      "conditionsLength": "Şərtlər 10–300 simvol olmalıdır",
+      "declarationsRequired": "Üç təsdiqi də işarələyin",
+      "termsRequired": "Davam etmək üçün qaydaları qəbul edin.",
+      "noLinks": "Link qəbul edilmir — heç bir formada (sayt, qısa link, QR, 'nöqtə' ilə yazılmış ünvan)",
+      "noLinksMatch": "Tapılan hissə: «{match}»",
+      "noContact": "E-poçt və ya telefon nömrəsi yazmayın.",
+      "noMoney": "Pul, satış və ya dəyişmə barədə yazmaq olmaz: kodlar pulsuz paylaşılır.",
+      "noCard": "Kart nömrəsi yazmayın.",
+      "noIban": "IBAN yazmayın.",
+      "noCredentials": "Login, şifrə və ya PIN yazmayın.",
+      "duplicate": "Bu kateqoriyada bu kod artıq paylaşılıb.",
+      "viewExisting": "Koda bax",
+      "phoneRequired": "Kod paylaşmaq üçün telefonunuzu təsdiqləyin",
+      "verifyPhone": "Telefonu təsdiqlə",
+      "suspended": "Sizin endirim kodları bölməsindən istifadəniz dayandırılıb.",
+      "activeLimit": "Eyni anda ən çox 20 aktiv kodunuz ola bilər. Köhnə kodu geri götürün.",
+      "dailyLimit": "Bu gün 5 kod paylaşmısınız. Sabah yenidən cəhd edin.",
+      "rateLimited": "Çox tez-tez cəhd etdiniz. Bir az sonra yenidən yoxlayın.",
+      "waitMinute": "1 dəqiqə gözləyin",
+      "alreadyClaimed": "Bu kodu sizdən əvvəl başqası götürdü.",
+      "claimLimit": "7 gün ərzində ən çox 3 bir dəfəlik kod götürmək olar. Bir neçə gün sonra yenidən cəhd edin.",
+      "lockedAfterReveal": "Kod artıq açılıb: yalnız bitmə tarixini qısalda və ya kodu geri götürə bilərsiniz.",
+      "expired": "Bu kodun vaxtı bitib.",
+      "gone": "Bu kod artıq siyahıda deyil.",
+      "loadError": "Endirim kodlarını yükləmək alınmadı.",
+      "actionError": "Alınmadı. Yenidən cəhd edin.",
+      "notRevealed": "Rəy vermək üçün əvvəlcə kodu açın.",
+      "ownCode": "Bu sizin kodunuzdur.",
+      "reasonRequired": "Səbəb seçin",
+      "detailsLength": "Ən çox 500 simvol yazın",
+      "invalid": "Məlumatı yoxlayın."
+    },
+    "retry": "Yenidən cəhd et",
+    "back": "Endirim kodlarına qayıt",
+    "dismiss": "Bağla",
+    "empty": {
+      "category": "Bu bölmədə hələ endirim kodu yoxdur",
+      "hint": "İstifadə etməyəcəyiniz kodu paylaşın, başqasına lazım olar.",
+      "brand": "{brand} üçün hələ kod yoxdur",
+      "noResults": "Heç nə tapılmadı",
+      "noResultsHint": "Başqa söz yazın və ya bütün kateqoriyalara baxın.",
+      "clearSearch": "Axtarışı təmizlə",
+      "mine": "Hələ kod paylaşmamısınız"
+    },
+    "toast": {
+      "posted": "Kodunuz dərc olundu",
+      "pending": "Kodunuz göndərildi. Admin yoxladıqdan sonra siyahıda görünəcək.",
+      "withdrawn": "Kod geri götürüldü",
+      "saved": "Dəyişiklik saxlandı"
+    },
+    "mineView": {
+      "activeUsage": "Aktiv kodlar: {n} / 20",
+      "premodNote": "İlk 3 kodunuz admin yoxlamasından keçir.",
+      "reveals": {
+        "one": "{count} nəfər açıb",
+        "other": "{count} nəfər açıb"
+      }
+    },
+    "status": {
+      "label": "Status",
+      "pending": "Gözləyir",
+      "published": "Dərc olunub",
+      "rejected": "Rədd edilib",
+      "hidden": "Gizlədilib",
+      "withdrawn": "Geri götürülüb",
+      "expired": "Vaxtı bitib",
+      "claimed": "Götürülüb",
+      "pendingNote": "Admin yoxladıqdan sonra siyahıda görünəcək.",
+      "autoHidden": "Şikayətlərə görə gizlədilib. Admin yoxlayacaq.",
+      "suspendedNote": "Bölmədən istifadəniz dayandırıldığı üçün gizlədilib."
+    },
+    "edit": "Redaktə et",
+    "withdraw": "Geri götür",
+    "withdrawConfirm": "Kod siyahıdan çıxacaq və geri qaytarıla bilməz.",
+    "withdrawTitle": "Kodu geri götürək?",
+    "report": {
+      "open": "Şikayət et",
+      "openA11y": "Şikayət et: {brand}, −{percent} %",
+      "title": "Kod barədə şikayət",
+      "submit": "Şikayət göndər",
+      "done": "Şikayət edilib",
+      "details": "Əlavə məlumat (istəyə görə)",
+      "reasonLegend": "Səbəb",
+      "reasons": {
+        "not_transferable": "Başqasına verilə bilən kod deyil",
+        "personal_data": "Şəxsi məlumat var",
+        "scam": "Fırıldaqçılıq",
+        "sale": "Pulla satılır və ya dəyişdirilir",
+        "link": "Gizli link və ya ünvan",
+        "takedown": "Şirkət adından sui-istifadə / silinmə tələbi",
+        "inappropriate": "Uyğunsuz məzmun",
+        "other": "Digər"
+      },
+      "sent": "Şikayətiniz göndərildi. Təşəkkür edirik.",
+      "already": "Bu kod barədə artıq şikayət etmisiniz."
+    },
+    "rejectReason": {
+      "not_transferable": "Başqasına verilə bilən kod deyil",
+      "personal_data": "Şəxsi məlumat var",
+      "scam": "Fırıldaqçılıq",
+      "sale": "Pulla satılır və ya dəyişdirilir",
+      "link": "Gizli link və ya ünvan",
+      "takedown": "Şirkət adından sui-istifadə / silinmə tələbi",
+      "inappropriate": "Uyğunsuz məzmun",
+      "other": "Digər"
+    },
+    "notify": {
+      "approved": "{brand} endirim kodunuz dərc olundu ({category}, −{percent} %).",
+      "rejected": "{brand} endirim kodunuz rədd edildi: {reason}.",
+      "hidden": "{brand} endirim kodunuz gizlədildi: {reason}.",
+      "claimed": {
+        "one": "Bir dəfəlik kodlarınızdan {count}-i bu gün götürüldü.",
+        "other": "Bir dəfəlik kodlarınızdan {count}-i bu gün götürüldü."
+      },
+      "expiring": "{brand} endirim kodunuz 3 gün sonra bitir ({category}, −{percent} %).",
+      "footer": "Kodun özü bildirişdə göstərilmir.",
+      "link": "Kodlarıma bax"
     }
   }
 }

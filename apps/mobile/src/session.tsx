@@ -22,6 +22,7 @@ import {
 } from './api-core';
 import { apiBaseUrl } from './config';
 import { useI18n } from './i18n';
+import { createDiscountCodeApi } from './discount-codes-api';
 import { createExpenseApi } from './expenses-api';
 import {
   checkUser,
@@ -58,6 +59,8 @@ interface Session {
   guide: ReturnType<typeof createGuideApi>;
   /** Trip expense split (ledgers, invites). */
   expenses: ReturnType<typeof createExpenseApi>;
+  /** Endirim kodları. */
+  discountCodes: ReturnType<typeof createDiscountCodeApi>;
   /** Absolute link to a page of the website, e.g. webUrl('/buddy/verify'). */
   webUrl: (path: string, locale: string) => string;
   /** This phone's push token once registered with the server. */
@@ -149,6 +152,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const more = useMemo(() => createMoreApi(api.raw), [api]);
   const guide = useMemo(() => createGuideApi(api.raw), [api]);
   const expenses = useMemo(() => createExpenseApi(api.raw), [api]);
+  const discountCodes = useMemo(() => createDiscountCodeApi(api.raw), [api]);
 
   const reloadPacks = useCallback(async () => {
     if (packStore) setPacks(await listPacks(packStore).catch(() => []));
@@ -327,6 +331,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       more,
       guide,
       expenses,
+      discountCodes,
       webUrl: (path, locale) => `${apiBaseUrl()}/${locale}${path}`,
       pushToken,
       turnOnPush: async () => {
@@ -410,6 +415,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       more,
       guide,
       expenses,
+      discountCodes,
       pushToken,
       config,
       configError,

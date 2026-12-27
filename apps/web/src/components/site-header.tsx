@@ -15,6 +15,7 @@ import { isStaff, type AppUser } from '@/lib/auth/session';
 import { HeaderNav } from './header-nav';
 import { LocaleSwitcher } from './locale-switcher';
 import { MobileNav } from './mobile-nav';
+import { discountCodesEnabled } from '@/lib/discount-codes';
 
 export function SiteHeader({
   locale,
@@ -54,6 +55,9 @@ export function SiteHeader({
                   : []),
               ]}
               more={[
+                ...(discountCodesEnabled()
+                  ? [{ href: `/${locale}/discount-codes`, label: t.nav.discountCodes }]
+                  : []),
                 { href: `/${locale}/compensation`, label: t.nav.compensation },
                 { href: `/${locale}/buddy`, label: t.nav.buddy },
               ]}
@@ -147,7 +151,7 @@ export function SiteHeader({
           </div>
         </div>
       </header>
-      <MobileNav locale={locale} t={t.nav} />
+      <MobileNav locale={locale} t={t.nav} discountCodes={discountCodesEnabled()} />
     </>
   );
 }

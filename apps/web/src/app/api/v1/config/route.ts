@@ -2,6 +2,7 @@ import { SUPPORTED_PASSPORTS } from '@travelapp/core';
 import { LOCALES } from '@travelapp/i18n';
 import { apiJson } from '@/lib/api';
 import { getAuthMode, getSupabaseEnv } from '@/lib/auth/config';
+import { discountCodesEnabled } from '@/lib/discount-codes';
 import { liveRoutesEnabled } from '@/lib/live-routes';
 
 /** Public settings the app needs before sign-in. The Supabase key here is the public one. */
@@ -15,5 +16,6 @@ export async function GET() {
     passports: SUPPORTED_PASSPORTS,
     /** Optional blocks the app shows only when the server turns them on. */
     features: { liveRoutes: liveRoutesEnabled() },
+    discountCodesEnabled: discountCodesEnabled(),
   });
 }

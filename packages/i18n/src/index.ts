@@ -20,3 +20,4 @@ export * from './guide-message';
 export * from './buy-advice';
 export * from './expense-message';
 export * from './passport-message';
+export * from './discount-code-message';

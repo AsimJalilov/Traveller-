@@ -5,6 +5,7 @@ import { REQUEST_LIMITS } from '@travelapp/core';
 import { normalizePhone } from '@travelapp/core/buddy';
 import { PhoneTakenError, buddyRepo, getPrisma } from '@travelapp/db';
 import { isLocale } from '@travelapp/i18n';
+import { discountNextPath } from '@/lib/discount-codes';
 import { getCurrentUser } from '@/lib/auth/session';
 import { kycProvider, phoneVerifier, recordKycDecision } from '@/lib/buddy';
 import { withinLimit } from '@/lib/rate-limit';
@@ -56,7 +57,8 @@ export async function phoneAction(_prev: PhoneState, form: FormData): Promise<Ph
     throw e;
   }
   revalidatePath('/[locale]/buddy/verify', 'page');
-  redirect(`/${locale}/buddy/verify?toast=phone`);
+  const next = discountNextPath(locale, form.get('next'));
+  redirect(`/${locale}/buddy/verify?toast=phone${next ? `&next=${encodeURIComponent(next)}` : ''}`);
 }
 
 /** Opens a KYC session at the provider and sends the user there. */

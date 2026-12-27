@@ -37,6 +37,17 @@ export const REQUEST_LIMITS = {
   offlinePack: { name: 'offline-pack', max: 30, windowSeconds: 600 },
   /** Live Google routes on airport pages / cards, per IP and per signed-in user. */
   liveRoutes: { name: 'live-routes', max: 20, windowSeconds: 600 },
+  /** Endirim kodları: new codes per user per day (web + API). */
+  discountCodeCreate: { name: 'dc-create', max: 5, windowSeconds: 86_400 },
+  /** Code reveals: per user, and a wider budget per IP. */
+  discountCodeReveal: { name: 'dc-reveal', max: 60, windowSeconds: 3600 },
+  discountCodeRevealIp: { name: 'dc-reveal-ip', max: 120, windowSeconds: 3600 },
+  /** Single-use claims per user (the 3-per-7-days rule is checked in the database). */
+  discountCodeClaim: { name: 'dc-claim', max: 10, windowSeconds: 3600 },
+  discountCodeFeedback: { name: 'dc-feedback', max: 60, windowSeconds: 3600 },
+  discountCodeReport: { name: 'dc-report', max: 10, windowSeconds: 86_400 },
+  /** Edits and withdrawals by the poster. */
+  discountCodeEdit: { name: 'dc-edit', max: 30, windowSeconds: 3600 },
   api: { name: 'api', max: 120, windowSeconds: 60 },
   apiDevLogin: { name: 'api-dev-login', max: 10, windowSeconds: 600 },
 } as const satisfies Record<string, LimitRule>;

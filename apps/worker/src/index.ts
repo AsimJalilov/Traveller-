@@ -29,6 +29,7 @@ import { flushMonitoring, initMonitoring, reportError } from './monitoring';
 import { runGuideSourceCheck } from './guide-sources';
 import { runApplicationReminders } from './visa-applications';
 import { runPassportReminders } from './passport';
+import { runDiscountCodeDaily, runDiscountCodeNotices } from './discount-codes';
 
 const monitoring = initMonitoring();
 
@@ -125,6 +126,18 @@ const systemWorker = new Worker(
       });
       if (result.reminders || result.prices || result.failed)
         console.log('[trips]', JSON.stringify(result));
+      return result;
+    }
+    if (job.name === 'discount-codes-expire') {
+      // Daily 03:10 Asia/Baku: expiry, "probably not working", 180-day purge, expiring notices.
+      const result = await runDiscountCodeDaily({ db: getPrisma() });
+      console.log('[discount-codes]', JSON.stringify(result));
+      return result;
+    }
+    if (job.name === 'discount-code-notices') {
+      // Every 10 min: approved / rejected / hidden / expiring; claimed merged, once a day.
+      const result = await runDiscountCodeNotices({ db: getPrisma(), notifiers, siteUrl });
+      if (result.notified || result.failed) console.log('[discount-codes]', JSON.stringify(result));
       return result;
     }
     throw new Error(`Unknown job: ${job.name}`);
@@ -242,6 +255,17 @@ await systemQueue.upsertJobScheduler(
   'passport-reminders',
   { every: 60 * 60_000 },
   { name: 'passport-reminders', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+);
+// Endirim kodları (DISCOUNT_CODES_ENABLED=false turns the section off; jobs still tidy up).
+await systemQueue.upsertJobScheduler(
+  'discount-codes-expire',
+  { pattern: '10 3 * * *', tz: 'Asia/Baku' },
+  { name: 'discount-codes-expire', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+);
+await systemQueue.upsertJobScheduler(
+  'discount-code-notices',
+  { every: 10 * 60_000 },
+  { name: 'discount-code-notices', opts: { removeOnComplete: 50, removeOnFail: 50 } },
 );
 // The tick is frequent; each alert is still checked only every ALERT_CHECK_INTERVAL_HOURS.
 const tickMinutes = Math.max(1, Number(process.env.ALERT_TICK_MINUTES) || 15);

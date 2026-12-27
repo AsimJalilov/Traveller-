@@ -46,3 +46,6 @@ export { passportRuleDrafts } from './fixtures/passport-rules';
 export * as airportRepo from './repositories/airports';
 export { DuplicateAirportError } from './repositories/airports';
 export type { AdminAirportRow, AirportRow, NotDeleted } from './repositories/airports';
+export * as discountCodeRepo from './repositories/discount-codes';
+export { DiscountCodeError } from './repositories/discount-codes';
+export type { CodeDetail, PublicCode, DiscountCodeErrorCode } from './repositories/discount-codes';

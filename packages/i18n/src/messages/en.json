@@ -28,7 +28,8 @@
       "more": "More"
     },
     "trips": "My trips",
-    "passport": "My passport"
+    "passport": "My passport",
+    "discountCodes": "Discount codes"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -170,7 +171,8 @@
       "guides": "Country guides",
       "backToSite": "Back to site",
       "open": "Admin panel",
-      "checklists": "Checklists"
+      "checklists": "Checklists",
+      "discountCodes": "Discount codes"
     },
     "dashboard": {
       "title": "Overview",
@@ -911,6 +913,74 @@
         "passportCountryCode": "Enter the passport country.",
         "invalid": "Check this."
       }
+    },
+    "discountCodes": {
+      "title": "Discount codes",
+      "queues": {
+        "pending": "Waiting",
+        "reported": "Reports",
+        "autoHidden": "Auto-hidden",
+        "label": "Queues"
+      },
+      "revealAudited": "Show code (logged)",
+      "flags": {
+        "firstThree": "One of the first 3 codes",
+        "tldLike": "Domain-like code",
+        "reports": {
+          "one": "{count} report",
+          "other": "{count} reports"
+        }
+      },
+      "posterCodes": "All their codes",
+      "actions": {
+        "approve": "Approve",
+        "editBrand": "Fix brand",
+        "reject": "Reject",
+        "hide": "Hide",
+        "unhide": "Show",
+        "delete": "Delete",
+        "suspend": "Suspend member",
+        "unsuspend": "Lift suspension",
+        "saveBrand": "Save brand",
+        "resolve": "Close report"
+      },
+      "rejectReasonLabel": "Reject reason",
+      "suspendReasonLabel": "Suspension reason",
+      "hideReasonLabel": "Hide reason",
+      "toast": {
+        "approved": "Approved",
+        "brandUpdated": "Brand updated",
+        "rejected": "Rejected",
+        "hidden": "Hidden",
+        "unhidden": "Shown",
+        "deleted": "Deleted",
+        "suspended": "Suspended",
+        "unsuspended": "Suspension lifted",
+        "resolved": "Report closed",
+        "error": "That didn’t work"
+      },
+      "empty": "No codes waiting",
+      "navCountA11y": "{n} waiting",
+      "searchLabel": "Search brands and conditions",
+      "categoryLabel": "Category",
+      "allCategories": "All categories",
+      "filter": "Filter",
+      "posterLabel": "Poster",
+      "phoneVerified": "Phone verified",
+      "suspendedPill": "Suspended",
+      "posterCounts": "{published} published · {rejected} rejected",
+      "posterFilter": "Only codes of {poster}",
+      "clearPoster": "Clear filter",
+      "reportsTitle": "Reports",
+      "resolveNote": "Note",
+      "resolveAction": "Outcome",
+      "resolveDismiss": "Unfounded",
+      "resolveActioned": "Action taken",
+      "deleteConfirm": "Delete the code and all its rows?",
+      "caption": "Discount codes: {queue}",
+      "brandKey": "Key",
+      "created": "Sent: {date}",
+      "kindLabel": "Type"
     }
   },
   "map": {
@@ -2157,7 +2227,8 @@
       "claims": "My compensation claims",
       "reminders": "My reminders",
       "privacy": "Privacy policy",
-      "trips": "My trips"
+      "trips": "My trips",
+      "discountCodes": "Discount codes"
     },
     "buddy": {
       "verifyText": "To see plans and join, verify your email, phone and identity. Verification is done on the website.",
@@ -2181,6 +2252,18 @@
     "search": {
       "newSearch": "New search",
       "openPartner": "Opens on the partner site"
+    },
+    "discountCodes": {
+      "title": "Discount codes",
+      "sortShort": {
+        "best": "Best",
+        "newest": "New",
+        "expiring": "Ending",
+        "percent": "Biggest"
+      },
+      "verifyPhoneWeb": "Verify phone (on the web)",
+      "signInToReveal": "Sign in to see the code",
+      "pickDate": "Pick a date"
     }
   },
   "privacy": {
@@ -2216,7 +2299,8 @@
           "7": "Premium: subscription status. Card details stay with the payment provider and never reach us.",
           "8": "Flight booking: passenger names, dates of birth, contact details and booking reference (encrypted).",
           "9": "Technical: short-lived counters tied to IP address for anti-abuse request limits, a log of partner link clicks (without IP), error reports with personal data removed and cookieless anonymous statistics (the last two only when enabled).",
-          "10": "Offline trip packs (mobile app): stored only on your device, encrypted, and removed on sign-out; nothing extra is stored on our servers."
+          "10": "Offline trip packs (mobile app): stored only on your device, encrypted, and removed on sign-out; nothing extra is stored on our servers.",
+          "11": "Discount codes: the code you share (encrypted), the brand, expiry date, percent and conditions (public text, shown without your name), and your reveals, claims, feedback and reports. A poster is never shown by name, e-mail or profile."
         }
       },
       "s3": {
@@ -2256,7 +2340,8 @@
         "l": {
           "1": "Account data is kept until you delete your account. When you delete it, your data is removed from our database at once; any backups are erased on their regular cycle. To stop old sign-ins from re-creating the account, we keep only a one-way hash (SHA-256) of your sign-in ID; no email, name or other data.",
           "2": "Records the law requires (for example for payments and claims) are kept for the period set by law.",
-          "3": "Request-limit counters are kept from a few minutes to a few hours."
+          "3": "Request-limit counters are kept from a few minutes to a few hours.",
+          "4": "Discount codes are deleted 180 days after they end (expired, withdrawn, rejected or taken), together with their reveals, feedback and reports."
         }
       },
       "s7": {
@@ -3501,6 +3586,281 @@
         "ferry": "Ferry",
         "other": "Transport"
       }
+    }
+  },
+  "discountCodes": {
+    "title": "Discount codes",
+    "nav": "Discount codes",
+    "subtitle": "Discount codes shared by members: hotels, airlines, tours, buses and trains.",
+    "disclaimer": "Discount codes are shared by members. TravelApp is not affiliated with the companies named in the codes, does not check the codes and does not guarantee that they work. Check the terms on the company’s own website. Never pay for a code, and never give a password or card details.",
+    "categories": {
+      "all": "All",
+      "hotel": "Hotels",
+      "airline": "Airlines",
+      "tour": "Tours",
+      "bus": "Buses",
+      "train": "Trains"
+    },
+    "categoriesLabel": "Categories",
+    "brandsLabel": "Brands",
+    "allBrands": "All brands",
+    "brandChipA11y": {
+      "one": "{brand}, {count} code",
+      "other": "{brand}, {count} codes"
+    },
+    "share": "Share a code",
+    "mine": "My codes",
+    "searchLabel": "Search brands and conditions",
+    "searchPlaceholder": "E.g. AZAL, Booking, Baku–Tbilisi",
+    "searchSubmit": "Search",
+    "sortLabel": "Sort",
+    "sort": {
+      "best": "Works best",
+      "newest": "Newest",
+      "expiring": "Expires soon",
+      "percent": "Biggest discount"
+    },
+    "resultCount": {
+      "one": "{count} code",
+      "other": "{count} codes"
+    },
+    "loadMore": "Show more",
+    "loading": "Loading…",
+    "signedOutHint": "Sign in to see the codes.",
+    "fields": {
+      "category": "Category",
+      "brand": "Brand",
+      "code": "Code",
+      "validUntil": "Expiry date",
+      "percent": "Discount percent",
+      "conditions": "Conditions",
+      "kind": "Type"
+    },
+    "card": {
+      "code": "Code",
+      "expiry": "Expires",
+      "percent": "Discount",
+      "conditions": "Conditions"
+    },
+    "maskedA11y": "Code hidden",
+    "reveal": "Show code",
+    "revealing": "Opening…",
+    "revealA11y": "Show code: {brand}, −{percent} %",
+    "claim": "Take it",
+    "claimA11y": "Take it: {brand}, −{percent} %",
+    "claimHint": "This code works only once. If you take it, others won’t see it.",
+    "codeA11y": "Code: {spaced}",
+    "copy": "Copy",
+    "copyA11y": "Copy: {brand} code",
+    "copied": "Copied",
+    "copyFailed": "Couldn’t copy, select the code by hand",
+    "percentValue": "−{n} %",
+    "percentA11y": "{n} percent off",
+    "daysLeft": {
+      "one": "{count} day left",
+      "other": "{count} days left"
+    },
+    "endsToday": "Ends today",
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "kind": {
+      "public": "For everyone",
+      "single_use": "Single use"
+    },
+    "kindOption": {
+      "public": "Anyone can use it",
+      "publicHint": "Every signed-in member can see the code",
+      "single_use": "Single use",
+      "singleUseHint": "Only the first person to take it sees the code"
+    },
+    "feedback": {
+      "question": "Did the code work?",
+      "worked": "It worked",
+      "failed": "It didn’t work",
+      "summary": "Last 30 days: worked for {worked} · didn’t work for {failed}",
+      "none": "No feedback yet",
+      "saved": "Your answer was saved"
+    },
+    "stale": "Probably doesn’t work",
+    "posterLine": {
+      "one": "Member · Phone verified · worked {count} time",
+      "other": "Member · Phone verified · worked {count} times"
+    },
+    "yours": "Your code",
+    "claimedByYou": "You took it",
+    "claimedLabel": "Taken",
+    "form": {
+      "title": "Share a code",
+      "editTitle": "Edit code",
+      "submit": "Share code",
+      "save": "Save changes",
+      "cancel": "Cancel",
+      "brandHint": "Which company is the code for? E.g. AZAL, AJet, Booking. Don’t write a link.",
+      "brandNoDomain": "Write it without the website: Booking",
+      "codeHint": "Letters, digits, - and _ only. No spaces.",
+      "expiryHint": "The last day the code can be used. At most 1 year ahead.",
+      "datePlaceholder": "Pick a date",
+      "percentHint": "A whole number from 1 to 90",
+      "conditionsHint": "Minimum amount, route, dates, new users only, etc. Don’t write a link.",
+      "noLinksNote": "Links are not accepted",
+      "counter": "{n} / {max}",
+      "declarationsLegend": "Confirmations",
+      "declarations": {
+        "transferable": "This is a transferable promo code, not issued in my name",
+        "notPaid": "It was not bought, and it is not points, a booking number or a refund",
+        "free": "I share it for free"
+      },
+      "terms": "I accept the discount code rules",
+      "termsToggle": "Rules",
+      "rules": {
+        "1": "Share only promo codes that anyone can use.",
+        "2": "Codes are shared for free: no selling, swapping or asking for money.",
+        "3": "No links in any form, no e-mail, phone, login or password.",
+        "4": "Your first 3 codes are checked by an admin. Reported codes may be hidden.",
+        "5": "Codes are deleted 180 days after they end."
+      },
+      "errorSummary": {
+        "one": "{count} field needs a fix",
+        "other": "{count} fields need a fix"
+      },
+      "readOnly": "Can’t be changed",
+      "lockedNote": "The code has been opened: you can only shorten the expiry or withdraw the code."
+    },
+    "whatNot": {
+      "title": "What you can’t share",
+      "items": "Vouchers and coupons in your name; refund vouchers; points and miles; gift cards bought with money; booking and ticket numbers; logins and passwords; referral and invite codes"
+    },
+    "errors": {
+      "categoryRequired": "Choose a category",
+      "brandRequired": "Write the brand",
+      "brandLength": "The brand must be 2–40 characters",
+      "brandFormat": "The brand can contain only letters, digits, spaces and & - . '",
+      "codeFormat": "The code can contain only letters, digits, - and _, without spaces",
+      "codeLength": "The code must be 3–40 characters",
+      "expiryRequired": "Choose the expiry date",
+      "expiryPast": "A past date can’t be chosen",
+      "expiryTooFar": "Choose a date at most 1 year ahead",
+      "percentRequired": "Enter the discount percent",
+      "percentRange": "The percent must be between 1 and 90",
+      "percentInteger": "The percent must be a whole number",
+      "conditionsRequired": "Write the conditions",
+      "conditionsLength": "Conditions must be 10–300 characters",
+      "declarationsRequired": "Tick all three confirmations",
+      "termsRequired": "Accept the rules to continue.",
+      "noLinks": "Links are not accepted — in any form (website, short link, QR, an address written with “dot”)",
+      "noLinksMatch": "Found: «{match}»",
+      "noContact": "Don’t write an e-mail or phone number.",
+      "noMoney": "No money, selling or swapping: codes are shared for free.",
+      "noCard": "Don’t write a card number.",
+      "noIban": "Don’t write an IBAN.",
+      "noCredentials": "Don’t write a login, password or PIN.",
+      "duplicate": "This code has already been shared in this category.",
+      "viewExisting": "View the code",
+      "phoneRequired": "Verify your phone to share codes",
+      "verifyPhone": "Verify phone",
+      "suspended": "Your use of the discount codes section has been suspended.",
+      "activeLimit": "You can have at most 20 active codes at a time. Withdraw an old code.",
+      "dailyLimit": "You have shared 5 codes today. Try again tomorrow.",
+      "rateLimited": "Too many tries. Please try again in a moment.",
+      "waitMinute": "Wait 1 minute",
+      "alreadyClaimed": "Someone took this code before you.",
+      "claimLimit": "You can take at most 3 single-use codes in 7 days. Try again in a few days.",
+      "lockedAfterReveal": "The code has been opened: you can only shorten the expiry or withdraw the code.",
+      "expired": "This code has expired.",
+      "gone": "This code is no longer listed.",
+      "loadError": "Couldn’t load discount codes.",
+      "actionError": "That didn’t work. Please try again.",
+      "notRevealed": "Open the code first to give feedback.",
+      "ownCode": "This is your code.",
+      "reasonRequired": "Choose a reason",
+      "detailsLength": "Write at most 500 characters",
+      "invalid": "Check the details."
+    },
+    "retry": "Try again",
+    "back": "Back to discount codes",
+    "dismiss": "Close",
+    "empty": {
+      "category": "No discount codes in this section yet",
+      "hint": "Share a code you won’t use — someone else will need it.",
+      "brand": "No codes for {brand} yet",
+      "noResults": "Nothing found",
+      "noResultsHint": "Try another word or look at all categories.",
+      "clearSearch": "Clear search",
+      "mine": "You haven’t shared any codes yet"
+    },
+    "toast": {
+      "posted": "Your code is live",
+      "pending": "Your code was sent. It will be listed after an admin checks it.",
+      "withdrawn": "Code withdrawn",
+      "saved": "Changes saved"
+    },
+    "mineView": {
+      "activeUsage": "Active codes: {n} / 20",
+      "premodNote": "Your first 3 codes are checked by an admin.",
+      "reveals": {
+        "one": "{count} person opened it",
+        "other": "{count} people opened it"
+      }
+    },
+    "status": {
+      "label": "Status",
+      "pending": "Waiting",
+      "published": "Published",
+      "rejected": "Rejected",
+      "hidden": "Hidden",
+      "withdrawn": "Withdrawn",
+      "expired": "Expired",
+      "claimed": "Taken",
+      "pendingNote": "It will be listed after an admin checks it.",
+      "autoHidden": "Hidden after reports. An admin will review it.",
+      "suspendedNote": "Hidden because your use of the section was suspended."
+    },
+    "edit": "Edit",
+    "withdraw": "Withdraw",
+    "withdrawConfirm": "The code will leave the list and can’t be brought back.",
+    "withdrawTitle": "Withdraw this code?",
+    "report": {
+      "open": "Report",
+      "openA11y": "Report: {brand}, −{percent} %",
+      "title": "Report a code",
+      "submit": "Send report",
+      "done": "Reported",
+      "details": "More details (optional)",
+      "reasonLegend": "Reason",
+      "reasons": {
+        "not_transferable": "Not a transferable code",
+        "personal_data": "Contains personal data",
+        "scam": "Scam",
+        "sale": "Sold or swapped for money",
+        "link": "Hidden link or address",
+        "takedown": "Misuse of a company name / removal request",
+        "inappropriate": "Inappropriate content",
+        "other": "Other"
+      },
+      "sent": "Your report was sent. Thank you.",
+      "already": "You have already reported this code."
+    },
+    "rejectReason": {
+      "not_transferable": "Not a transferable code",
+      "personal_data": "Contains personal data",
+      "scam": "Scam",
+      "sale": "Sold or swapped for money",
+      "link": "Hidden link or address",
+      "takedown": "Misuse of a company name / removal request",
+      "inappropriate": "Inappropriate content",
+      "other": "Other"
+    },
+    "notify": {
+      "approved": "Your {brand} discount code is live ({category}, −{percent} %).",
+      "rejected": "Your {brand} discount code was rejected: {reason}.",
+      "hidden": "Your {brand} discount code was hidden: {reason}.",
+      "claimed": {
+        "one": "{count} of your single-use codes was taken today.",
+        "other": "{count} of your single-use codes were taken today."
+      },
+      "expiring": "Your {brand} discount code ends in 3 days ({category}, −{percent} %).",
+      "footer": "The code itself is never included in notifications.",
+      "link": "View my codes"
     }
   }
 }

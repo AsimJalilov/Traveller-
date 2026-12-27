@@ -28,7 +28,8 @@
       "more": "Daha fazla"
     },
     "trips": "Seyahatlerim",
-    "passport": "Pasaportum"
+    "passport": "Pasaportum",
+    "discountCodes": "İndirim kodları"
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -170,7 +171,8 @@
       "guides": "Ülke rehberleri",
       "backToSite": "Siteye dön",
       "open": "Yönetim paneli",
-      "checklists": "Belge listeleri"
+      "checklists": "Belge listeleri",
+      "discountCodes": "İndirim kodları"
     },
     "dashboard": {
       "title": "Genel bakış",
@@ -911,6 +913,74 @@
         "passportCountryCode": "Pasaport ülkesini yazın.",
         "invalid": "Kontrol edin."
       }
+    },
+    "discountCodes": {
+      "title": "İndirim kodları",
+      "queues": {
+        "pending": "Bekleyen",
+        "reported": "Şikâyetler",
+        "autoHidden": "Otomatik gizlenen",
+        "label": "Kuyruklar"
+      },
+      "revealAudited": "Kodu göster (kaydedilir)",
+      "flags": {
+        "firstThree": "İlk 3 koddan biri",
+        "tldLike": "Alan adına benzer kod",
+        "reports": {
+          "one": "{count} şikâyet",
+          "other": "{count} şikâyet"
+        }
+      },
+      "posterCodes": "Tüm kodları",
+      "actions": {
+        "approve": "Onayla",
+        "editBrand": "Markayı düzelt",
+        "reject": "Reddet",
+        "hide": "Gizle",
+        "unhide": "Göster",
+        "delete": "Sil",
+        "suspend": "Üyeyi askıya al",
+        "unsuspend": "Askıyı kaldır",
+        "saveBrand": "Markayı kaydet",
+        "resolve": "Şikâyeti kapat"
+      },
+      "rejectReasonLabel": "Ret nedeni",
+      "suspendReasonLabel": "Askıya alma nedeni",
+      "hideReasonLabel": "Gizleme nedeni",
+      "toast": {
+        "approved": "Onaylandı",
+        "brandUpdated": "Marka güncellendi",
+        "rejected": "Reddedildi",
+        "hidden": "Gizlendi",
+        "unhidden": "Gösterildi",
+        "deleted": "Silindi",
+        "suspended": "Askıya alındı",
+        "unsuspended": "Askı kaldırıldı",
+        "resolved": "Şikâyet kapatıldı",
+        "error": "Olmadı"
+      },
+      "empty": "Bekleyen kod yok",
+      "navCountA11y": "{n} bekleyen",
+      "searchLabel": "Marka veya koşullarda ara",
+      "categoryLabel": "Kategori",
+      "allCategories": "Tüm kategoriler",
+      "filter": "Filtrele",
+      "posterLabel": "Paylaşan",
+      "phoneVerified": "Telefon doğrulandı",
+      "suspendedPill": "Askıda",
+      "posterCounts": "{published} yayında · {rejected} reddedildi",
+      "posterFilter": "Yalnızca {poster} kodları",
+      "clearPoster": "Filtreyi kaldır",
+      "reportsTitle": "Şikâyetler",
+      "resolveNote": "Not",
+      "resolveAction": "Sonuç",
+      "resolveDismiss": "Asılsız",
+      "resolveActioned": "İşlem yapıldı",
+      "deleteConfirm": "Kod ve tüm kayıtları silinsin mi?",
+      "caption": "İndirim kodları: {queue}",
+      "brandKey": "Anahtar",
+      "created": "Gönderildi: {date}",
+      "kindLabel": "Tür"
     }
   },
   "map": {
@@ -2157,7 +2227,8 @@
       "claims": "Tazminat taleplerim",
       "reminders": "Hatırlatıcılarım",
       "privacy": "Gizlilik politikası",
-      "trips": "Seyahatlerim"
+      "trips": "Seyahatlerim",
+      "discountCodes": "İndirim kodları"
     },
     "buddy": {
       "verifyText": "Planları görmek ve katılmak için e-posta, telefon ve kimliğinizi doğrulayın. Doğrulama web sitesinde yapılır.",
@@ -2181,6 +2252,18 @@
     "search": {
       "newSearch": "Yeni arama",
       "openPartner": "Partner sitesinde açılır"
+    },
+    "discountCodes": {
+      "title": "İndirim kodları",
+      "sortShort": {
+        "best": "En iyi",
+        "newest": "Yeni",
+        "expiring": "Bitecek",
+        "percent": "En büyük"
+      },
+      "verifyPhoneWeb": "Telefonu doğrula (web’de)",
+      "signInToReveal": "Kodu görmek için giriş yapın",
+      "pickDate": "Tarih seçin"
     }
   },
   "privacy": {
@@ -2216,7 +2299,8 @@
           "7": "Premium: abonelik durumu. Kart bilgileri yalnızca ödeme sağlayıcısında kalır, bize ulaşmaz.",
           "8": "Bilet rezervasyonu: yolcu adları, doğum tarihleri, iletişim bilgileri ve rezervasyon kodu (şifreli).",
           "9": "Teknik: kötüye kullanıma karşı istek sınırları için IP adresine bağlı kısa ömürlü sayaçlar, iş ortağı bağlantı tıklamalarının kaydı (IP olmadan), kişisel verileri temizlenmiş hata raporları ve çerezsiz anonim istatistikler (son ikisi yalnızca etkinse).",
-          "10": "Çevrimdışı seyahat paketleri (mobil uygulama): yalnızca cihazınızda şifreli saklanır ve çıkışta silinir; sunucularımızda ek bir şey saklanmaz."
+          "10": "Çevrimdışı seyahat paketleri (mobil uygulama): yalnızca cihazınızda şifreli saklanır ve çıkışta silinir; sunucularımızda ek bir şey saklanmaz.",
+          "11": "İndirim kodları: paylaştığınız kod (şifreli), marka, son kullanma tarihi, yüzde ve koşullar (açık metin, adınız gösterilmeden) ile kodu açmanız, almanız, yorumlarınız ve şikâyetleriniz. Paylaşan kişi asla adı, e-postası veya profiliyle gösterilmez."
         }
       },
       "s3": {
@@ -2256,7 +2340,8 @@
         "l": {
           "1": "Hesap verileri hesabınızı silene kadar saklanır. Hesabı sildiğinizde verileriniz veritabanımızdan hemen silinir; varsa yedekler olağan döngüleriyle silinir. Eski oturumların hesabı yeniden oluşturmaması için yalnızca giriş kimliğinizin geri döndürülemez bir özetini (SHA-256) saklarız; e-posta, ad veya başka veri saklanmaz.",
           "2": "Kanunun gerektirdiği kayıtlar (ör. ödemeler ve talepler) kanunda belirtilen süre boyunca saklanır.",
-          "3": "İstek sınırı sayaçları birkaç dakikadan birkaç saate kadar tutulur."
+          "3": "İstek sınırı sayaçları birkaç dakikadan birkaç saate kadar tutulur.",
+          "4": "İndirim kodları bittikten (süresi doldu, geri çekildi, reddedildi veya alındı) 180 gün sonra açılma, yorum ve şikâyetleriyle birlikte silinir."
         }
       },
       "s7": {
@@ -3501,6 +3586,281 @@
         "ferry": "Feribot",
         "other": "Ulaşım"
       }
+    }
+  },
+  "discountCodes": {
+    "title": "İndirim kodları",
+    "nav": "İndirim kodları",
+    "subtitle": "Kullanıcıların paylaştığı indirim kodları: otel, havayolları, turlar, otobüs ve tren.",
+    "disclaimer": "İndirim kodlarını kullanıcılar paylaşır. TravelApp kodlarda adı geçen şirketlerle bağlantılı değildir, kodları kontrol etmez ve çalışacaklarını garanti etmez. Koşulları şirketin kendi sitesinde kontrol edin. Bir kod için asla para ödemeyin, şifre veya kart bilgisi vermeyin.",
+    "categories": {
+      "all": "Tümü",
+      "hotel": "Otel",
+      "airline": "Havayolları",
+      "tour": "Turlar",
+      "bus": "Otobüs",
+      "train": "Tren"
+    },
+    "categoriesLabel": "Kategoriler",
+    "brandsLabel": "Markalar",
+    "allBrands": "Tüm markalar",
+    "brandChipA11y": {
+      "one": "{brand}, {count} kod",
+      "other": "{brand}, {count} kod"
+    },
+    "share": "Kod paylaş",
+    "mine": "Kodlarım",
+    "searchLabel": "Marka veya koşullarda ara",
+    "searchPlaceholder": "Örneğin: AZAL, Booking, Bakü–Tiflis",
+    "searchSubmit": "Ara",
+    "sortLabel": "Sırala",
+    "sort": {
+      "best": "En iyi çalışan",
+      "newest": "En yeni",
+      "expiring": "Yakında bitecek",
+      "percent": "En büyük indirim"
+    },
+    "resultCount": {
+      "one": "{count} kod",
+      "other": "{count} kod"
+    },
+    "loadMore": "Daha fazla göster",
+    "loading": "Yükleniyor…",
+    "signedOutHint": "Kodu görmek için giriş yapın.",
+    "fields": {
+      "category": "Kategori",
+      "brand": "Marka",
+      "code": "Kod",
+      "validUntil": "Son kullanma tarihi",
+      "percent": "İndirim yüzdesi",
+      "conditions": "Hangi koşullarda geçerli",
+      "kind": "Tür"
+    },
+    "card": {
+      "code": "Kod",
+      "expiry": "Son kullanma",
+      "percent": "İndirim",
+      "conditions": "Koşullar"
+    },
+    "maskedA11y": "Kod gizli",
+    "reveal": "Kodu göster",
+    "revealing": "Açılıyor…",
+    "revealA11y": "Kodu göster: {brand}, −{percent} %",
+    "claim": "Al",
+    "claimA11y": "Al: {brand}, −{percent} %",
+    "claimHint": "Bu kod yalnızca bir kez çalışır. Siz alırsanız başkaları göremez.",
+    "codeA11y": "Kod: {spaced}",
+    "copy": "Kopyala",
+    "copyA11y": "Kopyala: {brand} kodu",
+    "copied": "Kopyalandı",
+    "copyFailed": "Kopyalanamadı, kodu elle seçin",
+    "percentValue": "−{n} %",
+    "percentA11y": "yüzde {n} indirim",
+    "daysLeft": {
+      "one": "{count} gün kaldı",
+      "other": "{count} gün kaldı"
+    },
+    "endsToday": "Bugün bitiyor",
+    "readMore": "Devamını oku",
+    "readLess": "Kısalt",
+    "kind": {
+      "public": "Herkes için",
+      "single_use": "Tek kullanımlık"
+    },
+    "kindOption": {
+      "public": "Herkes kullanabilir",
+      "publicHint": "Giriş yapan herkes kodu görebilir",
+      "single_use": "Tek kullanımlık",
+      "singleUseHint": "Kodu yalnızca ilk alan görür"
+    },
+    "feedback": {
+      "question": "Kod çalıştı mı?",
+      "worked": "Çalıştı",
+      "failed": "Çalışmadı",
+      "summary": "Son 30 günde {worked} kişide çalıştı · {failed} kişide çalışmadı",
+      "none": "Henüz yorum yok",
+      "saved": "Yanıtınız kaydedildi"
+    },
+    "stale": "Muhtemelen çalışmıyor",
+    "posterLine": {
+      "one": "Kullanıcı · Telefon doğrulandı · {count} kez çalıştı",
+      "other": "Kullanıcı · Telefon doğrulandı · {count} kez çalıştı"
+    },
+    "yours": "Sizin kodunuz",
+    "claimedByYou": "Siz aldınız",
+    "claimedLabel": "Alındı",
+    "form": {
+      "title": "Kod paylaş",
+      "editTitle": "Kodu düzenle",
+      "submit": "Kodu paylaş",
+      "save": "Değişiklikleri kaydet",
+      "cancel": "İptal",
+      "brandHint": "Kod hangi şirkete ait? Örneğin: AZAL, AJet, Booking. Bağlantı yazmayın.",
+      "brandNoDomain": "Site adresi olmadan yazın: Booking",
+      "codeHint": "Yalnızca harf, rakam, - ve _. Boşluksuz.",
+      "expiryHint": "Kodun son kullanım günü. En fazla 1 yıl sonrası.",
+      "datePlaceholder": "Tarih seçin",
+      "percentHint": "1 ile 90 arasında tam sayı",
+      "conditionsHint": "Minimum tutar, güzergâh, tarihler, yalnızca yeni kullanıcılar vb. Bağlantı yazmayın.",
+      "noLinksNote": "Bağlantı kabul edilmez",
+      "counter": "{n} / {max}",
+      "declarationsLegend": "Onaylar",
+      "declarations": {
+        "transferable": "Bu, başkasına verilebilen bir promosyon kodu, benim adıma değil",
+        "notPaid": "Parayla alınmadı; puan, rezervasyon numarası veya iade değil",
+        "free": "Ücretsiz paylaşıyorum"
+      },
+      "terms": "İndirim kodları kurallarını kabul ediyorum",
+      "termsToggle": "Kurallar",
+      "rules": {
+        "1": "Yalnızca başkasının da kullanabileceği promosyon kodlarını paylaşın.",
+        "2": "Kodlar ücretsiz paylaşılır: satış, takas veya para istemek yasaktır.",
+        "3": "Hiçbir biçimde bağlantı, e-posta, telefon, kullanıcı adı veya şifre yazmayın.",
+        "4": "İlk 3 kodunuzu bir yönetici kontrol eder. Şikâyet edilen kodlar gizlenebilir.",
+        "5": "Kodlar bittikten 180 gün sonra silinir."
+      },
+      "errorSummary": {
+        "one": "{count} alanda düzeltme gerekiyor",
+        "other": "{count} alanda düzeltme gerekiyor"
+      },
+      "readOnly": "Değiştirilemez",
+      "lockedNote": "Kod açıldı: yalnızca son kullanma tarihini öne alabilir veya kodu geri çekebilirsiniz."
+    },
+    "whatNot": {
+      "title": "Neler paylaşılamaz",
+      "items": "Adınıza düzenlenmiş vaucher ve kuponlar; iade vaucherları; puanlar ve miller; parayla alınmış hediye kartları; rezervasyon ve bilet numaraları; kullanıcı adları ve şifreler; referans ve davet kodları"
+    },
+    "errors": {
+      "categoryRequired": "Kategori seçin",
+      "brandRequired": "Markayı yazın",
+      "brandLength": "Marka 2–40 karakter olmalıdır",
+      "brandFormat": "Markada yalnızca harf, rakam, boşluk ve & - . ' olabilir",
+      "codeFormat": "Kodda yalnızca harf, rakam, - ve _ olabilir, boşluksuz",
+      "codeLength": "Kod 3–40 karakter olmalıdır",
+      "expiryRequired": "Son kullanma tarihini seçin",
+      "expiryPast": "Geçmiş bir tarih seçilemez",
+      "expiryTooFar": "En fazla 1 yıl sonrası bir tarih seçin",
+      "percentRequired": "İndirim yüzdesini yazın",
+      "percentRange": "Yüzde 1 ile 90 arasında olmalıdır",
+      "percentInteger": "Yüzde tam sayı olmalıdır",
+      "conditionsRequired": "Koşulları yazın",
+      "conditionsLength": "Koşullar 10–300 karakter olmalıdır",
+      "declarationsRequired": "Üç onayı da işaretleyin",
+      "termsRequired": "Devam etmek için kuralları kabul edin.",
+      "noLinks": "Bağlantı kabul edilmez — hiçbir biçimde (site, kısa bağlantı, QR, “nokta” ile yazılmış adres)",
+      "noLinksMatch": "Bulunan kısım: «{match}»",
+      "noContact": "E-posta veya telefon numarası yazmayın.",
+      "noMoney": "Para, satış veya takas hakkında yazılamaz: kodlar ücretsiz paylaşılır.",
+      "noCard": "Kart numarası yazmayın.",
+      "noIban": "IBAN yazmayın.",
+      "noCredentials": "Kullanıcı adı, şifre veya PIN yazmayın.",
+      "duplicate": "Bu kod bu kategoride zaten paylaşıldı.",
+      "viewExisting": "Koda bak",
+      "phoneRequired": "Kod paylaşmak için telefonunuzu doğrulayın",
+      "verifyPhone": "Telefonu doğrula",
+      "suspended": "İndirim kodları bölümünü kullanımınız askıya alındı.",
+      "activeLimit": "Aynı anda en fazla 20 aktif kodunuz olabilir. Eski bir kodu geri çekin.",
+      "dailyLimit": "Bugün 5 kod paylaştınız. Yarın tekrar deneyin.",
+      "rateLimited": "Çok sık denediniz. Biraz sonra tekrar deneyin.",
+      "waitMinute": "1 dakika bekleyin",
+      "alreadyClaimed": "Bu kodu sizden önce başkası aldı.",
+      "claimLimit": "7 gün içinde en fazla 3 tek kullanımlık kod alınabilir. Birkaç gün sonra tekrar deneyin.",
+      "lockedAfterReveal": "Kod açıldı: yalnızca son kullanma tarihini öne alabilir veya kodu geri çekebilirsiniz.",
+      "expired": "Bu kodun süresi doldu.",
+      "gone": "Bu kod artık listede değil.",
+      "loadError": "İndirim kodları yüklenemedi.",
+      "actionError": "Olmadı. Tekrar deneyin.",
+      "notRevealed": "Yorum yapmak için önce kodu açın.",
+      "ownCode": "Bu sizin kodunuz.",
+      "reasonRequired": "Bir neden seçin",
+      "detailsLength": "En fazla 500 karakter yazın",
+      "invalid": "Bilgileri kontrol edin."
+    },
+    "retry": "Tekrar dene",
+    "back": "İndirim kodlarına dön",
+    "dismiss": "Kapat",
+    "empty": {
+      "category": "Bu bölümde henüz indirim kodu yok",
+      "hint": "Kullanmayacağınız bir kodu paylaşın, başkasının işine yarar.",
+      "brand": "{brand} için henüz kod yok",
+      "noResults": "Hiçbir şey bulunamadı",
+      "noResultsHint": "Başka bir kelime deneyin veya tüm kategorilere bakın.",
+      "clearSearch": "Aramayı temizle",
+      "mine": "Henüz kod paylaşmadınız"
+    },
+    "toast": {
+      "posted": "Kodunuz yayınlandı",
+      "pending": "Kodunuz gönderildi. Bir yönetici kontrol ettikten sonra listede görünecek.",
+      "withdrawn": "Kod geri çekildi",
+      "saved": "Değişiklikler kaydedildi"
+    },
+    "mineView": {
+      "activeUsage": "Aktif kodlar: {n} / 20",
+      "premodNote": "İlk 3 kodunuzu bir yönetici kontrol eder.",
+      "reveals": {
+        "one": "{count} kişi açtı",
+        "other": "{count} kişi açtı"
+      }
+    },
+    "status": {
+      "label": "Durum",
+      "pending": "Bekliyor",
+      "published": "Yayında",
+      "rejected": "Reddedildi",
+      "hidden": "Gizlendi",
+      "withdrawn": "Geri çekildi",
+      "expired": "Süresi doldu",
+      "claimed": "Alındı",
+      "pendingNote": "Bir yönetici kontrol ettikten sonra listede görünecek.",
+      "autoHidden": "Şikâyetler nedeniyle gizlendi. Bir yönetici inceleyecek.",
+      "suspendedNote": "Bölümü kullanımınız askıya alındığı için gizlendi."
+    },
+    "edit": "Düzenle",
+    "withdraw": "Geri çek",
+    "withdrawConfirm": "Kod listeden kalkacak ve geri getirilemez.",
+    "withdrawTitle": "Kod geri çekilsin mi?",
+    "report": {
+      "open": "Şikâyet et",
+      "openA11y": "Şikâyet et: {brand}, −{percent} %",
+      "title": "Kod hakkında şikâyet",
+      "submit": "Şikâyet gönder",
+      "done": "Şikâyet edildi",
+      "details": "Ek bilgi (isteğe bağlı)",
+      "reasonLegend": "Neden",
+      "reasons": {
+        "not_transferable": "Başkasına verilebilen bir kod değil",
+        "personal_data": "Kişisel bilgi içeriyor",
+        "scam": "Dolandırıcılık",
+        "sale": "Parayla satılıyor veya takas ediliyor",
+        "link": "Gizli bağlantı veya adres",
+        "takedown": "Şirket adının kötüye kullanımı / kaldırma talebi",
+        "inappropriate": "Uygunsuz içerik",
+        "other": "Diğer"
+      },
+      "sent": "Şikâyetiniz gönderildi. Teşekkür ederiz.",
+      "already": "Bu kodu zaten şikâyet ettiniz."
+    },
+    "rejectReason": {
+      "not_transferable": "Başkasına verilebilen bir kod değil",
+      "personal_data": "Kişisel bilgi içeriyor",
+      "scam": "Dolandırıcılık",
+      "sale": "Parayla satılıyor veya takas ediliyor",
+      "link": "Gizli bağlantı veya adres",
+      "takedown": "Şirket adının kötüye kullanımı / kaldırma talebi",
+      "inappropriate": "Uygunsuz içerik",
+      "other": "Diğer"
+    },
+    "notify": {
+      "approved": "{brand} indirim kodunuz yayınlandı ({category}, −{percent} %).",
+      "rejected": "{brand} indirim kodunuz reddedildi: {reason}.",
+      "hidden": "{brand} indirim kodunuz gizlendi: {reason}.",
+      "claimed": {
+        "one": "Tek kullanımlık kodlarınızdan {count} tanesi bugün alındı.",
+        "other": "Tek kullanımlık kodlarınızdan {count} tanesi bugün alındı."
+      },
+      "expiring": "{brand} indirim kodunuz 3 gün sonra bitiyor ({category}, −{percent} %).",
+      "footer": "Kodun kendisi bildirimlerde gösterilmez.",
+      "link": "Kodlarıma bak"
     }
   }
 }

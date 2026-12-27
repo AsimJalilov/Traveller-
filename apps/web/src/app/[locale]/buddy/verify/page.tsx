@@ -18,6 +18,7 @@ import { format, getMessages, isLocale, type Locale } from '@travelapp/i18n';
 import { Toast } from '@/components/admin/ui';
 import { PhoneForm } from '@/components/buddy/phone-form';
 import { SiteFooter } from '@/components/site-footer';
+import { discountNextPath } from '@/lib/discount-codes';
 import { SiteHeader } from '@/components/site-header';
 import { requireUser } from '@/lib/auth/session';
 import { kycProvider, phoneVerifier } from '@/lib/buddy';
@@ -89,6 +90,7 @@ export default async function BuddyPage({
   const t = getMessages(locale);
   const b = t.buddy;
   const facts = await buddyRepo.trustFacts(getPrisma(), user.id);
+  const dcNext = discountNextPath(locale, sp.next);
   const verified = isBuddyVerified(facts);
   const kyc = kycProvider();
   const sms = phoneVerifier();
@@ -128,6 +130,17 @@ export default async function BuddyPage({
           )}
         </div>
 
+        {dcNext && facts.phoneVerified && (
+          <p className="mb-5">
+            <Link
+              href={dcNext}
+              className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+            >
+              {t.discountCodes.back}
+            </Link>
+          </p>
+        )}
+
         <section
           className={`flex items-start gap-3 rounded-2xl p-5 ring-1 ${verified ? 'bg-emerald-50 text-emerald-900 ring-emerald-200' : 'bg-brand-50 text-brand-900 ring-brand-100'}`}
         >
@@ -156,7 +169,7 @@ export default async function BuddyPage({
               <>
                 <p className="mt-1 text-sm text-ink-500">{b.phone.hint}</p>
                 {sms ? (
-                  <PhoneForm locale={locale} t={b} />
+                  <PhoneForm locale={locale} t={b} next={dcNext} />
                 ) : (
                   <p className="mt-3 text-sm text-amber-700">{b.errors.unavailable}</p>
                 )}

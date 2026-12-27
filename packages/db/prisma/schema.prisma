@@ -97,6 +97,16 @@ model User {
   expenseParticipations ExpenseParticipant[]
   expensesCreated       Expense[]              @relation("ExpenseCreator")
   expenseInvites        ExpenseInvite[]
+
+  /// Endirim kodları: when the user accepted the sharing rules (first post).
+  discountCodeTermsAcceptedAt DateTime?
+  discountCodes               DiscountCode[]          @relation("DiscountCodeOwner")
+  discountCodesClaimed        DiscountCode[]          @relation("DiscountCodeClaimer")
+  discountCodeReveals         DiscountCodeReveal[]
+  discountCodeFeedback        DiscountCodeFeedback[]
+  discountCodeReports         DiscountCodeReport[]
+  discountCodeSuspension      DiscountCodeSuspension?
+  discountCodeNotices         DiscountCodeNotice[]
 }
 
 model Passport {
@@ -1519,4 +1529,151 @@ model AirportTransitRule {
   airport Airport @relation(fields: [airportCode], references: [code], onDelete: Cascade)
 
   @@unique([passportCountryCode, airportCode])
+}
+
+// ---------- Endirim kodları (discount codes shared by members) ----------
+
+enum DiscountCodeCategory {
+  hotel
+  airline
+  tour
+  bus
+  train
+}
+
+enum DiscountCodeKind {
+  public
+  single_use
+}
+
+enum DiscountCodeStatus {
+  pending
+  published
+  rejected
+  hidden
+  withdrawn
+  expired
+  claimed
+}
+
+enum DiscountFeedbackResult {
+  worked
+  failed
+}
+
+enum DiscountReportReason {
+  not_transferable // name-bound, refund voucher, points, paid gift card, referral code
+  personal_data // login, booking reference, name, phone, e-mail
+  scam // money request, phishing, fake company
+  sale // offered for money or swap
+  link // a link slipped through in some form
+  takedown // the company asked for removal / misuse of a company name
+  inappropriate
+  other
+}
+
+/// A promo code shared by a member. The code is encrypted; brand and conditions are public text.
+model DiscountCode {
+  id              String               @id @default(cuid())
+  ownerId         String
+  category        DiscountCodeCategory
+  code            String /// AES-GCM encrypted (FIELD_ENCRYPTION_KEY)
+  codeHash        String /// HMAC blind index of category + upper(code), for duplicate checks
+  validUntil      DateTime             @db.Date
+  percent         Int // 1–90
+  brand           String               @db.VarChar(40) // as typed (trimmed)
+  brandKey        String               @db.VarChar(40) // normalised brand for filter / search / grouping
+  conditions      String               @db.VarChar(300)
+  kind            DiscountCodeKind     @default(public)
+  status          DiscountCodeStatus   @default(pending)
+  statusReason    String?              @db.VarChar(30) // auto | admin:<reason>
+  statusChangedAt DateTime             @default(now()) // basis for the 180-day purge
+  publishedAt     DateTime?
+  claimedById     String?
+  claimedAt       DateTime?
+  staleAt         DateTime?
+  /// The code ends in a TLD after a separator (pre-moderated).
+  tldLike         Boolean              @default(false)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  owner     User                   @relation("DiscountCodeOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  claimedBy User?                  @relation("DiscountCodeClaimer", fields: [claimedById], references: [id], onDelete: SetNull)
+  reveals   DiscountCodeReveal[]
+  feedback  DiscountCodeFeedback[]
+  reports   DiscountCodeReport[]
+  notices   DiscountCodeNotice[]
+
+  @@index([status, category, validUntil])
+  @@index([status, category, brandKey])
+  @@index([ownerId, createdAt])
+  @@index([codeHash])
+  @@index([claimedById, claimedAt])
+}
+
+model DiscountCodeReveal {
+  codeId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  code DiscountCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([codeId, userId])
+  @@index([userId, createdAt])
+}
+
+model DiscountCodeFeedback {
+  codeId    String
+  userId    String
+  result    DiscountFeedbackResult
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+
+  code DiscountCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([codeId, userId])
+}
+
+model DiscountCodeReport {
+  id             String               @id @default(cuid())
+  codeId         String
+  reporterId     String
+  reason         DiscountReportReason
+  details        String?              @db.VarChar(500)
+  status         ReportStatus         @default(open)
+  resolvedAt     DateTime?
+  resolutionNote String?              @db.VarChar(500)
+  createdAt      DateTime             @default(now())
+
+  code     DiscountCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  reporter User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([codeId, reporterId])
+  @@index([status, createdAt])
+}
+
+model DiscountCodeSuspension {
+  userId    String   @id
+  reason    String   @db.VarChar(500)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Outbox for poster notices, sent by the worker (the code itself is never included).
+model DiscountCodeNotice {
+  id        String    @id @default(cuid())
+  userId    String
+  codeId    String?
+  kind      String    @db.VarChar(20) // approved | rejected | hidden | claimed | expiring
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code DiscountCode? @relation(fields: [codeId], references: [id], onDelete: Cascade)
+
+  @@index([sentAt, createdAt])
+  @@index([userId, kind, createdAt])
 }

@@ -145,6 +145,8 @@ export interface ApiConfig {
   passports: string[];
   /** Missing on older servers: treat as off. */
   features?: { liveRoutes?: boolean };
+  /** Endirim kodları; missing on older servers: treat as off. */
+  discountCodesEnabled?: boolean;
 }
 
 export class ApiError extends Error {

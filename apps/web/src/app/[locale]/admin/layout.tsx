@@ -16,10 +16,13 @@ import {
   Scale,
   ShieldCheck,
   Signpost,
+  TicketPercent,
   Umbrella,
 } from 'lucide-react';
 import { getMessages, isLocale } from '@travelapp/i18n';
+import { discountCodeRepo, getPrisma } from '@travelapp/db';
 import { requireStaff } from '@/lib/auth/session';
+import { format } from '@travelapp/i18n';
 
 export async function generateMetadata({
   params,
@@ -34,6 +37,11 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
   const user = await requireStaff();
   const admin = getMessages(locale).admin;
   const t = admin.nav;
+  // Pending codes + open reports (badge); the count is not worth failing the panel for.
+  const dcCount = await discountCodeRepo
+    .adminCounts(getPrisma())
+    .then((c) => c.nav)
+    .catch(() => 0);
   const links = [
     { href: `/${locale}/admin`, label: t.dashboard, icon: LayoutDashboard },
     { href: `/${locale}/admin/visa-rules`, label: t.visaRules, icon: ShieldCheck },
@@ -49,6 +57,12 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
     { href: `/${locale}/admin/claims`, label: admin.claims.nav, icon: Scale },
     { href: `/${locale}/admin/airlines`, label: admin.claims.airlinesNav, icon: Plane },
     { href: `/${locale}/admin/reports`, label: admin.reports.nav, icon: Flag },
+    {
+      href: `/${locale}/admin/discount-codes`,
+      label: admin.nav.discountCodes,
+      icon: TicketPercent,
+      count: dcCount,
+    },
   ];
 
   return (
@@ -66,16 +80,27 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
           <p className="truncate text-xs text-ink-500 lg:mt-1">{user.email ?? user.phone}</p>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3">
-          {links.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-50"
-            >
-              <Icon className="size-4 text-ink-500" aria-hidden />
-              {label}
-            </Link>
-          ))}
+          {links.map(({ href, label, icon: Icon, ...rest }) => {
+            const count = 'count' in rest ? (rest.count ?? 0) : 0;
+            return (
+              <Link
+                key={href}
+                href={href}
+                className="flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-50"
+              >
+                <Icon className="size-4 text-ink-500" aria-hidden />
+                {label}
+                {count > 0 && (
+                  <span className="ml-auto rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white tabular-nums">
+                    <span aria-hidden>{count}</span>
+                    <span className="sr-only">
+                      {format(admin.discountCodes.navCountA11y, { n: count })}
+                    </span>
+                  </span>
+                )}
+              </Link>
+            );
+          })}
           <Link
             href={`/${locale}`}
             className="flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink-500 hover:bg-ink-50 lg:mt-4"

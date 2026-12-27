@@ -70,9 +70,11 @@ const PUBLIC = [
   '/az/premium',
   '/az/privacy',
   '/az/sign-in',
+  '/az/discount-codes',
 ];
 const PRIVATE = [
   '/az/buddy',
+  '/az/discount-codes/mine',
   '/az/alerts',
   '/az/profile',
   '/az/reminders',
@@ -2705,6 +2707,283 @@ try {
       });
       check(left === '0', `account deletion removes visa applications (${left} left)`);
     }
+  }
+
+  // ---------- Endirim kodları: A posts 4 codes, admin approves, B reveals + feedback, B claims
+  // (C is too late), a link in the conditions is refused, 3 reports hide a code ----------
+  // Fresh per-IP minute window (REQUEST_LIMITS.api 120/60 s); three dev sign-ins (10 / 10 min).
+  await new Promise((r) => setTimeout(r, 60_500 - (Date.now() % 60_000)));
+  {
+    const dcList = await fetch(`${BASE}/api/v1/discount-codes`);
+    check(dcList.status === 200, `discount codes API works signed out (${dcList.status})`);
+    const signIn = async (who) => {
+      const em = `smoke-dc-${who}-${Date.now()}@travelapp.test`;
+      const tok = (
+        await (
+          await fetch(`${BASE}/api/v1/auth/dev`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ email: em, password: PASSWORD }),
+          })
+        ).json()
+      ).token;
+      const h = { authorization: `Bearer ${tok}`, 'content-type': 'application/json' };
+      const me = await (await fetch(`${BASE}/api/v1/me`, { headers: h })).json();
+      return { em, tok, h, id: me.id };
+    };
+    const [A, B, C] = [await signIn('a'), await signIn('b'), await signIn('c')];
+    const dc = (u, path = '', init = {}) =>
+      fetch(`${BASE}/api/v1/discount-codes${path}`, { headers: u?.h ?? {}, ...init });
+    const day = (n) =>
+      new Date(Date.now() + 4 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
+    const tag = Date.now().toString(36).toUpperCase();
+    const codeBody = (
+      category,
+      brand,
+      code,
+      kind = 'public',
+      conditions = 'Yalnız ilk sifariş üçün keçərlidir',
+    ) => ({
+      category,
+      brand,
+      code,
+      validUntil: day(30),
+      percent: 15,
+      conditions,
+      kind,
+      declarations: ['transferable', 'notPaid', 'free'],
+      acceptTerms: true,
+    });
+    const noPhone = await dc(A, '', {
+      method: 'POST',
+      body: JSON.stringify(codeBody('hotel', 'Booking', `BK${tag}`)),
+    });
+    check(noPhone.status === 403, `posting needs a verified phone (${noPhone.status})`);
+    if (hasDb && A.id && B.id && C.id) {
+      for (const u of [A, B, C])
+        sql(
+          `INSERT INTO "VerifiedPhone" ("userId", phone, "phoneHash") VALUES (:'u', 'smoke', :'h')`,
+          { u: u.id, h: `smoke-dc-${u.id}` },
+        );
+      const posts = [
+        codeBody('hotel', 'Booking', `BK${tag}`),
+        codeBody('airline', 'AZAL', `AZ${tag}`),
+        codeBody('tour', 'Turlar MMC', `TR${tag}`, 'single_use'),
+        codeBody('train', 'ADY', `AD${tag}`),
+      ];
+      const made = [];
+      for (const p of posts) {
+        const r = await dc(A, '', { method: 'POST', body: JSON.stringify(p) });
+        made.push({ status: r.status, ...(await r.json()) });
+      }
+      check(
+        made.every((m) => m.id),
+        `user A posts 4 codes (${made.map((m) => (m.id ? 'ok' : JSON.stringify(m))).join(', ')})`,
+      );
+      const states = made.map((m) =>
+        sql(`SELECT status FROM "DiscountCode" WHERE id = :'i'`, { i: m.id ?? 'none' }),
+      );
+      check(
+        states.join(',') === 'pending,pending,pending,published',
+        `the first 3 codes wait for an admin, the 4th publishes (${states.join(',')})`,
+      );
+      check(
+        !sql(`SELECT code FROM "DiscountCode" WHERE id = :'i'`, {
+          i: made[0]?.id ?? 'none',
+        }).includes(`BK${tag}`),
+        'the code column holds ciphertext',
+      );
+      const linky = await dc(A, '', {
+        method: 'POST',
+        body: JSON.stringify(
+          codeBody(
+            'bus',
+            'Pasha Bus',
+            `PB${tag}`,
+            'public',
+            'Ətraflı: booking nöqtə com səhifəsində',
+          ),
+        ),
+      });
+      const linkyJson = await linky.json();
+      check(
+        linky.status === 400 && linkyJson.errors?.conditions === 'noLinks',
+        `"booking nöqtə com" in the conditions is refused (${linky.status} ${linkyJson.error})`,
+      );
+      const dup = await dc(A, '', {
+        method: 'POST',
+        body: JSON.stringify(codeBody('train', 'ADY', `AD${tag}`)),
+      });
+      const dupJson = await dup.json();
+      check(
+        dup.status === 409 && dupJson.id === made[3]?.id,
+        `a duplicate code returns 409 with its id (${dup.status})`,
+      );
+      const pendingDetail = await dc(B, `/${made[0]?.id}`);
+      check(
+        pendingDetail.status === 404,
+        `a pending code is 404 for others (${pendingDetail.status})`,
+      );
+
+      // The main smoke account approves the 3 pending codes in the admin panel.
+      const nonAdmin = await page.goto(`${BASE}/az/admin/discount-codes`);
+      check(
+        nonAdmin?.status() === 404,
+        `non-admins get 404 on the admin queue (${nonAdmin?.status()})`,
+      );
+      sql(`UPDATE "User" SET role = 'ADMIN' WHERE email = :'e'`, { e: EMAIL });
+      try {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        for (const m of made.slice(0, 3)) {
+          await page.goto(`${BASE}/az/admin/discount-codes`, { waitUntil: 'networkidle' });
+          const row = page.locator(`li[data-code-id="${m.id}"]`);
+          const masked = await row.innerText();
+          check(!masked.includes(tag), 'the admin queue masks the code');
+          await submit(page, row.locator('button', { hasText: 'Təsdiqlə' }));
+        }
+        const after = made
+          .slice(0, 3)
+          .map((m) => sql(`SELECT status FROM "DiscountCode" WHERE id = :'i'`, { i: m.id }));
+        check(
+          after.every((s) => s === 'published'),
+          `admin approves the pending codes (${after.join(',')})`,
+        );
+      } catch (e) {
+        check(false, `admin approve: ${e.message}`);
+      } finally {
+        sql(`UPDATE "User" SET role = 'USER' WHERE email = :'e'`, { e: EMAIL });
+        await page.setViewportSize({ width: 375, height: 812 });
+      }
+
+      const pub = await (await dc(null, '?category=hotel')).json();
+      check(
+        pub.items?.some((i) => i.id === made[0]?.id) && !JSON.stringify(pub).includes(`BK${tag}`),
+        'the signed-out list shows the approved code without the code text',
+      );
+      check(
+        (await dc(null, `/${made[0]?.id}/reveal`, { method: 'POST' })).status === 401,
+        'reveal needs sign-in',
+      );
+      const early = await dc(B, `/${made[0]?.id}/feedback`, {
+        method: 'PUT',
+        body: JSON.stringify({ result: 'worked' }),
+      });
+      check(early.status === 403, `feedback before a reveal is refused (${early.status})`);
+      const rv = await (await dc(B, `/${made[0]?.id}/reveal`, { method: 'POST' })).json();
+      check(rv.code === `BK${tag}`, 'user B reveals the Booking code');
+      const fb = await dc(B, `/${made[0]?.id}/feedback`, {
+        method: 'PUT',
+        body: JSON.stringify({ result: 'worked' }),
+      });
+      check(fb.status === 200, `user B answers "İşlədi" (${fb.status})`);
+      const mineA = await (await dc(A, '/mine')).json();
+      const seen = mineA.items?.find((i) => i.id === made[0]?.id);
+      check(
+        seen?.worked === 1 && seen?.reveals === 1,
+        `user A sees 1 worked and 1 reveal (${seen?.worked}/${seen?.reveals})`,
+      );
+
+      const [claimB, claimC] = [
+        await dc(B, `/${made[2]?.id}/claim`, { method: 'POST' }),
+        await dc(C, `/${made[2]?.id}/claim`, { method: 'POST' }),
+      ];
+      const claimCJson = await claimC.json();
+      check(
+        claimB.status === 200 && (await claimB.json()).code === `TR${tag}`,
+        `user B claims the single-use code (${claimB.status})`,
+      );
+      check(
+        claimC.status === 409 && claimCJson.error === 'already_claimed',
+        `user C gets already_claimed (${claimC.status} ${claimCJson.error})`,
+      );
+      const tourList = await (await dc(null, '?category=tour')).json();
+      check(!tourList.items?.some((i) => i.id === made[2]?.id), 'the claimed code leaves the list');
+
+      // Web: the list at 375 / 1440 (disclaimer, order of fields, no sideways scroll) and a reveal.
+      const dcCtx = await browser.newContext();
+      await dcCtx.addCookies([{ name: 'dev_session', value: C.tok, url: BASE }]);
+      const wp = await dcCtx.newPage();
+      for (const width of [375, 1440]) {
+        await wp.setViewportSize({ width, height: 900 });
+        const res = await wp.goto(`${BASE}/az/discount-codes?category=airline`, {
+          waitUntil: 'networkidle',
+        });
+        const info = await wp.evaluate(() => ({
+          scroll: document.documentElement.scrollWidth - window.innerWidth,
+          robots: document.querySelector('meta[name=robots]')?.getAttribute('content') ?? '',
+          text: document.querySelector('main')?.innerText ?? '',
+          cards: document.querySelectorAll('[data-testid=dc-card]').length,
+          outbound: [...document.querySelectorAll('main a[href^="http"]')].length,
+        }));
+        check(
+          res?.status() === 200 && info.scroll <= 1 && info.cards >= 1 && info.outbound === 0,
+          `discount codes list @${width}: no sideways scroll, cards, no outbound links (${info.scroll}px, ${info.cards}, ${info.outbound})`,
+        );
+        check(info.robots.includes('noindex'), `discount codes list is noindex @${width}`);
+        check(info.text.includes('TravelApp kodlarda'), `the disclaimer is shown @${width}`);
+      }
+      const card = wp.locator(`[data-code-id="${made[1]?.id}"]`);
+      await card.locator('button', { hasText: 'Kodu göstər' }).click();
+      await card
+        .locator('text=' + `AZ${tag}`)
+        .waitFor({ timeout: 10_000 })
+        .catch(() => undefined);
+      check((await card.innerText()).includes(`AZ${tag}`), 'the web card reveals the AZAL code');
+      check(
+        (await card.locator('button', { hasText: 'Kopyala' }).count()) === 1,
+        'the revealed code has a copy button',
+      );
+      await dcCtx.close();
+      const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
+      check(!sm.includes('discount-codes'), 'discount codes are not in the sitemap');
+
+      // Three reporters hide the train code automatically.
+      for (const u of [B, C, { h: auth }]) {
+        await dc(u, `/${made[3]?.id}/report`, {
+          method: 'POST',
+          body: JSON.stringify({ reason: 'scam' }),
+        });
+      }
+      const hiddenState = sql(
+        `SELECT status || ':' || coalesce("statusReason", '') FROM "DiscountCode" WHERE id = :'i'`,
+        { i: made[3]?.id },
+      );
+      check(
+        hiddenState === 'hidden:auto',
+        `3 reports hide the code automatically (${hiddenState})`,
+      );
+      check(
+        (await dc(B, `/${made[3]?.id}`)).status === 404,
+        'the auto-hidden code is 404 for others',
+      );
+
+      // Export, then deletion of the three accounts.
+      const aCtx = await browser.newContext();
+      await aCtx.addCookies([{ name: 'dev_session', value: A.tok, url: BASE }]);
+      const aExp = await aCtx.request.get(`${BASE}/api/me/export?l=az`);
+      const aData = aExp.ok() ? await aExp.json() : {};
+      check(
+        JSON.stringify(aData.discountCodes ?? {}).includes(`BK${tag}`),
+        "the data export contains the poster's codes (decrypted)",
+      );
+      await aCtx.close();
+      for (const u of [A, B, C])
+        await fetch(`${BASE}/api/v1/me`, {
+          method: 'DELETE',
+          headers: u.h,
+          body: JSON.stringify({ confirm: 'DELETE' }),
+        });
+      const leftDc = sql(
+        `SELECT (SELECT count(*) FROM "DiscountCode" WHERE "ownerId" IN (:'a', :'b', :'c'))
+              + (SELECT count(*) FROM "DiscountCodeReveal" WHERE "userId" IN (:'a', :'b', :'c'))
+              + (SELECT count(*) FROM "DiscountCodeReport" WHERE "reporterId" IN (:'a', :'b', :'c'))`,
+        { a: A.id, b: B.id, c: C.id },
+      );
+      check(
+        leftDc === '0',
+        `account deletion removes discount codes, reveals and reports (${leftDc} left)`,
+      );
+    } else console.log('skip discount code flow (no database access)');
   }
 
   // Account deletion removes the throwaway account.

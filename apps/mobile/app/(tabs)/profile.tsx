@@ -75,6 +75,25 @@ export default function Profile() {
             <Button label={t.mobile.profile.signIn} onPress={() => router.push('/sign-in')} />
           </Card>
         )}
+        {!session.offline && session.config?.discountCodesEnabled ? (
+          <Card>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/discount-codes')}
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                minHeight: 44,
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ color: colors.text, fontSize: 16 }}>
+                {t.mobile.menu.discountCodes}
+              </Text>
+              <Text style={{ color: colors.muted }}>→</Text>
+            </Pressable>
+          </Card>
+        ) : null}
         <LanguagePicker />
       </View>
     );
@@ -369,6 +388,9 @@ function MoreMenu() {
   const session = useSession();
   const m = t.mobile.menu;
   const items = [
+    ...(session.config?.discountCodesEnabled
+      ? [{ label: m.discountCodes, go: () => router.push('/discount-codes') }]
+      : []),
     { label: t.passportValidity.menu, go: () => router.push('/passport') },
     { label: m.buddy, go: () => router.push('/buddy') },
     { label: m.claims, go: () => router.push('/claims') },

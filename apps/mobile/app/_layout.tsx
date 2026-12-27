@@ -60,6 +60,13 @@ function Screens() {
       <Stack.Screen name="expenses/join" options={{ title: t.expenses.join.codeTitle }} />
       <Stack.Screen name="claims/index" options={{ title: t.mobile.menu.claims }} />
       <Stack.Screen name="claims/[id]" options={{ title: t.claim.list.title }} />
+      <Stack.Screen name="discount-codes/index" options={{ title: t.discountCodes.title }} />
+      <Stack.Screen name="discount-codes/[id]" options={{ title: t.discountCodes.title }} />
+      <Stack.Screen
+        name="discount-codes/new"
+        options={{ title: t.discountCodes.form.title, presentation: 'modal' }}
+      />
+      <Stack.Screen name="discount-codes/mine" options={{ title: t.discountCodes.mine }} />
       <Stack.Screen name="buddy/index" options={{ title: t.mobile.menu.buddy }} />
       <Stack.Screen name="buddy/plans/[id]" options={{ title: t.mobile.menu.buddy }} />
       <Stack.Screen name="buddy/plans/[id]/expenses" options={{ title: t.expenses.title }} />
