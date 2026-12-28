@@ -10,6 +10,7 @@ import {
   NotebookPen,
   Plane,
   Sparkles,
+  TrendingDown,
   Wallet,
 } from 'lucide-react';
 import { formatMoney, getMessages, isLocale, plural, type Locale } from '@travelapp/i18n';
@@ -18,9 +19,12 @@ import {
   MAX_TRAVELERS,
   STYLE_FACTORS,
   TRAVEL_STYLES,
+  DESTINATION_AIRPORTS,
+  bestTimePath,
   defaultInsuranceWindow,
 } from '@travelapp/core';
 import { BudgetCalculator } from '@/components/budget-calculator';
+import { bestTimeEnabled } from '@/lib/best-time/loader';
 import { Toast } from '@/components/admin/ui';
 import { EsimSection } from '@/components/esim-section';
 import { InsuranceSkeleton } from '@/components/insurance-comparison';
@@ -155,6 +159,17 @@ export default async function TripPage({
         }
       />
     ) : null;
+  const bestTimeAirport = DESTINATION_AIRPORTS[trip.destinationCode];
+  const bestTimeHref =
+    bestTimeEnabled() && bestTimeAirport && bestTimeAirport !== trip.originAirport
+      ? bestTimePath(locale, {
+          origin: trip.originAirport,
+          destination: bestTimeAirport,
+          nights: trip.nights,
+          travellers: Math.min(6, trip.travelers),
+          style: trip.style,
+        })
+      : null;
   const deleteLabels = {
     delete: tr.delete,
     confirmTitle: tr.confirmDeleteTitle,
@@ -259,6 +274,17 @@ export default async function TripPage({
                                 {t.buyAdvice.watchOffLink}
                               </a>
                             </p>
+                          }
+                          extra={
+                            bestTimeHref && (
+                              <Link
+                                href={bestTimeHref}
+                                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"
+                              >
+                                <TrendingDown aria-hidden className="size-4" />
+                                {t.bestTime.entry.trip}
+                              </Link>
+                            )
                           }
                         />
                       )

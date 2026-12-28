@@ -62,6 +62,33 @@ export function rawFareCalendarQuery(
   };
 }
 
+/** Redis key of one month of day fares (shared with "Ən ucuz vaxt"). */
+export const dayFaresCacheKey = (
+  provider: string,
+  q: Pick<FareCalendarQuery, 'origin' | 'destination' | 'month' | 'nights'>,
+) => `farecal:${provider}:${q.origin}:${q.destination}:${q.month}:${q.nights}:${SEARCH_CURRENCY}`;
+
+/** Raw provider fares (USD) for one month, cached and behind the shared limiter. Throws on failure. */
+export function loadDayFares(
+  deps: Pick<FareCalendarDeps, 'flights' | 'cache' | 'limiter'>,
+  query: Pick<FareCalendarQuery, 'origin' | 'destination' | 'month' | 'nights'>,
+): Promise<DayFare[]> {
+  const load = () =>
+    deps.flights.cheapestByDay({
+      origin: query.origin,
+      destination: query.destination,
+      month: query.month,
+      nights: query.nights,
+      currency: SEARCH_CURRENCY,
+    });
+  return cached<DayFare[]>(
+    deps.cache,
+    dayFaresCacheKey(deps.flights.name, query),
+    parseTtl(process.env.SEARCH_CACHE_TTL_SECONDS),
+    () => (deps.limiter ? deps.limiter.run(load) : load()),
+  );
+}
+
 /**
  * One month of cheapest round trips per departure day, prices in the user's currency.
  * Raw provider fares are cached per provider, route, month, length and currency; provider
@@ -73,22 +100,8 @@ export async function getFareCalendar(
   deps: FareCalendarDeps = defaultDeps(),
 ): Promise<FareCalendarData | null> {
   const { flights } = deps;
-  const key = `farecal:${flights.name}:${query.origin}:${query.destination}:${query.month}:${query.nights}:${SEARCH_CURRENCY}`;
   try {
-    const load = () =>
-      flights.cheapestByDay({
-        origin: query.origin,
-        destination: query.destination,
-        month: query.month,
-        nights: query.nights,
-        currency: SEARCH_CURRENCY,
-      });
-    const fares = await cached<DayFare[]>(
-      deps.cache,
-      key,
-      parseTtl(process.env.SEARCH_CACHE_TTL_SECONDS),
-      () => (deps.limiter ? deps.limiter.run(load) : load()),
-    );
+    const fares = await loadDayFares(deps, query);
     const m = await userMoney(user.currency);
     const converts = m.converts(SEARCH_CURRENCY);
     const currency = converts ? m.currency : SEARCH_CURRENCY;

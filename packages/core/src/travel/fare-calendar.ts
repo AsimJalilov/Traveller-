@@ -42,10 +42,19 @@ export function addMonths(month: string, n: number): string {
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
 }
 
-/** First and last month the calendar may show. */
+/**
+ * First and last month the calendar may show: the current month, up to 11 months after the
+ * default month (so when the current month is nearly over, twelve full months stay reachable).
+ */
 export function fareCalendarMonthRange(today: string) {
   const first = monthOf(today);
-  return { first, last: addMonths(first, FARE_CALENDAR_MONTHS_AHEAD) };
+  return { first, last: addMonths(fareCalendarDefaultMonth(today), FARE_CALENDAR_MONTHS_AHEAD) };
+}
+
+/** The twelve months "Ən ucuz vaxt" compares: the default month and the 11 after it. */
+export function bestTimeWindow(today: string): string[] {
+  const start = fareCalendarDefaultMonth(today);
+  return Array.from({ length: FARE_CALENDAR_MONTHS_AHEAD + 1 }, (_, i) => addMonths(start, i));
 }
 
 /** Below this many bookable days left (today included), the calendar opens next month. */

@@ -111,3 +111,35 @@ export function currencySymbol(locale: Locale, currency: string): string {
     .find((p) => p.type === 'currency');
   return part?.value ?? currency;
 }
+
+/** Spoken currency names (az) that decide the vowel harmony of a suffix after an amount. */
+const AZ_CURRENCY_WORD: Record<string, string> = {
+  AZN: 'manat',
+  USD: 'dollar',
+  EUR: 'avro',
+  GEL: 'lari',
+  TRY: 'lirə',
+  RUB: 'rubl',
+};
+const AZ_BACK_VOWELS = 'aıou';
+const AZ_VOWELS = 'aıoueəiöü';
+
+/** Azerbaijani ablative suffix for a word by vowel harmony: "-dan" after a, ı, o, u; else "-dən". */
+export function azAblative(word: string): '-dan' | '-dən' {
+  const lower = word.toLocaleLowerCase('az');
+  for (let i = lower.length - 1; i >= 0; i--) {
+    const ch = lower[i] ?? '';
+    if (AZ_VOWELS.includes(ch)) return AZ_BACK_VOWELS.includes(ch) ? '-dan' : '-dən';
+  }
+  return '-dən';
+}
+
+/**
+ * "From an amount" in one consistent form: in Azerbaijani the formatted amount gets the ablative
+ * suffix of the currency's spoken name ("420 ₼-dan", "₾-dən"); other languages keep the amount
+ * as is (their templates carry "from" / "от" around it).
+ */
+export function amountFrom(locale: Locale, amountText: string, currency: string): string {
+  if (locale !== 'az') return amountText;
+  return `${amountText}${azAblative(AZ_CURRENCY_WORD[currency] ?? currency)}`;
+}

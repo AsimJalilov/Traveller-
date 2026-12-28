@@ -13,6 +13,8 @@ export const REQUEST_LIMITS = {
   search: { name: 'search', max: 30, windowSeconds: 60 },
   affiliateClick: { name: 'go', max: 60, windowSeconds: 60 },
   assistantBurst: { name: 'assistant', max: 5, windowSeconds: 60 },
+  /** "Ən ucuz vaxt" questions per user per minute. */
+  advisorBurst: { name: 'advisor', max: 5, windowSeconds: 60 },
   testNotification: { name: 'test-notify', max: 5, windowSeconds: 3600 },
   telegramLink: { name: 'tg-link', max: 10, windowSeconds: 3600 },
   pushSubscribe: { name: 'push-sub', max: 20, windowSeconds: 3600 },

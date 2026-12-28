@@ -2020,7 +2020,8 @@
       "alerts": "Aktiv qiymət xəbərdarlığı",
       "checks": "Qiymət yoxlanır",
       "reminders": "Viza xatırlatmaları",
-      "assistant": "Gündəlik AI sualı"
+      "assistant": "Gündəlik AI sualı",
+      "advisor": "\"Ən ucuz vaxt\" sualları (gündə)"
     },
     "every": {
       "one": "hər saat",
@@ -2305,7 +2306,8 @@
           "9": "Texniki: sui-istifadəyə qarşı sorğu limitləri üçün IP ünvanına bağlı qısamüddətli sayğaclar, partnyor keçidlərinin qeydi (IP-siz), şəxsi məlumatı təmizlənmiş xəta hesabatları və kukisiz anonim statistika (bunlar yalnız aktiv olduqda).",
           "10": "Oflayn səfər paketləri (mobil tətbiq): yalnız sizin telefonunuzda, şifrələnmiş saxlanılır və çıxışda silinir; serverdə əlavə heç nə saxlanılmır.",
           "11": "Endirim kodları: paylaşdığınız kod (şifrələnmiş), brend, bitmə tarixi, faiz və şərtlər (açıq mətn, sizin adınız göstərilmədən), kodu açmağınız, götürməyiniz, rəyiniz və şikayətləriniz. Paylaşan heç vaxt adla, e-poçtla və ya profillə göstərilmir.",
-          "12": "Bayram xatırlatmaları: açarın vəziyyəti, seçdiyiniz bayram növləri və hansı xatırlatmanın nə vaxt göndərildiyi."
+          "12": "Bayram xatırlatmaları: açarın vəziyyəti, seçdiyiniz bayram növləri və hansı xatırlatmanın nə vaxt göndərildiyi.",
+          "13": "\"Ən ucuz vaxt\": yazdığınız sual cavab üçün Anthropic-ə (Claude) göndərilir. Sualın mətnini saxlamırıq; yalnız sual sayını (tarix, istiqamət, nəticə) qeyd edirik. Qiymətlərin aylıq anonim xülasəsi (istifadəçisiz) 400 gün saxlanır."
         }
       },
       "s3": {
@@ -4035,6 +4037,194 @@
         "unpublished": "Dərcdən çıxarıldı",
         "deleted": "Silindi"
       }
+    }
+  },
+  "bestTime": {
+    "metaTitle": "Ən ucuz vaxt",
+    "title": "Ən ucuz vaxt",
+    "titleFor": "Ən ucuz vaxt: {destination}",
+    "subtitle": "{origin} → {airport} · {nights} · {travellers} · {style}",
+    "breadcrumb": "Naviqasiya",
+    "entry": {
+      "country": "Ən ucuz vaxt",
+      "calendar": "Hansı ay ucuzdur?",
+      "search": "Ən ucuz ay",
+      "trip": "Başqa ayda daha ucuz ola bilər — Ən ucuz vaxta bax"
+    },
+    "nights": "Səyahət müddəti",
+    "travellers": "Nəfər sayı",
+    "travellersLess": "Bir nəfər azalt",
+    "travellersMore": "Bir nəfər artır",
+    "style": {
+      "label": "Səyahət tərzi",
+      "budget": "Qənaətcil",
+      "standard": "Standart",
+      "comfort": "Komfort"
+    },
+    "origin": "Haradan",
+    "originApply": "Tətbiq et",
+    "originInvalid": "Hava limanı kodu 3 hərf olmalıdır; ev hava limanınız göstərilir.",
+    "updating": "Yenilənir…",
+    "headline": {
+      "ok": "Ən ucuz ay: {month}",
+      "season": "Ən ucuz fəsil: {season} ({months} əsasında)",
+      "tie": "{month1} və {month2} təxminən eyni",
+      "thin": "Məlumat azdır",
+      "thinBody": "Bu marşrut üçün az sayda qiymət var — ən ucuz ayı dəqiq deyə bilmirik. Olan aylar aşağıdadır.",
+      "none": "Bu marşrut üçün qiymət tapılmadı"
+    },
+    "perPerson": "~{amount} nəfər başına",
+    "month": {
+      "from": "{amount}",
+      "fromCheapest": "ən ucuz gündə {amount}",
+      "typical": "~{amount}"
+    },
+    "openMonth": "{month} ayını təqvimdə aç",
+    "included": "Daxildir: {lines}",
+    "line": {
+      "flight": "bilet",
+      "hotel": "otel",
+      "daily": "gündəlik xərc"
+    },
+    "missing": {
+      "hotel": "Otel daxil deyil",
+      "daily": "Gündəlik xərc daxil deyil",
+      "flight": "Bilet qiyməti yoxdur"
+    },
+    "breakdown": {
+      "flight": "Bilet ~{amount} (ən ucuz gün {date}: {min})",
+      "daily": "Gündəlik xərc ~{amount}",
+      "hotel": "Otel ~{amount}"
+    },
+    "pricedDays": "Qiymətli günlər: {count} / {total}",
+    "seasonsTitle": "Fəsillər",
+    "season": {
+      "winter": "Qış",
+      "spring": "Yaz",
+      "summer": "Yay",
+      "autumn": "Payız",
+      "months": "{months} əsasında",
+      "thin": "Məlumat azdır"
+    },
+    "rank": "Sıra: {rank}",
+    "monthsTitle": "Aylar üzrə adi qiymət, nəfər başına",
+    "monthsList": "Aylar üzrə adi qiymət",
+    "view": {
+      "label": "Görünüş",
+      "chart": "Qrafik",
+      "table": "Cədvəl"
+    },
+    "table": {
+      "caption": "Aylar üzrə qiymət, {currency}, nəfər başına",
+      "month": "Ay",
+      "from": "Ən ucuz gündən",
+      "typical": "Adi qiymət",
+      "rank": "Sıra",
+      "confidence": "Etibar",
+      "note": "Qeyd",
+      "actions": "Əməliyyatlar"
+    },
+    "tie": "təxminən eyni",
+    "noData": "Məlumat yoxdur",
+    "monthFailed": "Yüklənmədi",
+    "confidence": {
+      "good": "Yaxşı",
+      "medium": "Orta",
+      "low": "Az",
+      "none": "Yoxdur",
+      "full": "Etibar: {level}",
+      "fullLow": "Etibar: az — az qiymət var",
+      "help": "Etibar nə deməkdir?",
+      "helpBody": "Etibar qiymətli günlərin sayına və otel qiymətinin olub-olmamasına görə verilir. Az = 1–5 gün, Orta = 6–14 gün və ya otelsiz, Yaxşı = 15+ gün və otel."
+    },
+    "holidayMarker": "{name}: {range} ({days} gün)",
+    "visaLeadWarn": "viza gec ola bilər",
+    "visaBlock": "Viza üçün adətən ~{days} gün lazımdır; daha yaxın aylar sonda göstərilir",
+    "visaBlockDefault": "Viza bir neçə həftə çəkə bilər; {days} gündən yaxın aylar sonda göstərilir",
+    "visaGuide": "Viza bələdçisi",
+    "alertHistory": "Qiymət izləmələrində adi qiymət ~{amount}",
+    "actions": {
+      "calendar": "Təqvimdə bax",
+      "alert": "Qiymət izləməsi yarat",
+      "trip": "Səfərə əlavə et"
+    },
+    "details": "{month}: ətraflı",
+    "demo": "Test qiymətləri",
+    "disclaimer": "Təxmini, keşlənmiş qiymətlər; real qiymət partnyorda dəyişə bilər",
+    "signIn": {
+      "title": "Ən ucuz vaxt",
+      "body": "Hansı ayın ucuz olduğunu görmək üçün daxil olun",
+      "cta": "Daxil ol"
+    },
+    "loading": "Aylar yüklənir…",
+    "error": {
+      "provider": "Qiymətləri indi yükləyə bilmədik",
+      "rateLimited": "Çox sorğu. Bir dəqiqə sonra yenidən cəhd edin.",
+      "invalid": "Bu istiqamət üçün hesablama yoxdur."
+    },
+    "retry": "Yenidən yoxla",
+    "noAirport": "Bu ölkə üçün uçuş qiyməti yoxdur",
+    "noAirportCta": "Büdcə kalkulyatoruna keç",
+    "a11y": {
+      "row": "{month}, adi qiymət {amount} nəfər başına, ən ucuz gündən {from}, sıra {rank}, etibar {confidence}",
+      "rowNoRank": "{month}, adi qiymət {amount} nəfər başına, ən ucuz gündən {from}, etibar {confidence}",
+      "rowNoData": "{month}, {state}"
+    }
+  },
+  "advisor": {
+    "label": "Süni intellekt izahı",
+    "provider": "Claude",
+    "source": "Hesablama: TravelApp qiymət məlumatı. Mətni Claude yazıb.",
+    "disclaimer": "Qiymətləri süni intellekt yox, TravelApp hesablayır. Təxminidir.",
+    "fallbackNote": "Qısa avtomatik izah",
+    "loading": "İzah hazırlanır…",
+    "answering": "Cavab yazılır…",
+    "you": "Siz",
+    "suggestTitle": "Tez suallar",
+    "suggest": {
+      "why": "Niyə bu ay ucuzdur?",
+      "holiday": "Bayramda getsəm nə qədər baha olar?",
+      "season": "Hansı fəsil daha sərfəlidir?"
+    },
+    "inputLabel": "Öz sualınız",
+    "placeholder": "Məsələn: 10 gecə getsəm hansı ay ucuzdur?",
+    "send": "Soruş",
+    "sendA11y": "Sualı göndər",
+    "charCount": "{count}/300",
+    "remaining": "Bu gün {left}/{limit} sual qalıb",
+    "remainingOne": "Bu gün 1 sual qalıb",
+    "freeExplain": "İzah pulsuzdur, suala daxil deyil",
+    "premiumMore": "Premium ilə gündə 50 sual",
+    "monthLink": "{month} →",
+    "historyTrimmed": "Əvvəlki suallar silindi",
+    "unknown": "Bu suala məlumatımız yoxdur",
+    "unknownLink": "Qiymət təqvimində bax",
+    "error": {
+      "tooShort": "Sual ən azı 3 simvol olmalıdır",
+      "tooLong": "Sual 300 simvoldan uzun olmamalıdır",
+      "limit": "Bugünkü {limit} sual bitdi. Yenidən {time}-da soruşa bilərsiniz.",
+      "tooFast": "Bir az gözləyin, sonra yenidən soruşun",
+      "global": "Bu gün süni intellekt sualları müvəqqəti dayandırılıb. Qiymət kartı işləyir.",
+      "unavailable": "Süni intellekt hazırda cavab vermir. Sualınız sayılmadı.",
+      "signIn": "Sual vermək üçün daxil olun"
+    },
+    "retry": "Yenidən yoxla",
+    "template": {
+      "winner": "{destination}: ən ucuz ay — {month}, adi qiymət ~{amount} nəfər başına.",
+      "tie": "{month1} və {month2} təxminən eyni qiymətdədir (~{amount} nəfər başına).",
+      "next": "Sonrakı ucuz aylar: {months}.",
+      "seasons": "Fəsillər ucuzdan bahaya: {seasons}.",
+      "thin": "Bu marşrut üçün qiymət azdır, ona görə ən ucuz ayı dəqiq demirik. Qiyməti olan aylar: {months}.",
+      "none": "Bu marşrut üçün hələ qiymət tapılmadı.",
+      "hotel": "Otel qiymətə daxil deyil.",
+      "daily": "Gündəlik xərc daxil deyil.",
+      "visa": "Viza tələb olunur: daha yaxın aylar sonda göstərilir.",
+      "why": "{month}: adi bilet qiyməti ~{flight}, ən ucuz gün {date}: {min}. Növbəti ay {second}: ~{secondAmount} nəfər başına.",
+      "whyOnly": "{month}: adi bilet qiyməti ~{flight}, ən ucuz gün {date}: {min}.",
+      "holiday": "{month} ({holiday}): adi qiymət ~{amount} nəfər başına; ən ucuz ay {cheapest}: ~{cheapestAmount}.",
+      "holidayNone": "Bayram olan aylar üçün qiymət məlumatı yoxdur.",
+      "season": "Ən sərfəli fəsil {season} ({months} əsasında): ~{amount} nəfər başına. Ən baha fəsil {last}: ~{lastAmount}.",
+      "noWinner": "Məlumat az olduğu üçün ən ucuz ayı və fəsli demirik."
     }
   }
 }

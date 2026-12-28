@@ -136,3 +136,16 @@ describe('formatDateRange', () => {
     expect(formatDateRange('ru', a, b).replace(/\s/g, ' ')).toBe('1–3 янв.');
   });
 });
+
+describe('amountFrom (Azerbaijani ablative)', () => {
+  it('uses the vowel harmony of the spoken currency name', async () => {
+    const { amountFrom, azAblative } = await import('./format');
+    expect(amountFrom('az', '420 ₼', 'AZN')).toBe('420 ₼-dan');
+    expect(amountFrom('az', '420 $', 'USD')).toBe('420 $-dan');
+    expect(amountFrom('az', '420 €', 'EUR')).toBe('420 €-dan');
+    expect(amountFrom('az', '420 ₾', 'GEL')).toBe('420 ₾-dən');
+    expect(amountFrom('az', '420 ₺', 'TRY')).toBe('420 ₺-dən');
+    expect(amountFrom('en', '$420', 'USD')).toBe('$420');
+    expect(azAblative('gün')).toBe('-dən');
+  });
+});

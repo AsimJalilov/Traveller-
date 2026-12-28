@@ -119,10 +119,17 @@ describe('fare calendar query', () => {
     expect(parseFareCalendarQuery({ destination: 'TBS', month: '2027-11' }, today)).toMatchObject({
       ok: true,
     });
+    // Near the month end the calendar opens January, so December 2027 stays reachable.
     expect(parseFareCalendarQuery({ destination: 'TBS', month: '2027-12' }, today)).toMatchObject({
+      ok: true,
+    });
+    expect(parseFareCalendarQuery({ destination: 'TBS', month: '2028-01' }, today)).toMatchObject({
       ok: false,
       code: 'month_out_of_range',
     });
+    expect(
+      parseFareCalendarQuery({ destination: 'TBS', month: '2027-12' }, '2026-12-05'),
+    ).toMatchObject({ ok: false, code: 'month_out_of_range' });
     expect(parseFareCalendarQuery({ origin: 'TBS', destination: 'GE' }, today)).toMatchObject({
       ok: false,
       code: 'same_route',

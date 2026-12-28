@@ -13,6 +13,7 @@ export * as checklistRepo from './repositories/checklists';
 export { DuplicateChecklistError } from './repositories/checklists';
 export * as reminderRepo from './repositories/reminders';
 export * as assistantRepo from './repositories/assistant';
+export * as advisorRepo from './repositories/advisor';
 export { exportUserData } from './repositories/export';
 export { ReminderLimitError, WatchLimitError } from './repositories/reminders';
 export * as claimRepo from './repositories/claims';

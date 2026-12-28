@@ -321,6 +321,28 @@ export default function TripScreen() {
             />
           ) : null
         ) : null}
+        {trip.bestTime && !trip.flightBought && !ended ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => {
+              const q = trip.bestTime;
+              if (q)
+                router.push({
+                  pathname: '/best-time',
+                  params: {
+                    to: q.to,
+                    from: q.from,
+                    nights: String(q.nights),
+                    travellers: String(q.travellers),
+                    style: q.style,
+                  },
+                });
+            }}
+            style={{ minHeight: 44, justifyContent: 'center' }}
+          >
+            <Text style={{ color: colors.brand, fontWeight: '700' }}>{t.bestTime.entry.trip}</Text>
+          </Pressable>
+        ) : null}
         <Toggle
           variant="switch"
           label={tr.flightBought}

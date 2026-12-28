@@ -5,6 +5,7 @@ import { ExternalLink, Info, Loader2, Sparkles } from 'lucide-react';
 import { format, type Messages } from '@travelapp/i18n';
 import { askAssistant, type AssistantState } from '@/app/[locale]/visa/assistant-action';
 import { submitKeepingValues } from '@/lib/use-submit-keep-values';
+import { AnswerBubble, QuestionBubble } from '@/components/assistant-ui';
 
 export function VisaAssistantCard({
   locale,
@@ -55,50 +56,36 @@ export function VisaAssistantCard({
           <div aria-live="polite" className="mt-5 space-y-3 empty:hidden">
             {answer && (
               <>
-                <div className="flex justify-end">
-                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-600 px-4 py-2.5 text-sm text-white">
-                    <span className="sr-only">{t.you}: </span>
-                    {answer.question}
-                  </p>
-                </div>
-                <div className="flex gap-2.5">
-                  <span
-                    className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600"
-                    aria-hidden
-                  >
-                    <Sparkles className="size-4" />
-                  </span>
-                  <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-ink-50 px-4 py-3 text-sm">
-                    {answer.demo && (
-                      <p className="mb-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 ring-1 ring-amber-200">
-                        {t.demo}
-                      </p>
-                    )}
-                    <p className="leading-relaxed whitespace-pre-line text-ink-900">
-                      {answer.status === 'answered' ? answer.answer : t.unknown}
+                <QuestionBubble you={t.you}>{answer.question}</QuestionBubble>
+                <AnswerBubble lang={locale}>
+                  {answer.demo && (
+                    <p className="mb-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 ring-1 ring-amber-200">
+                      {t.demo}
                     </p>
-                    {answer.sources.length > 0 && (
-                      <div className="mt-3 border-t border-ink-100 pt-2.5">
-                        <p className="text-xs font-semibold text-ink-500">{t.sources}</p>
-                        <ul className="mt-1 space-y-1">
-                          {answer.sources.map((s) => (
-                            <li key={s.url}>
-                              <a
-                                href={s.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
-                              >
-                                {sourceLabel[s.kind]}{' '}
-                                <ExternalLink className="size-3" aria-hidden />
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                  )}
+                  <p className="leading-relaxed whitespace-pre-line text-ink-900">
+                    {answer.status === 'answered' ? answer.answer : t.unknown}
+                  </p>
+                  {answer.sources.length > 0 && (
+                    <div className="mt-3 border-t border-ink-100 pt-2.5">
+                      <p className="text-xs font-semibold text-ink-500">{t.sources}</p>
+                      <ul className="mt-1 space-y-1">
+                        {answer.sources.map((s) => (
+                          <li key={s.url}>
+                            <a
+                              href={s.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
+                            >
+                              {sourceLabel[s.kind]} <ExternalLink className="size-3" aria-hidden />
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </AnswerBubble>
               </>
             )}
             {error && (

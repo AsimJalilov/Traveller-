@@ -160,11 +160,12 @@ export function BudgetCalculator({
   const Wrapper = embedded ? 'div' : 'section';
   return (
     <Wrapper
+      id={embedded ? undefined : 'calculator'}
       aria-labelledby={embedded ? undefined : 'calculator-title'}
       className={
         embedded
           ? ''
-          : 'rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 lg:col-span-5'
+          : 'scroll-mt-24 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 lg:col-span-5'
       }
     >
       {!embedded && (

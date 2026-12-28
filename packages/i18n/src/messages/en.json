@@ -2020,7 +2020,8 @@
       "alerts": "Active price alerts",
       "checks": "Prices checked",
       "reminders": "Visa reminders",
-      "assistant": "AI questions per day"
+      "assistant": "AI questions per day",
+      "advisor": "\"Cheapest time\" questions per day"
     },
     "every": {
       "one": "every hour",
@@ -2305,7 +2306,8 @@
           "9": "Technical: short-lived counters tied to IP address for anti-abuse request limits, a log of partner link clicks (without IP), error reports with personal data removed and cookieless anonymous statistics (the last two only when enabled).",
           "10": "Offline trip packs (mobile app): stored only on your device, encrypted, and removed on sign-out; nothing extra is stored on our servers.",
           "11": "Discount codes: the code you share (encrypted), the brand, expiry date, percent and conditions (public text, shown without your name), and your reveals, claims, feedback and reports. A poster is never shown by name, e-mail or profile.",
-          "12": "Holiday reminders: whether the switch is on, the holiday kinds you chose and which reminder was sent when."
+          "12": "Holiday reminders: whether the switch is on, the holiday kinds you chose and which reminder was sent when.",
+          "13": "\"Cheapest time\": the question you type is sent to Anthropic (Claude) to answer it. We do not store the text; we only record the question count (date, destination, outcome). An anonymous monthly price summary (no user data) is kept for 400 days."
         }
       },
       "s3": {
@@ -4035,6 +4037,194 @@
         "unpublished": "Unpublished",
         "deleted": "Deleted"
       }
+    }
+  },
+  "bestTime": {
+    "metaTitle": "Cheapest time to travel",
+    "title": "Cheapest time to travel",
+    "titleFor": "Cheapest time: {destination}",
+    "subtitle": "{origin} → {airport} · {nights} · {travellers} · {style}",
+    "breadcrumb": "Breadcrumb",
+    "entry": {
+      "country": "Cheapest time",
+      "calendar": "Which month is cheapest?",
+      "search": "Cheapest month",
+      "trip": "It may be cheaper in another month — see the cheapest time"
+    },
+    "nights": "Trip length",
+    "travellers": "Travellers",
+    "travellersLess": "One traveller less",
+    "travellersMore": "One traveller more",
+    "style": {
+      "label": "Travel style",
+      "budget": "Budget",
+      "standard": "Standard",
+      "comfort": "Comfort"
+    },
+    "origin": "From",
+    "originApply": "Apply",
+    "originInvalid": "The airport code must be 3 letters; your home airport is shown.",
+    "updating": "Updating…",
+    "headline": {
+      "ok": "Cheapest month: {month}",
+      "season": "Cheapest season: {season} (based on {months})",
+      "tie": "{month1} and {month2} are about the same",
+      "thin": "Too little data",
+      "thinBody": "There are few prices for this route — we cannot name the cheapest month for sure. The months we have are below.",
+      "none": "No prices found for this route"
+    },
+    "perPerson": "~{amount} per person",
+    "month": {
+      "from": "from {amount}",
+      "fromCheapest": "from {amount} on the cheapest day",
+      "typical": "~{amount}"
+    },
+    "openMonth": "Open {month} in the calendar",
+    "included": "Included: {lines}",
+    "line": {
+      "flight": "flight",
+      "hotel": "hotel",
+      "daily": "daily costs"
+    },
+    "missing": {
+      "hotel": "Hotel not included",
+      "daily": "Daily costs not included",
+      "flight": "No flight price"
+    },
+    "breakdown": {
+      "flight": "Flight ~{amount} (cheapest day {date}: {min})",
+      "daily": "Daily costs ~{amount}",
+      "hotel": "Hotel ~{amount}"
+    },
+    "pricedDays": "Days with a price: {count} / {total}",
+    "seasonsTitle": "Seasons",
+    "season": {
+      "winter": "Winter",
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "months": "based on {months}",
+      "thin": "Too little data"
+    },
+    "rank": "Rank: {rank}",
+    "monthsTitle": "Typical price by month, per person",
+    "monthsList": "Typical price by month",
+    "view": {
+      "label": "View",
+      "chart": "Chart",
+      "table": "Table"
+    },
+    "table": {
+      "caption": "Prices by month, {currency}, per person",
+      "month": "Month",
+      "from": "Cheapest day",
+      "typical": "Typical price",
+      "rank": "Rank",
+      "confidence": "Confidence",
+      "note": "Note",
+      "actions": "Actions"
+    },
+    "tie": "about the same",
+    "noData": "No data",
+    "monthFailed": "Did not load",
+    "confidence": {
+      "good": "Good",
+      "medium": "Medium",
+      "low": "Low",
+      "none": "None",
+      "full": "Confidence: {level}",
+      "fullLow": "Confidence: low — few prices",
+      "help": "What does confidence mean?",
+      "helpBody": "Confidence depends on how many days have a price and whether a hotel price is known. Low = 1–5 days, Medium = 6–14 days or no hotel, Good = 15+ days and a hotel."
+    },
+    "holidayMarker": "{name}: {range} ({days} days)",
+    "visaLeadWarn": "visa may be late",
+    "visaBlock": "A visa usually takes ~{days} days; nearer months are listed last",
+    "visaBlockDefault": "A visa can take several weeks; months closer than {days} days are listed last",
+    "visaGuide": "Visa guide",
+    "alertHistory": "Usual price in price watches ~{amount}",
+    "actions": {
+      "calendar": "See in calendar",
+      "alert": "Create a price watch",
+      "trip": "Add to trips"
+    },
+    "details": "{month}: details",
+    "demo": "Test prices",
+    "disclaimer": "Estimated, cached prices; the real price at the partner can differ",
+    "signIn": {
+      "title": "Cheapest time",
+      "body": "Sign in to see which month is cheapest",
+      "cta": "Sign in"
+    },
+    "loading": "Loading months…",
+    "error": {
+      "provider": "We could not load prices right now",
+      "rateLimited": "Too many requests. Try again in a minute.",
+      "invalid": "There is no outlook for this destination."
+    },
+    "retry": "Try again",
+    "noAirport": "There are no flight prices for this country",
+    "noAirportCta": "Go to the budget calculator",
+    "a11y": {
+      "row": "{month}, typical price {amount} per person, from {from} on the cheapest day, rank {rank}, confidence {confidence}",
+      "rowNoRank": "{month}, typical price {amount} per person, from {from} on the cheapest day, confidence {confidence}",
+      "rowNoData": "{month}, {state}"
+    }
+  },
+  "advisor": {
+    "label": "AI explanation",
+    "provider": "Claude",
+    "source": "Calculation: TravelApp price data. Text written by Claude.",
+    "disclaimer": "TravelApp computes the prices, not the AI. They are estimates.",
+    "fallbackNote": "Short automatic explanation",
+    "loading": "Preparing the explanation…",
+    "answering": "Writing the answer…",
+    "you": "You",
+    "suggestTitle": "Quick questions",
+    "suggest": {
+      "why": "Why is this month cheaper?",
+      "holiday": "How much more would it cost on a holiday?",
+      "season": "Which season is better value?"
+    },
+    "inputLabel": "Your question",
+    "placeholder": "For example: which month is cheapest for 10 nights?",
+    "send": "Ask",
+    "sendA11y": "Send the question",
+    "charCount": "{count}/300",
+    "remaining": "{left}/{limit} questions left today",
+    "remainingOne": "1 question left today",
+    "freeExplain": "The explanation is free and does not count as a question",
+    "premiumMore": "50 questions a day with Premium",
+    "monthLink": "{month} →",
+    "historyTrimmed": "Earlier questions were removed",
+    "unknown": "We have no data for this question",
+    "unknownLink": "See the fare calendar",
+    "error": {
+      "tooShort": "The question must be at least 3 characters",
+      "tooLong": "The question must be at most 300 characters",
+      "limit": "Today's {limit} questions are used up. You can ask again at {time}.",
+      "tooFast": "Wait a moment, then ask again",
+      "global": "AI questions are paused for today. The price card still works.",
+      "unavailable": "The AI is not answering right now. Your question was not counted.",
+      "signIn": "Sign in to ask"
+    },
+    "retry": "Try again",
+    "template": {
+      "winner": "{destination}: the cheapest month is {month}, typically ~{amount} per person.",
+      "tie": "{month1} and {month2} cost about the same (~{amount} per person).",
+      "next": "Next cheapest: {months}.",
+      "seasons": "Seasons from cheapest: {seasons}.",
+      "thin": "There are few prices for this route, so we do not name a cheapest month. Months with prices: {months}.",
+      "none": "No prices have been found for this route yet.",
+      "hotel": "Hotel is not included.",
+      "daily": "Daily costs are not included.",
+      "visa": "A visa is required: nearer months are listed last.",
+      "why": "In {month} the typical flight is ~{flight}; the cheapest day is {date}: {min}. Next comes {second}: ~{secondAmount} per person.",
+      "whyOnly": "In {month} the typical flight is ~{flight}; the cheapest day is {date}: {min}.",
+      "holiday": "{month} ({holiday}): typically ~{amount} per person; the cheapest month is {cheapest}: ~{cheapestAmount}.",
+      "holidayNone": "There is no price data for the holiday months.",
+      "season": "Best value: {season} (based on {months}), ~{amount} per person. Most expensive: {last}, ~{lastAmount}.",
+      "noWinner": "With this little data we do not name a cheapest month or season."
     }
   }
 }

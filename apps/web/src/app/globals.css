@@ -111,3 +111,11 @@
     }
   }
 }
+
+/* Ən ucuz vaxt: bars keep their fill and get an outline in forced-colors mode. */
+@media (forced-colors: active) {
+  .bt-bar {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}

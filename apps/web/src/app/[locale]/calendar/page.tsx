@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Info, Search } from 'lucide-react';
+import { Info, Search, TrendingDown } from 'lucide-react';
 import {
   FARE_CALENDAR_NIGHTS,
   REQUEST_LIMITS,
   addMonths,
+  bestTimePath,
   fareCalendarPath,
   parseFareCalendarQuery,
   type FareCalendarQueryResult,
@@ -23,6 +24,7 @@ import { SiteHeader } from '@/components/site-header';
 import { TripLimitCard, TripVisaWarning } from '@/components/trips/trip-ui';
 import { VisaBadge } from '@/components/visa-badge';
 import { getCurrentUser } from '@/lib/auth/session';
+import { bestTimeEnabled } from '@/lib/best-time/loader';
 import { displayCurrency } from '@/lib/currency';
 import { clientIp, withinLimit } from '@/lib/rate-limit';
 import { getFareCalendar, rawFareCalendarQuery } from '@/lib/search/fare-calendar';
@@ -238,7 +240,7 @@ export default async function CalendarPage({
             nights: nightsText,
           })}
         </p>
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           {visaType === 'visa_free' ? (
             <VisaBadge type={visaType} label={t.visaType[visaType]} />
           ) : (
@@ -247,6 +249,19 @@ export default async function CalendarPage({
               type={visaType}
               helperHref={dest ? `/${locale}/visa/${dest.slug}` : `/${locale}/visa`}
             />
+          )}
+          {bestTimeEnabled() && (
+            <Link
+              href={bestTimePath(locale, {
+                origin: q.origin,
+                destination: q.destination,
+                nights: q.nights,
+              })}
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline"
+            >
+              <TrendingDown aria-hidden className="size-4" />
+              {t.bestTime.entry.calendar}
+            </Link>
           )}
         </div>
         {nightsNote && (

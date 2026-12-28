@@ -2986,6 +2986,152 @@ try {
     } else console.log('skip discount code flow (no database access)');
   }
 
+  // ---------- "Ən ucuz vaxt": outlook API, AI explanation (mock), one question, page 375/1440 ----------
+  {
+    // Shares the search request limit (30 / 60 s per IP): on a 429 wait for the window once.
+    const btFetch = async (path, init = {}) => {
+      let r = await fetch(`${BASE}${path}`, init);
+      if (r.status === 429 && !(await r.clone().text()).includes('"limit')) {
+        await new Promise((res) => setTimeout(res, 61_000));
+        r = await fetch(`${BASE}${path}`, init);
+      }
+      return r;
+    };
+    const btQ = 'to=TBS&from=GYD&nights=7&travellers=1&style=budget&locale=az';
+    const guest = await btFetch(`/api/v1/best-time?${btQ}`);
+    check(guest.status === 401, `/api/v1/best-time without token answers 401 (${guest.status})`);
+    const bad = await btFetch(`/api/v1/best-time?to=ZZ9&locale=az`, { headers: wkAuth });
+    check(
+      bad.status === 400,
+      `/api/v1/best-time with a bad destination answers 400 (${bad.status})`,
+    );
+    const btRes = await btFetch(`/api/v1/best-time?${btQ}`, { headers: wkAuth });
+    const bt = btRes.status === 200 ? await btRes.json() : { months: [], view: { seasons: [] } };
+    check(
+      btRes.status === 200 && bt.months.length === 12 && bt.view.seasons.length === 4,
+      `/api/v1/best-time answers 12 months and 4 seasons (${btRes.status}, ${bt.months.length})`,
+    );
+    const ranks = bt.months.map((m) => m.rank).filter((r) => r !== null);
+    check(
+      ranks.length > 0 && new Set(ranks).size === ranks.length && Math.min(...ranks) === 1,
+      `months are ranked 1..n without repeats (${ranks.join(',')})`,
+    );
+    check(
+      bt.isMock === true && typeof bt.view.headline?.title === 'string',
+      'mock prices are flagged (isMock) and the headline is formatted',
+    );
+    const ex = await btFetch(`/api/v1/best-time/explain?${btQ}`, { headers: wkAuth });
+    const exData = ex.status === 200 ? await ex.json() : {};
+    check(
+      ex.status === 200 && typeof exData.text === 'string' && exData.text.length > 20,
+      `/api/v1/best-time/explain answers a paragraph (${ex.status})`,
+    );
+    const ask = await btFetch(`/api/v1/best-time/ask?locale=az`, {
+      method: 'POST',
+      headers: { ...wkAuth, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        to: 'TBS',
+        from: 'GYD',
+        nights: 7,
+        travellers: 1,
+        style: 'budget',
+        question: 'Hansı fəsil daha sərfəlidir?',
+        history: [],
+      }),
+    });
+    const askData = ask.status === 200 ? await ask.json() : {};
+    check(
+      ask.status === 200 &&
+        askData.status === 'answered' &&
+        askData.remaining === bt.advisor.left - 1,
+      `one suggested question is answered and counted (${ask.status} ${askData.status} left ${askData.remaining})`,
+    );
+    const short = await btFetch(`/api/v1/best-time/ask?locale=az`, {
+      method: 'POST',
+      headers: { ...wkAuth, 'content-type': 'application/json' },
+      body: JSON.stringify({ to: 'TBS', question: 'a' }),
+    });
+    check(short.status === 400, `a 1-character question answers 400 (${short.status})`);
+    const btExp = await page.request.get(`${BASE}/api/me/export?l=az`);
+    const btExpData = btExp.ok() ? await btExp.json() : {};
+    check(
+      Array.isArray(btExpData.bestTimeQuestions) &&
+        btExpData.bestTimeQuestions.length >= 1 &&
+        !JSON.stringify(btExpData.bestTimeQuestions).includes('sərfəlidir'),
+      'the data export lists the question usage rows without the question text',
+    );
+
+    // Web page, signed in: headline, months, AI panel, no sideways scroll.
+    const btPath = `/az/best-time?to=TBS&from=GYD&nights=7&travellers=1&style=budget`;
+    for (const width of [375, 1440]) {
+      await page.setViewportSize({ width, height: width < 768 ? 812 : 900 });
+      await page.goto(`${BASE}${btPath}`, { waitUntil: 'networkidle' });
+      const info = await page.evaluate(() => {
+        const main = document.querySelector('main');
+        const text = main?.textContent ?? '';
+        return {
+          h1: document.querySelector('h1')?.textContent ?? '',
+          months: main?.querySelectorAll('[id^="bt-month-"]').length ?? 0,
+          panel: text.includes('AI izahı') || text.includes('Claude'),
+          demo: text.includes('Test qiymətləri'),
+          robots: document.querySelector('meta[name=robots]')?.getAttribute('content') ?? '',
+          scroll: document.documentElement.scrollWidth,
+        };
+      });
+      check(
+        info.h1.includes('Gürcüstan') && info.months === 12,
+        `${btPath} @${width} shows the title and 12 months (${info.months})`,
+      );
+      check(
+        info.panel && info.demo,
+        `${btPath} @${width} shows the AI panel and "Test qiymətləri"`,
+      );
+      check(/noindex/.test(info.robots), `${btPath} is noindex (${info.robots})`);
+      check(info.scroll <= width, `${btPath} @${width} has no sideways scroll (${info.scroll}px)`);
+    }
+    // Table view keeps the same months.
+    await page.goto(`${BASE}${btPath}&view=table`, { waitUntil: 'networkidle' });
+    check(
+      (await page.locator('[id^="bt-card-"], table [id^="bt-month-"]').count()) >= 12,
+      'table view (?view=table) lists the months',
+    );
+    // Entry links: country page and fare calendar.
+    await page.goto(`${BASE}/az/country/georgia`, { waitUntil: 'networkidle' });
+    check(
+      (await page.locator('a[href*="/az/best-time?to=TBS"]').count()) > 0,
+      'country page links to "Ən ucuz vaxt"',
+    );
+    // Signed out: the sign-in card with a return URL, no prices.
+    const gctx = await browser.newContext();
+    const gpage = await gctx.newPage();
+    await gpage.goto(`${BASE}${btPath}`, { waitUntil: 'networkidle' });
+    const g = await gpage.evaluate(() => {
+      const main = document.querySelector('main');
+      const link = main?.querySelector('a[href*="/sign-in?"]')?.getAttribute('href') ?? '';
+      return {
+        next: new URL(link || '/x', location.href).searchParams.get('next') ?? '',
+        money: /\d\s?₼/.test(main?.textContent ?? ''),
+      };
+    });
+    check(
+      g.next.startsWith('/az/best-time?') && g.next.includes('to=TBS') && !g.money,
+      `signed-out /az/best-time shows the sign-in card returning to it, no prices (${g.next})`,
+    );
+    await gctx.close();
+    if (hasDb)
+      check(
+        Number(
+          sql(
+            `SELECT count(*) FROM "AdvisorQuestion" WHERE "userId" = :'u' AND kind = 'question'`,
+            {
+              u: exportUserId,
+            },
+          ),
+        ) >= 1,
+        'the counted question is stored as a usage row (no question text)',
+      );
+  }
+
   // ---------- Bayram təqvimi: drafts hidden, admin publishes two test periods, guest sees dates
   // only, signed-in deals with visa chips, API 401 / 200 / 409 / 404 / 400, reminder toggle ----------
   // Fresh per-IP minute window (search limit 30 / 60 s is shared by the holiday pages and API).
@@ -3530,6 +3676,11 @@ try {
           { u: exportUserId },
         ) === '0',
         'account deletion removes the holiday reminder setting and log',
+      );
+      check(
+        sql(`SELECT count(*) FROM "AdvisorQuestion" WHERE "userId" = :'u'`, { u: exportUserId }) ===
+          '0',
+        'account deletion removes the "Ən ucuz vaxt" usage rows',
       );
       if (globalThis.__smokeHolidayIds?.length)
         sql(`DELETE FROM "HolidayPeriod" WHERE "nameEn" LIKE 'Smoke holiday%'`);

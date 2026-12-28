@@ -78,6 +78,21 @@ export default function CountryScreen() {
           }
         />
       ) : null}
+      {data.airport && session.config?.bestTimeEnabled ? (
+        <Button
+          label={t.bestTime.entry.country}
+          kind="secondary"
+          onPress={() =>
+            router.push({
+              pathname: '/best-time',
+              params: {
+                to: data.airport ?? '',
+                ...(session.me?.homeAirport ? { from: session.me.homeAirport } : {}),
+              },
+            })
+          }
+        />
+      ) : null}
 
       <Card style={{ gap: 12 }}>
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>

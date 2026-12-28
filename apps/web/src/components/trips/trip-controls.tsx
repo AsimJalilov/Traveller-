@@ -443,11 +443,24 @@ export function TripBudgetEdit({
  * "When to buy" on the trip flight card: the panel while the flight is not bought and the price
  * update is on; one line pointing to the reminder switch when it is off; nothing once bought.
  */
-export function TripFlightAdvice({ panel, watchOff }: { panel: ReactNode; watchOff: ReactNode }) {
+export function TripFlightAdvice({
+  panel,
+  watchOff,
+  extra,
+}: {
+  panel: ReactNode;
+  watchOff: ReactNode;
+  /** Shown while the flight is not bought, whatever the price watch ("Ən ucuz vaxt" line). */
+  extra?: ReactNode;
+}) {
   const { settings } = useTripSettings();
   if (settings.flightBought) return null;
-  if (!settings.remindPrice) return <>{watchOff}</>;
-  return <div className="my-2">{panel}</div>;
+  return (
+    <>
+      {settings.remindPrice ? <div className="my-2">{panel}</div> : watchOff}
+      {extra}
+    </>
+  );
 }
 
 /** The trip's "tell me when it's a good time to buy" switch (any plan, off by default). */

@@ -196,6 +196,22 @@ export default function CalendarScreen() {
         </Text>
       ) : null}
       {data?.visaType === 'visa_free' ? <VisaBadge type={data.visaType} /> : null}
+      {data && session.config?.bestTimeEnabled ? (
+        <Pressable
+          accessibilityRole="link"
+          onPress={() =>
+            router.push({
+              pathname: '/best-time',
+              params: { to: data.destination, from: data.origin, nights: String(data.nights) },
+            })
+          }
+          style={{ minHeight: 44, justifyContent: 'center' }}
+        >
+          <Text style={{ color: colors.brand, fontWeight: '700' }}>
+            {t.bestTime.entry.calendar}
+          </Text>
+        </Pressable>
+      ) : null}
       {nightsNote ? <Notice text={nightsNote} /> : null}
       {data && data.visaType !== 'visa_free' ? (
         <View style={{ gap: 8, padding: 12, borderRadius: 12, backgroundColor: colors.warnBg }}>

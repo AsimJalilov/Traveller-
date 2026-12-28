@@ -67,7 +67,8 @@ describe('getFareCalendar', () => {
       Math.round((first.pricePerPersonCents * 1.7) / 100) * 100,
     );
     expect(data.providerCents[first.date]).toBe(first.pricePerPersonCents);
-    expect(data.months).toEqual({ first: '2026-12', last: '2027-11' });
+    // Late December opens January, so the range reaches December 2027 (the "Ən ucuz vaxt" window).
+    expect(data.months).toEqual({ first: '2026-12', last: '2027-12' });
   });
 
   it('a second load within the TTL makes no provider call; other nights reload', async () => {

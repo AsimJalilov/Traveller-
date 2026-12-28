@@ -1,9 +1,11 @@
 import 'server-only';
+import { DESTINATION_AIRPORTS, nearestCalendarNights } from '@travelapp/core';
 import { formatMoney, getMessages, plural, type Locale } from '@travelapp/i18n';
 import { countdownText, tripRange } from '@/components/trips/trip-ui';
 import { partnerHref } from '@/lib/search/search';
 import { siteUrl } from '@/lib/seo';
 import { buyAdviceJson } from '@/lib/buy-advice';
+import { bestTimeEnabled } from '@/lib/best-time/loader';
 import { publicRule, tripCheckJson, type PassportContext } from '@/lib/passport';
 import { checklistProgress, type TripDetail, type TripSummary, type TripUsage } from '@/lib/trips';
 
@@ -58,6 +60,8 @@ export function tripDetailJson(d: TripDetail, locale: Locale, passport?: Passpor
     buyAdvice: buyAdviceJson(locale, d.buyAdvice),
     buyAdviceError: d.buyAdvice === 'error',
     priceWatchOn: d.priceWatchOn,
+    // "Ən ucuz vaxt" link while the flight is not bought (null when off or no airport).
+    bestTime: bestTimeQueryOf(d),
     flightUrl: abs(d.flightHref),
     hotelUrl: abs(d.hotelHref),
     hotelSearchUrl: abs(d.hotelSearchHref),
@@ -112,5 +116,17 @@ export function tripDetailJson(d: TripDetail, locale: Locale, passport?: Passpor
     arrivalChoice: d.airports.arrivalChoice,
     arrivalOptions: d.airports.arrivalOptions,
     airportsError: d.airports.error,
+  };
+}
+
+function bestTimeQueryOf(d: TripDetail) {
+  const to = DESTINATION_AIRPORTS[d.destinationCode];
+  if (!bestTimeEnabled() || !to || to === d.originAirport || d.flightBought) return null;
+  return {
+    to,
+    from: d.originAirport,
+    nights: nearestCalendarNights(d.nights),
+    travellers: Math.min(6, d.travelers),
+    style: d.style,
   };
 }

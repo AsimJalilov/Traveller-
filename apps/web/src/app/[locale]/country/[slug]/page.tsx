@@ -13,6 +13,7 @@ import {
   Lightbulb,
   Plug,
   ShieldCheck,
+  TrendingDown,
   Wallet,
 } from 'lucide-react';
 import {
@@ -28,6 +29,7 @@ import {
   addDays,
   altConditions,
   defaultInsuranceWindow,
+  bestTimePath,
   fareCalendarPath,
   flagEmoji,
 } from '@travelapp/core';
@@ -42,6 +44,7 @@ import {
   languageName,
 } from '@travelapp/i18n';
 import { BudgetCalculator } from '@/components/budget-calculator';
+import { bestTimeEnabled } from '@/lib/best-time/loader';
 import { saveTripLabels } from '@/components/trips/trip-ui';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -168,16 +171,30 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
             </div>
           </div>
           {airport && (
-            <Link
-              href={fareCalendarPath(locale, {
-                origin: user?.homeAirport ?? 'GYD',
-                destination: airport,
-              })}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
-            >
-              <CalendarDays aria-hidden className="size-4" />
-              {t.calendar.cta}
-            </Link>
+            <div className="flex shrink-0 flex-col gap-2">
+              <Link
+                href={fareCalendarPath(locale, {
+                  origin: user?.homeAirport ?? 'GYD',
+                  destination: airport,
+                })}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
+              >
+                <CalendarDays aria-hidden className="size-4" />
+                {t.calendar.cta}
+              </Link>
+              {bestTimeEnabled() && (
+                <Link
+                  href={bestTimePath(locale, {
+                    origin: user?.homeAirport ?? undefined,
+                    destination: airport,
+                  })}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
+                >
+                  <TrendingDown aria-hidden className="size-4" />
+                  {t.bestTime.entry.country}
+                </Link>
+              )}
+            </div>
           )}
         </header>
 

@@ -10,6 +10,8 @@ export interface Entitlements {
   alertCheckHours: number;
   maxReminders: number;
   assistantPerDay: number;
+  /** "Ən ucuz vaxt" follow-up questions per rolling 24 h (the paragraph is free). */
+  advisorPerDay: number;
   /** Səfərlərim: trips with endDate >= today at the same time (past trips never count). */
   maxUpcomingTrips: number;
   /** Trip expense split: people in one ledger (the owner counts), read from the owner's plan. */
@@ -25,6 +27,7 @@ export const FREE: Entitlements = {
   alertCheckHours: 6,
   maxReminders: 3,
   assistantPerDay: 10,
+  advisorPerDay: 5,
   maxUpcomingTrips: 3,
   maxExpenseParticipants: 6,
   maxExpensesPerLedger: 60,
@@ -35,6 +38,7 @@ export const PREMIUM: Entitlements = {
   alertCheckHours: 1,
   maxReminders: 20,
   assistantPerDay: 100,
+  advisorPerDay: 50,
   maxUpcomingTrips: 30,
   maxExpenseParticipants: 12,
   maxExpensesPerLedger: 300,

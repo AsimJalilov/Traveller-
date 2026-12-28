@@ -2,6 +2,7 @@ import { SUPPORTED_PASSPORTS } from '@travelapp/core';
 import { LOCALES } from '@travelapp/i18n';
 import { apiJson } from '@/lib/api';
 import { getAuthMode, getSupabaseEnv } from '@/lib/auth/config';
+import { bestTimeEnabled } from '@/lib/best-time/loader';
 import { discountCodesEnabled } from '@/lib/discount-codes';
 import { holidaysEnabled } from '@/lib/holidays';
 import { liveRoutesEnabled } from '@/lib/live-routes';
@@ -19,5 +20,6 @@ export async function GET() {
     features: { liveRoutes: liveRoutesEnabled() },
     discountCodesEnabled: discountCodesEnabled(),
     holidaysEnabled: holidaysEnabled(),
+    bestTimeEnabled: bestTimeEnabled(),
   });
 }

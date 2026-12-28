@@ -8,9 +8,11 @@ import {
   ExternalLink,
   Plane,
   Ticket,
+  TrendingDown,
 } from 'lucide-react';
 import type { TripOption } from '@travelapp/core';
-import { addDays, fareCalendarPath, roomsFor } from '@travelapp/core';
+import { addDays, bestTimePath, fareCalendarPath, roomsFor } from '@travelapp/core';
+import { bestTimeEnabled } from '@/lib/best-time/loader';
 import {
   format,
   formatDate,
@@ -249,6 +251,20 @@ export function TripCard({
             <CalendarDays aria-hidden className="size-4" />
             {t.calendar.otherDates}
           </Link>
+          {bestTimeEnabled() && (
+            <Link
+              href={bestTimePath(locale, {
+                origin,
+                destination: o.airport,
+                nights: o.nights,
+                travellers: Math.min(6, travelers),
+              })}
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"
+            >
+              <TrendingDown aria-hidden className="size-4" />
+              {t.bestTime.entry.search}
+            </Link>
+          )}
           {country.slug && (
             <Link
               href={`/${locale}/country/${country.slug}`}

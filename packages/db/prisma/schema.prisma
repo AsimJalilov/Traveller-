@@ -112,6 +112,9 @@ model User {
   holidayReminderPref    HolidayReminderPref?
   holidayReminderLogs    HolidayReminderLog[]
   verifiedHolidayPeriods HolidayPeriod[]      @relation("HolidayPeriodVerifier")
+
+  /// Ən ucuz vaxt: one usage row per model call (never the question text).
+  advisorQuestions AdvisorQuestion[]
 }
 
 model Passport {
@@ -1766,4 +1769,47 @@ model HolidayReminderLog {
 
   @@id([periodId, userId, step])
   @@index([userId])
+}
+
+/// "Ən ucuz vaxt": one row per explanation / question sent to the model. No question text.
+model AdvisorQuestion {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination String         @db.VarChar(3)
+  provider    String         @db.VarChar(16)
+  kind        AdvisorKind
+  outcome     AdvisorOutcome
+  createdAt   DateTime       @default(now())
+
+  @@index([userId, createdAt])
+}
+
+enum AdvisorKind {
+  explain
+  question
+}
+
+enum AdvisorOutcome {
+  answered
+  unknown
+  failed
+  rejected
+}
+
+/// Anonymous monthly fare aggregate (no user data), one per key per day; purged after 400 days.
+model FareMonthSample {
+  id          String   @id @default(cuid())
+  provider    String   @db.VarChar(16)
+  origin      String   @db.VarChar(3)
+  destination String   @db.VarChar(3)
+  month       String   @db.Char(7)
+  nights      Int
+  capturedOn  DateTime @db.Date
+  pricedDays  Int
+  minCents    Int?
+  medianCents Int?
+
+  @@unique([provider, origin, destination, month, nights, capturedOn])
+  @@index([capturedOn])
 }

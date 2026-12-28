@@ -31,6 +31,7 @@ import { runApplicationReminders } from './visa-applications';
 import { runPassportReminders } from './passport';
 import { runHolidayReminders } from './holidays';
 import { runDiscountCodeDaily, runDiscountCodeNotices } from './discount-codes';
+import { purgeFareMonthSamples } from './fare-samples';
 
 const monitoring = initMonitoring();
 
@@ -111,6 +112,12 @@ const systemWorker = new Worker(
       // Hourly; 9 / 6 / 3 months before passport expiry from 09:00 Asia/Baku, once per step.
       const result = await runPassportReminders({ db: getPrisma(), notifiers, siteUrl });
       if (result.due || result.failed) console.log('[passport]', JSON.stringify(result));
+      return result;
+    }
+    if (job.name === 'fare-month-samples-purge') {
+      // Daily 03:40 Baku: anonymous "Ən ucuz vaxt" samples older than 400 days.
+      const result = await purgeFareMonthSamples(getPrisma());
+      if (result.deleted) console.log('[fare-samples]', JSON.stringify(result));
       return result;
     }
     if (job.name === 'holiday-reminders') {
@@ -268,6 +275,11 @@ await systemQueue.upsertJobScheduler(
   'holiday-reminders',
   { every: 60 * 60_000 },
   { name: 'holiday-reminders', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+);
+await systemQueue.upsertJobScheduler(
+  'fare-month-samples-purge',
+  { pattern: '40 3 * * *', tz: 'Asia/Baku' },
+  { name: 'fare-month-samples-purge', opts: { removeOnComplete: 50, removeOnFail: 50 } },
 );
 // Endirim kodları (DISCOUNT_CODES_ENABLED=false turns the section off; jobs still tidy up).
 await systemQueue.upsertJobScheduler(

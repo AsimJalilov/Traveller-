@@ -2,6 +2,7 @@ import type { PrismaClient } from '../generated/prisma/client';
 import { decryptChatId, fieldCipher } from '../crypto';
 import { exportDiscountCodes } from './discount-codes';
 import { exportLedgers } from './expenses';
+import { exportRows as exportAdvisorRows } from './advisor';
 import { exportHolidayReminders } from './holidays';
 
 /**
@@ -79,6 +80,7 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
   const expenseLedgers = await exportLedgers(db, userId);
   const discountCodes = await exportDiscountCodes(db, userId);
   const holidayReminders = await exportHolidayReminders(db, userId);
+  const bestTimeQuestions = await exportAdvisorRows(db, userId);
   const strip = <T extends { userId?: string }>(rows: T[]) => rows.map(({ userId: _u, ...r }) => r);
   return {
     exportedAt: now.toISOString(),
@@ -140,6 +142,8 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
     discountCodes,
     // Bayram təqvimi: the reminder switch, chosen kinds and the messages sent.
     holidayReminders,
+    // Ən ucuz vaxt: date, destination, kind and outcome of each AI call; never the question text.
+    bestTimeQuestions,
     // Səfərlərim: notes decrypted; the hidden price watch with its checks; reminders sent.
     trips: strip(user.trips).map(({ priceAlert, reminderLogs, notes, ...trip }) => ({
       ...trip,

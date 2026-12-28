@@ -148,6 +148,8 @@ export interface ApiConfig {
   /** Endirim kodları; missing on older servers: treat as off. */
   discountCodesEnabled?: boolean;
   holidaysEnabled?: boolean;
+  /** "Ən ucuz vaxt"; missing on older servers: treat as off. */
+  bestTimeEnabled?: boolean;
 }
 
 export class ApiError extends Error {
@@ -922,6 +924,8 @@ export interface TripDetail extends TripSummary, TripSwitches {
   buyAdvice: BuyAdvice | null;
   buyAdviceError: boolean;
   priceWatchOn: boolean;
+  /** "Ən ucuz vaxt" query while the flight is not bought; null when off. */
+  bestTime?: { to: string; from: string; nights: number; travellers: number; style: string } | null;
   originAirport: string;
   days: number;
   notes: string | null;

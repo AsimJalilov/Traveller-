@@ -49,9 +49,14 @@ function FeatureRows({ locale, t }: { locale: Locale; t: P }) {
     k === 'checks'
       ? plural(locale, t.every, e.alertCheckHours)
       : String(
-          { alerts: e.maxActiveAlerts, reminders: e.maxReminders, assistant: e.assistantPerDay }[k],
+          {
+            alerts: e.maxActiveAlerts,
+            reminders: e.maxReminders,
+            assistant: e.assistantPerDay,
+            advisor: e.advisorPerDay,
+          }[k],
         );
-  const keys: (keyof P['features'])[] = ['alerts', 'checks', 'reminders', 'assistant'];
+  const keys: (keyof P['features'])[] = ['alerts', 'checks', 'reminders', 'assistant', 'advisor'];
   return (
     <table className="w-full text-sm">
       <thead>
