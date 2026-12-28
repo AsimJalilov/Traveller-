@@ -383,6 +383,11 @@ export default function CalendarScreen() {
                         {cell.fare?.rangeText}
                       </Text>
                       <BandPill cell={cell} />
+                      {cell.holiday ? (
+                        <Text style={{ color: colors.text, fontSize: 12, fontWeight: '600' }}>
+                          {`✦ ${cell.holiday.name}`}
+                        </Text>
+                      ) : null}
                     </View>
                     <Text style={{ color: colors.text, fontWeight: '700' }}>
                       {cell.fare?.priceText}
@@ -407,7 +412,7 @@ export default function CalendarScreen() {
             ) : null}
           </Card>
         ) : null}
-        <Legend />
+        <Legend holidays={data.weeks.some((w) => w.some((x) => !!x.holiday))} />
         {data.isMock ? <Notice text={c.mockNotice} /> : null}
       </View>
     );
@@ -487,6 +492,9 @@ function IconButton({
   );
 }
 
+/** Holiday marker ring (sun-400); always with the icon + name, never the ring alone. */
+const HOLIDAY_RING = '#ffb547';
+
 function DayCell({ cell, onPress }: { cell: FareCalendarCell; onPress: () => void }) {
   if (!cell.inMonth)
     return (
@@ -513,14 +521,25 @@ function DayCell({ cell, onPress }: { cell: FareCalendarCell; onPress: () => voi
         paddingVertical: 6,
         justifyContent: 'space-between',
         backgroundColor: b.bg,
-        borderWidth: cell.cheapest ? 2 : StyleSheet.hairlineWidth,
-        borderColor: cell.cheapest ? colors.text : colors.border,
+        borderWidth: cell.cheapest || cell.holiday ? 2 : StyleSheet.hairlineWidth,
+        borderColor: cell.holiday ? HOLIDAY_RING : cell.cheapest ? colors.text : colors.border,
       }}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={{ color: b.text, fontSize: 11 }}>{cell.day}</Text>
         {b.icon ? <Ionicons name={b.icon} size={11} color={b.text} /> : null}
       </View>
+      {cell.holiday ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <Ionicons name="sparkles" size={9} color={b.text} />
+          <Text
+            style={{ color: b.text, fontSize: 9, fontWeight: '600', flex: 1 }}
+            numberOfLines={1}
+          >
+            {cell.holiday.short}
+          </Text>
+        </View>
+      ) : null}
       <Text
         style={{
           color: b.text,
@@ -557,7 +576,7 @@ function BandPill({ cell }: { cell: FareCalendarCell }) {
   );
 }
 
-function Legend() {
+function Legend({ holidays = false }: { holidays?: boolean }) {
   const { t } = useI18n();
   const keys: BandKey[] = ['cheapest', 'cheap', 'mid', 'high', 'none'];
   return (
@@ -591,6 +610,24 @@ function Legend() {
           </View>
         );
       })}
+      {holidays ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View
+            style={{
+              width: 22,
+              height: 22,
+              borderRadius: 6,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderWidth: 2,
+              borderColor: HOLIDAY_RING,
+            }}
+          >
+            <Ionicons name="sparkles" size={12} color={colors.text} />
+          </View>
+          <Text style={{ color: colors.text }}>{t.holidays.calendarMarkerLegend}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -608,6 +645,7 @@ function DaySheet({
   onAlert: () => void;
 }) {
   const { t } = useI18n();
+  const router = useRouter();
   const c = t.calendar;
   const fare = cell.fare;
   if (!fare) return null;
@@ -650,6 +688,32 @@ function DaySheet({
             <Ionicons name="close" size={22} color={colors.muted} />
           </Pressable>
         </View>
+        {cell.holiday ? (
+          <View
+            style={{
+              borderWidth: 2,
+              borderColor: HOLIDAY_RING,
+              borderRadius: 12,
+              padding: 10,
+              gap: 4,
+            }}
+          >
+            <Text style={{ color: colors.text, fontWeight: '600' }}>{cell.holiday.line}</Text>
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={10}
+              onPress={() => {
+                const id = cell.holiday?.id;
+                onClose();
+                if (id) router.push({ pathname: '/holidays/[id]', params: { id } });
+              }}
+            >
+              <Text style={{ color: colors.brand, fontWeight: '600' }}>
+                {t.holidays.calendarDayLink}
+              </Text>
+            </Pressable>
+          </View>
+        ) : null}
         <Text style={{ fontSize: 28, fontWeight: '800', color: colors.text }}>{fare.fromText}</Text>
         <Text style={styles.muted}>{fare.detailText}</Text>
         <Button label={c.createAlert} onPress={onAlert} />

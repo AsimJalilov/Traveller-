@@ -28,6 +28,7 @@ import {
 } from '@travelapp/core';
 import { Prisma, type PrismaClient } from '../generated/prisma/client';
 import { airportOpenFlags, airportSourceUrls, flagAirports } from './airports';
+import { flagPeriods, holidaySourceUrls } from './holidays';
 
 type Db = PrismaClient;
 
@@ -290,7 +291,12 @@ export function listAdminHosts(db: Db) {
 export async function addSourceHost(db: Db, host: string, addedBy: string) {
   await db.guideSourceHost.upsert({
     where: { host },
-    create: { host, addedBy, sourceKind: 'national_mfa' },
+    // Azerbaijani government hosts (holiday calendar sources) get their own kind.
+    create: {
+      host,
+      addedBy,
+      sourceKind: /(^|\.)gov\.az$|^president\.az$/.test(host) ? 'national_gov' : 'national_mfa',
+    },
     update: {},
   });
 }
@@ -540,6 +546,8 @@ export async function watchedSourceUrls(db: Db): Promise<string[]> {
   for (const list of items) for (const i of list) if (i.sourceUrl) urls.add(i.sourceUrl);
   // Airport guide sources are watched by the same job (flags only, never publishes).
   for (const u of await airportSourceUrls(db)) urls.add(u);
+  // Holiday periods: a changed official page only flags the period for review (dates untouched).
+  for (const u of await holidaySourceUrls(db)) urls.add(u);
   return [...urls].sort();
 }
 
@@ -679,7 +687,8 @@ async function flagRecords(
     }),
   ]);
   const airports = await flagAirports(db, url, reason, now);
-  return guides.count + forms.count + airports;
+  const holidays = reason === 'source_changed' ? await flagPeriods(db, url, now) : 0;
+  return guides.count + forms.count + airports + holidays;
 }
 
 export function runsToAnnounce(db: Db) {

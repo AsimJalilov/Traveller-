@@ -1,4 +1,4 @@
-import { Star, TrendingDown, TrendingUp } from 'lucide-react';
+import { PartyPopper, Star, TrendingDown, TrendingUp } from 'lucide-react';
 import type { CalendarLabels } from './types';
 
 /** Band styles: never colour alone (icon + word in the legend, icon + name in each cell). */
@@ -19,7 +19,14 @@ export function BandIcon({ band, className = 'size-3.5' }: { band: BandKey; clas
   return null;
 }
 
-export function Legend({ labels }: { labels: CalendarLabels }) {
+export function Legend({
+  labels,
+  holidays = false,
+}: {
+  labels: CalendarLabels;
+  /** A published rest day is in view: one more item. */
+  holidays?: boolean;
+}) {
   const items: BandKey[] = ['cheapest', 'cheap', 'mid', 'high', 'none'];
   return (
     <div className="mt-4">
@@ -36,6 +43,17 @@ export function Legend({ labels }: { labels: CalendarLabels }) {
             {labels.legend[b]}
           </li>
         ))}
+        {holidays && (
+          <li className="flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className="grid size-6 place-items-center rounded-md bg-white ring-2 ring-sun-400"
+            >
+              <PartyPopper className="size-3.5" />
+            </span>
+            {labels.holidayLegend}
+          </li>
+        )}
       </ul>
     </div>
   );

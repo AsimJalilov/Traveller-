@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BellRing,
+  CalendarHeart,
   Compass,
   FileCheck2,
   IdCard,
@@ -21,11 +22,14 @@ export function MobileNav({
   locale,
   t,
   discountCodes = true,
+  holidays = true,
 }: {
   locale: Locale;
   t: Messages['nav'];
   /** Endirim kodları (hidden when the kill switch is off). */
   discountCodes?: boolean;
+  /** Bayram təqvimi (HOLIDAYS_ENABLED). */
+  holidays?: boolean;
 }) {
   const path = usePathname() ?? `/${locale}`;
   const base = `/${locale}`;
@@ -43,6 +47,7 @@ export function MobileNav({
   ].map((tab) => ({ ...tab, active: tab.active ?? path.startsWith(tab.href) }));
   const more = [
     { href: `${base}/trips`, label: t.trips, icon: Luggage },
+    ...(holidays ? [{ href: `${base}/holidays`, label: t.holidays, icon: CalendarHeart }] : []),
     ...(discountCodes
       ? [{ href: `${base}/discount-codes`, label: t.discountCodes, icon: TicketPercent }]
       : []),

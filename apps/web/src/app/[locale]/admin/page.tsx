@@ -13,6 +13,7 @@ import {
 } from '@travelapp/db';
 import { format, formatNumber, getMessages, type Locale } from '@travelapp/i18n';
 import { PageTitle } from '@/components/admin/ui';
+import { HolidayNotices } from './holidays/shared';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,7 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
   const locale = (await params).locale as Locale;
   const m = getMessages(locale);
   const t = m.admin;
-  const [s, cl, claims, reports, review, ins, pr, ap] = await Promise.all([
+  const [s, cl, claims, reports, review, ins, pr, ap, hol] = await Promise.all([
     adminRepo.adminStats(getPrisma()),
     checklistRepo.checklistStats(getPrisma()),
     claimRepo.adminClaimCounts(getPrisma()),
@@ -29,7 +30,11 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
     insuranceRepo.requirementStats(getPrisma()),
     passportRepo.ruleStats(getPrisma()),
     airportRepo.airportStats(getPrisma()),
+    getPrisma()
+      .holidayPeriod.groupBy({ by: ['status'], _count: { _all: true } })
+      .catch(() => []),
   ]);
+  const holCount = (st: string) => hol.find((x) => x.status === st)?._count._all ?? 0;
   const openClaims =
     (claims.submitted ?? 0) +
     (claims.airline_replied ?? 0) +
@@ -86,6 +91,15 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
       href: `/${locale}/admin/airports`,
       warn: ap.routeCheck + ap.review > 0,
     },
+    {
+      label: format(m.holidays.admin.tile, {
+        drafts: holCount('draft'),
+        published: holCount('published'),
+      }),
+      value: holCount('draft'),
+      href: `/${locale}/admin/holidays`,
+      warn: false,
+    },
     { label: t.claims.nav, value: openClaims, href: `/${locale}/admin/claims` },
     {
       label: m.claim.status.needs_contact,
@@ -106,6 +120,7 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
   return (
     <>
       <PageTitle title={t.dashboard.title} />
+      <HolidayNotices t={m} locale={locale} />
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {cards.map((c) => {
           const body = (

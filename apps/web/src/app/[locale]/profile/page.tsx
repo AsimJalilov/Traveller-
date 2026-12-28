@@ -13,7 +13,9 @@ import {
 import { getPrisma, notificationRepo, passportRepo } from '@travelapp/db';
 import { getMessages, isLocale, regionName } from '@travelapp/i18n';
 import { DeleteAccountForm, ProfileForm } from '@/components/profile-form';
+import { HolidayReminderBox } from '@/components/holidays/reminder-box';
 import { NotificationsSection } from '@/components/notifications/notifications-section';
+import { holidaysEnabled } from '@/lib/holidays';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { requireUser } from '@/lib/auth/session';
@@ -120,6 +122,17 @@ export default async function ProfilePage({
           emailMock={emailIsMock()}
           notice={typeof sp.n === 'string' ? sp.n : undefined}
         />
+
+        {holidaysEnabled() && (
+          <div id="holiday-reminders" className="mt-6 scroll-mt-20">
+            <HolidayReminderBox
+              t={t}
+              locale={locale}
+              userId={user.id}
+              idPrefix="profile-holiday-remind"
+            />
+          </div>
+        )}
 
         <section className="mt-6 flex flex-col gap-4 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>

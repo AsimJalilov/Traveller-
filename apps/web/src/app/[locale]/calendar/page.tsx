@@ -26,7 +26,13 @@ import { getCurrentUser } from '@/lib/auth/session';
 import { displayCurrency } from '@/lib/currency';
 import { clientIp, withinLimit } from '@/lib/rate-limit';
 import { getFareCalendar, rawFareCalendarQuery } from '@/lib/search/fare-calendar';
-import { calendarCells, monthLabel, weekdayNames } from '@/lib/search/fare-calendar-view';
+import { publishedHolidays } from '@/lib/holidays';
+import {
+  calendarCells,
+  holidayDayMap,
+  monthLabel,
+  weekdayNames,
+} from '@/lib/search/fare-calendar-view';
 import { todayUtc } from '@/lib/search/search';
 import { pageMetadata } from '@/lib/seo';
 import { tripUsage } from '@/lib/trips';
@@ -188,6 +194,8 @@ export default async function CalendarPage({
     sortPrice: c.sortPrice,
     sortDate: c.sortDate,
     listEmpty: c.listEmpty,
+    holidayLegend: t.holidays.calendarMarkerLegend,
+    holidayLink: t.holidays.calendarDayLink,
   };
   const nav: CalendarNav = {
     monthLabel: monthLabel(locale, q.month),
@@ -209,7 +217,12 @@ export default async function CalendarPage({
       ? { kind: 'message', text: c.error, retry: c.retry }
       : {
           kind: 'ok',
-          weeks: calendarCells(data, locale, t),
+          weeks: calendarCells(
+            data,
+            locale,
+            t,
+            holidayDayMap(await publishedHolidays(), locale, t),
+          ),
           empty: data.calendar.pricedDays === 0,
         };
   const visaType = dest?.type ?? null;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, PartyPopper } from 'lucide-react';
 import { BAND_CLS, BandIcon, type BandKey } from './legend';
 import type { CalendarCellView, CalendarLabels } from './types';
 
@@ -45,6 +45,13 @@ export function FareList({
       {c.bandText}
     </span>
   );
+  const holidayTag = (c: CalendarCellView) =>
+    c.holiday ? (
+      <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-ink-900 ring-2 ring-sun-400">
+        <PartyPopper aria-hidden className="size-3" />
+        {c.holiday.name}
+      </span>
+    ) : null;
   const sortButton = (s: Sort, text: string) => (
     <button
       type="button"
@@ -75,7 +82,10 @@ export function FareList({
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{c.fare?.rangeText}</span>
-                <span className="mt-1 block">{badge(c)}</span>
+                <span className="mt-1 flex flex-wrap gap-1">
+                  {badge(c)}
+                  {holidayTag(c)}
+                </span>
               </span>
               <span className="font-bold whitespace-nowrap tabular-nums">{c.fare?.priceText}</span>
               <ChevronRight aria-hidden className="size-4 text-ink-400" />
@@ -128,7 +138,12 @@ export function FareList({
               <td className="py-2 pr-4 text-right font-bold whitespace-nowrap tabular-nums">
                 {c.fare?.priceText}
               </td>
-              <td className="py-2">{badge(c)}</td>
+              <td className="py-2">
+                <span className="flex flex-wrap gap-1">
+                  {badge(c)}
+                  {holidayTag(c)}
+                </span>
+              </td>
             </tr>
           ))}
         </tbody>

@@ -19,6 +19,7 @@ const select = {
   lastVerifiedAt: true,
   verifiedBy: true,
   altEntry: true,
+  typicalProcessingDays: true,
 } as const;
 
 function toRecord<T extends { altEntry: unknown }>(

@@ -107,6 +107,11 @@ model User {
   discountCodeReports         DiscountCodeReport[]
   discountCodeSuspension      DiscountCodeSuspension?
   discountCodeNotices         DiscountCodeNotice[]
+
+  /// Bayram təqvimi: reminder switch + chosen kinds, send log, periods this admin verified.
+  holidayReminderPref    HolidayReminderPref?
+  holidayReminderLogs    HolidayReminderLog[]
+  verifiedHolidayPeriods HolidayPeriod[]      @relation("HolidayPeriodVerifier")
 }
 
 model Passport {
@@ -195,21 +200,24 @@ model Country {
 }
 
 model VisaRule {
-  id                  String   @id @default(cuid())
-  passportCountryCode String   @db.VarChar(2)
-  destinationCode     String   @db.VarChar(2)
-  type                VisaType
-  maxStayDays         Int?
-  notes               String?
-  evisaUrl            String?
-  sourceUrl           String
-  lastVerifiedAt      DateTime
-  verifiedBy          String // free-text name/handle of the verifier (always required)
-  verifiedByUserId    String?
+  id                    String   @id @default(cuid())
+  passportCountryCode   String   @db.VarChar(2)
+  destinationCode       String   @db.VarChar(2)
+  type                  VisaType
+  maxStayDays           Int?
+  notes                 String?
+  evisaUrl              String?
+  sourceUrl             String
+  lastVerifiedAt        DateTime
+  verifiedBy            String // free-text name/handle of the verifier (always required)
+  verifiedByUserId      String?
   /// Entry with another country's visa (AltEntry in @travelapp/core): { visas, maxStayDays, conditions }
-  altEntry            Json?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  altEntry              Json?
+  /// Typical processing days from the official page (admin-entered, 1–180; null = the generic
+  /// VISA_LEAD_DAYS_DEFAULT buffer). Never touched by the automatic visa refresh.
+  typicalProcessingDays Int?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
   passportCountry Country @relation("PassportCountry", fields: [passportCountryCode], references: [code])
   destination     Country @relation("DestinationCountry", fields: [destinationCode], references: [code])
@@ -1043,6 +1051,7 @@ enum GuideSourceKind {
   us_state_dept
   eu_commission
   national_mfa
+  national_gov
 }
 
 /// One official form (Schengen harmonised form, US DS-160, UK visitor form) and its field guide,
@@ -1676,4 +1685,85 @@ model DiscountCodeNotice {
 
   @@index([sentAt, createdAt])
   @@index([userId, kind, createdAt])
+}
+
+// ---- Bayram təqvimi (holiday calendar) ----
+
+enum HolidayKind {
+  new_year
+  novruz
+  ramazan
+  qurban
+  independence
+  victory
+  other
+}
+
+enum HolidayStatus {
+  draft
+  published
+}
+
+/// One official rest span ("Novruz bayramı 2027"). Dates are entered by an admin from the official
+/// text (never guessed); restStart / restEnd are the stored copy of the span computed in core,
+/// written only by the save action. Users see published rows only, never verification fields.
+model HolidayPeriod {
+  id                   String        @id @default(cuid())
+  countryCode          String        @default("AZ") @db.VarChar(2)
+  year                 Int
+  kind                 HolidayKind
+  lunar                Boolean       @default(false)
+  nameAz               String        @default("")
+  nameEn               String        @default("")
+  nameRu               String        @default("")
+  nameTr               String        @default("")
+  holidayDates         DateTime[]    @db.Date
+  transferredRestDates DateTime[]    @db.Date
+  workingSaturdays     DateTime[]    @db.Date
+  /// Null while the dates are empty or do not make one span (drafts only).
+  restStart            DateTime?     @db.Date
+  restEnd              DateTime?     @db.Date
+  sourceUrls           String[]
+  status               HolidayStatus @default(draft)
+  verifiedAt           DateTime?
+  verifiedBy           String?
+  verifiedById         String?
+  adminNote            String?
+  publishedAt          DateTime?
+  spanChangedAt        DateTime?
+  /// Set by the 7-day source watcher when a source page changed (admin only).
+  needsReviewAt        DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  verifiedByUser User?                @relation("HolidayPeriodVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  reminderLogs   HolidayReminderLog[]
+
+  @@unique([countryCode, year, kind, restStart])
+  @@index([status, restStart])
+}
+
+model HolidayReminderPref {
+  userId    String        @id
+  enabled   Boolean       @default(false)
+  /// Empty = every kind.
+  kinds     HolidayKind[]
+  updatedAt DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model HolidayReminderLog {
+  periodId  String
+  userId    String
+  step      String   @db.VarChar(8) // "8" | "6" | "late" | "changed"
+  /// Span start the message described (a later date change sends one "changed" message).
+  restStart DateTime @db.Date
+  sentAt    DateTime @default(now())
+
+  period HolidayPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([periodId, userId, step])
+  @@index([userId])
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { PartyPopper } from 'lucide-react';
 import { BAND_CLS, BandIcon, type BandKey } from './legend';
 import type { CalendarCellView } from './types';
 
@@ -110,12 +111,21 @@ export function MonthGrid({
                   onFocus={() => setFocusDate(c.date)}
                   onClick={() => active && onOpen(c.date)}
                   onKeyDown={(e) => onKey(e, c, row)}
-                  className={`relative flex h-14 w-full min-w-0 flex-col items-start justify-between rounded-lg px-1.5 py-1 text-left ring-1 ring-ink-100 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:h-16 sm:px-2 ${BAND_CLS[b]} ${active ? 'cursor-pointer hover:brightness-95' : 'cursor-default'} ${selected === c.date ? 'outline-2 outline-offset-2 outline-ink-900' : ''}`}
+                  className={`relative flex h-14 w-full min-w-0 flex-col items-start justify-between rounded-lg px-1.5 py-1 text-left ring-1 ring-ink-100 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:h-16 sm:px-2 ${BAND_CLS[b]} ${active ? 'cursor-pointer hover:brightness-95' : 'cursor-default'} ${selected === c.date ? 'outline-2 outline-offset-2 outline-ink-900' : ''} ${c.holiday ? 'ring-2 ring-sun-400' : ''}`}
                 >
                   <span className="flex w-full items-center justify-between text-xs leading-none">
                     <span aria-hidden>{c.day}</span>
                     <BandIcon band={b} className="size-3" />
                   </span>
+                  {c.holiday && (
+                    <span
+                      aria-hidden
+                      className="flex w-full min-w-0 items-center gap-0.5 text-[10px] leading-none font-semibold"
+                    >
+                      <PartyPopper className="size-2.5 shrink-0" />
+                      <span className="truncate">{c.holiday.short}</span>
+                    </span>
+                  )}
                   <span
                     aria-hidden
                     className={`text-sm leading-none whitespace-nowrap tabular-nums ${active ? 'font-semibold' : ''}`}

@@ -2986,6 +2986,353 @@ try {
     } else console.log('skip discount code flow (no database access)');
   }
 
+  // ---------- Bayram təqvimi: drafts hidden, admin publishes two test periods, guest sees dates
+  // only, signed-in deals with visa chips, API 401 / 200 / 409 / 404 / 400, reminder toggle ----------
+  // Fresh per-IP minute window (search limit 30 / 60 s is shared by the holiday pages and API).
+  await new Promise((r) => setTimeout(r, 60_500 - (Date.now() % 60_000)));
+  {
+    const DRAFT = 'holiday-2027-novruz';
+    const draftApi = await fetch(`${BASE}/api/v1/holidays/${DRAFT}`);
+    check(
+      draftApi.status === 404,
+      `a 2027 draft period answers 404 in the API (${draftApi.status})`,
+    );
+    const draftPage = await fetch(`${BASE}/az/holidays/${DRAFT}`);
+    check(draftPage.status === 404, `a draft holiday page answers 404 (${draftPage.status})`);
+    const pubList = await (await fetch(`${BASE}/api/v1/holidays?year=2027`)).json();
+    check(
+      Array.isArray(pubList.periods) &&
+        !pubList.periods.some((p) => p.id.startsWith('holiday-2027')),
+      'GET /api/v1/holidays lists no drafts',
+    );
+    if (hasDb) {
+      const drafts = sql(
+        `SELECT count(*) FROM "HolidayPeriod" WHERE id LIKE 'holiday-2027-%' AND status = 'draft' AND "verifiedBy" = 'draft-agent'`,
+      );
+      check(
+        Number(drafts) === 10,
+        `the 2027 periods are seeded as hidden agent drafts (${drafts})`,
+      );
+    }
+    const g = await fetch(`${BASE}/az/admin/holidays`, { redirect: 'manual' });
+    check(g.status !== 200, `/az/admin/holidays is closed to guests (${g.status})`);
+
+    const isoDay = (d) => d.toISOString().slice(0, 10);
+    const thu = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
+    thu.setUTCDate(thu.getUTCDate() + 30);
+    while (thu.getUTCDay() !== 4) thu.setUTCDate(thu.getUTCDate() + 1);
+    const fri = new Date(thu.getTime() + 86_400_000);
+    const sun = new Date(thu.getTime() + 3 * 86_400_000);
+    const wed = new Date(thu.getTime() + 20 * 86_400_000);
+    const made = [];
+    if (hasDb) {
+      sql(`DELETE FROM "HolidayPeriod" WHERE "nameEn" LIKE 'Smoke holiday%'`);
+      sql(`UPDATE "User" SET role = 'ADMIN' WHERE email = :'e'`, { e: EMAIL });
+      try {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        const adminList = await page.goto(`${BASE}/az/admin/holidays`);
+        check(adminList?.status() === 200, `admin holiday list opens (${adminList?.status()})`);
+        check(
+          (await page.getByText('Agent qaralaması').count()) >= 10,
+          'admin list marks the 2027 agent drafts',
+        );
+        await page.goto(`${BASE}/az/admin/holidays/${DRAFT}`);
+        check(
+          await page.getByText('Dərc etmək üçün əvvəlcə bunları düzəldin').isVisible(),
+          'a draft whose source host is not allowlisted cannot be published',
+        );
+        const create = async (dates, label) => {
+          await page.goto(`${BASE}/az/admin/holidays/new`);
+          await page.locator('select[name=kind]').selectOption('other');
+          await page.locator('input[name=year]').fill(dates[0].slice(0, 4));
+          const tabs = page.locator('[role=tab]');
+          const names = {
+            az: `Smoke bayramı ${label}`,
+            en: `Smoke holiday ${label}`,
+            ru: `Смоук ${label}`,
+            tr: `Smoke bayramı ${label}`,
+          };
+          for (const [i, l] of ['az', 'en', 'ru', 'tr'].entries()) {
+            await tabs.nth(i).click();
+            await page.locator(`input[name=name${l[0].toUpperCase()}${l[1]}]`).fill(names[l]);
+          }
+          const firstList = page.locator('fieldset').filter({ hasText: 'Bayram günləri' }).first();
+          for (const [i, d] of dates.entries()) {
+            if (i > 0) await firstList.getByRole('button', { name: 'Tarix əlavə et' }).click();
+            await firstList.locator('input[type=date]').nth(i).fill(d);
+          }
+          await page
+            .locator('textarea[name=sourceUrls]')
+            .fill('https://www.gov.uk/smoke-holiday-source');
+          await page.getByRole('button', { name: 'Yadda saxla' }).click();
+          await page.waitForURL(/\/admin\/holidays\/[^/?]+\?toast=saved/, { timeout: 15_000 });
+          const id = new URL(page.url()).pathname.split('/').pop();
+          page.once('dialog', (d) => void d.accept());
+          await page.getByRole('button', { name: 'Təsdiqlə və dərc et' }).click();
+          await page.waitForURL(/toast=published/, { timeout: 15_000 });
+          return id;
+        };
+        made.push(await create([isoDay(thu), isoDay(fri)], 'A'));
+        made.push(await create([isoDay(wed)], 'B'));
+        const row = sql(
+          `SELECT status || ',' || "restStart"::text || ',' || "restEnd"::text || ',' || ("verifiedById" IS NOT NULL)::text || ',' || ("verifiedAt" IS NOT NULL)::text FROM "HolidayPeriod" WHERE id = :'i'`,
+          { i: made[0] },
+        );
+        check(
+          row === `published,${isoDay(thu)},${isoDay(sun)},true,true`,
+          `admin publishes a period: computed Thu→Sun span, verifier and date stored (${row})`,
+        );
+      } finally {
+        sql(`UPDATE "User" SET role = 'USER' WHERE email = :'e'`, { e: EMAIL });
+      }
+    }
+    const [longId, shortId] = made;
+    if (longId && shortId) {
+      // Guest: dates and day strips, the sign-in line, no prices or trip cards.
+      const guest = await browser.newContext();
+      const gp = await guest.newPage();
+      for (const w of [375, 1440]) {
+        await gp.setViewportSize({ width: w, height: 900 });
+        await visit(gp, '/az/holidays', w);
+        check(
+          (await gp.getByText('Smoke bayramı A').count()) > 0 &&
+            (await gp.locator('ol[aria-label^="İstirahət günləri"]').count()) >= 2,
+          `guest sees the published names and day strips @${w}`,
+        );
+        check(
+          (await gp.locator('article').count()) === 0 &&
+            (await gp.getByText('Qiymətləri görmək üçün daxil olun').count()) > 0,
+          `guest sees no trip cards, only the sign-in line @${w}`,
+        );
+        await gp.screenshot({
+          path: `/tmp/claude-0/s/000358107493/scratchpad/hol-guest-${w}.png`,
+          fullPage: true,
+        });
+      }
+      check(
+        (
+          await gp
+            .locator(`ol[aria-label^="İstirahət günləri"] li`)
+            .first()
+            .getAttribute('aria-label')
+        )?.includes('bayram') ?? false,
+        'each strip day reads its date, weekday and type',
+      );
+      const guestDetail = await gp.goto(`${BASE}/az/holidays/${longId}`);
+      check(
+        guestDetail?.status() === 200,
+        `published holiday page opens for guests (${guestDetail?.status()})`,
+      );
+      await guest.close();
+
+      const api = await (await fetch(`${BASE}/api/v1/holidays`)).json();
+      const one = (api.periods ?? []).find((p) => p.id === longId);
+      check(
+        !!one &&
+          one.restStart === isoDay(thu) &&
+          one.restEnd === isoDay(sun) &&
+          one.days.length === 4,
+        'GET /api/v1/holidays lists the published period with its 4 typed days',
+      );
+      check(
+        !JSON.stringify(api).includes('verified'),
+        'the public holiday API has no verification fields',
+      );
+      const noTok = await fetch(`${BASE}/api/v1/holidays/${longId}/trips`);
+      check(noTok.status === 401, `holiday trips without a token answer 401 (${noTok.status})`);
+      const bad = await fetch(`${BASE}/api/v1/holidays/${longId}/trips?visa=bogus`, {
+        headers: auth,
+      });
+      check(bad.status === 400, `an unknown visa filter answers 400 (${bad.status})`);
+      const short = await fetch(`${BASE}/api/v1/holidays/${shortId}/trips`, { headers: auth });
+      check(short.status === 409, `a 1-day span answers 409 not_eligible (${short.status})`);
+      const draftTrips = await fetch(`${BASE}/api/v1/holidays/${DRAFT}/trips`, { headers: auth });
+      check(draftTrips.status === 404, `trips of a draft answer 404 (${draftTrips.status})`);
+      const allRes = await fetch(`${BASE}/api/v1/holidays/${longId}/trips?locale=az`, {
+        headers: auth,
+      });
+      check(allRes.status === 200, `holiday trips with a token answer 200 (${allRes.status})`);
+      const all = allRes.status === 200 ? await allRes.json() : { trips: [], counts: {} };
+      check(
+        all.trips.length > 0 &&
+          all.trips.length <= 6 &&
+          all.trips.every((t) => t.departDate === isoDay(thu) && t.returnDate === isoDay(sun)),
+        `"all" gives up to 6 trips departing on the first rest day and returning on the last (${all.trips.length})`,
+      );
+      check(
+        all.origin === 'GYD' && all.currency === 'EUR',
+        `deals use the home airport and EUR (${all.origin}, ${all.currency})`,
+      );
+      const okFirst = all.trips.filter((t) => t.lead?.ok !== false);
+      check(
+        okFirst.every((t, i) => i === 0 || okFirst[i - 1].totalCents <= t.totalCents),
+        'deals are sorted by total (lead-time misses last)',
+      );
+      const free = await (
+        await fetch(`${BASE}/api/v1/holidays/${longId}/trips?visa=free`, { headers: auth })
+      ).json();
+      check(
+        free.trips.length <= 3 && free.trips.every((t) => t.visa.type === 'visa_free'),
+        `"free" gives only visa-free trips, up to 3 (${free.trips.length})`,
+      );
+      const req = await (
+        await fetch(`${BASE}/api/v1/holidays/${longId}/trips?visa=required`, { headers: auth })
+      ).json();
+      check(
+        req.trips.every(
+          (t) => t.visa.type === 'visa_required' && t.lead && typeof t.lead.daysLeft === 'number',
+        ),
+        `"required" gives only visa-required trips with a lead-time check (${req.trips.length})`,
+      );
+      check(
+        free.counts.free === all.counts.free && req.counts.required === all.counts.required,
+        'every chip is served from the same cached search (same counts)',
+      );
+
+      // Signed in, web: chips, cards with the visa note, ?visa= in the URL, the back button.
+      for (const w of [375, 1440]) {
+        await page.setViewportSize({ width: w, height: 900 });
+        await visit(page, `/az/holidays/${longId}`, w);
+        await page.screenshot({
+          path: `/tmp/claude-0/s/000358107493/scratchpad/hol-detail-${w}.png`,
+          fullPage: true,
+        });
+      }
+      const radios = page.locator('[role=radiogroup] [role=radio]');
+      check(
+        (await radios.count()) === 4,
+        `the detail page has 4 visa chips (${await radios.count()})`,
+      );
+      check(
+        (await radios.first().getAttribute('aria-checked')) === 'true',
+        '"Hamısı" is selected by default',
+      );
+      check(
+        (await page.getByText('Nümunə qiymətlər').count()) > 0,
+        'mock providers show the sample prices notice',
+      );
+      await radios.nth(1).click();
+      check(
+        /[?&]visa=free/.test(page.url()),
+        `choosing "Vizasız" puts ?visa=free in the URL (${page.url()})`,
+      );
+      const visibleBadges = await page
+        .locator(`[id="deals-${longId}-free"] article`)
+        .evaluateAll((els) => els.map((e) => e.textContent ?? ''));
+      check(
+        visibleBadges.every((t) => t.includes('Vizasız')),
+        `the Vizasız chip shows only visa-free cards (${visibleBadges.length})`,
+      );
+      await page.goBack();
+      await page.waitForTimeout(300);
+      check(
+        (await radios.first().getAttribute('aria-checked')) === 'true',
+        'the back button returns to "Hamısı"',
+      );
+      if (req.trips.length > 0) {
+        await radios.nth(3).click();
+        const note = page.locator(`[id="deals-${longId}-required"] [role=note]`).first();
+        check(
+          (await note.textContent())?.includes('Viza bir neçə həftə çəkə bilər') ?? false,
+          'a visa-required card has the strong warning note',
+        );
+      }
+      const more = await page
+        .locator(`[id="deals-${longId}-all"] a`, { hasText: 'Daha çox axtar' })
+        .first()
+        .getAttribute('href');
+      check(
+        !!more && more.includes(`departDate=${isoDay(thu)}`) && more.includes('flexDays=0'),
+        `"Daha çox axtar" opens the search with the span dates and flexDays=0 (${more})`,
+      );
+      const save = page.locator(`[id="deals-${longId}-all"] article`).first();
+      check(
+        (await save.getByText('Qiyməti izlə').count()) === 1,
+        'a holiday deal card has the price alert link',
+      );
+
+      // List page, signed in: featured period with chips; the reminder switch saves and stays.
+      await page.goto(`${BASE}/az/holidays`, { waitUntil: 'networkidle' });
+      const sw = page.locator('[role=switch]').first();
+      check(
+        (await sw.getAttribute('aria-checked')) === 'false',
+        'holiday reminders are off by default',
+      );
+      await sw.click();
+      await page.getByText('Yadda saxlanıldı').first().waitFor({ timeout: 10_000 });
+      await page.reload({ waitUntil: 'networkidle' });
+      check(
+        (await page.locator('[role=switch]').first().getAttribute('aria-checked')) === 'true',
+        'the reminder switch is kept after a reload',
+      );
+      check(
+        (await page.getByRole('checkbox', { name: 'Novruz' }).count()) === 1,
+        'kind chips appear when reminders are on',
+      );
+      const rem = await (await fetch(`${BASE}/api/v1/holiday-reminders`, { headers: auth })).json();
+      check(
+        rem.enabled === true && Array.isArray(rem.kinds),
+        'GET /api/v1/holiday-reminders reads the switch',
+      );
+      const badKind = await fetch(`${BASE}/api/v1/holiday-reminders`, {
+        method: 'PATCH',
+        headers: { ...auth, 'content-type': 'application/json' },
+        body: JSON.stringify({ kinds: ['bogus'] }),
+      });
+      check(badKind.status === 400, `an unknown holiday kind answers 400 (${badKind.status})`);
+      const setKinds = await (
+        await fetch(`${BASE}/api/v1/holiday-reminders`, {
+          method: 'PATCH',
+          headers: { ...auth, 'content-type': 'application/json' },
+          body: JSON.stringify({ kinds: ['novruz', 'ramazan'] }),
+        })
+      ).json();
+      check(
+        setKinds.enabled === true && setKinds.kinds.join() === 'novruz,ramazan',
+        'PATCH /api/v1/holiday-reminders saves the kinds',
+      );
+      const exp = await page.request.get(`${BASE}/api/me/export?l=az`);
+      const expData = exp.ok() ? await exp.json() : {};
+      check(
+        expData.holidayReminders?.enabled === true,
+        'the data export has the holiday reminder setting',
+      );
+
+      // Home card and the fare calendar marker.
+      await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+      check(
+        (await page.locator(`a[href="/az/holidays/${longId}"]`).count()) > 0,
+        'the home page shows the next-holiday card',
+      );
+      const cal = await (
+        await fetch(
+          `${BASE}/api/v1/fare-calendar?destination=TBS&month=${isoDay(thu).slice(0, 7)}&locale=az`,
+          { headers: auth },
+        )
+      ).json();
+      const marked = (cal.weeks ?? []).flat().filter((c) => c.inMonth && c.holiday?.id === longId);
+      const inMonth = [0, 1, 2, 3].filter(
+        (n) =>
+          isoDay(new Date(thu.getTime() + n * 86_400_000)).slice(0, 7) === isoDay(thu).slice(0, 7),
+      ).length;
+      check(
+        new Set(marked.map((c) => c.date)).size === inMonth,
+        `the fare calendar marks the rest days of that month (${marked.length}/${inMonth})`,
+      );
+      // Last in the block: the shared search limit (30 / 60 s per IP) answers 429.
+      let limited = 0;
+      for (let i = 0; i < 31 && !limited; i++) {
+        const r = await fetch(`${BASE}/api/v1/holidays/${longId}/trips`, { headers: auth });
+        if (r.status === 429) limited = i + 1;
+      }
+      check(
+        limited > 0 && limited <= 31,
+        `holiday trips answer 429 within 31 calls (at ${limited})`,
+      );
+      globalThis.__smokeHolidayIds = made;
+    }
+  }
+
   // Account deletion removes the throwaway account.
   await page.goto(`${BASE}/az/profile`, { waitUntil: 'networkidle' });
   const confirm = page.locator('input[name=confirm]');
@@ -3016,6 +3363,15 @@ try {
           }) === '0',
           "deleting the owner's account removes their expense ledger",
         );
+      check(
+        sql(
+          `SELECT (SELECT count(*) FROM "HolidayReminderPref" WHERE "userId" = :'u') + (SELECT count(*) FROM "HolidayReminderLog" WHERE "userId" = :'u')`,
+          { u: exportUserId },
+        ) === '0',
+        'account deletion removes the holiday reminder setting and log',
+      );
+      if (globalThis.__smokeHolidayIds?.length)
+        sql(`DELETE FROM "HolidayPeriod" WHERE "nameEn" LIKE 'Smoke holiday%'`);
     } else console.log('skip deletion database check (no database access)');
     await new Promise((r) => setTimeout(r, 20));
     const again = await (

@@ -330,7 +330,12 @@ export function FareCalendar({
             </div>
           )}
 
-          {status.kind === 'ok' && <Legend labels={labels} />}
+          {status.kind === 'ok' && (
+            <Legend
+              labels={labels}
+              holidays={status.weeks.some((w) => w.some((c) => !!c.holiday))}
+            />
+          )}
         </section>
 
         {/* Desktop: sticky side panel */}

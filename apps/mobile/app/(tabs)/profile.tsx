@@ -14,6 +14,7 @@ import { useI18n } from '@/i18n';
 import { DateField } from '@/date-field';
 import { LOCALES, countryName, format, formatDate, isLocale } from '@/i18n-core';
 import { OfflineTripsCard } from '@/offline-ui';
+import { HolidayReminderCard } from '@/holiday-ui';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { Button, Card, Chip, Notice, Toggle, styles } from '@/ui';
@@ -269,6 +270,7 @@ export default function Profile() {
 
       <MoreMenu />
       <PushCard />
+      <HolidayReminderCard />
       <LanguagePicker />
       <Button
         label={t.mobile.profile.signOut}
@@ -392,6 +394,9 @@ function MoreMenu() {
       ? [{ label: m.discountCodes, go: () => router.push('/discount-codes') }]
       : []),
     { label: t.passportValidity.menu, go: () => router.push('/passport') },
+    ...(session.config?.holidaysEnabled !== false
+      ? [{ label: t.holidays.navLabel, go: () => router.push('/holidays') }]
+      : []),
     { label: m.buddy, go: () => router.push('/buddy') },
     { label: m.claims, go: () => router.push('/claims') },
     { label: m.reminders, go: () => router.push('/reminders') },

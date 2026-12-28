@@ -147,6 +147,7 @@ export interface ApiConfig {
   features?: { liveRoutes?: boolean };
   /** Endirim kodları; missing on older servers: treat as off. */
   discountCodesEnabled?: boolean;
+  holidaysEnabled?: boolean;
 }
 
 export class ApiError extends Error {
@@ -446,6 +447,7 @@ export function appRouteForUrl(url: unknown): string | null {
   if (section === 'alerts') return safe(id) ? `/alerts/${id}` : '/alerts';
   if (section === 'reminders') return '/reminders';
   if (section === 'passport') return '/passport';
+  if (section === 'holidays') return safe(id) ? `/holidays/${id}` : '/holidays';
   if (section === 'trips') {
     if (safe(id) && id !== 'new' && parts[2] === 'expenses') return `/trips/${id}/expenses`;
     return safe(id) && id !== 'new' ? `/trips/${id}` : '/trips';
@@ -635,6 +637,56 @@ export interface TripEstimate {
   visaFeeIncluded: false;
   estimate: true;
   searchHref: string;
+}
+
+/** Bayram təqvimi: one published rest span (GET /holidays). */
+export type HolidayKind =
+  'new_year' | 'novruz' | 'ramazan' | 'qurban' | 'independence' | 'victory' | 'other';
+export const HOLIDAY_KINDS: readonly HolidayKind[] = [
+  'new_year',
+  'novruz',
+  'ramazan',
+  'qurban',
+  'independence',
+  'victory',
+  'other',
+];
+export type HolidayDealStatus = 'ok' | 'short' | 'ongoing' | 'past' | 'beyond';
+export interface HolidayPeriod {
+  id: string;
+  year: number;
+  kind: HolidayKind;
+  lunar: boolean;
+  name: string;
+  restStart: string;
+  restEnd: string;
+  days: { date: string; type: 'holiday' | 'transferred' | 'weekend' }[];
+  workingSaturdays: string[];
+  spanDays: number;
+  daysUntil: number;
+  dealStatus: HolidayDealStatus;
+}
+export type HolidayVisaFilter = 'all' | 'free' | 'easy' | 'required';
+export interface HolidayTrip extends WeekendTrip {
+  group: 'free' | 'easy' | 'required';
+  lead: { ok: boolean; daysLeft: number; typicalProcessingDays: number | null } | null;
+  guidePath: string | null;
+}
+export interface HolidayTripsResult {
+  periodId: string;
+  origin: string;
+  currency: string;
+  isMock: boolean;
+  restStart: string;
+  restEnd: string;
+  visa: HolidayVisaFilter;
+  counts: { free: number; easy: number; required: number };
+  trips: (HolidayTrip & { visa: { type: VisaType; label: string } })[];
+}
+export interface HolidayReminderSettings {
+  enabled: boolean;
+  kinds: HolidayKind[];
+  hasChannel: boolean;
 }
 
 export interface WeekendTripsResult {
@@ -1095,6 +1147,8 @@ export interface FareCalendarCell {
   /** Accessible name: "8 yanvar, 142 ₼, ucuz". */
   label: string;
   bandText: string | null;
+  /** Published rest day (Bayram təqvimi). */
+  holiday?: { id: string; short: string; name: string; line: string } | null;
   fare: {
     returnDate: string;
     priceCents: number;
@@ -1346,6 +1400,22 @@ export function createMoreApi(base: Api['raw']) {
         auth: true,
         optionalAuth: true,
       }),
+    holidays: (locale: string) =>
+      base<{ today: string; periods: HolidayPeriod[] }>(
+        `/holidays?${new URLSearchParams({ locale })}`,
+      ),
+    holiday: (periodId: string, locale: string) =>
+      base<{ period: HolidayPeriod }>(
+        `/holidays/${id(periodId)}?${new URLSearchParams({ locale })}`,
+      ),
+    holidayTrips: (periodId: string, visa: HolidayVisaFilter, locale: string) =>
+      base<HolidayTripsResult>(
+        `/holidays/${id(periodId)}/trips?${new URLSearchParams({ visa, locale })}`,
+        { auth: true },
+      ),
+    holidayReminders: () => base<HolidayReminderSettings>('/holiday-reminders', { auth: true }),
+    setHolidayReminders: (s: { enabled?: boolean; kinds?: HolidayKind[] }) =>
+      base<HolidayReminderSettings>('/holiday-reminders', json('PATCH', s)),
     weekendTrips: (locale: string) =>
       base<WeekendTripsResult>(`/weekend-trips?${new URLSearchParams({ locale })}`, {
         auth: true,

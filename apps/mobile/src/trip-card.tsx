@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ReactNode } from 'react';
 import { Linking, Text, View } from 'react-native';
 import type { WeekendTrip } from './api-core';
 import { useI18n } from './i18n';
@@ -12,11 +13,14 @@ export function TripOptionCard({
   trip,
   currency,
   origin,
+  visaNote,
 }: {
   trip: WeekendTrip;
   currency: string;
   /** Departure airport, saved with the trip ("Save trip"). */
   origin?: string;
+  /** Holiday deals: visa note / warning under the badge. */
+  visaNote?: ReactNode;
 }) {
   const { t, locale } = useI18n();
   const r = t.search.results;
@@ -42,6 +46,7 @@ export function TripOptionCard({
             {trip.name}
           </Text>
           <VisaBadge type={trip.visaType} />
+          {visaNote}
           <Text style={styles.muted}>
             {`${formatWeekdayDayMonth(locale, trip.departDate)} → ${formatWeekdayDayMonth(locale, trip.returnDate)}`}
           </Text>

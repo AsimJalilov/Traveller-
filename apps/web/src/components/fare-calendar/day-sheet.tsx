@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
-import { BellPlus, ExternalLink, Luggage, X } from 'lucide-react';
+import { BellPlus, ExternalLink, Luggage, PartyPopper, X } from 'lucide-react';
 import type { CalendarCellView, CalendarLabels } from './types';
 
 /** Day content: dates, nights, price "from", airline line and the three actions. */
@@ -30,6 +30,18 @@ export function DayDetails({
         </h2>
         <p className="text-sm text-ink-500">{nightsText}</p>
       </div>
+      {cell.holiday && (
+        <p className="flex flex-wrap items-center gap-x-2 rounded-xl bg-white px-3 py-2 text-sm ring-2 ring-sun-400">
+          <PartyPopper aria-hidden className="size-4 shrink-0" />
+          <span className="font-semibold">{cell.holiday.line}</span>
+          <Link
+            href={cell.holiday.href}
+            className="inline-flex min-h-11 items-center font-semibold text-brand-700 hover:underline"
+          >
+            {labels.holidayLink}
+          </Link>
+        </p>
+      )}
       <p className="text-3xl font-extrabold tracking-tight whitespace-nowrap">{f.fromText}</p>
       <p className="text-sm text-ink-700">{f.detailText}</p>
       <div className="flex flex-col gap-2">

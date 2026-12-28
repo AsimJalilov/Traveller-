@@ -3,6 +3,7 @@ import { LOCALES } from '@travelapp/i18n';
 import { apiJson } from '@/lib/api';
 import { getAuthMode, getSupabaseEnv } from '@/lib/auth/config';
 import { discountCodesEnabled } from '@/lib/discount-codes';
+import { holidaysEnabled } from '@/lib/holidays';
 import { liveRoutesEnabled } from '@/lib/live-routes';
 
 /** Public settings the app needs before sign-in. The Supabase key here is the public one. */
@@ -17,5 +18,6 @@ export async function GET() {
     /** Optional blocks the app shows only when the server turns them on. */
     features: { liveRoutes: liveRoutesEnabled() },
     discountCodesEnabled: discountCodesEnabled(),
+    holidaysEnabled: holidaysEnabled(),
   });
 }

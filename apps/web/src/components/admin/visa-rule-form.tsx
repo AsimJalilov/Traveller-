@@ -21,6 +21,8 @@ export interface VisaRuleFormValues {
   destinationCode: string;
   type: VisaType;
   maxStayDays: string;
+  /** Typical processing days (visa-required lead time); empty = the generic buffer. */
+  typicalProcessingDays: string;
   notes: string;
   evisaUrl: string;
   sourceUrl: string;
@@ -41,9 +43,12 @@ export function VisaRuleForm({
   visaNames,
   countries,
   initial,
+  processing,
 }: {
   locale: string;
   t: Messages['admin'];
+  /** "Adi baxılma müddəti (gün)" label + hint (holidays.admin). */
+  processing: { label: string; hint: string };
   visaTypes: Messages['visaType'];
   visaNames: Messages['visaList']['visaNames'];
   countries: { code: string; name: string; flag: string }[];
@@ -141,6 +146,18 @@ export function VisaRuleForm({
             inputMode="numeric"
             defaultValue={initial.maxStayDays}
             aria-invalid={!!err('maxStayDays')}
+            className={inputCls}
+          />
+        </Field>
+        <Field label={processing.label} hint={processing.hint} error={err('typicalProcessingDays')}>
+          <input
+            name="typicalProcessingDays"
+            type="number"
+            min={1}
+            max={180}
+            inputMode="numeric"
+            defaultValue={initial.typicalProcessingDays}
+            aria-invalid={!!err('typicalProcessingDays')}
             className={inputCls}
           />
         </Field>

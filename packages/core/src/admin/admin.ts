@@ -83,6 +83,16 @@ export const visaRuleInputSchema = z
       .trim()
       .transform((v) => (v === '' ? null : Number(v)))
       .refine((v) => v === null || (Number.isInteger(v) && v > 0 && v <= 3650), 'maxStayDays'),
+    /** Typical processing days from the official page (visa-required lead time); empty = none. */
+    typicalProcessingDays: z
+      .string()
+      .trim()
+      .default('')
+      .transform((v) => (v === '' ? null : Number(v)))
+      .refine(
+        (v) => v === null || (Number.isInteger(v) && v >= 1 && v <= 180),
+        'typicalProcessingDays',
+      ),
     notes: optionalText(2000),
     evisaUrl: optionalUrl,
     sourceUrl,

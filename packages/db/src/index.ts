@@ -49,3 +49,10 @@ export type { AdminAirportRow, AirportRow, NotDeleted } from './repositories/air
 export * as discountCodeRepo from './repositories/discount-codes';
 export { DiscountCodeError } from './repositories/discount-codes';
 export type { CodeDetail, PublicCode, DiscountCodeErrorCode } from './repositories/discount-codes';
+export * as holidayRepo from './repositories/holidays';
+export type {
+  PublicHolidayPeriod,
+  AdminHolidayPeriod,
+  HolidayReminderSettings,
+} from './repositories/holidays';
+export { holidayDrafts2027 } from './fixtures/holiday-drafts-2027';

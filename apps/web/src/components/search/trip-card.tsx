@@ -43,6 +43,9 @@ export function TripCard({
   compact = false,
   headingLevel = 'h3',
   save,
+  visaNote,
+  badges,
+  actions,
 }: {
   t: Messages;
   locale: Locale;
@@ -61,6 +64,12 @@ export function TripCard({
   headingLevel?: 'h3' | 'h4';
   /** "Save trip" (Səfərlərim): labels, sign-in state and the id when already saved. */
   save?: { labels: SaveTripLabels; signedIn: boolean; savedId: string | null; returnPath: string };
+  /** Holiday deals: visa note / warning under the badges (weekend cards never needed one). */
+  visaNote?: React.ReactNode;
+  /** Extra chips next to the visa badge (e.g. the passport chip). */
+  badges?: React.ReactNode;
+  /** Compact cards: extra links under the partner buttons (e.g. price alert). */
+  actions?: React.ReactNode;
 }) {
   const Heading = headingLevel;
   const r = t.search.results;
@@ -104,6 +113,7 @@ export function TripCard({
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <VisaBadge type={o.visa.type} label={t.visaType[o.visa.type]} />
+            {badges}
             {!compact && rank === 1 && o.withinBudget && (
               <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-xs font-semibold text-white">
                 {r.cheapest}
@@ -112,6 +122,8 @@ export function TripCard({
           </div>
         </div>
       </header>
+
+      {visaNote}
 
       {compact ? (
         <p className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -248,6 +260,7 @@ export function TripCard({
           )}
         </div>
       )}
+      {compact && actions}
       {save && (
         <SaveTripButton
           locale={locale}

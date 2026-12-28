@@ -29,6 +29,7 @@ import { flushMonitoring, initMonitoring, reportError } from './monitoring';
 import { runGuideSourceCheck } from './guide-sources';
 import { runApplicationReminders } from './visa-applications';
 import { runPassportReminders } from './passport';
+import { runHolidayReminders } from './holidays';
 import { runDiscountCodeDaily, runDiscountCodeNotices } from './discount-codes';
 
 const monitoring = initMonitoring();
@@ -110,6 +111,13 @@ const systemWorker = new Worker(
       // Hourly; 9 / 6 / 3 months before passport expiry from 09:00 Asia/Baku, once per step.
       const result = await runPassportReminders({ db: getPrisma(), notifiers, siteUrl });
       if (result.due || result.failed) console.log('[passport]', JSON.stringify(result));
+      return result;
+    }
+    if (job.name === 'holiday-reminders') {
+      // Hourly; 8 / 6 weeks before a published rest span from 10:00 Asia/Baku (opt-in), once per step.
+      if (process.env.HOLIDAYS_ENABLED === 'false') return { skipped: true };
+      const result = await runHolidayReminders({ db: getPrisma(), notifiers, siteUrl, cache });
+      if (result.due || result.failed) console.log('[holidays]', JSON.stringify(result));
       return result;
     }
     if (job.name === 'trip-reminders') {
@@ -255,6 +263,11 @@ await systemQueue.upsertJobScheduler(
   'passport-reminders',
   { every: 60 * 60_000 },
   { name: 'passport-reminders', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+);
+await systemQueue.upsertJobScheduler(
+  'holiday-reminders',
+  { every: 60 * 60_000 },
+  { name: 'holiday-reminders', opts: { removeOnComplete: 50, removeOnFail: 50 } },
 );
 // Endirim kodları (DISCOUNT_CODES_ENABLED=false turns the section off; jobs still tidy up).
 await systemQueue.upsertJobScheduler(

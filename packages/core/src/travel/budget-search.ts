@@ -56,7 +56,10 @@ export function checkSearchDates(p: BudgetSearchParams, today: string): string |
 export interface TripOption {
   destinationCode: string;
   airport: string;
-  visa: Pick<VisaRuleRecord, 'type' | 'maxStayDays' | 'lastVerifiedAt' | 'sourceUrl'>;
+  visa: Pick<VisaRuleRecord, 'type' | 'maxStayDays' | 'lastVerifiedAt' | 'sourceUrl'> & {
+    /** Admin-entered typical processing days (visa-required lead-time check), if any. */
+    typicalProcessingDays?: number | null;
+  };
   departDate: string;
   returnDate: string;
   nights: number;
@@ -177,6 +180,7 @@ export async function searchBudgetTrips(
             maxStayDays: rule.maxStayDays,
             lastVerifiedAt: rule.lastVerifiedAt,
             sourceUrl: rule.sourceUrl,
+            typicalProcessingDays: rule.typicalProcessingDays ?? null,
           },
           departDate: flight.departDate,
           returnDate: flight.returnDate,

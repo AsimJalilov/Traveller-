@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation';
 import { parseAltEntry } from '@travelapp/core';
 import { adminRepo, getPrisma } from '@travelapp/db';
-import { getMessages, type Locale } from '@travelapp/i18n';
+import { format, getMessages, type Locale } from '@travelapp/i18n';
 import { PageTitle } from '@/components/admin/ui';
 import { VisaRuleForm } from '@/components/admin/visa-rule-form';
 import { countryOptions, isoDate } from '@/lib/admin';
+import { visaLeadDays } from '@/lib/holidays';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,12 +27,17 @@ export default async function EditVisaRulePage({
         visaTypes={t.visaType}
         visaNames={t.visaList.visaNames}
         countries={await countryOptions(locale)}
+        processing={{
+          label: t.holidays.admin.processingDays,
+          hint: format(t.holidays.admin.processingHint, { days: visaLeadDays() }),
+        }}
         initial={{
           id: rule.id,
           passportCountryCode: rule.passportCountryCode,
           destinationCode: rule.destinationCode,
           type: rule.type,
           maxStayDays: rule.maxStayDays?.toString() ?? '',
+          typicalProcessingDays: rule.typicalProcessingDays?.toString() ?? '',
           notes: rule.notes ?? '',
           evisaUrl: rule.evisaUrl ?? '',
           sourceUrl: rule.sourceUrl,

@@ -34,6 +34,19 @@ export interface CalendarCellView {
   /** Band word for the list ("Ucuz", "Ən ucuz"). */
   bandText: string | null;
   fare: DayFareView | null;
+  /** Published rest day (Bayram təqvimi): marker word + day-panel line and link. */
+  holiday?: CellHolidayView | null;
+}
+
+export interface CellHolidayView {
+  id: string;
+  /** "Novruz" (grid marker, truncated). */
+  short: string;
+  /** "Novruz bayramı" (list tag). */
+  name: string;
+  /** "Novruz bayramı: 20–24 mart" (day panel). */
+  line: string;
+  href: string;
 }
 
 export interface CalendarLabels {
@@ -64,4 +77,6 @@ export interface CalendarLabels {
   sortPrice: string;
   sortDate: string;
   listEmpty: string;
+  holidayLegend: string;
+  holidayLink: string;
 }

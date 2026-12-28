@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import {
   ArrowLeft,
   BookOpen,
+  CalendarHeart,
   FileCheck2,
   FileText,
   Flag,
@@ -20,7 +21,7 @@ import {
   Umbrella,
 } from 'lucide-react';
 import { getMessages, isLocale } from '@travelapp/i18n';
-import { discountCodeRepo, getPrisma } from '@travelapp/db';
+import { discountCodeRepo, getPrisma, holidayRepo } from '@travelapp/db';
 import { requireStaff } from '@/lib/auth/session';
 import { format } from '@travelapp/i18n';
 
@@ -42,6 +43,10 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
     .adminCounts(getPrisma())
     .then((c) => c.nav)
     .catch(() => 0);
+  const holidayReview = await holidayRepo
+    .adminNotices(getPrisma())
+    .then((n) => n.needsReview)
+    .catch(() => 0);
   const links = [
     { href: `/${locale}/admin`, label: t.dashboard, icon: LayoutDashboard },
     { href: `/${locale}/admin/visa-rules`, label: t.visaRules, icon: ShieldCheck },
@@ -54,6 +59,12 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
     { href: `/${locale}/admin/guide-sources`, label: admin.visaGuide.nav.sources, icon: Radar },
     { href: `/${locale}/admin/insurance`, label: admin.insurance.nav, icon: Umbrella },
     { href: `/${locale}/admin/passport-rules`, label: admin.passportRules.nav, icon: IdCard },
+    {
+      href: `/${locale}/admin/holidays`,
+      label: getMessages(locale).holidays.admin.nav,
+      icon: CalendarHeart,
+      count: holidayReview,
+    },
     { href: `/${locale}/admin/claims`, label: admin.claims.nav, icon: Scale },
     { href: `/${locale}/admin/airlines`, label: admin.claims.airlinesNav, icon: Plane },
     { href: `/${locale}/admin/reports`, label: admin.reports.nav, icon: Flag },

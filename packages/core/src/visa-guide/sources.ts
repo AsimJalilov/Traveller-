@@ -9,7 +9,13 @@
  * edits anything: a change only flags the records that use the page for an admin.
  */
 
-export type GuideSourceKind = 'gov_uk' | 'us_state_dept' | 'eu_commission' | 'national_mfa';
+export type GuideSourceKind =
+  | 'gov_uk'
+  | 'us_state_dept'
+  | 'eu_commission'
+  | 'national_mfa'
+  /** Azerbaijani government hosts (holiday calendar: president.az, *.gov.az). */
+  | 'national_gov';
 
 export interface GuideSourceHostEntry {
   host: string;

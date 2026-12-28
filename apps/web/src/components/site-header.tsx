@@ -16,6 +16,7 @@ import { HeaderNav } from './header-nav';
 import { LocaleSwitcher } from './locale-switcher';
 import { MobileNav } from './mobile-nav';
 import { discountCodesEnabled } from '@/lib/discount-codes';
+import { holidaysEnabled } from '@/lib/holidays';
 
 export function SiteHeader({
   locale,
@@ -55,6 +56,9 @@ export function SiteHeader({
                   : []),
               ]}
               more={[
+                ...(holidaysEnabled()
+                  ? [{ href: `/${locale}/holidays`, label: t.nav.holidays }]
+                  : []),
                 ...(discountCodesEnabled()
                   ? [{ href: `/${locale}/discount-codes`, label: t.nav.discountCodes }]
                   : []),
@@ -151,7 +155,12 @@ export function SiteHeader({
           </div>
         </div>
       </header>
-      <MobileNav locale={locale} t={t.nav} discountCodes={discountCodesEnabled()} />
+      <MobileNav
+        locale={locale}
+        t={t.nav}
+        discountCodes={discountCodesEnabled()}
+        holidays={holidaysEnabled()}
+      />
     </>
   );
 }

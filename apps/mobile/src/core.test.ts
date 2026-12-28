@@ -163,6 +163,11 @@ describe('10b endpoints', () => {
     expect(appRouteForUrl('https://travel.az/az/alerts/ck123')).toBe('/alerts/ck123');
     expect(appRouteForUrl('https://travel.az/ru/visa/germany')).toBe('/visa/germany');
     expect(appRouteForUrl('https://travel.az/en/passport')).toBe('/passport');
+    // Holiday reminders open the holiday screen.
+    expect(appRouteForUrl('https://travel.az/az/holidays/holiday-2027-novruz')).toBe(
+      '/holidays/holiday-2027-novruz',
+    );
+    expect(appRouteForUrl('https://travel.az/az/holidays')).toBe('/holidays');
     expect(appRouteForUrl('https://travel.az/en/reminders')).toBe('/reminders');
     expect(appRouteForUrl('https://travel.az/az/buddy/chat/1')).toBe('/buddy/chat/1');
     expect(appRouteForUrl('https://travel.az/az/buddy/members/m1')).toBe('/buddy/members/m1');

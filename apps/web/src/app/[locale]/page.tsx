@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { currencySymbol, getMessages, isLocale, regionName } from '@travelapp/i18n';
 import { Features } from '@/components/features';
 import { Hero } from '@/components/hero';
+import { NextHolidayCard } from '@/components/holidays/next-holiday-card';
 import { JsonLd } from '@/components/json-ld';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -66,6 +67,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           origin={user?.homeAirport ?? 'GYD'}
           currencySymbol={currencySymbol(locale, displayCurrency(user?.currency))}
         />
+        <NextHolidayCard t={t} locale={locale} user={user} />
         <div id={WEEKEND_ANCHOR} className="scroll-mt-20">
           {user ? (
             <Suspense fallback={<WeekendTripsSkeleton t={t} origin={weekendOrigin(user)} />}>

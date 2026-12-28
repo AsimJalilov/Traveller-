@@ -15,6 +15,7 @@ import { seedAirports } from '../src/repositories/airports';
 import { passportRuleDrafts, seedPassportRuleDrafts } from '../src/fixtures/passport-rules';
 import { seedVisaGuides } from './seed-visa-guides';
 import { seedAirportGuideDrafts } from './seed-airport-guide-drafts';
+import { seedHolidayDrafts } from '../src/repositories/holidays';
 
 const prisma = createPrismaClient();
 
@@ -128,6 +129,10 @@ async function main() {
   console.log(
     `Airport guide drafts: written ${airportDrafts.written}, admin notes ${airportDrafts.notesWritten}, unchanged ${airportDrafts.unchanged}, kept admin edits ${airportDrafts.kept}, source hosts added ${airportDrafts.hostsAdded}.`,
   );
+
+  // Bayram təqvimi: 2027 drafts from official pages (hidden; an admin verifies and publishes).
+  const holidays = await seedHolidayDrafts(prisma);
+  console.log(`Holiday periods: ${holidays.created} drafts created, ${holidays.kept} kept.`);
 
   console.log(
     `Visa guide: ${guideSeed.groupMembers} Schengen members, ${guideSeed.guides} guides, ${guideSeed.forms} forms (drafts; official-source drafts written ${guideSeed.drafts.guidesWritten + guideSeed.drafts.formsWritten}, unchanged ${guideSeed.drafts.guidesUnchanged + guideSeed.drafts.formsUnchanged}, kept admin edits ${guideSeed.drafts.guidesKept + guideSeed.drafts.formsKept}, national source hosts added ${guideSeed.drafts.hostsAdded})${guideSeed.devSample ? ', dev sample published' : ''}`,

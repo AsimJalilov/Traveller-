@@ -49,3 +49,4 @@ export * from './airports/maps';
 export * from './airports/live-routes';
 export * from './text/links';
 export * from './discount-codes';
+export * from './holidays';

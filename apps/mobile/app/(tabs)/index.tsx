@@ -15,6 +15,7 @@ import { OfflineTripsCard } from '@/offline-ui';
 import { PassportBanner } from '@/passport-ui';
 import { Card, Chip, ErrorState, Loading, styles } from '@/ui';
 import { WeekendSection } from '@/weekend-section';
+import { NextHolidayCard } from '@/holiday-ui';
 
 /** Groups in the order shown: easiest entry first. */
 const ORDER: VisaType[] = ['visa_free', 'visa_on_arrival', 'evisa', 'eta', 'visa_required'];
@@ -93,6 +94,7 @@ export default function Explore() {
       </Text>
       <OfflineTripsCard />
       {pv ? <PassportBanner blocked={pv.blocked.length} expired={pv.status === 'expired'} /> : null}
+      <NextHolidayCard reloadToken={reloadToken} />
       <WeekendSection reloadToken={reloadToken} />
       {!session.me && session.config ? (
         <ScrollView

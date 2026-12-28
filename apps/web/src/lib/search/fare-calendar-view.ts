@@ -9,7 +9,10 @@ import {
   type Locale,
   type Messages,
 } from '@travelapp/i18n';
-import type { CalendarCellView } from '@/components/fare-calendar/types';
+import { tryRestSpan } from '@travelapp/core';
+import type { PublicHolidayPeriod } from '@travelapp/db';
+import { holidayName, holidayRange } from '@travelapp/i18n';
+import type { CalendarCellView, CellHolidayView } from '@/components/fare-calendar/types';
 import type { FareCalendarData } from './fare-calendar';
 import { partnerHref } from './search';
 
@@ -30,10 +33,37 @@ export const monthLabel = (locale: Locale, month: string) =>
   formatDate(locale, day(`${month}-01`), { month: 'long', year: 'numeric' });
 
 /** Every cell with its texts and links (alert form, new trip, partner via `/go`). */
+/** Rest day → marker, for published periods only. */
+export function holidayDayMap(
+  periods: readonly PublicHolidayPeriod[],
+  locale: Locale,
+  t: Messages,
+): Map<string, CellHolidayView> {
+  const out = new Map<string, CellHolidayView>();
+  for (const p of periods) {
+    const span = tryRestSpan(p);
+    if (!span) continue;
+    const name = holidayName(locale, p.names);
+    const view: CellHolidayView = {
+      id: p.id,
+      short: p.kind === 'other' ? name : t.holidays.kind[p.kind],
+      name,
+      line: format(t.holidays.calendarDayLine, {
+        name,
+        range: holidayRange(locale, p.restStart, p.restEnd),
+      }),
+      href: `/${locale}/holidays/${p.id}`,
+    };
+    for (const d of span.days) if (!out.has(d.date)) out.set(d.date, view);
+  }
+  return out;
+}
+
 export function calendarCells(
   data: FareCalendarData,
   locale: Locale,
   t: Messages,
+  holidays: Map<string, CellHolidayView> = new Map(),
 ): CalendarCellView[][] {
   const c = t.calendar;
   const r = t.search.results;
@@ -105,5 +135,12 @@ export function calendarCells(
       },
     };
   };
-  return data.calendar.weeks.map((w) => w.map(cell));
+  const withHoliday = (x: FareCell): CalendarCellView => {
+    const v = cell(x);
+    const h = x.inMonth ? holidays.get(x.date) : undefined;
+    if (!h) return v;
+    const d = long(x.date);
+    return { ...v, holiday: h, label: v.label.replace(d, `${d}, ${h.name}`) };
+  };
+  return data.calendar.weeks.map((w) => w.map(withHoliday));
 }

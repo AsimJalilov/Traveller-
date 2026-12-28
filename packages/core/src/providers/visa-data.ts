@@ -14,6 +14,8 @@ export interface VisaRuleRecord {
   verifiedBy: string;
   /** Entry with a valid visa of another country (e.g. US/Schengen), when the destination allows it. */
   altEntry: AltEntry | null;
+  /** Typical processing days from the official page (admin-entered; visa-required lead time). */
+  typicalProcessingDays?: number | null;
 }
 
 /** Source of visa rules. The app never talks to a concrete data source directly. */
