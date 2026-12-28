@@ -112,7 +112,7 @@ export function AirlineForm({
       <div className="flex items-center justify-end gap-3 border-t border-ink-100 pt-5">
         <Link
           href={`/${locale}/admin/airlines`}
-          className="rounded-xl px-4 py-2.5 text-sm font-semibold text-ink-700 hover:bg-ink-50"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold text-ink-700 hover:bg-ink-50 lg:min-h-10"
         >
           {t.form.cancel}
         </Link>

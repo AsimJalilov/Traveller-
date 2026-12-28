@@ -62,7 +62,7 @@ export default async function VisaRulesPage({
       />
       <Toast kind={str(sp.toast)} t={t.toast} />
 
-      <form className="mb-4 grid gap-2 rounded-2xl bg-white p-3 ring-1 ring-ink-100 sm:grid-cols-[1fr_auto_auto_auto_auto]">
+      <form className="mb-4 grid gap-2 rounded-2xl bg-white p-3 ring-1 ring-ink-100 sm:grid-cols-2 lg:grid-cols-[minmax(12rem,1fr)_auto_auto_auto_auto]">
         <input
           name="q"
           defaultValue={filter.q}
@@ -96,7 +96,7 @@ export default async function VisaRulesPage({
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 px-2 text-sm text-ink-700">
+        <label className="flex min-h-11 items-center gap-2 px-2 text-sm text-ink-700 lg:min-h-0">
           <input
             type="checkbox"
             name="stale"
@@ -107,12 +107,12 @@ export default async function VisaRulesPage({
           {t.filters.staleOnly}
         </label>
         <div className="flex gap-2">
-          <button className="rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-700">
+          <button className="min-h-11 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-700 lg:min-h-10">
             {t.filters.apply}
           </button>
           <Link
             href={`/${locale}/admin/visa-rules`}
-            className="rounded-xl px-3 py-2.5 text-sm text-ink-500 hover:bg-ink-50"
+            className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm text-ink-500 hover:bg-ink-50 lg:min-h-10"
           >
             {t.filters.reset}
           </Link>
@@ -126,11 +126,14 @@ export default async function VisaRulesPage({
           {t.table.empty}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-white shadow-soft ring-1 ring-ink-100">
-          <table className="w-full min-w-[56rem] text-left text-sm">
-            <thead className="border-b border-ink-100 text-xs tracking-wide text-ink-500 uppercase">
+        <div className="rounded-2xl bg-white shadow-soft ring-1 ring-ink-100 md:overflow-x-auto">
+          {/* Phones: one card per rule (header row hidden); md+: table, first column sticky. */}
+          <table className="w-full text-left text-sm max-md:block md:min-w-[56rem]">
+            <thead className="border-b border-ink-100 text-xs tracking-wide text-ink-500 uppercase max-md:sr-only">
               <tr>
-                <th className="px-4 py-3 font-semibold">{t.table.destination}</th>
+                <th className="bg-white px-4 py-3 font-semibold md:sticky md:left-0 md:z-10 md:shadow-[inset_-1px_0_0_var(--color-ink-100)]">
+                  {t.table.destination}
+                </th>
                 <th className="px-4 py-3 font-semibold">{t.table.passport}</th>
                 <th className="px-4 py-3 font-semibold">{t.table.type}</th>
                 <th className="px-4 py-3 font-semibold">{t.table.maxStay}</th>
@@ -138,25 +141,34 @@ export default async function VisaRulesPage({
                 <th className="px-4 py-3 text-right font-semibold">{t.table.actions}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink-100">
+            <tbody className="divide-y divide-ink-100 max-md:block">
               {items.map((r) => {
                 const stale = needsReview(r.lastVerifiedAt);
                 return (
-                  <tr key={r.id} className={stale ? 'bg-amber-50/40' : undefined}>
-                    <td className="px-4 py-3 font-medium">
+                  <tr
+                    key={r.id}
+                    className={`max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-4 ${stale ? 'bg-amber-50' : 'bg-white'}`}
+                  >
+                    <td
+                      className={`px-4 py-3 font-medium max-md:w-full max-md:p-0 max-md:text-base md:sticky md:left-0 md:z-10 md:shadow-[inset_-1px_0_0_var(--color-ink-100)] ${stale ? 'bg-amber-50' : 'bg-white'}`}
+                    >
                       <span className="mr-2" aria-hidden>
                         {flagEmoji(r.destinationCode)}
                       </span>
                       {regionName(locale, r.destinationCode)}
                     </td>
-                    <td className="px-4 py-3 text-ink-500">
+                    <td className="px-4 py-3 text-ink-500 max-md:p-0">
+                      <span className="sr-only md:hidden">{t.table.passport}: </span>
                       {flagEmoji(r.passportCountryCode)} {r.passportCountryCode}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 max-md:p-0">
                       <VisaBadge type={r.type} label={all.visaType[r.type]} />
                     </td>
-                    <td className="px-4 py-3 text-ink-700">{r.maxStayDays ?? '—'}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 text-ink-700 max-md:p-0">
+                      <span className="md:hidden">{t.table.maxStay}: </span>
+                      {r.maxStayDays ?? '—'}
+                    </td>
+                    <td className="px-4 py-3 max-md:w-full max-md:p-0">
                       <div className="flex flex-col items-start gap-1">
                         <FreshnessPill stale={stale} t={t.status} />
                         <span className="text-xs text-ink-500">
@@ -164,15 +176,15 @@ export default async function VisaRulesPage({
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
+                    <td className="px-4 py-3 max-md:w-full max-md:p-0">
+                      <div className="flex items-center justify-end gap-1 max-md:justify-start">
                         <a
                           href={r.sourceUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           title={t.table.source}
                           aria-label={t.table.source}
-                          className="rounded-lg p-2 text-ink-500 hover:bg-ink-50 hover:text-brand-600"
+                          className="inline-grid size-11 place-items-center rounded-lg text-ink-500 hover:bg-ink-50 hover:text-brand-600 lg:size-9"
                         >
                           <ExternalLink className="size-4" />
                         </a>
@@ -182,7 +194,7 @@ export default async function VisaRulesPage({
                           <input type="hidden" name="returnTo" value={returnTo} />
                           <button
                             title={t.table.markVerifiedHint}
-                            className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                            className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 lg:min-h-9"
                           >
                             <CheckCheck className="size-4" aria-hidden /> {t.table.markVerified}
                           </button>
@@ -191,7 +203,7 @@ export default async function VisaRulesPage({
                           href={`/${locale}/admin/visa-rules/${r.id}`}
                           title={t.table.edit}
                           aria-label={t.table.edit}
-                          className="rounded-lg p-2 text-ink-500 hover:bg-ink-50 hover:text-ink-900"
+                          className="inline-grid size-11 place-items-center rounded-lg text-ink-500 hover:bg-ink-50 hover:text-ink-900 lg:size-9"
                         >
                           <Pencil className="size-4" />
                         </Link>
@@ -200,7 +212,7 @@ export default async function VisaRulesPage({
                           <input type="hidden" name="locale" value={locale} />
                           <ConfirmButton
                             message={t.table.confirmDelete}
-                            className="rounded-lg p-2 text-ink-500 hover:bg-rose-50 hover:text-rose-600"
+                            className="inline-grid size-11 place-items-center rounded-lg text-ink-500 hover:bg-rose-50 hover:text-rose-600 lg:size-9"
                           >
                             <Trash2 className="size-4" aria-label={t.table.delete} />
                           </ConfirmButton>
@@ -218,7 +230,10 @@ export default async function VisaRulesPage({
       {pageCount > 1 && (
         <nav className="mt-4 flex items-center justify-between text-sm">
           {page > 1 ? (
-            <Link href={pageHref(page - 1)} className="rounded-lg px-3 py-2 hover:bg-white">
+            <Link
+              href={pageHref(page - 1)}
+              className="inline-flex min-h-11 items-center rounded-lg px-3 hover:bg-white"
+            >
               {t.table.prev}
             </Link>
           ) : (
@@ -226,7 +241,10 @@ export default async function VisaRulesPage({
           )}
           <span className="text-ink-500">{format(t.table.page, { page, pages: pageCount })}</span>
           {page < pageCount ? (
-            <Link href={pageHref(page + 1)} className="rounded-lg px-3 py-2 hover:bg-white">
+            <Link
+              href={pageHref(page + 1)}
+              className="inline-flex min-h-11 items-center rounded-lg px-3 hover:bg-white"
+            >
               {t.table.next}
             </Link>
           ) : (

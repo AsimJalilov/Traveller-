@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
-  ArrowLeft,
   BookOpen,
   CalendarHeart,
   FileCheck2,
@@ -23,6 +22,7 @@ import {
 import { getMessages, isLocale } from '@travelapp/i18n';
 import { discountCodeRepo, getPrisma, holidayRepo } from '@travelapp/db';
 import { requireStaff } from '@/lib/auth/session';
+import { AdminNav } from '@/components/admin/admin-nav';
 import { format } from '@travelapp/i18n';
 
 export async function generateMetadata({
@@ -77,51 +77,38 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
   ];
 
   return (
-    <div className="min-h-dvh bg-ink-50 lg:grid lg:grid-cols-[15rem_1fr]">
-      <aside className="border-b border-ink-100 bg-white lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between gap-3 px-4 py-4 lg:block lg:px-5 lg:py-6">
+    <div className="admin-shell min-h-dvh bg-ink-50 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside className="border-b border-ink-100 bg-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:px-5 lg:py-6">
           <Link
             href={`/${locale}/admin`}
-            className="flex items-center gap-2 font-bold tracking-tight"
+            className="flex min-h-11 shrink-0 items-center gap-2 font-bold tracking-tight lg:min-h-0"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" width={28} height={28} className="size-7" />
             <span>{t.title}</span>
           </Link>
-          <p className="truncate text-xs text-ink-500 lg:mt-1">{user.email ?? user.phone}</p>
+          <p className="min-w-0 truncate text-xs text-ink-500 lg:mt-1">
+            {user.email ?? user.phone}
+          </p>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3">
-          {links.map(({ href, label, icon: Icon, ...rest }) => {
-            const count = 'count' in rest ? (rest.count ?? 0) : 0;
-            return (
-              <Link
-                key={href}
-                href={href}
-                className="flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-50"
-              >
-                <Icon className="size-4 text-ink-500" aria-hidden />
-                {label}
-                {count > 0 && (
-                  <span className="ml-auto rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white tabular-nums">
-                    <span aria-hidden>{count}</span>
-                    <span className="sr-only">
-                      {format(admin.discountCodes.navCountA11y, { n: count })}
-                    </span>
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-          <Link
-            href={`/${locale}`}
-            className="flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink-500 hover:bg-ink-50 lg:mt-4"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            {t.backToSite}
-          </Link>
-        </nav>
+        <AdminNav
+          links={links.map(({ icon: Icon, ...l }) => ({
+            ...l,
+            icon: <Icon className="size-4 shrink-0 text-ink-500" aria-hidden />,
+            countA11y: l.count
+              ? format(admin.discountCodes.navCountA11y, { n: l.count })
+              : undefined,
+          }))}
+          backHref={`/${locale}`}
+          backLabel={t.backToSite}
+          sectionsLabel={t.sections}
+        />
       </aside>
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
+      <main
+        id="main"
+        className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 break-words sm:px-8 sm:py-8"
+      >
         {children}
       </main>
     </div>

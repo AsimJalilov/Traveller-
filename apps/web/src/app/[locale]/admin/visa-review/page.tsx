@@ -160,14 +160,14 @@ export default async function VisaReviewPage({
                     (ruleId ? (
                       <Link
                         href={`/${locale}/admin/visa-rules/${ruleId}`}
-                        className="rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                        className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-3.5 text-sm font-semibold text-white hover:bg-brand-700"
                       >
                         {t.edit}
                       </Link>
                     ) : (
                       <Link
                         href={`/${locale}/admin/visa-rules/new?destination=${item.destinationCode}`}
-                        className="rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                        className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-3.5 text-sm font-semibold text-white hover:bg-brand-700"
                       >
                         {t.enter}
                       </Link>

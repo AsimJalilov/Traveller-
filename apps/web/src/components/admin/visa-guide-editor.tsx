@@ -424,7 +424,7 @@ function Footer({
         )}
         <Link
           href={backHref}
-          className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-ink-500 hover:bg-white"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-medium text-ink-500 hover:bg-white lg:min-h-10"
         >
           {t.editor.back}
         </Link>

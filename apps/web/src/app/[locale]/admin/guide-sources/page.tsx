@@ -44,19 +44,19 @@ export default async function GuideSourcesPage({
         <ul className="mt-3 divide-y divide-ink-100 text-sm">
           {BUILTIN_GUIDE_HOSTS.map((h) => (
             <li key={h.host} className="flex min-h-11 items-center justify-between gap-3">
-              <span className="font-mono">{h.host}</span>
-              <span className="text-xs text-ink-500">{s.builtin}</span>
+              <span className="min-w-0 font-mono [overflow-wrap:anywhere]">{h.host}</span>
+              <span className="shrink-0 text-xs text-ink-500">{s.builtin}</span>
             </li>
           ))}
           {adminHosts.map((h) => (
             <li key={h.host} className="flex min-h-11 items-center justify-between gap-3">
-              <span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">
                 <span className="font-mono">{h.host}</span>
                 <span className="ml-2 text-xs text-ink-500">
                   {format(s.addedBy, { by: h.addedBy })}
                 </span>
               </span>
-              <form action={removeGuideHostAction}>
+              <form action={removeGuideHostAction} className="shrink-0">
                 <input type="hidden" name="host" value={h.host} />
                 <input type="hidden" name="locale" value={locale} />
                 <button

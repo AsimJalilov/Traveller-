@@ -117,12 +117,18 @@ export default async function AdminClaimsPage({
         {list.pages > 1 && (
           <span className="flex gap-2">
             {list.page > 1 && (
-              <Link className="font-semibold text-brand-700" href={href(status, list.page - 1)}>
+              <Link
+                className="inline-flex min-h-11 items-center font-semibold text-brand-700"
+                href={href(status, list.page - 1)}
+              >
                 {m.admin.table.prev}
               </Link>
             )}
             {list.page < list.pages && (
-              <Link className="font-semibold text-brand-700" href={href(status, list.page + 1)}>
+              <Link
+                className="inline-flex min-h-11 items-center font-semibold text-brand-700"
+                href={href(status, list.page + 1)}
+              >
                 {m.admin.table.next}
               </Link>
             )}

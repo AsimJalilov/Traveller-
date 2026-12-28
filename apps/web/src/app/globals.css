@@ -86,3 +86,28 @@
     box-shadow: inset 0 0 0 2px #e11d48;
   }
 }
+
+/* Admin panel on phones and tablets: every control is a 44 px touch target. Inline text links
+   are unaffected (min-height does not apply to inline boxes); explicit sizes still win. */
+@layer components {
+  @media (width < 64rem) {
+    .admin-shell
+      main
+      :is(
+        a,
+        button,
+        summary,
+        select,
+        textarea,
+        input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='range'], .sr-only)
+      ) {
+      min-height: 2.75rem;
+    }
+    .admin-shell main :is(button, summary) {
+      min-width: 2.75rem;
+    }
+    .admin-shell main label:has(> input:is([type='checkbox'], [type='radio']):not(.sr-only)) {
+      min-height: 2.75rem;
+    }
+  }
+}

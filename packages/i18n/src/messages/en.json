@@ -174,7 +174,8 @@
       "backToSite": "Back to site",
       "open": "Admin panel",
       "checklists": "Checklists",
-      "discountCodes": "Discount codes"
+      "discountCodes": "Discount codes",
+      "sections": "Sections"
     },
     "dashboard": {
       "title": "Overview",

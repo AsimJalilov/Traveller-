@@ -176,7 +176,8 @@
       "backToSite": "Вернуться на сайт",
       "open": "Админ-панель",
       "checklists": "Списки документов",
-      "discountCodes": "Промокоды"
+      "discountCodes": "Промокоды",
+      "sections": "Разделы"
     },
     "dashboard": {
       "title": "Обзор",

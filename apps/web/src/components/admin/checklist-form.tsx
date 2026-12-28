@@ -341,7 +341,7 @@ export function ChecklistForm({
         </button>
         <Link
           href={`/${locale}/admin/checklists`}
-          className="rounded-xl px-4 py-2.5 text-sm font-medium text-ink-500 hover:bg-ink-50"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-medium text-ink-500 hover:bg-ink-50 lg:min-h-10"
         >
           {t.form.cancel}
         </Link>

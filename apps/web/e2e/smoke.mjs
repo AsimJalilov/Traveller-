@@ -3333,6 +3333,167 @@ try {
     }
   }
 
+  // ---------- Admin panel on phones: every admin page fits 375 / 768 / 1440 px ----------
+  if (hasDb) {
+    const first = (q) => {
+      try {
+        return sql(q).split('\n')[0] ?? '';
+      } catch {
+        return '';
+      }
+    };
+    const detail = (base, q) => {
+      const id = first(q);
+      return id ? [`${base}/${encodeURIComponent(id)}`] : [];
+    };
+    const adminPages = [
+      '',
+      '/visa-rules',
+      '/visa-rules/new',
+      ...detail('/visa-rules', 'SELECT id FROM "VisaRule" LIMIT 1'),
+      '/visa-review',
+      '/guides',
+      '/guides/new',
+      ...detail('/guides', 'SELECT "countryCode" FROM "CountryGuide" LIMIT 1'),
+      '/checklists',
+      '/checklists/new',
+      ...detail('/checklists', 'SELECT id FROM "VisaChecklist" LIMIT 1'),
+      '/visa-guides',
+      ...detail('/visa-guides', 'SELECT id FROM "VisaGuide" LIMIT 1'),
+      '/visa-forms',
+      ...detail('/visa-forms', 'SELECT id FROM "VisaFormGuide" LIMIT 1'),
+      '/airports',
+      '/airports/new',
+      ...detail('/airports', `SELECT code FROM "Airport" ORDER BY code = 'GYD' DESC LIMIT 1`),
+      '/guide-sources',
+      '/insurance',
+      '/insurance/new',
+      ...detail('/insurance', 'SELECT "destinationCode" FROM "InsuranceRequirement" LIMIT 1'),
+      '/passport-rules',
+      '/passport-rules/new',
+      ...detail('/passport-rules', 'SELECT id FROM "PassportValidityRule" LIMIT 1'),
+      '/holidays',
+      '/holidays/new',
+      ...detail('/holidays', 'SELECT id FROM "HolidayPeriod" LIMIT 1'),
+      '/claims',
+      ...detail('/claims', 'SELECT id FROM "Claim" LIMIT 1'),
+      '/airlines',
+      '/airlines/new',
+      ...detail('/airlines', 'SELECT carrier FROM "AirlineContact" LIMIT 1'),
+      '/reports',
+      ...detail('/reports', 'SELECT id FROM "MemberReport" LIMIT 1'),
+      '/discount-codes',
+    ];
+    sql(`UPDATE "User" SET role = 'ADMIN' WHERE email = :'e'`, { e: EMAIL });
+    try {
+      for (const w of [375, 768, 1440]) {
+        await page.setViewportSize({ width: w, height: 900 });
+        const wide = [];
+        for (const p of adminPages) {
+          const res = await page.goto(`${BASE}/az/admin${p}`, { waitUntil: 'networkidle' });
+          const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+          if (res?.status() !== 200 || scroll > w)
+            wide.push(`${p || '/'} ${res?.status()} ${scroll}px`);
+        }
+        check(
+          wide.length === 0,
+          `all ${adminPages.length} admin pages answer 200 with no sideways scroll @${w}${wide.length ? `: ${wide.join(', ')}` : ''}`,
+        );
+      }
+      // Phone nav: one "Bölmələr" button opens the section list, marks the current page and
+      // closes again after navigating.
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto(`${BASE}/az/admin/visa-rules`, { waitUntil: 'networkidle' });
+      const toggle = page.locator('aside button[aria-expanded]');
+      const navLinks = page.locator('aside nav a');
+      check(
+        (await toggle.count()) === 1 &&
+          (await toggle.getAttribute('aria-expanded')) === 'false' &&
+          !(await navLinks.first().isVisible()),
+        'admin phone nav starts closed behind one Bölmələr button',
+      );
+      const toggleBox = await toggle.boundingBox();
+      check(
+        (toggleBox?.height ?? 0) >= 44,
+        `the Bölmələr button is 44 px tall (${toggleBox?.height})`,
+      );
+      await toggle.click();
+      const opened = await page.evaluate(() => {
+        const links = [...document.querySelectorAll('aside nav a')];
+        return {
+          expanded: document
+            .querySelector('aside button[aria-expanded]')
+            ?.getAttribute('aria-expanded'),
+          visible: links.filter((a) => a.getBoundingClientRect().height > 0).length,
+          small: links.filter((a) => a.getBoundingClientRect().height < 44).length,
+          current: document.querySelector('aside nav a[aria-current=page]')?.getAttribute('href'),
+          scroll: document.documentElement.scrollWidth,
+        };
+      });
+      check(
+        opened.expanded === 'true' && opened.visible >= 17 && opened.small === 0,
+        `the open admin menu lists every section at 44 px (${opened.visible}, ${opened.small} small)`,
+      );
+      check(
+        opened.current === '/az/admin/visa-rules',
+        `the menu marks the current section (${opened.current})`,
+      );
+      check(opened.scroll <= 375, `the open admin menu fits the phone (${opened.scroll}px)`);
+      await page.locator('aside nav a[href="/az/admin/reports"]').click();
+      await page.waitForURL(/\/admin\/reports/);
+      check(
+        (await toggle.getAttribute('aria-expanded')) === 'false',
+        'the admin menu closes after navigating',
+      );
+      // Phone touch targets: buttons, button-like links and fields are at least 44 px tall.
+      const small = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            'main a, main button, main select, main input:not([type=hidden])',
+          ),
+        ]
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            const inline = getComputedStyle(e).display === 'inline';
+            return (
+              r.height > 0 &&
+              r.height < 44 &&
+              !inline &&
+              e.type !== 'checkbox' &&
+              e.type !== 'radio'
+            );
+          })
+          .map((e) => (e.textContent ?? '').trim().slice(0, 20)),
+      );
+      check(
+        small.length === 0,
+        `admin reports controls are 44 px on a phone (${small.join(', ')})`,
+      );
+      // Visa rules: stacked cards with 44 px row actions on a phone.
+      await page.goto(`${BASE}/az/admin/visa-rules`, { waitUntil: 'networkidle' });
+      const card = await page.evaluate(() => {
+        const row = document.querySelector('main tbody tr');
+        const acts = [...(row?.querySelectorAll('a, button') ?? [])];
+        return {
+          rowWidth: Math.round(row?.getBoundingClientRect().width ?? 0),
+          actions: acts.length,
+          actionsFit: acts.every((a) => {
+            const r = a.getBoundingClientRect();
+            return r.height >= 44 && r.right <= window.innerWidth;
+          }),
+        };
+      });
+      check(
+        card.rowWidth > 0 && card.rowWidth <= 375 && card.actions >= 4 && card.actionsFit,
+        `visa rules show as cards with 44 px actions on a phone (${JSON.stringify(card)})`,
+      );
+    } catch (e) {
+      check(false, `admin mobile checks: ${e.message}`);
+    } finally {
+      sql(`UPDATE "User" SET role = 'USER' WHERE email = :'e'`, { e: EMAIL });
+    }
+  } else console.log('skip admin mobile checks (no database access)');
+
   // Account deletion removes the throwaway account.
   await page.goto(`${BASE}/az/profile`, { waitUntil: 'networkidle' });
   const confirm = page.locator('input[name=confirm]');

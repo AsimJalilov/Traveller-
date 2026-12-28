@@ -333,13 +333,18 @@ export function AirportAdminList({
           )}
         </div>
       ) : (
-        <form id="airport-bulk" action={action}>
+        <form
+          id="airport-bulk"
+          action={action}
+          // Phones: the bulk bar is fixed to the bottom edge; keep the last rows reachable.
+          className={selected.size > 0 ? 'max-lg:pb-40' : undefined}
+        >
           {hidden}
           {selected.size > 0 && (
             <div
               role="region"
               aria-label={t.selectedRegion}
-              className="sticky bottom-20 z-20 mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-soft ring-1 ring-ink-200 lg:top-40 lg:bottom-auto"
+              className="z-20 flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-lift ring-1 ring-ink-200 max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-lg:mx-auto max-lg:max-w-xl lg:sticky lg:top-40 lg:mb-3 lg:shadow-soft"
             >
               <p aria-live="polite" className="mr-auto px-1 text-sm font-semibold">
                 {format(t.selected, { n: selected.size })}
