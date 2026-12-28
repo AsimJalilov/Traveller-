@@ -172,8 +172,23 @@ export function hasPhone(text: string): boolean {
 const SPELLED_EMAIL =
   /(?<![\p{L}\p{N}])(?:[([{]\s*at\s*[)\]}]|at\s+(?:gmail|mail|yandex|outlook|hotmail|yahoo|icloud|proton))|(?<![\p{L}\p{N}])(?:gmail|yandex|hotmail|outlook|icloud|protonmail)(?![\p{L}])|e-?po[çc]t\s*:|e-?mail\s*:|почт\p{L}*\s*:/iu;
 
-const CREDENTIALS =
-  /(?<![\p{L}\p{N}])(?:login\p{L}{0,3}|password\p{L}{0,2}|passcode|parol\p{L}{0,3}|şifr[əe]\p{L}{0,4}|sifre\p{L}{0,3}|пароль|парол\p{L}{0,3}|логин\p{L}{0,3}|pin(?:\s*kod\p{L}*)?)(?![\p{L}\p{N}])/iu;
+const CREDENTIAL_WORD =
+  '(?<![\\p{L}\\p{N}])(?:login\\p{L}{0,3}|password\\p{L}{0,2}|passcode|parol\\p{L}{0,3}|şifr[əe]\\p{L}{0,4}|sifre\\p{L}{0,3}|пароль|парол\\p{L}{0,3}|логин\\p{L}{0,3}|pin(?:\\s*kod\\p{L}*)?)(?![\\p{L}\\p{N}])';
+
+/** Any credential word ("şifrə", "pin kodu", "login"). */
+const CREDENTIALS = new RegExp(CREDENTIAL_WORD, 'iu');
+
+/**
+ * A credential word followed by an actual value: "şifrə: hotel2024", "pin 1234",
+ * "password = abcd", "Wi-Fi şifrəsi: qwerty." Advice that only names the word
+ * ("pin kodunu heç kimə deməyin", "Wi-Fi şifrəsini resepsiyadan soruşun") does not match.
+ */
+const CREDENTIAL_VALUE = new RegExp(
+  `${CREDENTIAL_WORD}(?:\\s*[:=—–-]\\s*|\\s+(?:is|olaraq|budur|şudur|это)\\s+|\\s+)(?=\\S*\\d)\\S{4,}` +
+    `|${CREDENTIAL_WORD}\\s*=\\s*\\S{3,}` +
+    `|${CREDENTIAL_WORD}\\s*:\\s*[^\\s.,;!?]{3,}(?=\\s*(?:[.,;!?)]|$))`,
+  'imu',
+);
 
 /** Selling or swapping, in az/en/ru/tr (on top of the chat money patterns). */
 const SALE =
@@ -184,6 +199,11 @@ export interface GuardOptions {
   pointers?: boolean;
   /** Money / sale guards (default on). Traveller tips turn them off: "nağd 50 lari saxlayın". */
   money?: boolean;
+  /**
+   * Credential guard: 'word' (default) refuses any credential word; 'value' refuses only a
+   * credential word with a value next to it, so tips can say "pin kodunu heç kimə deməyin".
+   */
+  credentials?: 'word' | 'value';
 }
 
 /** First guard that fails, with the matched link part for `noLinks`. */
@@ -196,7 +216,8 @@ export function textGuard(
   if (hasCardNumber(text)) return { error: 'noCard' };
   if (hasIban(text)) return { error: 'noIban' };
   if (hasPhone(text) || SPELLED_EMAIL.test(text)) return { error: 'noContact' };
-  if (CREDENTIALS.test(text)) return { error: 'noCredentials' };
+  const credentials = (opts.credentials ?? 'word') === 'value' ? CREDENTIAL_VALUE : CREDENTIALS;
+  if (credentials.test(text)) return { error: 'noCredentials' };
   if ((opts.money ?? true) && (chatRisks(text).includes('money') || SALE.test(text)))
     return { error: 'noMoney' };
   return null;

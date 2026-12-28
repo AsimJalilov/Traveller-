@@ -639,6 +639,8 @@ Privacy, lifecycle, i18n, mobile
 
 ## Owner decisions (decided 28 Dec 2026)
 
+- **Passwords and PINs (decided 28 Dec 2026):** tips may mention passwords and PINs as advice ("pin kodunu heç kimə deməyin", "Wi-Fi şifrəsini resepsiyadan soruşun"). Only a credential word with a value next to it is refused ("şifrə: hotel2024", "pin 4821"): `textGuard({ credentials: 'value' })`. Discount codes keep refusing any credential word.
+
 1. **Section name**: "Səyyah məsləhətləri" (en "Traveller tips", ru "Советы путешественников", tr
    "Gezgin ipuçları").
 2. **Who can write**: signed-in members with a verified phone and a display name; no ID check.

@@ -367,7 +367,7 @@ const truthy = (v: unknown) => v === true || v === 'true' || v === 'on' || v ===
 const CITY_CHARS = /^[\p{L}\p{M}\p{N} \-'’.]+$/u;
 
 function guard(field: TipField, text: string): TipFieldError | null {
-  const g = textGuard(text, { money: false });
+  const g = textGuard(text, { money: false, credentials: 'value' });
   if (!g || g.error === 'noMoney') return null;
   return { field, code: g.error, ...(g.match ? { match: g.match } : {}) };
 }

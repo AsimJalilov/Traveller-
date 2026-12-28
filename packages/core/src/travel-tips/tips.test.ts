@@ -160,6 +160,28 @@ describe('validateTravelTipInput', () => {
     expect(codes(add('Nağd 50 lari saxlayın. Bazarda ucuz satılır.'))).toEqual([]);
   });
 
+  it('allows advice that only names a password or PIN, refuses an actual value', () => {
+    const add = (s: string) => validateTravelTipInput(valid({ body: `${TIP_PARIS_AZ} ${s}` }), NOW);
+    for (const ok of [
+      'Kartın pin kodunu heç kimə deməyin.',
+      'Oteldə Wi-Fi şifrəsini resepsiyadan soruşun.',
+      'Bankomatda PIN yazanda əlinizlə örtün.',
+      'Never share your password with strangers.',
+      'Пароль от Wi-Fi спросите на ресепшене.',
+      'Otel Wi-Fi şifresi odada yazılı olur.',
+    ])
+      expect(codes(add(ok)), ok).toEqual([]);
+    for (const bad of [
+      'Wi-Fi şifrəsi: hotel2024',
+      'Wi-Fi şifrəsi: qwerty.',
+      'pin 4821 idi',
+      'password = abcd',
+      'пароль abc123',
+      'login: ali',
+    ])
+      expect(codes(add(bad)), bad).toEqual(['body:noCredentials']);
+  });
+
   it('does not require declarations on edit', () => {
     expect(validateTravelTipInput(valid({ declarations: [] }), NOW, { edit: true }).ok).toBe(true);
     expect(codes(validateTravelTipInput(valid({ declarations: ['ownExperience'] }), NOW))).toEqual([
