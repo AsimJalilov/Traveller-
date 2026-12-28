@@ -37,6 +37,8 @@ const REJECTED = [
   'javascript:alert(1)',
   'QR kodu skan et',
   'linkə keç',
+  'keçidə daxil olun',
+  'sərhəd keçidi haqqında keçidə baxın',
   'ссылка в профиле',
   "bağlantı bio'da",
   // More hiding tricks
@@ -68,6 +70,10 @@ const ACCEPTED = [
   'Только для новых пользователей, мин. 2 ночи',
   'Yeni üzvlər üçün, min. 50 TL, 1.03-dən',
   'LinkedIn istifadəçiləri üçün deyil',
+  // "Keçid" as a crossing or passage in traveller tips, not a pointer.
+  'Paris aeroportunda sərhəd keçidi uzun çəkə bilər',
+  'Yeraltı keçiddən stansiyaya çıxın',
+  'Keçid məntəqəsində pasportu yoxlayırlar',
 ];
 
 describe('containsLink', () => {

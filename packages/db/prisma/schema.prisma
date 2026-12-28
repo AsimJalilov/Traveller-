@@ -108,6 +108,14 @@ model User {
   discountCodeSuspension      DiscountCodeSuspension?
   discountCodeNotices         DiscountCodeNotice[]
 
+  /// Səyyah məsləhətləri: when the user accepted the section rules (first post).
+  travelTipTermsAcceptedAt DateTime?
+  travelTips               TravelTip[]          @relation("TravelTipAuthor")
+  travelTipVotes           TravelTipVote[]
+  travelTipReports         TravelTipReport[]
+  travelTipSuspension      TravelTipSuspension?
+  travelTipNotices         TravelTipNotice[]
+
   /// Bayram təqvimi: reminder switch + chosen kinds, send log, periods this admin verified.
   holidayReminderPref    HolidayReminderPref?
   holidayReminderLogs    HolidayReminderLog[]
@@ -200,6 +208,7 @@ model Country {
   checklistsAsDestination VisaChecklist[]        @relation("ChecklistDestination")
   insuranceRequirement    InsuranceRequirement?
   groupMemberships        CountryGroupMember[]
+  travelTips              TravelTip[]
 }
 
 model VisaRule {
@@ -1812,4 +1821,137 @@ model FareMonthSample {
 
   @@unique([provider, origin, destination, month, nights, capturedOn])
   @@index([capturedOn])
+}
+
+// ---------- Səyyah məsləhətləri (traveller tips shared by members) ----------
+
+enum TravelTipCategory {
+  transport
+  money
+  safety
+  scams
+  food
+  stay
+  sights
+  connectivity
+  visa_border
+  other
+}
+
+/// No pending / rejected: refused tips are never saved.
+enum TravelTipStatus {
+  published
+  hidden
+}
+
+enum TravelTipLanguage {
+  az
+  en
+  ru
+  tr
+}
+
+enum TravelTipReportReason {
+  wrong_info // false or outdated, incl. visa claims
+  dangerous // illegal or dangerous advice (overstay, lying at the border, …)
+  ad_or_offer // ads, selling, services, carrying parcels / documents
+  personal_data // names, phones, addresses of private people
+  defamation // accuses a named person or business of a crime
+  link // a link in some form
+  inappropriate
+  other
+}
+
+/// A member's tip about a trip. Public text (not encrypted); published at once after the checks.
+model TravelTip {
+  id              String                   @id @default(cuid())
+  authorId        String
+  countryCode     String                   @db.VarChar(2)
+  city            String?                  @db.VarChar(60) // as typed (trimmed)
+  cityKey         String?                  @db.VarChar(60) // folded, for chips / filter
+  category        TravelTipCategory
+  title           String                   @db.VarChar(80)
+  body            String                   @db.Text // 150–850 words, ≤ 8 000 chars
+  wordCount       Int // countWords(body), server value
+  searchText      String                   @db.Text // folded tokens of title + city + body
+  /// to_tsvector('simple', searchText), written with every create / edit (GIN index).
+  searchVector    Unsupported("tsvector")?
+  visitedMonth    DateTime                 @db.Date // first day of the month
+  language        TravelTipLanguage
+  mentionsVisa    Boolean                  @default(false)
+  status          TravelTipStatus          @default(published)
+  statusReason    String?                  @db.VarChar(30) // auto | admin:<reason> | admin:suspended
+  topicCheckedBy  String                   @db.VarChar(10) // claude | keywords (admin view only)
+  topicReason     String?                  @db.VarChar(20)
+  statusChangedAt DateTime                 @default(now())
+  publishedAt     DateTime                 @default(now())
+  editedAt        DateTime?
+  helpfulCount    Int                      @default(0) // denormalised, recomputed on vote
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+
+  author  User              @relation("TravelTipAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  country Country           @relation(fields: [countryCode], references: [code])
+  votes   TravelTipVote[]
+  reports TravelTipReport[]
+  notices TravelTipNotice[]
+
+  @@index([status, countryCode, helpfulCount])
+  @@index([status, countryCode, cityKey])
+  @@index([status, publishedAt])
+  @@index([authorId, createdAt])
+  @@index([searchVector], type: Gin)
+}
+
+model TravelTipVote {
+  tipId     String
+  userId    String
+  createdAt DateTime @default(now())
+
+  tip  TravelTip @relation(fields: [tipId], references: [id], onDelete: Cascade)
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([tipId, userId])
+  @@index([userId, createdAt])
+}
+
+model TravelTipReport {
+  id             String                @id @default(cuid())
+  tipId          String
+  reporterId     String
+  reason         TravelTipReportReason
+  details        String?               @db.VarChar(500)
+  status         ReportStatus          @default(open)
+  resolvedAt     DateTime?
+  resolutionNote String?               @db.VarChar(500)
+  createdAt      DateTime              @default(now())
+
+  tip      TravelTip @relation(fields: [tipId], references: [id], onDelete: Cascade)
+  reporter User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([tipId, reporterId])
+  @@index([status, createdAt])
+}
+
+model TravelTipSuspension {
+  userId    String   @id
+  reason    String   @db.VarChar(500)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Outbox for author notices (hidden_auto | hidden_admin | restored), sent by the worker.
+model TravelTipNotice {
+  id        String    @id @default(cuid())
+  userId    String
+  tipId     String?
+  kind      String    @db.VarChar(20)
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tip  TravelTip? @relation(fields: [tipId], references: [id], onDelete: Cascade)
+
+  @@index([sentAt, createdAt])
 }

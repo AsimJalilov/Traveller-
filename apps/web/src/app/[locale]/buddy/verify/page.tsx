@@ -19,6 +19,7 @@ import { Toast } from '@/components/admin/ui';
 import { PhoneForm } from '@/components/buddy/phone-form';
 import { SiteFooter } from '@/components/site-footer';
 import { discountNextPath } from '@/lib/discount-codes';
+import { tipsNextPath } from '@/lib/travel-tips';
 import { SiteHeader } from '@/components/site-header';
 import { requireUser } from '@/lib/auth/session';
 import { kycProvider, phoneVerifier } from '@/lib/buddy';
@@ -90,7 +91,7 @@ export default async function BuddyPage({
   const t = getMessages(locale);
   const b = t.buddy;
   const facts = await buddyRepo.trustFacts(getPrisma(), user.id);
-  const dcNext = discountNextPath(locale, sp.next);
+  const dcNext = discountNextPath(locale, sp.next) ?? tipsNextPath(locale, sp.next);
   const verified = isBuddyVerified(facts);
   const kyc = kycProvider();
   const sms = phoneVerifier();
@@ -136,7 +137,7 @@ export default async function BuddyPage({
               href={dcNext}
               className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
             >
-              {t.discountCodes.back}
+              {dcNext.includes('/tips/') ? t.tips.write : t.discountCodes.back}
             </Link>
           </p>
         )}

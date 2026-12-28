@@ -70,6 +70,12 @@ const IP = /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/u;
 /** Phrases that point somewhere else ("link in bio", "scan the QR", "DM me"). */
 const POINTER =
   /(?<![\p{L}\p{N}])(?:link\p{L}{0,3}|keçid\p{L}{0,4}|ссылк\p{L}*|bağlantı\p{L}*|qr|qr\s*kod\p{L}*|скан\p{L}*|taramak|tarayın|bio|profilimd\p{L}*|dm|yaz\s+mənə)(?![\p{L}\p{N}])/iu;
+/**
+ * "Keçid" also means a crossing or passage ("sərhəd keçidi" = border crossing, "yeraltı keçid" =
+ * underpass): those travel phrases are not pointers.
+ */
+const CROSSING =
+  /(?:sərhəd|serhed|yeraltı|yeralti|yerüstü|piyada|dəmiryol\p{L}*|tranzit|gömrük)\s+keçid\p{L}*|keçid\p{L}*\s+(?:məntəqə\p{L}*|nöqtə\p{L}*|zonas\p{L}*)/giu;
 /** Every dot followed by a label: "site.com.tr" yields "com" and "tr". */
 const DOT_LABEL = /(?<=[\p{L}\p{N}])\.([\p{L}\p{N}-]+)(?![\p{L}\p{N}-])/gu;
 
@@ -130,8 +136,12 @@ export interface LinkCheckOptions {
 export function findLink(text: string, opts: LinkCheckOptions = {}): string | null {
   const pointers = opts.pointers ?? true;
   for (const v of variants(text)) {
-    for (const re of [SCHEME, WWW, SHORTENER, IP, ...(pointers ? [POINTER] : [])]) {
+    for (const re of [SCHEME, WWW, SHORTENER, IP]) {
       const m = re.exec(v);
+      if (m) return m[0].trim();
+    }
+    if (pointers) {
+      const m = POINTER.exec(v.replace(CROSSING, ' '));
       if (m) return m[0].trim();
     }
     const tld = findTld(v);

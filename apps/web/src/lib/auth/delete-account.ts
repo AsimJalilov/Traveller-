@@ -1,7 +1,7 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { createPaymentProvider, type PaymentProviderName } from '@travelapp/core/billing';
-import { billingRepo, expenseRepo, getPrisma } from '@travelapp/db';
+import { billingRepo, expenseRepo, getPrisma, travelTipRepo } from '@travelapp/db';
 import { getAuthMode, getSupabaseEnv } from './config';
 import { markAccountDeleted } from './tombstone';
 
@@ -31,6 +31,8 @@ export async function deleteUserEverywhere(user: {
   await getPrisma().$transaction([
     // Shared expense ledgers of others keep the amounts as "Silinmiş istifadəçi".
     ...expenseRepo.forgetUserInLedgers(getPrisma(), user.id),
+    // "Faydalı" counts on others' tips drop by the user's votes (their own tips cascade).
+    travelTipRepo.forgetUserVotes(getPrisma(), user.id),
     getPrisma().user.delete({ where: { id: user.id } }),
     ...(user.authId ? [markAccountDeleted(user.authId)] : []),
   ]);

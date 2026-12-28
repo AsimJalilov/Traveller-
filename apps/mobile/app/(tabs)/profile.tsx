@@ -95,6 +95,23 @@ export default function Profile() {
             </Pressable>
           </Card>
         ) : null}
+        {!session.offline && session.config?.travelTipsEnabled !== false ? (
+          <Card>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/tips')}
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                minHeight: 44,
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ color: colors.text, fontSize: 16 }}>{t.mobile.menu.tips}</Text>
+              <Text style={{ color: colors.muted }}>→</Text>
+            </Pressable>
+          </Card>
+        ) : null}
         <LanguagePicker />
       </View>
     );
@@ -392,6 +409,12 @@ function MoreMenu() {
   const items = [
     ...(session.config?.discountCodesEnabled
       ? [{ label: m.discountCodes, go: () => router.push('/discount-codes') }]
+      : []),
+    ...(session.config?.travelTipsEnabled !== false
+      ? [
+          { label: m.tips, go: () => router.push('/tips') },
+          ...(session.me ? [{ label: m.tipsMine, go: () => router.push('/tips/mine') }] : []),
+        ]
       : []),
     { label: t.passportValidity.menu, go: () => router.push('/passport') },
     ...(session.config?.holidaysEnabled !== false

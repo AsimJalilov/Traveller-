@@ -69,6 +69,10 @@ function Screens() {
         options={{ title: t.discountCodes.form.title, presentation: 'modal' }}
       />
       <Stack.Screen name="discount-codes/mine" options={{ title: t.discountCodes.mine }} />
+      <Stack.Screen name="tips/index" options={{ title: t.tips.title }} />
+      <Stack.Screen name="tips/[id]" options={{ title: t.tips.title }} />
+      <Stack.Screen name="tips/new" options={{ title: t.tips.form.title, presentation: 'modal' }} />
+      <Stack.Screen name="tips/mine" options={{ title: t.tips.mine.title }} />
       <Stack.Screen name="buddy/index" options={{ title: t.mobile.menu.buddy }} />
       <Stack.Screen name="buddy/plans/[id]" options={{ title: t.mobile.menu.buddy }} />
       <Stack.Screen name="buddy/plans/[id]/expenses" options={{ title: t.expenses.title }} />

@@ -8,6 +8,7 @@ import {
   FileText,
   Flag,
   IdCard,
+  Lightbulb,
   LayoutDashboard,
   Plane,
   PlaneLanding,
@@ -20,7 +21,8 @@ import {
   Umbrella,
 } from 'lucide-react';
 import { getMessages, isLocale } from '@travelapp/i18n';
-import { discountCodeRepo, getPrisma, holidayRepo } from '@travelapp/db';
+import { discountCodeRepo, getPrisma, holidayRepo, travelTipRepo } from '@travelapp/db';
+import { travelTipsEnabled } from '@/lib/travel-tips-flag';
 import { requireStaff } from '@/lib/auth/session';
 import { AdminNav } from '@/components/admin/admin-nav';
 import { format } from '@travelapp/i18n';
@@ -43,6 +45,13 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
     .adminCounts(getPrisma())
     .then((c) => c.nav)
     .catch(() => 0);
+  // Open reports on shown tips + auto-hidden tips awaiting a look.
+  const tipsCount = travelTipsEnabled()
+    ? await travelTipRepo
+        .adminCounts(getPrisma())
+        .then((c) => c.nav)
+        .catch(() => 0)
+    : 0;
   const holidayReview = await holidayRepo
     .adminNotices(getPrisma())
     .then((n) => n.needsReview)
@@ -74,6 +83,16 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
       icon: TicketPercent,
       count: dcCount,
     },
+    ...(travelTipsEnabled()
+      ? [
+          {
+            href: `/${locale}/admin/tips`,
+            label: admin.tips.nav,
+            icon: Lightbulb,
+            count: tipsCount,
+          },
+        ]
+      : []),
   ];
 
   return (

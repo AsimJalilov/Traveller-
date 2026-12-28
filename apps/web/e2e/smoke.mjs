@@ -26,6 +26,26 @@ const check = (ok, what) => {
 // Database checks (stored notes, past trips, deletion) run only when DATABASE_URL points at the
 // app's database and `psql` is installed; values are passed as psql variables, never inlined.
 // Read from the environment, else from the repo's .env (the test server uses the same file).
+/**
+ * Dev sign-in through the API. REQUEST_LIMITS.apiDevLogin allows 10 per 10-minute fixed window
+ * per IP; the later blocks sign in several throwaway accounts, so on a 429 wait for the next
+ * window once instead of failing on timing.
+ */
+const devLogin = async (email) => {
+  const once = () =>
+    fetch(`${BASE}/api/v1/auth/dev`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, password: PASSWORD }),
+    });
+  let r = await once();
+  if (r.status === 429) {
+    console.log('note: dev sign-in limit reached, waiting for the next 10-minute window');
+    await new Promise((res) => setTimeout(res, 602_000 - (Date.now() % 600_000)));
+    r = await once();
+  }
+  return r.json();
+};
 const envDb = (() => {
   try {
     const line = readFileSync(new URL('../../../.env', import.meta.url), 'utf8')
@@ -71,10 +91,12 @@ const PUBLIC = [
   '/az/privacy',
   '/az/sign-in',
   '/az/discount-codes',
+  '/az/tips',
 ];
 const PRIVATE = [
   '/az/buddy',
   '/az/discount-codes/mine',
+  '/az/tips/mine',
   '/az/alerts',
   '/az/profile',
   '/az/reminders',
@@ -2986,6 +3008,259 @@ try {
     } else console.log('skip discount code flow (no database access)');
   }
 
+  // ---------- Səyyah məsləhətləri: A (phone + name) publishes 3 France tips at once, short /
+  // linky / off-topic tips are refused (keyword check, no key), signed-out read + "navigo"
+  // search, B votes, 3 reports hide a tip → admin Gizlədilib, export + deletion ----------
+  // Fresh per-IP minute window (REQUEST_LIMITS.api 120/60 s); three dev sign-ins (10 / 10 min).
+  await new Promise((r) => setTimeout(r, 60_500 - (Date.now() % 60_000)));
+  {
+    const TIP_TRANSPORT = `Parisə ilk dəfə gedənlər üçün metro haqqında bir neçə praktik məsləhət yazıram. Hava limanından şəhərə RER B qatarı ilə gəlmək ən sadə yoldur, bilet təxminən on bir avro idi. Taksi isə sabit qiymətlə əlli avrodan çox çıxır, ona görə gecə gəlməsəniz qatar daha sərfəlidir. Şəhərin içində Navigo Easy kartı alın, tək kağız bilet həm baha, həm də tez itir. Kartı istənilən metro stansiyasında kassadan almaq olar, iki avro dəyərindədir. Sonra on bilet paketi yükləyin, hər səfər bir az ucuz başa gəlir. Muzeylərə gedəcəksinizsə, ayın ilk bazar günü bəzi muzeylər pulsuzdur, amma növbə çox uzun olur. Luvr üçün bileti əvvəlcədən onlayn bron edin, kassada saatlarla gözləmək olar. Restoranlarda su pulsuzdur, ofisiantdan sadəcə kran suyu istəyin. Kafelərdə barda dayanıb qəhvə içmək masada oturmaqdan ucuzdur. Kartla ödəmək hər yerdə mümkündür, nağd pul çox lazım olmur. Çantanızı metroda qarşınızda saxlayın, xüsusən turist xətlərində cib oğruları çoxdur. Axşam Sena sahilində gəzmək pulsuzdur və şəhərin ən gözəl mənzərəsini görürsünüz. Gare du Nord stansiyası ətrafında gecə gec saatlarda ehtiyatlı olun. Mehmanxananı mərkəzdə yox, metro xəttinə yaxın rayonda seçsəniz qiymət xeyli aşağı olur. Yerli bazarlardan meyvə və pendir alıb parkda yemək həm ucuz, həm də xoşdur.`;
+    const TIP_SCAMS = `Parisdə turistləri aldatmağın bir neçə məşhur üsulu var və onları bilsəniz pulunuzu qoruyarsınız. Eyfel qülləsinin yanında bəzi adamlar yerdən qızıl üzük tapmış kimi edir və onu sizə satmağa çalışır. Üzük saxtadır, sadəcə dayanmadan yolunuza davam edin. Montmartre pilləkənlərində qolunuza rəngli ip bağlayıb sonra on avro istəyirlər, əlinizi uzatmayın. Luvr muzeyinin qarşısında imza toplayan qızlar var, kağıza baxanda cib oğrusu yoldaşı çantanızı açır. Metroda qapı bağlanmazdan əvvəl telefonu əlinizdən qapıb qaçırlar, telefonu qapıya yaxın tutmayın. Şəhər mərkəzində kart oyunu oynayanların ətrafına toplaşmayın, oyunçuların hamısı bir dəstədir. Hava limanında rəsmi olmayan taksi sürücüləri sizə yaxınlaşıb ucuz qiymət deyir, sonra yolda iki qat pul tələb edir. Yalnız rəsmi taksi növbəsindən istifadə edin və qiyməti əvvəlcədən soruşun. Restoranlarda menyuda qiymət yazılmayıbsa, sifariş verməzdən əvvəl qiyməti öyrənin. Bankomatdan pul çıxaranda arxanızda dayanan adama diqqət edin və klaviaturanı əlinizlə örtün. Küçədə xəritə göstərib yol soruşan və eyni zamanda yaxın dayanan qruplardan uzaq durun. Mehmanxanada pasportunuzu seyfdə saxlayın, yanınızda surətini gəzdirin. Gecə qatarla şəhərə qayıdanda boş vaqonlara minməyin. Bu sadə qaydalarla Paris səfəriniz rahat və təhlükəsiz keçəcək.`;
+    const TIP_VISA = `Fransaya Azərbaycan pasportu ilə getmək üçün Şengen vizası lazımdır və mənim təcrübəmdən bir neçə məsləhət yazıram. Sənədləri səfərdən ən azı bir ay əvvəl hazırlamağa başlayın, çünki növbə tez dolur. Mehmanxana bronunu və qayıdış biletini çap edib qovluğa qoyun, sərhəddə soruşa bilərlər. Hava limanında pasport nəzarətində məndən səfərin məqsədini və neçə gün qalacağımı soruşdular. Səfər sığortasının surətini də yanımda saxlayırdım, onu da göstərməli oldum. Bank hesabından son üç ayın çıxarışı vizanın verilməsində kömək edir. Vizanın tarixlərini diqqətlə yoxlayın, bir gün artıq qalmaq sonrakı səfərlərə problem yaradır. Paris aeroportunda sərhəd keçidi uzun çəkə bilər, ona görə qatara və ya avtobusa vaxt saxlayın. Mən Şarl de Qoll hava limanına gəldim və növbədə qırx dəqiqə gözlədim. Qayıdarkən də pasportda çıxış möhürünün vurulduğunu yoxlayın. Rəsmi qaydalar dəyişə bilər, ona görə səfərdən əvvəl konsulluğun saytına baxın, mənim yazdığım yalnız şəxsi təcrübədir. Sərhəddə nağd pulun miqdarını da soruşa bilərlər, kartınızın limitini bilin. Ümumilikdə proses çətin deyil, sadəcə hər sənədi əvvəlcədən hazır saxlamaq lazımdır və sakit davranmaq kifayətdir.`;
+    const TIP_RECIPE = `Evdə dadlı plov bişirmək üçün əvvəlcə düyünü yaxşıca yuyun və iki saat duzlu suda isladın. Sonra böyük qazanda suyu qaynadın və düyünü içinə tökün. On dəqiqə qaynadıqdan sonra düyünü süzgəcə çəkin və soyuq su ilə yaxalayın. Qazanın dibinə kərə yağı əridin və nazik lavaş yayın. Lavaşın üstünə düyünü qat qat yığın, hər qatın arasına bir az zəfəran suyu əlavə edin. Qapağı dəsmalla bükün ki, buxar çölə çıxmasın. Zəif odda qırx dəqiqə dəmə qoyun. Bu vaxt ərzində qovurmanı hazırlayın: əti xırda doğrayın və soğanla birlikdə qovurun. Ət yumşalandan sonra şabalıd, alça qurusu və kişmiş əlavə edin. Bir az şəkər səpin ki, dadı balanslı olsun. Duz və istiotu sonda qatın. Qazmağı ehtiyatla çıxarın və hissələrə bölün. Plovu boşqaba çəkərkən zəfəranlı düyünü üstə qoyun. Qonaqlar gələndə süfrəyə göyərti, turşu və ayran da qoyun. Uşaqlar adətən qazmağı daha çox sevir, ona görə onu çox bişirin. Qalan plovu ertəsi gün tavada qızdırmaq olar, amma bir az su əlavə edin. Kərə yağını əsirgəməyin, plovun dadı ondan asılıdır. Yeni bişirənlər üçün ən vacib məsləhət səbrli olmaqdır, tələsən plov yaxşı alınmır. Ailə ilə birlikdə bişirmək həm də xoş vaxt keçirməkdir.`;
+    const signIn = async (who) => {
+      const em = `smoke-tip-${who}-${Date.now()}@travelapp.test`;
+      const tok = (await devLogin(em)).token;
+      const h = { authorization: `Bearer ${tok}`, 'content-type': 'application/json' };
+      const me = await (await fetch(`${BASE}/api/v1/me`, { headers: h })).json();
+      return { em, tok, h, id: me.id };
+    };
+    const tp = (u, path = '', init = {}) =>
+      fetch(`${BASE}/api/v1/tips${path}`, { headers: u?.h ?? {}, ...init });
+    const guestList = await tp(null, '?country=FR');
+    check(guestList.status === 200, `tips API works signed out (${guestList.status})`);
+    const guestPost = await tp(null, '', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    });
+    check(guestPost.status === 401, `posting a tip needs sign-in (${guestPost.status})`);
+    const [A, B, C] = [await signIn('a'), await signIn('b'), await signIn('c')];
+    const tag = Date.now().toString(36);
+    const visit = (() => {
+      const d = new Date(Date.now() + 4 * 3_600_000);
+      d.setUTCDate(1);
+      d.setUTCMonth(d.getUTCMonth() - 2);
+      return d.toISOString().slice(0, 7);
+    })();
+    const tipBody = (category, title, body, over = {}) => ({
+      countryCode: 'FR',
+      city: 'Paris',
+      category,
+      title,
+      body,
+      visitedMonth: visit,
+      language: 'az',
+      declarations: ['ownExperience', 'noPersonalData'],
+      acceptTerms: true,
+      ...over,
+    });
+    const post = async (u, b) => {
+      const r = await tp(u, '', { method: 'POST', body: JSON.stringify(b) });
+      return { status: r.status, ...(await r.json().catch(() => ({}))) };
+    };
+    const noPhone = await post(A, tipBody('transport', `Paris metrosu ${tag}`, TIP_TRANSPORT));
+    check(
+      noPhone.status === 403 && noPhone.error === 'phone_required',
+      `a tip needs a verified phone (${noPhone.status} ${noPhone.error})`,
+    );
+    if (hasDb && A.id && B.id && C.id) {
+      for (const u of [A, B, C])
+        sql(
+          `INSERT INTO "VerifiedPhone" ("userId", phone, "phoneHash") VALUES (:'u', 'smoke', :'h')`,
+          { u: u.id, h: `smoke-tip-${u.id}` },
+        );
+      const noName = await post(A, tipBody('transport', `Paris metrosu ${tag}`, TIP_TRANSPORT));
+      check(
+        noName.status === 403 && noName.error === 'name_required',
+        `a tip needs a display name (${noName.status} ${noName.error})`,
+      );
+      sql(`UPDATE "User" SET "displayName" = :'n' WHERE id = :'u'`, {
+        n: `Səyyah ${tag}`,
+        u: A.id,
+      });
+      const made = [
+        await post(A, tipBody('transport', `Paris metrosu ${tag}`, TIP_TRANSPORT)),
+        await post(A, tipBody('scams', `Paris fırıldaqları ${tag}`, TIP_SCAMS)),
+        await post(A, tipBody('visa_border', `Fransa sərhədi ${tag}`, TIP_VISA, { city: '' })),
+      ];
+      check(
+        made.every((m) => m.status === 201 && m.tip?.id),
+        `user A publishes 3 France tips at once (${made.map((m) => (m.tip?.id ? 'ok' : `${m.status} ${JSON.stringify(m.errors ?? m.error)}`)).join(', ')})`,
+      );
+      const ids = made.map((m) => m.tip?.id ?? 'none');
+      const states = ids.map((i) => sql(`SELECT status FROM "TravelTip" WHERE id = :'i'`, { i }));
+      check(
+        states.every((st) => st === 'published'),
+        `no tip waits for an admin (${states.join(',')})`,
+      );
+      const words149 = TIP_TRANSPORT.split(/\s+/).slice(0, 149).join(' ');
+      const short = await post(A, tipBody('transport', `Qısa məsləhət ${tag}`, words149));
+      check(
+        short.status === 422 && short.errors?.some((e) => e.code === 'bodyTooShort'),
+        `a 149-word tip is refused with bodyTooShort (${short.status} ${JSON.stringify(short.errors)})`,
+      );
+      const linky = await post(
+        A,
+        tipBody(
+          'transport',
+          `Faydalı sayt ${tag}`,
+          `${TIP_TRANSPORT} Ətraflı site nöqtə com səhifəsində.`,
+        ),
+      );
+      check(
+        linky.status === 422 && linky.errors?.some((e) => e.code === 'noLinks'),
+        `"site nöqtə com" in a tip is refused with noLinks (${linky.status} ${JSON.stringify(linky.errors)})`,
+      );
+      const recipe = await post(
+        A,
+        tipBody('food', `Plov resepti ${tag}`, TIP_RECIPE, { city: '' }),
+      );
+      check(
+        recipe.status === 422 &&
+          recipe.errors?.some((e) => e.code === 'off_topic' && e.reason === 'not_travel'),
+        `an off-topic recipe is refused with not_travel (${recipe.status} ${JSON.stringify(recipe.errors)})`,
+      );
+      const saved = sql(`SELECT count(*) FROM "TravelTip" WHERE "authorId" = :'u'`, { u: A.id });
+      check(saved === '3', `refused tips are not saved (${saved} tips for A)`);
+
+      // Signed out: the country block, the tips page and the "navigo" search.
+      const found = await (await tp(null, '?country=FR&q=navigo')).json();
+      check(
+        found.items?.some((i) => i.id === ids[0]) && !found.items?.some((i) => i.id === ids[1]),
+        `signed-out search "navigo" finds the transport tip only (${found.items?.length})`,
+      );
+      check(
+        (found.items?.find((i) => i.id === ids[0])?.highlights?.excerpt?.length ?? 0) > 0,
+        'the search result marks the matched word',
+      );
+      const tipCtx = await browser.newContext();
+      const gp = await tipCtx.newPage();
+      for (const width of [375, 1440]) {
+        await gp.setViewportSize({ width, height: 900 });
+        const res = await gp.goto(`${BASE}/az/country/france`, { waitUntil: 'networkidle' });
+        const info = await gp.evaluate(() => ({
+          scroll: document.documentElement.scrollWidth - window.innerWidth,
+          text: document.querySelector('main')?.innerText ?? '',
+          cards: document.querySelectorAll('[data-tip-id]').length,
+        }));
+        check(
+          res?.status() === 200 &&
+            info.scroll <= 1 &&
+            info.cards >= 1 &&
+            info.text.includes('Səyyah məsləhətləri'),
+          `signed-out country page shows the tips block @${width} (${info.scroll}px, ${info.cards} cards)`,
+        );
+        const sres = await gp.goto(`${BASE}/az/country/france/tips?q=navigo`, {
+          waitUntil: 'networkidle',
+        });
+        const sinfo = await gp.evaluate(() => ({
+          scroll: document.documentElement.scrollWidth - window.innerWidth,
+          marks: document.querySelectorAll('main mark').length,
+          robots: document.querySelector('meta[name=robots]')?.getAttribute('content') ?? '',
+          outbound: [...document.querySelectorAll('main a[href^="http"]')].length,
+        }));
+        check(
+          sres?.status() === 200 && sinfo.scroll <= 1 && sinfo.marks >= 1 && sinfo.outbound === 0,
+          `tips search page @${width}: marks, no sideways scroll, no outbound links (${sinfo.scroll}px, ${sinfo.marks}, ${sinfo.outbound})`,
+        );
+        check(sinfo.robots.includes('noindex'), `a ?q= tips page is noindex @${width}`);
+      }
+      const dres = await gp.goto(`${BASE}/az/tips/${ids[0]}`, { waitUntil: 'networkidle' });
+      const dtext = (await gp.locator('main').innerText()).replace(/\s+/g, ' ');
+      check(
+        dres?.status() === 200 &&
+          dtext.includes(`Səyyah ${tag}`) &&
+          dtext.includes('Telefon təsdiqlənib'),
+        `a signed-out visitor reads the tip with the author name and badge (${dres?.status()})`,
+      );
+      check(!dtext.includes(A.em), 'the tip page shows no e-mail');
+      await gp.goto(`${BASE}/az/tips/${ids[2]}`, { waitUntil: 'networkidle' });
+      check(
+        (await gp.locator('main').innerText()).includes('Rəsmi məlumat'),
+        'the visa_border tip shows the official visa rule box',
+      );
+      await tipCtx.close();
+
+      // B marks the transport tip "Faydalı"; A sees the count; own vote is refused.
+      const vote = await tp(B, `/${ids[0]}/vote`, { method: 'PUT' });
+      check(vote.status === 200, `user B marks a tip Faydalı (${vote.status})`);
+      const own = await tp(A, `/${ids[0]}/vote`, { method: 'PUT' });
+      check(own.status === 403, `the author cannot vote on their own tip (${own.status})`);
+      const mine = await (await tp(A, '/mine')).json();
+      const seen = mine.items?.find((i) => i.id === ids[0]);
+      check(seen?.helpfulCount === 1, `user A sees 1 helpful vote (${seen?.helpfulCount})`);
+
+      // Three reporters hide the scams tip automatically; it shows in Admin → Gizlədilib.
+      const rep = (u) =>
+        tp(u, `/${ids[1]}/report`, {
+          method: 'POST',
+          body: JSON.stringify({ reason: 'wrong_info' }),
+        });
+      const r1 = await rep(B);
+      const again = await rep(B);
+      check(
+        r1.status === 201 && again.status === 409,
+        `a second report by the same member is refused (${r1.status} ${again.status})`,
+      );
+      await rep(C);
+      await rep({ h: { ...auth, 'content-type': 'application/json' } });
+      const hidden = sql(
+        `SELECT status || ':' || coalesce("statusReason", '') FROM "TravelTip" WHERE id = :'i'`,
+        { i: ids[1] },
+      );
+      check(hidden === 'hidden:auto', `3 reports hide the tip automatically (${hidden})`);
+      check((await tp(B, `/${ids[1]}`)).status === 404, 'the hidden tip is 404 for others');
+      check((await tp(A, `/${ids[1]}`)).status === 200, 'the author still opens the hidden tip');
+      const nonAdmin = await page.goto(`${BASE}/az/admin/tips`);
+      check(
+        nonAdmin?.status() === 404,
+        `non-admins get 404 on /admin/tips (${nonAdmin?.status()})`,
+      );
+      sql(`UPDATE "User" SET role = 'ADMIN' WHERE email = :'e'`, { e: EMAIL });
+      try {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(`${BASE}/az/admin/tips?queue=hidden`, { waitUntil: 'networkidle' });
+        check(
+          (await page.locator(`[data-tip-id="${ids[1]}"]`).count()) === 1,
+          'the auto-hidden tip is in the admin Gizlədilib queue',
+        );
+      } catch (e) {
+        check(false, `admin tips queue: ${e.message}`);
+      } finally {
+        sql(`UPDATE "User" SET role = 'USER' WHERE email = :'e'`, { e: EMAIL });
+        await page.setViewportSize({ width: 375, height: 812 });
+      }
+
+      // Export, then deletion of the three accounts.
+      const aCtx = await browser.newContext();
+      await aCtx.addCookies([{ name: 'dev_session', value: A.tok, url: BASE }]);
+      const aExp = await aCtx.request.get(`${BASE}/api/me/export?l=az`);
+      const aData = aExp.ok() ? await aExp.json() : {};
+      check(
+        (aData.travelTips?.tips?.length ?? 0) === 3,
+        `the data export contains the author's tips (${aData.travelTips?.tips?.length})`,
+      );
+      await aCtx.close();
+      for (const u of [A, B, C])
+        await fetch(`${BASE}/api/v1/me`, {
+          method: 'DELETE',
+          headers: u.h,
+          body: JSON.stringify({ confirm: 'DELETE' }),
+        });
+      const leftTips = sql(
+        `SELECT (SELECT count(*) FROM "TravelTip" WHERE "authorId" IN (:'a', :'b', :'c'))
+              + (SELECT count(*) FROM "TravelTipVote" WHERE "userId" IN (:'a', :'b', :'c'))
+              + (SELECT count(*) FROM "TravelTipReport" WHERE "reporterId" IN (:'a', :'b', :'c'))`,
+        { a: A.id, b: B.id, c: C.id },
+      );
+      check(
+        leftTips === '0',
+        `account deletion removes tips, votes and reports (${leftTips} left)`,
+      );
+    } else console.log('skip travel tips flow (no database access)');
+  }
+
   // ---------- "Ən ucuz vaxt": outlook API, AI explanation (mock), one question, page 375/1440 ----------
   {
     // Shares the search request limit (30 / 60 s per IP): on a 429 wait for the window once.
@@ -3529,6 +3804,7 @@ try {
       '/reports',
       ...detail('/reports', 'SELECT id FROM "MemberReport" LIMIT 1'),
       '/discount-codes',
+      '/tips',
     ];
     sql(`UPDATE "User" SET role = 'ADMIN' WHERE email = :'e'`, { e: EMAIL });
     try {
@@ -3686,13 +3962,7 @@ try {
         sql(`DELETE FROM "HolidayPeriod" WHERE "nameEn" LIKE 'Smoke holiday%'`);
     } else console.log('skip deletion database check (no database access)');
     await new Promise((r) => setTimeout(r, 20));
-    const again = await (
-      await fetch(`${BASE}/api/v1/auth/dev`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
-      })
-    ).json();
+    const again = await devLogin(EMAIL);
     const fresh = await fetch(`${BASE}/api/v1/me`, {
       headers: { authorization: `Bearer ${again.token}` },
     });

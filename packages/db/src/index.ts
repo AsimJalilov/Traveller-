@@ -57,3 +57,11 @@ export type {
   HolidayReminderSettings,
 } from './repositories/holidays';
 export { holidayDrafts2027 } from './fixtures/holiday-drafts-2027';
+export * as travelTipRepo from './repositories/travel-tips';
+export { TravelTipError } from './repositories/travel-tips';
+export type {
+  PublicTip,
+  TipDetail,
+  TipAuthor,
+  TravelTipErrorCode,
+} from './repositories/travel-tips';

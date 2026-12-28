@@ -16,6 +16,7 @@ import { HeaderNav } from './header-nav';
 import { LocaleSwitcher } from './locale-switcher';
 import { MobileNav } from './mobile-nav';
 import { discountCodesEnabled } from '@/lib/discount-codes';
+import { travelTipsEnabled } from '@/lib/travel-tips-flag';
 import { holidaysEnabled } from '@/lib/holidays';
 
 export function SiteHeader({
@@ -62,6 +63,7 @@ export function SiteHeader({
                 ...(discountCodesEnabled()
                   ? [{ href: `/${locale}/discount-codes`, label: t.nav.discountCodes }]
                   : []),
+                ...(travelTipsEnabled() ? [{ href: `/${locale}/tips`, label: t.nav.tips }] : []),
                 { href: `/${locale}/compensation`, label: t.nav.compensation },
                 { href: `/${locale}/buddy`, label: t.nav.buddy },
               ]}
@@ -160,6 +162,7 @@ export function SiteHeader({
         t={t.nav}
         discountCodes={discountCodesEnabled()}
         holidays={holidaysEnabled()}
+        tips={travelTipsEnabled()}
       />
     </>
   );

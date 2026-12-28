@@ -182,6 +182,8 @@ const SALE =
 export interface GuardOptions {
   /** Pointer phrases (default on). */
   pointers?: boolean;
+  /** Money / sale guards (default on). Traveller tips turn them off: "nağd 50 lari saxlayın". */
+  money?: boolean;
 }
 
 /** First guard that fails, with the matched link part for `noLinks`. */
@@ -195,7 +197,8 @@ export function textGuard(
   if (hasIban(text)) return { error: 'noIban' };
   if (hasPhone(text) || SPELLED_EMAIL.test(text)) return { error: 'noContact' };
   if (CREDENTIALS.test(text)) return { error: 'noCredentials' };
-  if (chatRisks(text).includes('money') || SALE.test(text)) return { error: 'noMoney' };
+  if ((opts.money ?? true) && (chatRisks(text).includes('money') || SALE.test(text)))
+    return { error: 'noMoney' };
   return null;
 }
 

@@ -65,6 +65,8 @@ import { getEsimOffers } from '@/lib/esim';
 import { getVisaRule } from '@/lib/visa';
 import { viewerPassportCheck } from '@/lib/passport';
 import { CountryPassportBlock } from '@/components/passport/passport-ui';
+import { CountryTipsBlock } from '@/components/tips/country-block';
+import { travelTipsEnabled } from '@/lib/travel-tips-flag';
 
 export const dynamic = 'force-dynamic';
 
@@ -372,7 +374,8 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
                 {guide.tips.length > 0 && (
                   <div className="mt-6">
                     <h3 className="flex items-center gap-2 text-sm font-semibold">
-                      <Lightbulb className="size-4 text-amber-500" aria-hidden /> {t.country.tips}
+                      <Lightbulb className="size-4 text-amber-500" aria-hidden />{' '}
+                      {travelTipsEnabled() ? t.tips.guideTipsLabel : t.country.tips}
                     </h3>
                     <ul className="mt-3 space-y-2">
                       {guide.tips.map((tip) => (
@@ -434,6 +437,17 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
               },
             }}
           />
+
+          {travelTipsEnabled() && (
+            <CountryTipsBlock
+              locale={locale}
+              countryCode={country.code}
+              slug={country.slug}
+              passport={passport}
+              userId={user?.id ?? null}
+              className="lg:col-span-5"
+            />
+          )}
 
           <EsimSection
             t={t}

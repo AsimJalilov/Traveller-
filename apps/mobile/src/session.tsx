@@ -24,6 +24,7 @@ import { apiBaseUrl } from './config';
 import { useI18n } from './i18n';
 import { createBestTimeApi } from './best-time-api';
 import { createDiscountCodeApi } from './discount-codes-api';
+import { createTipsApi } from './tips-api';
 import { createExpenseApi } from './expenses-api';
 import {
   checkUser,
@@ -62,6 +63,7 @@ interface Session {
   expenses: ReturnType<typeof createExpenseApi>;
   /** Endirim kodları. */
   discountCodes: ReturnType<typeof createDiscountCodeApi>;
+  tips: ReturnType<typeof createTipsApi>;
   /** "Ən ucuz vaxt" outlook + AI explanation. */
   bestTime: ReturnType<typeof createBestTimeApi>;
   /** Absolute link to a page of the website, e.g. webUrl('/buddy/verify'). */
@@ -156,6 +158,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const guide = useMemo(() => createGuideApi(api.raw), [api]);
   const expenses = useMemo(() => createExpenseApi(api.raw), [api]);
   const discountCodes = useMemo(() => createDiscountCodeApi(api.raw), [api]);
+  const tips = useMemo(() => createTipsApi(api.raw), [api]);
   const bestTime = useMemo(() => createBestTimeApi(api.raw), [api]);
 
   const reloadPacks = useCallback(async () => {
@@ -336,6 +339,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       guide,
       expenses,
       discountCodes,
+      tips,
       bestTime,
       webUrl: (path, locale) => `${apiBaseUrl()}/${locale}${path}`,
       pushToken,
@@ -421,6 +425,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       guide,
       expenses,
       discountCodes,
+      tips,
       bestTime,
       pushToken,
       config,

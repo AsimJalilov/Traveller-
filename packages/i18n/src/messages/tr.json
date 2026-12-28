@@ -30,7 +30,8 @@
     "trips": "Seyahatlerim",
     "passport": "Pasaportum",
     "discountCodes": "İndirim kodları",
-    "holidays": "Bayram takvimi"
+    "holidays": "Bayram takvimi",
+    "tips": "Gezgin ipuçları"
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -985,6 +986,48 @@
       "brandKey": "Anahtar",
       "created": "Gönderildi: {date}",
       "kindLabel": "Tür"
+    },
+    "tips": {
+      "nav": "Gezgin ipuçları",
+      "title": "Gezgin ipuçları",
+      "queuesLabel": "Kuyruklar",
+      "reported": "Şikâyetler",
+      "hidden": "Gizlenenler",
+      "checkedBy": "Kontrol: {source}",
+      "sourceClaude": "Claude",
+      "sourceKeywords": "Anahtar kelimeler",
+      "dismiss": "Şikâyetleri reddet (göster)",
+      "hide": "Gizle",
+      "unhide": "Göster",
+      "fix": "Kategori / şehri düzelt",
+      "saveFix": "Kaydet",
+      "delete": "Sil",
+      "deleteConfirm": "İpucu silinsin mi?",
+      "suspend": "Üyeyi askıya al",
+      "lift": "Askıyı kaldır",
+      "resolve": "Şikâyeti kapat",
+      "empty": "İncelenecek ipucu yok.",
+      "searchLabel": "Başlık veya metinde ara",
+      "filter": "Süz",
+      "allCountries": "Tüm ülkeler",
+      "allCategories": "Tüm kategoriler",
+      "hideReason": "Gizleme nedeni",
+      "suspendReason": "Askıya alma nedeni",
+      "note": "Not",
+      "author": "Yazar",
+      "suspendedPill": "Askıda",
+      "statusAuto": "Şikâyetler nedeniyle gizlendi",
+      "statusAdmin": "Yönetici gizledi",
+      "opened": "Açıldı: {date}",
+      "fullText": "Tam metin",
+      "reportsTitle": "Şikâyetler",
+      "navCountA11y": "{n} incelenecek",
+      "ok": "Yapıldı",
+      "error": "Olmadı",
+      "reports": {
+        "one": "{count} şikâyet",
+        "other": "{count} şikâyet"
+      }
     }
   },
   "map": {
@@ -2233,7 +2276,9 @@
       "reminders": "Hatırlatıcılarım",
       "privacy": "Gizlilik politikası",
       "trips": "Seyahatlerim",
-      "discountCodes": "İndirim kodları"
+      "discountCodes": "İndirim kodları",
+      "tips": "Gezgin ipuçları",
+      "tipsMine": "İpuçlarım"
     },
     "buddy": {
       "verifyText": "Planları görmek ve katılmak için e-posta, telefon ve kimliğinizi doğrulayın. Doğrulama web sitesinde yapılır.",
@@ -2269,6 +2314,15 @@
       "verifyPhoneWeb": "Telefonu doğrula (web’de)",
       "signInToReveal": "Kodu görmek için giriş yapın",
       "pickDate": "Tarih seçin"
+    },
+    "tips": {
+      "mine": "İpuçlarım",
+      "searchLabel": "İpuçlarında ara",
+      "verifyOnWeb": "Telefonu doğrula (web’de)",
+      "country": "Ülke",
+      "chooseCountry": "Ülke seçin",
+      "sort": "Sıralama",
+      "reportSheet": "Şikâyet et"
     }
   },
   "privacy": {
@@ -2307,7 +2361,8 @@
           "10": "Çevrimdışı seyahat paketleri (mobil uygulama): yalnızca cihazınızda şifreli saklanır ve çıkışta silinir; sunucularımızda ek bir şey saklanmaz.",
           "11": "İndirim kodları: paylaştığınız kod (şifreli), marka, son kullanma tarihi, yüzde ve koşullar (açık metin, adınız gösterilmeden) ile kodu açmanız, almanız, yorumlarınız ve şikâyetleriniz. Paylaşan kişi asla adı, e-postası veya profiliyle gösterilmez.",
           "12": "Bayram hatırlatmaları: anahtarın açık olup olmadığı, seçtiğiniz bayram türleri ve hangi hatırlatmanın ne zaman gönderildiği.",
-          "13": "\"En ucuz zaman\": yazdığınız soru cevap için Anthropic'e (Claude) gönderilir. Metni saklamayız; yalnızca soru sayısını (tarih, yön, sonuç) kaydederiz. Fiyatların anonim aylık özeti (kullanıcısız) 400 gün saklanır."
+          "13": "\"En ucuz zaman\": yazdığınız soru cevap için Anthropic'e (Claude) gönderilir. Metni saklamayız; yalnızca soru sayısını (tarih, yön, sonuç) kaydederiz. Fiyatların anonim aylık özeti (kullanıcısız) 400 gün saklanır.",
+          "14": "Gezgin ipuçları: yazdığınız ipucu (ülke, şehir, kategori, başlık, metin, seyahat ayı, dil) herkese açık metindir ve profilinizdeki adla gösterilir. Gönderdiğinizde metin (başlık, metin, şehir, ülke adı, kategori ve dil — adınız, e-postanız ve telefonunuz değil) otomatik konu kontrolü için Anthropic’e (Claude) gönderilir; reddedilen metin saklanmaz. \"Faydalı\" oylarınız ve şikâyetleriniz de saklanır."
         }
       },
       "s3": {
@@ -2348,7 +2403,8 @@
           "1": "Hesap verileri hesabınızı silene kadar saklanır. Hesabı sildiğinizde verileriniz veritabanımızdan hemen silinir; varsa yedekler olağan döngüleriyle silinir. Eski oturumların hesabı yeniden oluşturmaması için yalnızca giriş kimliğinizin geri döndürülemez bir özetini (SHA-256) saklarız; e-posta, ad veya başka veri saklanmaz.",
           "2": "Kanunun gerektirdiği kayıtlar (ör. ödemeler ve talepler) kanunda belirtilen süre boyunca saklanır.",
           "3": "İstek sınırı sayaçları birkaç dakikadan birkaç saate kadar tutulur.",
-          "4": "İndirim kodları bittikten (süresi doldu, geri çekildi, reddedildi veya alındı) 180 gün sonra açılma, yorum ve şikâyetleriyle birlikte silinir."
+          "4": "İndirim kodları bittikten (süresi doldu, geri çekildi, reddedildi veya alındı) 180 gün sonra açılma, yorum ve şikâyetleriyle birlikte silinir.",
+          "5": "Gizlenen ipuçları durum değişikliğinden 180 gün sonra oyları ve şikâyetleriyle birlikte silinir. Hesabınızı silerseniz ipuçlarınız, oylarınız ve şikâyetleriniz de silinir."
         }
       },
       "s7": {
@@ -4225,6 +4281,294 @@
       "holidayNone": "Bayram olan aylar için fiyat verisi yok.",
       "season": "En uygun mevsim {season} ({months} temelinde): kişi başı ~{amount}. En pahalı mevsim {last}: ~{lastAmount}.",
       "noWinner": "Veri az olduğu için en ucuz ayı ve mevsimi söylemiyoruz."
+    }
+  },
+  "tips": {
+    "title": "Gezgin ipuçları",
+    "intro": "Seyahatten dönenlerin pratik deneyimleri: ulaşım, para, dolandırıcılık, yemek ve daha fazlası.",
+    "write": "İpucu yaz",
+    "blockNote": "Üyeler yazıyor",
+    "seeAll": "Tümünü gör ({count})",
+    "countryTitle": "{country} için gezgin ipuçları",
+    "countryMetaDescription": "{country} seyahatinden dönen üyelerin pratik ipuçları: ulaşım, para, güvenlik, dolandırıcılık ve yemek.",
+    "signedOutHint": "İpucu yazmak için giriş yapın.",
+    "guideTipsLabel": "TravelApp'in ipuçları",
+    "disclaimer": "İpuçlarını üyeler kendi deneyimlerine göre yazar. TravelApp bunları kontrol etmez ve doğruluğunu garanti etmez.",
+    "visaDisclaimer": "Bu, üyenin kişisel deneyimidir, resmî vize kuralı değildir. Giriş kurallarını resmî kaynaktan kontrol edin.",
+    "visaOfficial": "Resmî bilgi ({passport} pasaportu): {visaType}",
+    "visaMaxStay": "{days} güne kadar",
+    "visaLink": "Ülke sayfasında vize kuralı",
+    "visaNoRule": "Resmî bilgi için ülke sayfasına bakın",
+    "oldVisit": "2 yıldan eski seyahat",
+    "edited": "Düzenlendi",
+    "vote": "Faydalı · {count}",
+    "voted": "Faydalı buldunuz · {count}",
+    "voteA11y": "Faydalı, {count}",
+    "voteSignIn": "Faydalı demek için giriş yapın",
+    "report": "Şikâyet et",
+    "reported": "Şikâyet ettiniz",
+    "reportSent": "Şikâyetiniz gönderildi. Teşekkürler.",
+    "reportSubmit": "Şikâyeti gönder",
+    "reportTitle": "Neden şikâyet ediyorsunuz?",
+    "reportDetails": "Ek açıklama (isteğe bağlı)",
+    "reportDetailsHint": "En çok 500 karakter. Bağlantı yazmayın.",
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "deleteConfirm": "İpucu silinsin mi? Faydalı oyları da silinir.",
+    "cancel": "Vazgeç",
+    "related": "Bu ülke için diğer ipuçları",
+    "backToCountry": "{country} sayfasına dön",
+    "loadMore": "Daha fazla göster",
+    "loading": "Yükleniyor…",
+    "nameNote": "Adınız ipucunun altında görünür. Takma ad da yazabilirsiniz.",
+    "mineLink": "İpuçlarım",
+    "categoriesLabel": "Kategoriler",
+    "languagesLabel": "Diller",
+    "citiesLabel": "Şehirler",
+    "count": {
+      "one": "{count} ipucu",
+      "other": "{count} ipucu"
+    },
+    "search": {
+      "label": "Anahtar kelimeyle ara",
+      "placeholder": "Anahtar kelime: metro, taksi, SIM…",
+      "placeholderCountry": "{country} ipuçlarında ara…",
+      "submit": "Ara",
+      "clear": "Aramayı temizle",
+      "searching": "Aranıyor…",
+      "tooLong": "Arama en çok 100 karakter olabilir.",
+      "resultCount": {
+        "one": "“{q}” için {count} ipucu",
+        "other": "“{q}” için {count} ipucu"
+      }
+    },
+    "filters": {
+      "allCountries": "Tüm ülkeler",
+      "allLanguages": "Tüm diller",
+      "allCategories": "Tümü",
+      "allCities": "Tüm şehirler",
+      "otherCities": "Diğer şehirler",
+      "otherCitiesPlaceholder": "Şehir adı",
+      "clear": "Filtreleri temizle",
+      "country": "Ülke",
+      "category": "Kategori",
+      "city": "Şehir",
+      "language": "Dil",
+      "sort": "Sırala",
+      "apply": "Göster",
+      "title": "Filtreler",
+      "cityChipA11y": {
+        "one": "{city}, {count} ipucu",
+        "other": "{city}, {count} ipucu"
+      }
+    },
+    "sort": {
+      "relevance": "Alaka",
+      "helpful": "En faydalı",
+      "new": "En yeni"
+    },
+    "empty": {
+      "country": "Bu ülke için henüz ipucu yok",
+      "first": "İlk ipucunu siz yazın",
+      "noResults": "“{q}” için bir şey bulunamadı",
+      "noFilterResults": "Bu filtrelerle ipucu bulunamadı",
+      "searchHint": "Daha kısa veya başka bir kelime deneyin.",
+      "searchEverywhere": "Tüm ülkelerde ara",
+      "all": "Henüz ipucu yok",
+      "mine": "Henüz ipucu yazmadınız",
+      "mineCta": "İlk ipucunuzu yazın"
+    },
+    "errors": {
+      "loadError": "İpuçları yüklenemedi.",
+      "retry": "Tekrar dene",
+      "rateLimited": "Bir saatte çok fazla deneme yaptınız. Biraz sonra tekrar deneyin.",
+      "dailyLimit": "Bugün 3 ipucu yayımladınız. Yarın tekrar yazabilirsiniz.",
+      "network": "Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+      "resend": "Tekrar gönder",
+      "actionError": "Olmadı. Tekrar deneyin.",
+      "countryRequired": "Ülke seçin.",
+      "cityLength": "Şehir adı 2–60 karakter olmalı.",
+      "cityFormat": "Şehir adında yalnızca harf, rakam, boşluk ve - ' . olabilir.",
+      "categoryRequired": "Kategori seçin.",
+      "titleRequired": "Başlık yazın.",
+      "titleLength": "Başlık 5–80 karakter olmalı.",
+      "bodyRequired": "İpucunu yazın.",
+      "bodyTooShort": "İpucu en az 150 kelime olmalı. Şu an {count} kelime var — {need} kelime daha yazın.",
+      "bodyTooLong": "İpucu en çok 850 kelime olabilir. Şu an {count} kelime var — {over} kelime kısaltın.",
+      "bodyTooManyChars": "Metin çok uzun (en çok 8.000 karakter). Kısaltın.",
+      "visitRequired": "Seyahatin ayını ve yılını seçin.",
+      "visitFuture": "Seyahat ayı gelecekte olamaz.",
+      "visitTooOld": "Son 36 aydaki bir seyahati yazın.",
+      "languageRequired": "Dili seçin.",
+      "declarationsRequired": "İki onayı da işaretleyin.",
+      "termsRequired": "Bölüm kurallarını kabul edin.",
+      "noLinks": "Bağlantıya izin verilmez: “{match}”. Site adını yazmayın, yeri kelimelerle anlatın (ör. “Gare du Nord istasyonu”).",
+      "noContact": "Telefon, e-posta veya başka iletişim bilgisi yazmayın.",
+      "noCard": "Kart numarası yazmayın.",
+      "noIban": "IBAN veya hesap numarası yazmayın.",
+      "noCredentials": "Şifre veya giriş bilgisi yazmayın.",
+      "reasonRequired": "Bir neden seçin.",
+      "detailsLength": "Açıklama en çok 500 karakter olabilir.",
+      "phoneRequired": "İpucu yazmak için telefonunuzu doğrulayın",
+      "nameRequired": "Profilinize bir ad yazın — ipucunun altında görünür",
+      "suspended": "İpucu yazma hakkınız askıya alındı.",
+      "ownTip": "Kendi ipucunuza oy veremez ve şikâyet edemezsiniz.",
+      "alreadyReported": "Bu ipucunu zaten şikâyet ettiniz.",
+      "gone": "Bu ipucu artık yok.",
+      "tipHidden": "Gizlenmiş ipucu düzenlenemez — karar yöneticinin.",
+      "publishedLimit": "50 yayımlanmış ipucu sınırına ulaştınız. Yenisi için eskisini silin.",
+      "summary": "Düzeltilecek: {count}"
+    },
+    "topic": {
+      "not_travel": "Bu metin seyahatle ilgili görünmüyor. {country} seyahatinizden pratik deneyim yazın: ulaşım, para, güvenlik, yemek, konaklama…",
+      "advertising": "Metin reklam veya satış gibi görünüyor. Hizmet, ürün veya iletişim teklif etmeyin — kendi deneyiminizi yazın.",
+      "politics": "Siyasi veya propaganda konuları burada yazılmaz. Seyahat deneyiminize odaklanın.",
+      "spam": "Metinde aynı kelimeler veya cümleler çok tekrarlanıyor. Farklı, açık cümlelerle yazın.",
+      "gibberish": "Metin okunamıyor. Normal cümlelerle yazın."
+    },
+    "categories": {
+      "transport": "Ulaşım",
+      "money": "Para ve ödeme",
+      "safety": "Güvenlik",
+      "scams": "Dolandırıcılık",
+      "food": "Yemek",
+      "stay": "Konaklama",
+      "sights": "Gezilecek yerler",
+      "connectivity": "İnternet ve SIM",
+      "visa_border": "Vize ve sınır",
+      "other": "Diğer"
+    },
+    "reportReasons": {
+      "wrong_info": "Yanlış veya eski bilgi",
+      "dangerous": "Yasa dışı veya tehlikeli tavsiye",
+      "ad_or_offer": "Reklam, satış veya hizmet teklifi",
+      "personal_data": "Başkasının kişisel bilgileri",
+      "defamation": "Adı geçen kişi veya şirkete suçlama",
+      "link": "Bağlantı (her biçimde)",
+      "inappropriate": "Uygunsuz içerik",
+      "other": "Diğer"
+    },
+    "months": {
+      "1": "Ocak",
+      "2": "Şubat",
+      "3": "Mart",
+      "4": "Nisan",
+      "5": "Mayıs",
+      "6": "Haziran",
+      "7": "Temmuz",
+      "8": "Ağustos",
+      "9": "Eylül",
+      "10": "Ekim",
+      "11": "Kasım",
+      "12": "Aralık"
+    },
+    "languages": {
+      "az": "Azerbaycanca",
+      "en": "İngilizce",
+      "ru": "Rusça",
+      "tr": "Türkçe"
+    },
+    "languageIn": {
+      "az": "Azerbaycanca",
+      "en": "İngilizce",
+      "ru": "Rusça",
+      "tr": "Türkçe"
+    },
+    "card": {
+      "visit": "Seyahat: {month}",
+      "visitMonth": "{month} {year}",
+      "readingTime": "≈ {minutes} dk okuma",
+      "phoneVerified": "Telefon doğrulandı",
+      "authorStats": "{tips} ipucu · {helpful} faydalı",
+      "visaCardNote": "Kişisel deneyim, resmî kural değil",
+      "officialRule": "Resmî kural",
+      "languageLabel": "İpucunun dili: {language}",
+      "helpfulCount": {
+        "one": "{count} faydalı",
+        "other": "{count} faydalı"
+      }
+    },
+    "gate": {
+      "signIn": "İpucu yazmak için giriş yapın.",
+      "signInCta": "Giriş yap",
+      "phone": "İpucu yazmak için telefonunuzu doğrulayın",
+      "phoneCta": "Telefonu doğrula",
+      "name": "Profilinize bir ad yazın — ipucunun altında görünür",
+      "nameCta": "Profile git",
+      "suspended": "İpucu yazma hakkınız askıya alındı.",
+      "publishedLimit": "50 yayımlanmış ipucu sınırına ulaştınız. Yenisi için eskisini silin."
+    },
+    "form": {
+      "title": "İpucu yaz",
+      "editTitle": "İpucunu düzenle",
+      "autoCheck": "Gönderdiğinizde sistem ipucunu otomatik kontrol eder: seyahatle ilgiliyse hemen yayımlanır.",
+      "whatNot": "Neler yazılamaz",
+      "whatNotItems": "Bağlantılar ve iletişim bilgileri; reklam, satış veya hizmet teklifi; paket veya belge taşıma teklifi; başkalarının kişisel bilgileri; adı geçen kişilere suçlamalar; yasayı veya giriş kurallarını çiğneme tavsiyesi (süreyi aşmak, sınırda yalan söylemek, turist vizesiyle çalışmak)",
+      "country": "Ülke",
+      "countryPlaceholder": "Ülke seçin",
+      "city": "Şehir",
+      "cityOptional": "isteğe bağlı",
+      "cityHint": "Örneğin: Paris. Listeden seçin veya kendiniz yazın.",
+      "category": "Kategori",
+      "titleField": "Başlık",
+      "body": "İpucu",
+      "visitedMonth": "Ne zaman oradaydınız?",
+      "month": "Ay",
+      "year": "Yıl",
+      "language": "Dil",
+      "bodyHint": "150–850 kelime. Ne yaptınız, nelere dikkat etmeli, fiyatlar, nerede, ne zaman.",
+      "prompts": "Sizi ne şaşırttı? · Neye para harcamaya değmez? · Hangi hata tekrarlanmamalı? · Gitmenin / ödemenin en ucuz yolu ne?",
+      "promptsLabel": "Neler yazabilirsiniz",
+      "words": "{count} / 850 kelime",
+      "wordsNeed": "{count} kelime daha",
+      "wordsEnough": "Yeterli",
+      "wordsLeft": "{count} kelime kaldı",
+      "wordsOver": "{count} kelime fazla",
+      "titleChars": "{count} / 80",
+      "publish": "Yayımla",
+      "publishEdit": "Değişikliği yayımla",
+      "checking": "Kontrol ediliyor…",
+      "checkingSlow": "Kontrol biraz uzun sürüyor…",
+      "published": "İpucunuz yayımlandı",
+      "publishedLink": "İpuçlarım",
+      "saved": "Değişiklik yayımlandı",
+      "refusedTitle": "İpucu yayımlanmadı",
+      "refusedEdit": "Değişiklik yayımlanmadı — eski sürüm görünüyor.",
+      "textKept": "Metniniz kaydedilmedi ama bu sayfada duruyor — düzeltip tekrar gönderin.",
+      "unsaved": "Yazdığınız metin silinecek. Çıkmak istiyor musunuz?",
+      "leave": "Çık",
+      "offline": "İnternet yok — bağlantı gelince gönderin.",
+      "languageMismatch": "Metin {language} görünüyor — dili doğru seçtiniz mi?",
+      "declarationsLegend": "Onaylar",
+      "ownExperience": "Kendi deneyimimdir",
+      "noPersonalData": "Başkalarının kişisel bilgilerini, reklam ve bağlantı yazmıyorum",
+      "terms": "Gezgin ipuçları bölümünün kurallarını kabul ediyorum",
+      "termsToggle": "Kurallar",
+      "rule1": "Yalnızca kendi seyahat deneyiminizi yazın.",
+      "rule2": "Bağlantı, telefon, e-posta veya başka iletişim yazmayın.",
+      "rule3": "Reklam, satış, hizmet ve paket taşıma teklifi yazmayın.",
+      "rule4": "Başkalarının kişisel bilgilerini ve suçlamaları yazmayın.",
+      "rule5": "İpuçları otomatik kontrol edilir; 3 şikâyet alan ipucu gizlenir ve yönetici inceler.",
+      "citySuggestions": "Şehir önerileri"
+    },
+    "status": {
+      "published": "Yayında",
+      "hidden": "Gizlendi",
+      "autoHidden": "Şikâyetler nedeniyle gizlendi. Yönetici inceleyecek.",
+      "adminHidden": "Yönetici gizledi: {reason}",
+      "suspendedNote": "Üyelik askıya alındığı için gizlendi."
+    },
+    "mine": {
+      "title": "İpuçlarım",
+      "counters": "{published} / 50 yayında · bugün {today} / 3",
+      "deleted": "İpucu silindi"
+    },
+    "notify": {
+      "hidden_auto": "“{title}” ipucunuz şikâyetler nedeniyle gizlendi. Yönetici inceleyecek.",
+      "hidden_admin": "Yönetici “{title}” ipucunuzu gizledi: {reason}.",
+      "restored": "“{title}” ipucunuz yeniden görünüyor.",
+      "footer": "Gezgin ipuçları",
+      "link": "İpuçlarıma bak"
     }
   }
 }

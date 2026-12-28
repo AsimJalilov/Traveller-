@@ -50,6 +50,15 @@ export const REQUEST_LIMITS = {
   discountCodeReport: { name: 'dc-report', max: 10, windowSeconds: 86_400 },
   /** Edits and withdrawals by the poster. */
   discountCodeEdit: { name: 'dc-edit', max: 30, windowSeconds: 3600 },
+  /** Səyyah məsləhətləri: published tips per user per day (refused submits do not count). */
+  travelTipCreate: { name: 'tip-create', max: 3, windowSeconds: 86_400 },
+  travelTipEdit: { name: 'tip-edit', max: 20, windowSeconds: 3600 },
+  travelTipVote: { name: 'tip-vote', max: 100, windowSeconds: 3600 },
+  travelTipReport: { name: 'tip-report', max: 10, windowSeconds: 86_400 },
+  /** Every create / edit submit (published or refused), so the topic check is not probed. */
+  travelTipCheck: { name: 'tip-check', max: 10, windowSeconds: 3600 },
+  /** Signed-out API reads and searches, per IP. */
+  travelTipListIp: { name: 'tip-list-ip', max: 300, windowSeconds: 600 },
   api: { name: 'api', max: 120, windowSeconds: 60 },
   apiDevLogin: { name: 'api-dev-login', max: 10, windowSeconds: 600 },
 } as const satisfies Record<string, LimitRule>;

@@ -30,7 +30,8 @@
     "trips": "My trips",
     "passport": "My passport",
     "discountCodes": "Discount codes",
-    "holidays": "Holiday calendar"
+    "holidays": "Holiday calendar",
+    "tips": "Traveller tips"
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -985,6 +986,48 @@
       "brandKey": "Key",
       "created": "Sent: {date}",
       "kindLabel": "Type"
+    },
+    "tips": {
+      "nav": "Traveller tips",
+      "title": "Traveller tips",
+      "queuesLabel": "Queues",
+      "reported": "Reports",
+      "hidden": "Hidden",
+      "checkedBy": "Check: {source}",
+      "sourceClaude": "Claude",
+      "sourceKeywords": "Keywords",
+      "dismiss": "Dismiss reports (show)",
+      "hide": "Hide",
+      "unhide": "Show",
+      "fix": "Fix category / city",
+      "saveFix": "Save",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this tip?",
+      "suspend": "Suspend member",
+      "lift": "Lift suspension",
+      "resolve": "Close report",
+      "empty": "No tips to review.",
+      "searchLabel": "Search title or text",
+      "filter": "Filter",
+      "allCountries": "All countries",
+      "allCategories": "All categories",
+      "hideReason": "Reason for hiding",
+      "suspendReason": "Reason for suspension",
+      "note": "Note",
+      "author": "Author",
+      "suspendedPill": "Suspended",
+      "statusAuto": "Hidden after reports",
+      "statusAdmin": "Hidden by an admin",
+      "opened": "Opened: {date}",
+      "fullText": "Full text",
+      "reportsTitle": "Reports",
+      "navCountA11y": "{n} to review",
+      "ok": "Done",
+      "error": "Didn't work",
+      "reports": {
+        "one": "{count} report",
+        "other": "{count} reports"
+      }
     }
   },
   "map": {
@@ -2233,7 +2276,9 @@
       "reminders": "My reminders",
       "privacy": "Privacy policy",
       "trips": "My trips",
-      "discountCodes": "Discount codes"
+      "discountCodes": "Discount codes",
+      "tips": "Traveller tips",
+      "tipsMine": "My tips"
     },
     "buddy": {
       "verifyText": "To see plans and join, verify your email, phone and identity. Verification is done on the website.",
@@ -2269,6 +2314,15 @@
       "verifyPhoneWeb": "Verify phone (on the web)",
       "signInToReveal": "Sign in to see the code",
       "pickDate": "Pick a date"
+    },
+    "tips": {
+      "mine": "My tips",
+      "searchLabel": "Search tips",
+      "verifyOnWeb": "Verify phone (on the web)",
+      "country": "Country",
+      "chooseCountry": "Choose a country",
+      "sort": "Sort",
+      "reportSheet": "Report"
     }
   },
   "privacy": {
@@ -2307,7 +2361,8 @@
           "10": "Offline trip packs (mobile app): stored only on your device, encrypted, and removed on sign-out; nothing extra is stored on our servers.",
           "11": "Discount codes: the code you share (encrypted), the brand, expiry date, percent and conditions (public text, shown without your name), and your reveals, claims, feedback and reports. A poster is never shown by name, e-mail or profile.",
           "12": "Holiday reminders: whether the switch is on, the holiday kinds you chose and which reminder was sent when.",
-          "13": "\"Cheapest time\": the question you type is sent to Anthropic (Claude) to answer it. We do not store the text; we only record the question count (date, destination, outcome). An anonymous monthly price summary (no user data) is kept for 400 days."
+          "13": "\"Cheapest time\": the question you type is sent to Anthropic (Claude) to answer it. We do not store the text; we only record the question count (date, destination, outcome). An anonymous monthly price summary (no user data) is kept for 400 days.",
+          "14": "Traveller tips: the tip you write (country, city, category, title, text, trip month, language) is public text, shown with the name from your profile. When you send it, the text (title, text, city, country name, category and language — not your name, e-mail or phone) goes to Anthropic (Claude) for an automatic topic check; refused text is not stored. Your \"Helpful\" votes and reports are stored too."
         }
       },
       "s3": {
@@ -2348,7 +2403,8 @@
           "1": "Account data is kept until you delete your account. When you delete it, your data is removed from our database at once; any backups are erased on their regular cycle. To stop old sign-ins from re-creating the account, we keep only a one-way hash (SHA-256) of your sign-in ID; no email, name or other data.",
           "2": "Records the law requires (for example for payments and claims) are kept for the period set by law.",
           "3": "Request-limit counters are kept from a few minutes to a few hours.",
-          "4": "Discount codes are deleted 180 days after they end (expired, withdrawn, rejected or taken), together with their reveals, feedback and reports."
+          "4": "Discount codes are deleted 180 days after they end (expired, withdrawn, rejected or taken), together with their reveals, feedback and reports.",
+          "5": "Hidden tips are deleted 180 days after the status change, with their votes and reports. If you delete your account, your tips, votes and reports are deleted too."
         }
       },
       "s7": {
@@ -4225,6 +4281,294 @@
       "holidayNone": "There is no price data for the holiday months.",
       "season": "Best value: {season} (based on {months}), ~{amount} per person. Most expensive: {last}, ~{lastAmount}.",
       "noWinner": "With this little data we do not name a cheapest month or season."
+    }
+  },
+  "tips": {
+    "title": "Traveller tips",
+    "intro": "Practical experience from members who came back from a trip: transport, money, scams, food and more.",
+    "write": "Write a tip",
+    "blockNote": "Written by members",
+    "seeAll": "See all ({count})",
+    "countryTitle": "Traveller tips for {country}",
+    "countryMetaDescription": "Practical tips from members back from {country}: transport, money, safety, scams and food.",
+    "signedOutHint": "Sign in to write a tip.",
+    "guideTipsLabel": "TravelApp's tips",
+    "disclaimer": "Tips are written by members from their own experience. TravelApp does not check them and does not guarantee they are correct.",
+    "visaDisclaimer": "This is a member's personal experience, not an official visa rule. Check entry rules with the official source.",
+    "visaOfficial": "Official information ({passport} passport): {visaType}",
+    "visaMaxStay": "up to {days} days",
+    "visaLink": "Visa rule on the country page",
+    "visaNoRule": "See the country page for official information",
+    "oldVisit": "Trip over 2 years ago",
+    "edited": "Edited",
+    "vote": "Helpful · {count}",
+    "voted": "You found this helpful · {count}",
+    "voteA11y": "Helpful, {count}",
+    "voteSignIn": "Sign in to mark as helpful",
+    "report": "Report",
+    "reported": "Reported",
+    "reportSent": "Your report was sent. Thank you.",
+    "reportSubmit": "Send report",
+    "reportTitle": "Why are you reporting this?",
+    "reportDetails": "More details (optional)",
+    "reportDetailsHint": "Up to 500 characters. No links.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this tip? Its helpful votes are deleted too.",
+    "cancel": "Cancel",
+    "related": "More tips for this country",
+    "backToCountry": "Back to {country}",
+    "loadMore": "Show more",
+    "loading": "Loading…",
+    "nameNote": "Your name is shown under the tip. A nickname is fine.",
+    "mineLink": "My tips",
+    "categoriesLabel": "Categories",
+    "languagesLabel": "Languages",
+    "citiesLabel": "Cities",
+    "count": {
+      "one": "{count} tip",
+      "other": "{count} tips"
+    },
+    "search": {
+      "label": "Search by keyword",
+      "placeholder": "Keyword: metro, taxi, SIM…",
+      "placeholderCountry": "Search tips for {country}…",
+      "submit": "Search",
+      "clear": "Clear search",
+      "searching": "Searching…",
+      "tooLong": "Search can be at most 100 characters.",
+      "resultCount": {
+        "one": "{count} tip for “{q}”",
+        "other": "{count} tips for “{q}”"
+      }
+    },
+    "filters": {
+      "allCountries": "All countries",
+      "allLanguages": "All languages",
+      "allCategories": "All",
+      "allCities": "All cities",
+      "otherCities": "Other cities",
+      "otherCitiesPlaceholder": "City name",
+      "clear": "Clear filters",
+      "country": "Country",
+      "category": "Category",
+      "city": "City",
+      "language": "Language",
+      "sort": "Sort",
+      "apply": "Show",
+      "title": "Filters",
+      "cityChipA11y": {
+        "one": "{city}, {count} tip",
+        "other": "{city}, {count} tips"
+      }
+    },
+    "sort": {
+      "relevance": "Relevance",
+      "helpful": "Most helpful",
+      "new": "Newest"
+    },
+    "empty": {
+      "country": "No tips for this country yet",
+      "first": "Write the first tip",
+      "noResults": "Nothing found for “{q}”",
+      "noFilterResults": "No tips match these filters",
+      "searchHint": "Try a shorter or different word.",
+      "searchEverywhere": "Search all countries",
+      "all": "No tips yet",
+      "mine": "You haven't written a tip yet",
+      "mineCta": "Write your first tip"
+    },
+    "errors": {
+      "loadError": "Couldn't load tips.",
+      "retry": "Try again",
+      "rateLimited": "Too many attempts in an hour. Please try again a bit later.",
+      "dailyLimit": "You've published 3 tips today. You can write again tomorrow.",
+      "network": "Couldn't send. Check your internet connection and try again.",
+      "resend": "Send again",
+      "actionError": "That didn't work. Please try again.",
+      "countryRequired": "Choose a country.",
+      "cityLength": "The city name must be 2–60 characters.",
+      "cityFormat": "The city name may contain only letters, digits, spaces and - ' .",
+      "categoryRequired": "Choose a category.",
+      "titleRequired": "Write a title.",
+      "titleLength": "The title must be 5–80 characters.",
+      "bodyRequired": "Write your tip.",
+      "bodyTooShort": "A tip needs at least 150 words. It has {count} words now — write {need} more.",
+      "bodyTooLong": "A tip can have at most 850 words. It has {count} words now — cut {over} words.",
+      "bodyTooManyChars": "The text is too long (at most 8,000 characters). Please shorten it.",
+      "visitRequired": "Choose the month and year of your trip.",
+      "visitFuture": "The trip month cannot be in the future.",
+      "visitTooOld": "Write about a trip in the last 36 months.",
+      "languageRequired": "Choose the language.",
+      "declarationsRequired": "Tick both confirmations.",
+      "termsRequired": "Accept the section rules.",
+      "noLinks": "Links are not allowed: “{match}”. Do not write the website name; describe the place in words (e.g. “Gare du Nord station”).",
+      "noContact": "Don't write a phone number, e-mail or other contact.",
+      "noCard": "Don't write card numbers.",
+      "noIban": "Don't write an IBAN or account number.",
+      "noCredentials": "Don't write passwords or login details.",
+      "reasonRequired": "Choose a reason.",
+      "detailsLength": "Details can be at most 500 characters.",
+      "phoneRequired": "Verify your phone to write tips",
+      "nameRequired": "Add a name in your profile — it is shown under your tips",
+      "suspended": "Your ability to write tips has been suspended.",
+      "ownTip": "You can't vote on or report your own tip.",
+      "alreadyReported": "You have already reported this tip.",
+      "gone": "This tip no longer exists.",
+      "tipHidden": "A hidden tip can't be edited — an admin will decide.",
+      "publishedLimit": "You've reached the limit of 50 published tips. Delete an old one to add a new one.",
+      "summary": "To fix: {count}"
+    },
+    "topic": {
+      "not_travel": "This text doesn't look like it's about travel. Write practical experience from your trip to {country}: transport, money, safety, food, where to stay…",
+      "advertising": "The text looks like an ad or a sale. Don't offer services, products or contacts — write about your own experience.",
+      "politics": "Political or campaign topics are not posted here. Focus on your trip experience.",
+      "spam": "The same words or sentences repeat too often. Write in different, clear sentences.",
+      "gibberish": "The text can't be read. Write in normal sentences."
+    },
+    "categories": {
+      "transport": "Transport",
+      "money": "Money & payments",
+      "safety": "Safety",
+      "scams": "Scams",
+      "food": "Food",
+      "stay": "Where to stay",
+      "sights": "Things to do",
+      "connectivity": "Internet & SIM",
+      "visa_border": "Visa & border",
+      "other": "Other"
+    },
+    "reportReasons": {
+      "wrong_info": "Wrong or outdated information",
+      "dangerous": "Illegal or dangerous advice",
+      "ad_or_offer": "Ad, sale or service offer",
+      "personal_data": "Someone else's personal data",
+      "defamation": "Accuses a named person or business",
+      "link": "A link (in any form)",
+      "inappropriate": "Inappropriate content",
+      "other": "Other"
+    },
+    "months": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
+    "languages": {
+      "az": "Azerbaijani",
+      "en": "English",
+      "ru": "Russian",
+      "tr": "Turkish"
+    },
+    "languageIn": {
+      "az": "Azerbaijani",
+      "en": "English",
+      "ru": "Russian",
+      "tr": "Turkish"
+    },
+    "card": {
+      "visit": "Trip: {month}",
+      "visitMonth": "{month} {year}",
+      "readingTime": "≈ {minutes} min read",
+      "phoneVerified": "Phone verified",
+      "authorStats": "{tips} tips · {helpful} helpful",
+      "visaCardNote": "Personal experience, not an official rule",
+      "officialRule": "Official rule",
+      "languageLabel": "Tip language: {language}",
+      "helpfulCount": {
+        "one": "{count} helpful",
+        "other": "{count} helpful"
+      }
+    },
+    "gate": {
+      "signIn": "Sign in to write a tip.",
+      "signInCta": "Sign in",
+      "phone": "Verify your phone to write tips",
+      "phoneCta": "Verify phone",
+      "name": "Add a name in your profile — it is shown under your tips",
+      "nameCta": "Go to profile",
+      "suspended": "Your ability to write tips has been suspended.",
+      "publishedLimit": "You've reached the limit of 50 published tips. Delete an old one to add a new one."
+    },
+    "form": {
+      "title": "Write a tip",
+      "editTitle": "Edit tip",
+      "autoCheck": "When you send it, the system checks the tip automatically: if it's about travel, it is published at once.",
+      "whatNot": "What you can't write",
+      "whatNotItems": "Links and contact details; ads, sales or service offers; offers to carry parcels or documents; other people's personal data; accusations against named people; advice to break the law or entry rules (overstaying, false answers at the border, working on a tourist visa)",
+      "country": "Country",
+      "countryPlaceholder": "Choose a country",
+      "city": "City",
+      "cityOptional": "optional",
+      "cityHint": "For example: Paris. Pick from the list or type it yourself.",
+      "category": "Category",
+      "titleField": "Title",
+      "body": "Tip",
+      "visitedMonth": "When were you there?",
+      "month": "Month",
+      "year": "Year",
+      "language": "Language",
+      "bodyHint": "150–850 words. What you did, what to watch out for, prices, where, when.",
+      "prompts": "What surprised you? · What isn't worth the money? · Which mistake shouldn't be repeated? · What is the cheapest way to get there / pay?",
+      "promptsLabel": "Ideas for what to write",
+      "words": "{count} / 850 words",
+      "wordsNeed": "{count} more words",
+      "wordsEnough": "Enough",
+      "wordsLeft": "{count} words left",
+      "wordsOver": "{count} words too many",
+      "titleChars": "{count} / 80",
+      "publish": "Publish",
+      "publishEdit": "Publish changes",
+      "checking": "Checking…",
+      "checkingSlow": "The check is taking a little longer…",
+      "published": "Your tip is published",
+      "publishedLink": "My tips",
+      "saved": "Your changes are published",
+      "refusedTitle": "Tip not published",
+      "refusedEdit": "Changes not published — the old version is still shown.",
+      "textKept": "Your text has not been saved, but it stays on this page — fix it and send it again.",
+      "unsaved": "Your text will be lost. Leave anyway?",
+      "leave": "Leave",
+      "offline": "No internet — send it when you are back online.",
+      "languageMismatch": "The text looks like {language} — did you choose the right language?",
+      "declarationsLegend": "Confirmations",
+      "ownExperience": "This is my own experience",
+      "noPersonalData": "I don't write other people's personal data, ads or links",
+      "terms": "I accept the Traveller tips rules",
+      "termsToggle": "Rules",
+      "rule1": "Write only your own trip experience.",
+      "rule2": "No links, phone numbers, e-mails or other contacts.",
+      "rule3": "No ads, sales, services or offers to carry parcels.",
+      "rule4": "No other people's personal data and no accusations.",
+      "rule5": "Tips are checked automatically; a tip with 3 reports is hidden and an admin looks at it.",
+      "citySuggestions": "City suggestions"
+    },
+    "status": {
+      "published": "Published",
+      "hidden": "Hidden",
+      "autoHidden": "Hidden after reports. An admin will review it.",
+      "adminHidden": "Hidden by an admin: {reason}",
+      "suspendedNote": "Hidden because the membership is suspended."
+    },
+    "mine": {
+      "title": "My tips",
+      "counters": "{published} / 50 published · today {today} / 3",
+      "deleted": "Tip deleted"
+    },
+    "notify": {
+      "hidden_auto": "Your tip “{title}” was hidden after reports. An admin will review it.",
+      "hidden_admin": "An admin hid your tip “{title}”: {reason}.",
+      "restored": "Your tip “{title}” is visible again.",
+      "footer": "Traveller tips",
+      "link": "See my tips"
     }
   }
 }

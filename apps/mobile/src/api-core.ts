@@ -147,6 +147,7 @@ export interface ApiConfig {
   features?: { liveRoutes?: boolean };
   /** Endirim kodları; missing on older servers: treat as off. */
   discountCodesEnabled?: boolean;
+  travelTipsEnabled?: boolean;
   holidaysEnabled?: boolean;
   /** "Ən ucuz vaxt"; missing on older servers: treat as off. */
   bestTimeEnabled?: boolean;

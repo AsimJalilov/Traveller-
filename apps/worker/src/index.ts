@@ -31,6 +31,7 @@ import { runApplicationReminders } from './visa-applications';
 import { runPassportReminders } from './passport';
 import { runHolidayReminders } from './holidays';
 import { runDiscountCodeDaily, runDiscountCodeNotices } from './discount-codes';
+import { runTravelTipNotices, runTravelTipsPurge } from './travel-tips';
 import { purgeFareMonthSamples } from './fare-samples';
 
 const monitoring = initMonitoring();
@@ -153,6 +154,18 @@ const systemWorker = new Worker(
       // Every 10 min: approved / rejected / hidden / expiring; claimed merged, once a day.
       const result = await runDiscountCodeNotices({ db: getPrisma(), notifiers, siteUrl });
       if (result.notified || result.failed) console.log('[discount-codes]', JSON.stringify(result));
+      return result;
+    }
+    if (job.name === 'travel-tips-purge') {
+      // Daily 03:20 Asia/Baku: hidden tips 180 days after the status change.
+      const result = await runTravelTipsPurge({ db: getPrisma() });
+      console.log('[tips]', JSON.stringify(result));
+      return result;
+    }
+    if (job.name === 'travel-tip-notices') {
+      // Every 10 min: hidden after reports / hidden by admin / restored, in the author's language.
+      const result = await runTravelTipNotices({ db: getPrisma(), notifiers, siteUrl });
+      if (result.notified || result.failed) console.log('[tips]', JSON.stringify(result));
       return result;
     }
     throw new Error(`Unknown job: ${job.name}`);
@@ -291,6 +304,17 @@ await systemQueue.upsertJobScheduler(
   'discount-code-notices',
   { every: 10 * 60_000 },
   { name: 'discount-code-notices', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+);
+// Səyyah məsləhətləri (TRAVEL_TIPS_ENABLED=false hides the section; jobs still tidy up).
+await systemQueue.upsertJobScheduler(
+  'travel-tips-purge',
+  { pattern: '20 3 * * *', tz: 'Asia/Baku' },
+  { name: 'travel-tips-purge', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+);
+await systemQueue.upsertJobScheduler(
+  'travel-tip-notices',
+  { every: 10 * 60_000 },
+  { name: 'travel-tip-notices', opts: { removeOnComplete: 50, removeOnFail: 50 } },
 );
 // The tick is frequent; each alert is still checked only every ALERT_CHECK_INTERVAL_HOURS.
 const tickMinutes = Math.max(1, Number(process.env.ALERT_TICK_MINUTES) || 15);

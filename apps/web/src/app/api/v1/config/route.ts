@@ -4,6 +4,7 @@ import { apiJson } from '@/lib/api';
 import { getAuthMode, getSupabaseEnv } from '@/lib/auth/config';
 import { bestTimeEnabled } from '@/lib/best-time/loader';
 import { discountCodesEnabled } from '@/lib/discount-codes';
+import { travelTipsEnabled } from '@/lib/travel-tips-flag';
 import { holidaysEnabled } from '@/lib/holidays';
 import { liveRoutesEnabled } from '@/lib/live-routes';
 
@@ -19,6 +20,7 @@ export async function GET() {
     /** Optional blocks the app shows only when the server turns them on. */
     features: { liveRoutes: liveRoutesEnabled() },
     discountCodesEnabled: discountCodesEnabled(),
+    travelTipsEnabled: travelTipsEnabled(),
     holidaysEnabled: holidaysEnabled(),
     bestTimeEnabled: bestTimeEnabled(),
   });

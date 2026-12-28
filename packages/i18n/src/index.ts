@@ -22,3 +22,4 @@ export * from './expense-message';
 export * from './passport-message';
 export * from './discount-code-message';
 export * from './holiday-message';
+export * from './travel-tip-message';

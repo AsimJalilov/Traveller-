@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 import { errorMessageKey, type CountryDetail } from '@/api-core';
 import { BudgetCalculator } from '@/budget-calculator';
+import { CountryTips } from '@/country-tips';
 import { useI18n } from '@/i18n';
 import { InsuranceSection, ToursSection } from '@/insurance-section';
 import { countryName, format, languageName, plural } from '@/i18n-core';
@@ -172,7 +173,7 @@ export default function CountryScreen() {
             </View>
             {guide.tips.length ? (
               <View style={{ gap: 6 }}>
-                <Text style={styles.label}>{tc.tips}</Text>
+                <Text style={styles.label}>{t.tips.guideTipsLabel}</Text>
                 {guide.tips.map((tip) => (
                   <Text key={tip} style={styles.muted}>{`• ${tip}`}</Text>
                 ))}
@@ -191,6 +192,8 @@ export default function CountryScreen() {
         hasChecklist={data.hasChecklist}
         hasGuide={guide !== null}
       />
+
+      <CountryTips countryCode={data.code} />
 
       <InsuranceSection slug={data.slug} dates={{}} />
       <ToursSection slug={data.slug} />

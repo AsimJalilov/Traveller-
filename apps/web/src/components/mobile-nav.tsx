@@ -8,6 +8,7 @@ import {
   Compass,
   FileCheck2,
   IdCard,
+  Lightbulb,
   Luggage,
   Menu,
   Plane,
@@ -23,6 +24,7 @@ export function MobileNav({
   t,
   discountCodes = true,
   holidays = true,
+  tips = true,
 }: {
   locale: Locale;
   t: Messages['nav'];
@@ -30,6 +32,8 @@ export function MobileNav({
   discountCodes?: boolean;
   /** Bayram təqvimi (HOLIDAYS_ENABLED). */
   holidays?: boolean;
+  /** Səyyah məsləhətləri (TRAVEL_TIPS_ENABLED). */
+  tips?: boolean;
 }) {
   const path = usePathname() ?? `/${locale}`;
   const base = `/${locale}`;
@@ -51,6 +55,7 @@ export function MobileNav({
     ...(discountCodes
       ? [{ href: `${base}/discount-codes`, label: t.discountCodes, icon: TicketPercent }]
       : []),
+    ...(tips ? [{ href: `${base}/tips`, label: t.tips, icon: Lightbulb }] : []),
     { href: `${base}/passport`, label: t.passport, icon: IdCard },
     { href: `${base}/compensation`, label: t.compensation, icon: Plane },
     { href: `${base}/buddy`, label: t.buddy, icon: Users },
