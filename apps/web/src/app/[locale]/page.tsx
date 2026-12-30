@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { currencySymbol, getMessages, isLocale, regionName } from '@travelapp/i18n';
-import { Features } from '@/components/features';
 import { GuidesHub } from '@/components/guides-hub';
 import { Hero } from '@/components/hero';
 import { NextHolidayCard } from '@/components/holidays/next-holiday-card';
@@ -37,12 +36,6 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         expired: overview.status === 'expired',
       }
     : null;
-  const stats = {
-    visaFree: all?.filter((d) => d.type === 'visa_free').length ?? 0,
-    onArrival: all?.filter((d) => d.type === 'visa_on_arrival').length ?? 0,
-    easy: all?.filter((d) => d.type === 'evisa' || d.type === 'eta').length ?? 0,
-  };
-
   return (
     <>
       <JsonLd
@@ -60,13 +53,20 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         <Hero
           t={t}
           locale={locale}
-          stats={stats}
           passport={{
             code: passport,
             name: regionName(locale, passport),
           }}
           origin={user?.homeAirport ?? 'GYD'}
           currencySymbol={currencySymbol(locale, displayCurrency(user?.currency))}
+        />
+        {/* The visa groups are the home page's thesis (owner): right under the search. */}
+        <VisaCategoryList
+          t={t}
+          locale={locale}
+          items={all}
+          passportName={regionName(locale, passport)}
+          passport={passportList}
         />
         <NextHolidayCard t={t} locale={locale} user={user} />
         <div id={WEEKEND_ANCHOR} className="scroll-mt-20">
@@ -78,15 +78,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
             <WeekendTripsTeaser t={t} locale={locale} />
           )}
         </div>
-        <VisaCategoryList
-          t={t}
-          locale={locale}
-          items={all}
-          passportName={regionName(locale, passport)}
-          passport={passportList}
-        />
         <GuidesHub t={t} locale={locale} signedIn={!!user} />
-        <Features t={t} locale={locale} />
       </main>
       <SiteFooter t={t} locale={locale} />
     </>

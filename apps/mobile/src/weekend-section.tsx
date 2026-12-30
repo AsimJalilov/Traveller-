@@ -69,7 +69,7 @@ export function WeekendSection({ reloadToken }: { reloadToken: number }) {
   const seeMore = (w: { departDate: string; returnDate: string }) => (
     <Button
       label={t.weekend.seeMore}
-      kind="secondary"
+      kind="plain"
       onPress={() =>
         router.push({
           pathname: '/search',

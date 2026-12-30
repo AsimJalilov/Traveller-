@@ -433,7 +433,8 @@ async function insuranceSection(page, path, width, { labels = true } = {}) {
   await page.goto(BASE + path, { waitUntil: 'networkidle' });
   await page
     .locator('#insurance:not([aria-busy])')
-    .waitFor({ timeout: 15000 })
+    // On the country page the offers sit in a closed row (still in the HTML).
+    .waitFor({ state: 'attached', timeout: 15000 })
     .catch(() => {});
   const info = await page.evaluate(() => {
     const ins = document.querySelector('#insurance');
@@ -512,10 +513,11 @@ try {
     // Budget calculator on a guide country: card, "Təxmini" badge, a total, no sideways scroll.
     await page.goto(`${BASE}/az/country/georgia`, { waitUntil: 'networkidle' });
     const calc = page.locator('section[aria-labelledby="calculator-title"]');
+    // The calculator is a closed summary row; its total streams into the HTML.
     await calc
       .locator('text=/₼/')
       .first()
-      .waitFor({ timeout: 15000 })
+      .waitFor({ state: 'attached', timeout: 15000 })
       .catch(() => {});
     const cal = await page.evaluate(() => {
       const el = document.querySelector('section[aria-labelledby="calculator-title"]');
@@ -852,10 +854,18 @@ try {
 
   // Save from a weekend card (UI) → the trip page; switches off; /go buttons.
   await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+  // "Save trip" sits in the card's "…" menu (one primary action per card): open it first.
   const saveBtn = page
-    .locator('[role=tabpanel]:not([hidden]) button', { hasText: 'Səfərlərimə əlavə et' })
+    .locator('[role=tabpanel]:not([hidden]) button[role=menuitem]', {
+      hasText: 'Səfərlərimə əlavə et',
+    })
     .first();
   if (await saveBtn.count()) {
+    await saveBtn
+      .locator('xpath=ancestor::*[.//button[@aria-haspopup="menu"]][1]')
+      .locator('button[aria-haspopup="menu"]')
+      .first()
+      .click();
     await saveBtn.click();
     await page.waitForURL(/\/az\/trips\/[^/]+$/, { timeout: 20000 }).catch(() => {});
     await page.waitForLoadState('networkidle');
@@ -893,19 +903,27 @@ try {
     );
     // Saving the same card again links to the saved trip instead of a second copy.
     await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+    // The weekend section shares the 30/min search limit with the searches above.
+    if ((await page.locator('#weekend').textContent())?.includes('Çox sorğu')) {
+      console.log('note: search limit reached, waiting for the next minute');
+      await new Promise((res) => setTimeout(res, 61_000 - (Date.now() % 60_000)));
+      await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+    }
     // The weekend section streams in (Suspense); wait for the saved link before counting.
+    // It sits in the card's closed "…" menu, so wait for it in the DOM, not on screen.
     await page
       .locator(`[role=tabpanel]:not([hidden]) a[href="/az/trips/${savedId}"]`)
       .first()
-      .waitFor({ timeout: 15000 })
+      .waitFor({ state: 'attached', timeout: 30000 })
       .catch(() => {});
+    const savedLinks = await page
+      .locator(`[role=tabpanel]:not([hidden]) a[href="/az/trips/${savedId}"]`)
+      .count();
     check(
-      (await page
-        .locator(`[role=tabpanel]:not([hidden]) a[href="/az/trips/${savedId}"]`)
-        .count()) === 1,
-      'the saved weekend card shows "Saved" with a link to the trip',
+      savedLinks === 1,
+      `the saved weekend card shows "Saved" with a link to the trip (${savedLinks})`,
     );
-  } else check(false, 'weekend cards have a "Səfərlərimə əlavə et" button');
+  } else check(false, 'weekend cards have a "Səfərlərimə əlavə et" menu item');
 
   // API: create, list, get, patch, notes, limit, delete.
   const tripsApi = (path = '', init = {}) =>

@@ -59,16 +59,23 @@ export async function ToursSection({
   countryCode,
   currency,
   stacked = false,
+  collapsible = false,
   className = '',
 }: {
   locale: Locale;
   countryCode: string;
   currency: string | null | undefined;
   stacked?: boolean;
+  /** Country page: closed row with the cheapest tour's price. */
+  collapsible?: boolean;
   className?: string;
 }) {
   const l = getMessages(locale).tours;
   const offers = await getTourOffers(countryCode, currency);
+  const cheapest = offers?.tours.reduce<TourView | null>(
+    (best, o) => (!best || o.priceCents < best.priceCents ? o : best),
+    null,
+  );
   return (
     <OfferSection
       id="tours"
@@ -77,6 +84,17 @@ export async function ToursSection({
       title={l.title}
       subtitle={l.subtitle}
       className={className}
+      collapsible={
+        collapsible
+          ? {
+              value: cheapest
+                ? format(cheapest.approx ? l.fromApprox : l.from, {
+                    price: formatMoney(locale, cheapest.priceCents, cheapest.currency),
+                  })
+                : null,
+            }
+          : undefined
+      }
     >
       {offers === null ? (
         <div className="mt-5 flex flex-col items-start gap-3 rounded-2xl border border-dashed border-ink-200 p-5">
@@ -111,10 +129,12 @@ export async function ToursSection({
 export function ToursSkeleton({
   locale,
   stacked = false,
+  collapsible = false,
   className = '',
 }: {
   locale: Locale;
   stacked?: boolean;
+  collapsible?: boolean;
   className?: string;
 }) {
   const l = getMessages(locale).tours;
@@ -125,6 +145,7 @@ export function ToursSkeleton({
       iconClassName="bg-sky-50 text-sky-700"
       title={l.title}
       className={className}
+      collapsible={collapsible ? {} : undefined}
       busy
     >
       <ul className={`mt-5 grid gap-3 ${stacked ? '' : 'sm:grid-cols-3'}`} aria-hidden>

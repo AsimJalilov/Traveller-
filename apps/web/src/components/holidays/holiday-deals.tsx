@@ -261,7 +261,7 @@ async function HolidayDealsView({
 
   const cards = (list: HolidayTrip[]) => (
     <div className="mt-4 grid gap-4 lg:grid-cols-3">
-      {list.map((o, i) => {
+      {list.map((o) => {
         const country = countryOf(o.destinationCode);
         return (
           <TripCard
@@ -273,7 +273,6 @@ async function HolidayDealsView({
             travelers={1}
             budgetCents={0}
             currency={trips.currency}
-            rank={i + 1}
             origin={trips.origin}
             compact
             headingLevel="h4"

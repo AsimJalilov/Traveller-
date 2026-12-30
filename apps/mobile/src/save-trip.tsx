@@ -8,10 +8,10 @@ import { useSession } from './session';
 import { Button, Notice } from './ui';
 
 /**
- * "Save trip" (weekend card, calculator): saved → opens the trip screen; limit reached → the
- * plan text with Premium (website) and "My trips"; signed out → sign-in.
+ * The save action behind "Save trip" (button or a "…" action): saved → opens the trip screen;
+ * signed out → sign-in; plan limit / error → `notice` to render under the card's actions.
  */
-export function SaveTripButton({ trip, label }: { trip: NewTrip; label?: string }) {
+export function useSaveTrip(trip: NewTrip) {
   const { t, locale } = useI18n();
   const session = useSession();
   const router = useRouter();
@@ -23,12 +23,11 @@ export function SaveTripButton({ trip, label }: { trip: NewTrip; label?: string 
     | { kind: 'error'; text: string }
   >({ kind: 'idle' });
 
-  if (!session.me)
-    return (
-      <Button label={tr.signInToSave} kind="secondary" onPress={() => router.push('/sign-in')} />
-    );
-
   const save = async () => {
+    if (!session.me) {
+      router.push('/sign-in');
+      return;
+    }
     setBusy(true);
     setState({ kind: 'idle' });
     const r = await saveTrip(
@@ -45,26 +44,48 @@ export function SaveTripButton({ trip, label }: { trip: NewTrip; label?: string 
     }
   };
 
+  const notice =
+    state.kind === 'limit' ? (
+      <View style={{ gap: 8 }}>
+        <Notice
+          text={format(state.premium ? tr.limitReachedPremium : tr.limitReached, {
+            n: state.limit,
+          })}
+        />
+        {!state.premium ? (
+          <Button
+            label={tr.seePremium}
+            onPress={() => void Linking.openURL(session.webUrl('/premium', locale))}
+          />
+        ) : null}
+        <Button label={tr.seeTrips} kind="secondary" onPress={() => router.push('/trips')} />
+      </View>
+    ) : state.kind === 'error' ? (
+      <Notice text={state.text} tone="error" />
+    ) : null;
+
+  return { save, busy, notice, signedIn: !!session.me };
+}
+
+/**
+ * "Save trip" (calculator): saved → opens the trip screen; limit reached → the plan text with
+ * Premium (website) and "My trips"; signed out → sign-in.
+ */
+export function SaveTripButton({ trip, label }: { trip: NewTrip; label?: string }) {
+  const { t } = useI18n();
+  const router = useRouter();
+  const tr = t.trips;
+  const { save, busy, notice, signedIn } = useSaveTrip(trip);
+
+  if (!signedIn)
+    return (
+      <Button label={tr.signInToSave} kind="secondary" onPress={() => router.push('/sign-in')} />
+    );
+
   return (
     <View style={{ gap: 8 }}>
       <Button label={label ?? tr.save} kind="secondary" busy={busy} onPress={() => void save()} />
-      {state.kind === 'limit' ? (
-        <View style={{ gap: 8 }}>
-          <Notice
-            text={format(state.premium ? tr.limitReachedPremium : tr.limitReached, {
-              n: state.limit,
-            })}
-          />
-          {!state.premium ? (
-            <Button
-              label={tr.seePremium}
-              onPress={() => void Linking.openURL(session.webUrl('/premium', locale))}
-            />
-          ) : null}
-          <Button label={tr.seeTrips} kind="secondary" onPress={() => router.push('/trips')} />
-        </View>
-      ) : null}
-      {state.kind === 'error' ? <Notice text={state.text} tone="error" /> : null}
+      {notice}
     </View>
   );
 }

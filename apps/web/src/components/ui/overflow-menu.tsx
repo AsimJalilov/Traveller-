@@ -3,8 +3,7 @@
 import Link, { type LinkProps } from 'next/link';
 import type { AnchorHTMLAttributes } from 'react';
 
-type AnchorLinkProps = LinkProps &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps>;
+type AnchorLinkProps = LinkProps & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps>;
 import {
   useEffect,
   useId,
@@ -29,6 +28,7 @@ export function OverflowMenu({
   triggerClassName,
   header,
   align = 'end',
+  side = 'bottom',
   children,
 }: {
   /** Accessible name of the button. */
@@ -38,6 +38,8 @@ export function OverflowMenu({
   /** Non-interactive line above the items (e.g. the signed-in e-mail). */
   header?: ReactNode;
   align?: 'start' | 'end';
+  /** `top`: opens above the button (cards inside a horizontal scroller, which clips below). */
+  side?: 'bottom' | 'top';
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -100,9 +102,9 @@ export function OverflowMenu({
         onClick={(e) => {
           if ((e.target as HTMLElement).closest('[role=menuitem]')) setOpen(false);
         }}
-        className={`absolute z-40 mt-2 w-60 rounded-[0.875rem] bg-surface p-1.5 shadow-lift ring-1 ring-separator ${
+        className={`absolute z-40 w-60 rounded-[0.875rem] bg-surface p-1.5 shadow-lift ring-1 ring-separator ${
           align === 'end' ? 'right-0' : 'left-0'
-        }`}
+        } ${side === 'top' ? 'bottom-full mb-2' : 'mt-2'}`}
       >
         {header ? (
           <div

@@ -36,8 +36,11 @@
       "compensationRow": "Flight delayed?"
     }
   },
+  "common": {
+    "options": "Options",
+    "moreActionsFor": "More actions for {name}"
+  },
   "hero": {
-    "badge": "For Azerbaijani passport holders",
     "title": "Where can you go without a visa?",
     "subtitle": "Find visa-free countries, see the cheapest flight + hotel combo, and keep your visa documents in one place.",
     "passportLabel": "My passport",
@@ -45,35 +48,6 @@
     "budgetPlaceholder": "e.g. 500",
     "fromLabel": "From",
     "cta": "Find a trip"
-  },
-  "stats": {
-    "visaFree": "visa-free",
-    "onArrival": "visa on arrival",
-    "evisa": "e-visa / ETA"
-  },
-  "features": {
-    "title": "Everything you need to plan a trip",
-    "map": {
-      "title": "Visa-free countries",
-      "text": "Countries grouped by your passport: visa-free, visa on arrival, eVisa."
-    },
-    "budget": {
-      "title": "Budget search",
-      "text": "Enter your budget — we rank the cheapest destinations including flight + hotel."
-    },
-    "alerts": {
-      "title": "Price alerts",
-      "text": "Get a Telegram message, notification or email when the price drops or rises."
-    },
-    "visa": {
-      "title": "Visa helper",
-      "text": "Document checklists, official appointment links and reminders."
-    },
-    "open": "Open"
-  },
-  "trust": {
-    "title": "Information you can trust",
-    "text": "Visa rules are updated automatically from a partner source and checked by our team. Every rule links to its official source."
   },
   "visaType": {
     "visa_free": "Visa-free",
@@ -1082,7 +1056,10 @@
     "visaType": "Visa type",
     "altTitle": "Entry with another country’s visa",
     "altVisas": "Accepted visas",
-    "altStay": "Length of stay"
+    "altStay": "Length of stay",
+    "cheapDates": "See cheap dates",
+    "forTrip": "For your trip",
+    "fromPrice": "from {price}"
   },
   "search": {
     "metaTitle": "Budget trip search",
@@ -1164,11 +1141,11 @@
       "exceedsMaxStay": "Longer than the allowed stay ({days} days)",
       "budgetLeft": "{amount} left",
       "budgetOver": "{amount} over",
-      "cheapest": "Cheapest",
       "priceNote": "Prices are estimates based on recent searches. The final price is shown on the partner site.",
       "mockNotice": "Demo prices: no real provider is connected yet.",
       "partial": "Some destinations could not be checked, so results may be incomplete.",
-      "sponsored": "Partner link"
+      "sponsored": "Partner link",
+      "sortedCheapest": "Cheapest first"
     },
     "empty": {
       "title": "Tell us your budget, we’ll do the math",
@@ -2579,7 +2556,11 @@
     "totalPartial": "Total of known costs only",
     "previousValues": "The new calculation failed — showing the previous figures.",
     "saveTrip": "Save as trip",
-    "signInToSave": "Sign in to save as a trip"
+    "signInToSave": "Sign in to save as a trip",
+    "travelersCount": {
+      "one": "{count} traveller",
+      "other": "{count} travellers"
+    }
   },
   "trips": {
     "title": "My trips",
@@ -2826,7 +2807,6 @@
     "sortDate": "By date",
     "listEmpty": "No prices for this month.",
     "openDay": "Day details",
-    "cta": "Cheap dates",
     "otherDates": "Other dates",
     "viewInCalendar": "See in calendar",
     "nightsAdjusted": "{requested} isn't an option, showing {shown}",

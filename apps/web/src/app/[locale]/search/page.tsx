@@ -16,6 +16,7 @@ import {
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { SearchForm, type SearchFormValues } from '@/components/search/search-form';
+import { PageHeader } from '@/components/ui/page-header';
 import { TripCard, type TripCountry } from '@/components/search/trip-card';
 import { saveTripLabels } from '@/components/trips/trip-ui';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -76,19 +77,14 @@ export default async function SearchPage({ params, searchParams }: PageProps<'/[
   return (
     <>
       <SiteHeader locale={locale} t={t} user={user} />
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6">
-        <div className="max-w-3xl">
-          <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
-            {t.search.title}
-          </h1>
-          <p className="mt-2 text-ink-500">{t.search.subtitle}</p>
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-medium text-ink-700 ring-1 ring-ink-100">
-            <span aria-hidden>{flagEmoji(passport)}</span>
-            {format(t.search.passportNote, { passport: regionName(locale, passport) })}
-          </p>
-        </div>
+      <main id="main" className="mx-auto w-full max-w-6xl px-4 pt-6 pb-20 sm:px-6 sm:pt-10">
+        <PageHeader title={t.search.title} subtitle={t.search.subtitle} />
+        <p className="mt-1 text-subhead text-secondary-label">
+          <span aria-hidden>{flagEmoji(passport)}</span>{' '}
+          {format(t.search.passportNote, { passport: regionName(locale, passport) })}
+        </p>
 
-        <div className="mt-6">
+        <div className="mt-4">
           <SearchForm
             t={t}
             locale={locale}
@@ -193,13 +189,19 @@ async function Results({
   };
 
   return (
-    <section aria-labelledby="results-title" className="mt-10" aria-live="polite">
+    <section aria-labelledby="results-title" className="mt-8" aria-live="polite">
       <div className="flex flex-col gap-3">
-        <h2 id="results-title" className="text-2xl font-bold tracking-tight">
-          {within.length > 0
-            ? plural(locale, r.within, within.length)
-            : format(r.none, { budget: budgetLabel })}
-        </h2>
+        <div>
+          <h2 id="results-title" className="text-title-2 text-label">
+            {within.length > 0
+              ? plural(locale, r.within, within.length)
+              : format(r.none, { budget: budgetLabel })}
+          </h2>
+          {/* Said once for the list instead of a chip on the first card. */}
+          {within.length > 1 && (
+            <p className="mt-0.5 text-subhead text-secondary-label">{r.sortedCheapest}</p>
+          )}
+        </div>
         <div className="flex flex-col gap-2 text-sm">
           {result.isMock && (
             <Notice tone="info" icon={<Info className="size-4" />}>
@@ -216,13 +218,12 @@ async function Results({
 
       {within.length > 0 ? (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {within.map((o, i) => (
+          {within.map((o) => (
             <TripCard
               key={o.destinationCode}
               {...cardProps}
               option={o}
               country={countryOf(o.destinationCode)}
-              rank={i + 1}
               save={saveFor(o)}
             />
           ))}
@@ -237,16 +238,15 @@ async function Results({
       )}
 
       {over.length > 0 && (
-        <div className="mt-12">
-          <h2 className="text-xl font-bold tracking-tight">{r.overTitle}</h2>
+        <div className="mt-10">
+          <h2 className="text-title-3 text-label">{r.overTitle}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {over.map((o, i) => (
+            {over.map((o) => (
               <TripCard
                 key={o.destinationCode}
                 {...cardProps}
                 option={o}
                 country={countryOf(o.destinationCode)}
-                rank={within.length + i + 1}
                 save={saveFor(o)}
               />
             ))}
@@ -282,7 +282,7 @@ function Notice({
 
 function EmptyState({ t }: { t: ReturnType<typeof getMessages> }) {
   return (
-    <div className="mt-10 flex flex-col items-center gap-3 rounded-[var(--radius-card)] bg-gradient-to-br from-brand-50 to-sky-50 px-6 py-12 text-center">
+    <div className="mt-10 flex flex-col items-center gap-3 rounded-group bg-surface px-6 py-10 text-center ring-1 ring-separator">
       <Compass aria-hidden className="size-10 text-brand-600" />
       <h2 className="text-xl font-bold">{t.search.empty.title}</h2>
       <p className="max-w-lg text-ink-500">{t.search.empty.text}</p>

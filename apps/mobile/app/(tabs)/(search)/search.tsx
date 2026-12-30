@@ -15,7 +15,7 @@ import { format, formatDate, formatMoney, isoDayFromToday, plural } from '@/i18n
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { DateField } from '@/date-field';
-import { Button, Card, Chip, Notice, VisaBadge, styles } from '@/ui';
+import { Button, Card, Chip, Disclosure, MoreButton, Notice, VisaBadge, styles } from '@/ui';
 
 const FLEX = [0, 1, 2, 3];
 const TRAVELERS = [1, 2, 3, 4];
@@ -79,48 +79,49 @@ function TripCard({
       {trip.exceedsMaxStay && trip.maxStayDays ? (
         <Notice text={format(r.exceedsMaxStay, { days: trip.maxStayDays })} />
       ) : null}
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      {/* One action; the rest sit in the "…" sheet (HIG). */}
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <View style={{ flex: 1 }}>
           <Button label={r.bookFlight} onPress={() => void Linking.openURL(trip.flightUrl)} />
         </View>
-        <View style={{ flex: 1 }}>
-          <Button
-            label={r.bookHotel}
-            kind="secondary"
-            onPress={() => void Linking.openURL(trip.hotelUrl)}
-          />
-        </View>
+        <MoreButton
+          label={format(t.common.moreActionsFor, { name: trip.name })}
+          actions={[
+            { label: r.bookHotel, onPress: () => void Linking.openURL(trip.hotelUrl) },
+            {
+              label: t.calendar.otherDates,
+              onPress: () =>
+                router.push({
+                  pathname: '/calendar',
+                  params: {
+                    origin,
+                    destination: trip.destinationCode,
+                    month: trip.departDate.slice(0, 7),
+                    nights: String(nearestCalendarNights(trip.nights)),
+                    ...(nearestCalendarNights(trip.nights) !== trip.nights
+                      ? { asked: String(trip.nights) }
+                      : {}),
+                  },
+                }),
+            },
+            ...(trip.slug
+              ? [
+                  {
+                    label: r.countryPage,
+                    onPress: () =>
+                      router.push({
+                        pathname: '/country/[slug]',
+                        params: { slug: trip.slug ?? '' },
+                      }),
+                  },
+                ]
+              : []),
+          ]}
+        />
       </View>
       <Text
         style={{ color: colors.muted, fontSize: 12 }}
       >{`${r.sponsored} · ${t.mobile.search.openPartner}`}</Text>
-      <Button
-        label={t.calendar.otherDates}
-        kind="secondary"
-        onPress={() =>
-          router.push({
-            pathname: '/calendar',
-            params: {
-              origin,
-              destination: trip.destinationCode,
-              month: trip.departDate.slice(0, 7),
-              nights: String(nearestCalendarNights(trip.nights)),
-              ...(nearestCalendarNights(trip.nights) !== trip.nights
-                ? { asked: String(trip.nights) }
-                : {}),
-            },
-          })
-        }
-      />
-      {trip.slug ? (
-        <Button
-          label={r.countryPage}
-          kind="secondary"
-          onPress={() =>
-            router.push({ pathname: '/country/[slug]', params: { slug: trip.slug ?? '' } })
-          }
-        />
-      ) : null}
     </Card>
   );
 }
@@ -143,6 +144,12 @@ export default function SearchTab() {
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof SearchQuery, v: string) => setQ({ ...q, [k]: v });
+  // "Seçimlər" summary: the values in use, so nothing hidden is a surprise.
+  const optionsSummary = [
+    plural(locale, ts.form.travelersCount, Number(q.travelers) || 1),
+    q.flexDays === '0' ? ts.form.flexExact : plural(locale, ts.form.flexShort, Number(q.flexDays)),
+    t.map.filters[q.visa as keyof typeof t.map.filters],
+  ].join(' · ');
 
   // "See more" from weekend trips opens this tab with that weekend's dates filled in.
   const prefill = useLocalSearchParams<{
@@ -199,17 +206,18 @@ export default function SearchTab() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: 16, gap: 12 }}
       >
-        <Button
-          label={t.mobile.search.newSearch}
-          kind="secondary"
-          onPress={() => setResult(null)}
-        />
+        <Button label={t.mobile.search.newSearch} kind="plain" onPress={() => setResult(null)} />
         {result.isMock ? <Notice text={ts.results.mockNotice} /> : null}
         {result.partial ? <Notice text={ts.results.partial} /> : null}
         {within.length ? (
-          <Text style={styles.h1} accessibilityRole="header">
-            {plural(locale, ts.results.within, within.length)}
-          </Text>
+          <View style={{ gap: 2 }}>
+            <Text style={styles.h1} accessibilityRole="header">
+              {plural(locale, ts.results.within, within.length)}
+            </Text>
+            {within.length > 1 ? (
+              <Text style={styles.muted}>{ts.results.sortedCheapest}</Text>
+            ) : null}
+          </View>
         ) : (
           <Card style={{ gap: 6 }}>
             <Text style={{ fontWeight: '700', color: colors.text }}>
@@ -256,9 +264,6 @@ export default function SearchTab() {
       contentContainerStyle={{ padding: 16, gap: 14 }}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.h1} accessibilityRole="header">
-        {ts.title}
-      </Text>
       <Text style={styles.muted}>{ts.subtitle}</Text>
       <Card style={{ gap: 16 }}>
         <View>
@@ -295,20 +300,6 @@ export default function SearchTab() {
           </View>
         </View>
         <View>
-          <Text style={styles.label}>{ts.form.flex}</Text>
-          <Text style={[styles.muted, { fontSize: 13, marginBottom: 8 }]}>{ts.form.flexHint}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {FLEX.map((n) => (
-              <Chip
-                key={n}
-                label={n === 0 ? ts.form.flexExact : plural(locale, ts.form.flexShort, n)}
-                selected={q.flexDays === String(n)}
-                onPress={() => set('flexDays', String(n))}
-              />
-            ))}
-          </View>
-        </View>
-        <View>
           <Text style={styles.label}>{`${ts.form.budget} (${session.me?.currency ?? 'AZN'})`}</Text>
           <TextInput
             value={q.budget}
@@ -321,32 +312,50 @@ export default function SearchTab() {
           <Text style={[styles.muted, { fontSize: 13, marginTop: 4 }]}>{ts.form.budgetHint}</Text>
           {err('budget')}
         </View>
-        <View>
-          <Text style={styles.label}>{ts.form.travelers}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {TRAVELERS.map((n) => (
-              <Chip
-                key={n}
-                label={plural(locale, ts.form.travelersCount, n)}
-                selected={q.travelers === String(n)}
-                onPress={() => set('travelers', String(n))}
-              />
-            ))}
+        <Disclosure standalone title={t.common.options} subtitle={optionsSummary}>
+          <View>
+            <Text style={styles.label}>{ts.form.flex}</Text>
+            <Text style={[styles.muted, { fontSize: 13, marginBottom: 8 }]}>
+              {ts.form.flexHint}
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {FLEX.map((n) => (
+                <Chip
+                  key={n}
+                  label={n === 0 ? ts.form.flexExact : plural(locale, ts.form.flexShort, n)}
+                  selected={q.flexDays === String(n)}
+                  onPress={() => set('flexDays', String(n))}
+                />
+              ))}
+            </View>
           </View>
-        </View>
-        <View>
-          <Text style={styles.label}>{ts.form.visa}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {VISA_FILTERS.map((f) => (
-              <Chip
-                key={f}
-                label={t.map.filters[f]}
-                selected={q.visa === f}
-                onPress={() => setQ({ ...q, visa: f })}
-              />
-            ))}
+          <View>
+            <Text style={styles.label}>{ts.form.travelers}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {TRAVELERS.map((n) => (
+                <Chip
+                  key={n}
+                  label={plural(locale, ts.form.travelersCount, n)}
+                  selected={q.travelers === String(n)}
+                  onPress={() => set('travelers', String(n))}
+                />
+              ))}
+            </View>
           </View>
-        </View>
+          <View>
+            <Text style={styles.label}>{ts.form.visa}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {VISA_FILTERS.map((f) => (
+                <Chip
+                  key={f}
+                  label={t.map.filters[f]}
+                  selected={q.visa === f}
+                  onPress={() => setQ({ ...q, visa: f })}
+                />
+              ))}
+            </View>
+          </View>
+        </Disclosure>
         {formError ? <Notice text={formError} tone="error" /> : null}
         <Button
           label={busy ? ts.form.searching : ts.form.submit}

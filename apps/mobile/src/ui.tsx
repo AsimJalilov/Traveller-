@@ -1,6 +1,17 @@
 import { useRouter } from 'expo-router';
-import { Children, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Children, useState, type ReactNode } from 'react';
+import {
+  ActionSheetIOS,
+  ActivityIndicator,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
+import { AppIcon } from './app-icon';
 import type { VisaType } from './api-core';
 import { useI18n } from './i18n';
 import { colors, radii, radius, semantic, textStyle, visaColors } from './theme';
@@ -131,7 +142,10 @@ export function ListSection({
   );
 }
 
-/** One row of a ListSection: icon, title, optional subtitle and value, chevron. 44 pt minimum. */
+/**
+ * One row of a ListSection: icon, title, optional subtitle and value, chevron. 44 pt minimum.
+ * Without `onPress` it is a plain value row (no chevron, not a button).
+ */
 export function ListRow({
   title,
   subtitle,
@@ -144,42 +158,11 @@ export function ListRow({
   value?: string;
   /** Decorative; hidden from screen readers. */
   icon?: ReactNode;
-  onPress: () => void;
+  onPress?: () => void;
 }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[title, subtitle, value].filter(Boolean).join(', ')}
-      onPress={onPress}
-      style={({ pressed }) => [
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 12,
-          minHeight: 44,
-          paddingVertical: 10,
-          paddingHorizontal: 16,
-        },
-        pressed && { backgroundColor: '#eef1f6' },
-      ]}
-    >
-      {icon ? (
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: 7,
-            borderCurve: 'continuous',
-            backgroundColor: semantic.tintSoft,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {icon}
-        </View>
-      ) : null}
+  const body = (
+    <>
+      {icon ? <RowIcon>{icon}</RowIcon> : null}
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[textStyle.body, { color: semantic.label }]}>{title}</Text>
         {subtitle ? (
@@ -187,14 +170,238 @@ export function ListRow({
         ) : null}
       </View>
       {value ? (
-        <Text style={[textStyle.body, { color: semantic.secondaryLabel }]}>{value}</Text>
+        <Text
+          style={[
+            textStyle.body,
+            { color: semantic.secondaryLabel, flexShrink: 1, textAlign: 'right' },
+          ]}
+        >
+          {value}
+        </Text>
       ) : null}
-      <Text style={{ fontSize: 20, color: semantic.secondaryLabel }} accessibilityElementsHidden>
-        {'›'}
-      </Text>
+      {onPress ? (
+        <Text style={{ fontSize: 20, color: semantic.secondaryLabel }} accessibilityElementsHidden>
+          {'›'}
+        </Text>
+      ) : null}
+    </>
+  );
+  if (!onPress)
+    return (
+      <View
+        accessible
+        accessibilityLabel={[title, subtitle, value].filter(Boolean).join(', ')}
+        style={rowStyles.row}
+      >
+        {body}
+      </View>
+    );
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[title, subtitle, value].filter(Boolean).join(', ')}
+      onPress={onPress}
+      style={({ pressed }) => [rowStyles.row, pressed && { backgroundColor: '#eef1f6' }]}
+    >
+      {body}
     </Pressable>
   );
 }
+
+function RowIcon({ children }: { children: ReactNode }) {
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        width: 28,
+        height: 28,
+        borderRadius: 7,
+        borderCurve: 'continuous',
+        backgroundColor: semantic.tintSoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
+/**
+ * Progressive disclosure row (HIG): title, optional value and a chevron that turns; the content
+ * mounts on first open (so its data loads only when wanted). Put it in a ListSection, or give
+ * it `standalone` for its own rounded group.
+ */
+export function Disclosure({
+  title,
+  subtitle,
+  value,
+  icon,
+  standalone = false,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  value?: string;
+  icon?: ReactNode;
+  standalone?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View
+      style={
+        standalone
+          ? {
+              backgroundColor: semantic.secondaryGroupedBackground,
+              borderRadius: radii.group,
+              borderCurve: 'continuous',
+              overflow: 'hidden',
+            }
+          : undefined
+      }
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={[title, subtitle, value].filter(Boolean).join(', ')}
+        onPress={() => setOpen((v) => !v)}
+        style={({ pressed }) => [rowStyles.row, pressed && { backgroundColor: '#eef1f6' }]}
+      >
+        {icon ? <RowIcon>{icon}</RowIcon> : null}
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[textStyle.body, { color: semantic.label }]}>{title}</Text>
+          {subtitle ? (
+            <Text style={[textStyle.subhead, { color: semantic.secondaryLabel }]}>{subtitle}</Text>
+          ) : null}
+        </View>
+        {value ? (
+          <Text style={[textStyle.body, { color: semantic.secondaryLabel }]}>{value}</Text>
+        ) : null}
+        <AppIcon
+          sf={open ? 'chevron.up' : 'chevron.down'}
+          ion={open ? 'chevron-up' : 'chevron-down'}
+          size={16}
+          color={semantic.secondaryLabel}
+        />
+      </Pressable>
+      {open ? (
+        <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 12 }}>{children}</View>
+      ) : null}
+    </View>
+  );
+}
+
+export interface MoreAction {
+  label: string;
+  onPress: () => void;
+}
+
+/**
+ * "…" button for a card's secondary actions (HIG menus / action sheets): the native action
+ * sheet on iOS, a bottom sheet elsewhere. 44 pt target with an accessible name.
+ */
+export function MoreButton({ label, actions }: { label: string; actions: MoreAction[] }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const cancel = t.mobile.common.cancel;
+  const show = () => {
+    if (Platform.OS === 'ios')
+      ActionSheetIOS.showActionSheetWithOptions(
+        { options: [...actions.map((a) => a.label), cancel], cancelButtonIndex: actions.length },
+        (i) => actions[i]?.onPress(),
+      );
+    else setOpen(true);
+  };
+  const pick = (a: MoreAction) => {
+    setOpen(false);
+    a.onPress();
+  };
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={show}
+        style={({ pressed }) => [
+          {
+            width: 48,
+            minHeight: 48,
+            borderRadius: radii.control,
+            borderCurve: 'continuous',
+            backgroundColor: semantic.tintSoft,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          pressed && { opacity: 0.7 },
+        ]}
+      >
+        <AppIcon sf="ellipsis" ion="ellipsis-horizontal" size={20} color={semantic.tint} />
+      </Pressable>
+      {Platform.OS === 'ios' ? null : (
+        <Modal
+          visible={open}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setOpen(false)}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={cancel}
+            onPress={() => setOpen(false)}
+            style={{ flex: 1, backgroundColor: 'rgba(11,27,51,0.4)' }}
+          />
+          <View
+            accessibilityViewIsModal
+            style={{
+              backgroundColor: semantic.secondaryGroupedBackground,
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              paddingBottom: 24,
+              paddingTop: 8,
+            }}
+          >
+            {actions.map((a) => (
+              <Pressable
+                key={a.label}
+                accessibilityRole="button"
+                onPress={() => pick(a)}
+                style={({ pressed }) => [
+                  { minHeight: 52, justifyContent: 'center', paddingHorizontal: 20 },
+                  pressed && { backgroundColor: '#eef1f6' },
+                ]}
+              >
+                <Text style={[textStyle.body, { color: semantic.tint }]}>{a.label}</Text>
+              </Pressable>
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setOpen(false)}
+              style={({ pressed }) => [
+                { minHeight: 52, justifyContent: 'center', paddingHorizontal: 20 },
+                pressed && { backgroundColor: '#eef1f6' },
+              ]}
+            >
+              <Text style={[textStyle.headline, { color: semantic.label }]}>{cancel}</Text>
+            </Pressable>
+          </View>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+const rowStyles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 44,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+});
 
 export function Chip({
   label,

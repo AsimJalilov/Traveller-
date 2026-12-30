@@ -10,10 +10,11 @@ import {
 import { useI18n } from '@/i18n';
 import { countryName, format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
-import { colors, semantic, textStyle, visaColors } from '@/theme';
+import { colors, radii, semantic, textStyle, visaColors } from '@/theme';
+import { AppIcon } from '@/app-icon';
 import { OfflineTripsCard } from '@/offline-ui';
 import { PassportBanner } from '@/passport-ui';
-import { Card, Chip, ErrorState, Loading, styles } from '@/ui';
+import { Chip, ErrorState, Loading, styles } from '@/ui';
 import { WeekendSection } from '@/weekend-section';
 import { NextHolidayCard } from '@/holiday-ui';
 import { GuidesSection } from '@/guides-section';
@@ -29,7 +30,8 @@ export default function Explore() {
   const session = useSession();
   const router = useRouter();
   const [items, setItems] = useState<Destination[] | null>(null);
-  const [open, setOpen] = useState<Set<GroupKey>>(() => new Set(['visa_free']));
+  // All groups start closed: the list stays short and the visa groups come first (owner).
+  const [open, setOpen] = useState<Set<GroupKey>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
@@ -95,8 +97,6 @@ export default function Explore() {
       </Text>
       <OfflineTripsCard />
       {pv ? <PassportBanner blocked={pv.blocked.length} expired={pv.status === 'expired'} /> : null}
-      <NextHolidayCard reloadToken={reloadToken} />
-      <WeekendSection reloadToken={reloadToken} />
       {!session.me && session.config ? (
         <ScrollView
           horizontal
@@ -146,7 +146,9 @@ export default function Explore() {
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={header}
       ListFooterComponent={
-        <View style={{ paddingTop: 24 }}>
+        <View style={{ paddingTop: 24, gap: 16 }}>
+          <NextHolidayCard reloadToken={reloadToken} />
+          <WeekendSection reloadToken={reloadToken} />
           <GuidesSection />
         </View>
       }
@@ -170,25 +172,42 @@ export default function Explore() {
             accessibilityRole="button"
             accessibilityState={{ expanded }}
             onPress={() => toggle(section.type)}
-            style={({ pressed }) => [{ marginTop: 8 }, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [{ marginTop: 4 }, pressed && { opacity: 0.85 }]}
           >
-            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+                minHeight: 44,
+                paddingVertical: 12,
+                paddingHorizontal: 16,
+                backgroundColor: semantic.secondaryGroupedBackground,
+                borderRadius: radii.group,
+                borderCurve: 'continuous',
+              }}
+            >
               <View
                 style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: c.text }}
               />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
+                <Text style={[textStyle.headline, { color: semantic.label }]}>
                   {third ? t.visaList.third.title : t.visaType[section.type as VisaType]}
                 </Text>
-                <Text style={{ color: c.text, fontWeight: '600' }}>
-                  {plural(locale, t.visaList.count, section.total)}
-                </Text>
-                <Text style={styles.muted}>
+                <Text style={[textStyle.subhead, { color: semantic.secondaryLabel }]}>
                   {third ? t.visaList.third.desc : t.visaList.desc[section.type as VisaType]}
                 </Text>
               </View>
-              <Text style={{ fontSize: 18, color: colors.muted }}>{expanded ? '▴' : '▾'}</Text>
-            </Card>
+              <Text style={[textStyle.body, { color: semantic.secondaryLabel }]}>
+                {plural(locale, t.visaList.count, section.total)}
+              </Text>
+              <AppIcon
+                sf={expanded ? 'chevron.up' : 'chevron.down'}
+                ion={expanded ? 'chevron-up' : 'chevron-down'}
+                size={16}
+                color={semantic.secondaryLabel}
+              />
+            </View>
           </Pressable>
         );
       }}

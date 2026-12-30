@@ -267,11 +267,14 @@ export function InsuranceSection({
   slug,
   dates,
   subtitle,
+  bare = false,
 }: {
   slug: string;
   dates: InsuranceWindow;
   /** Trip screen: the trip's dates and travellers (else the API's "7 günlük səfər üçün"). */
   subtitle?: string;
+  /** Inside a disclosure row that already shows the title (country screen). */
+  bare?: boolean;
 }) {
   const { t, locale } = useI18n();
   const session = useSession();
@@ -312,13 +315,17 @@ export function InsuranceSection({
   const rows = data?.items ?? [];
   const visible = showAll ? rows : rows.slice(0, PAGE);
 
+  const Wrap = bare ? View : Card;
+  const sub = subtitle ?? data?.display.subtitle;
   return (
-    <Card style={{ gap: 12 }}>
-      <Header
-        icon="shield-checkmark-outline"
-        title={l.title}
-        subtitle={subtitle ?? data?.display.subtitle}
-      />
+    <Wrap style={{ gap: 12 }}>
+      {bare ? (
+        sub ? (
+          <Text style={[styles.muted, { fontSize: 13 }]}>{sub}</Text>
+        ) : null
+      ) : (
+        <Header icon="shield-checkmark-outline" title={l.title} subtitle={sub} />
+      )}
       <View style={{ backgroundColor: colors.bg, borderRadius: 12, padding: 12 }}>
         <Text style={{ color: colors.text, lineHeight: 20 }}>{`ⓘ ${l.disclaimer}`}</Text>
       </View>
@@ -401,12 +408,12 @@ export function InsuranceSection({
           ) : null}
         </>
       )}
-    </Card>
+    </Wrap>
   );
 }
 
 /** Up to 3 tours from the tours partner (country and trip screens). */
-export function ToursSection({ slug }: { slug: string }) {
+export function ToursSection({ slug, bare = false }: { slug: string; bare?: boolean }) {
   const { t, locale } = useI18n();
   const session = useSession();
   const l = t.tours;
@@ -426,9 +433,14 @@ export function ToursSection({ slug }: { slug: string }) {
     void load();
   }, [load]);
 
+  const Wrap = bare ? View : Card;
   return (
-    <Card style={{ gap: 12 }}>
-      <Header icon="map-outline" title={l.title} subtitle={l.subtitle} />
+    <Wrap style={{ gap: 12 }}>
+      {bare ? (
+        <Text style={[styles.muted, { fontSize: 13 }]}>{l.subtitle}</Text>
+      ) : (
+        <Header icon="map-outline" title={l.title} subtitle={l.subtitle} />
+      )}
       {failed ? (
         <View style={{ gap: 8 }}>
           <Notice text={l.error} tone="error" />
@@ -473,6 +485,6 @@ export function ToursSection({ slug }: { slug: string }) {
           {data.isMock ? <Notice text={l.mockNotice} /> : null}
         </>
       )}
-    </Card>
+    </Wrap>
   );
 }

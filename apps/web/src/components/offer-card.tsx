@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
+import { DisclosureSummary } from './ui/disclosure';
 
 /**
  * Shared shells for partner offers (eSIM, insurance, tours): the anchored section card and the
@@ -13,6 +14,7 @@ export function OfferSection({
   subtitle,
   className = '',
   busy,
+  collapsible,
   children,
 }: {
   id: string;
@@ -23,8 +25,36 @@ export function OfferSection({
   subtitle?: ReactNode;
   className?: string;
   busy?: boolean;
+  /**
+   * Country page "Səfər üçün": a closed `<details>` row inside an inset list (title, optional
+   * "from" price on the right); the offers stay in the HTML. The heading becomes an h3.
+   */
+  collapsible?: { value?: string | null };
   children: ReactNode;
 }) {
+  if (collapsible)
+    return (
+      <section
+        id={id}
+        aria-labelledby={`${id}-title`}
+        aria-busy={busy || undefined}
+        className={`min-w-0 scroll-mt-20 ${className}`}
+      >
+        <details className="group/disclosure">
+          <DisclosureSummary
+            icon={<Icon className="size-[1.125rem]" aria-hidden />}
+            title={title}
+            heading="h3"
+            headingId={`${id}-title`}
+            value={collapsible.value ?? undefined}
+          />
+          <div className="px-4 pb-4">
+            {subtitle ? <p className="text-subhead text-secondary-label">{subtitle}</p> : null}
+            {children}
+          </div>
+        </details>
+      </section>
+    );
   return (
     <section
       id={id}

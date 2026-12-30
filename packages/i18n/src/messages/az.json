@@ -36,8 +36,11 @@
       "compensationRow": "Uçuş gecikdi?"
     }
   },
+  "common": {
+    "options": "Seçimlər",
+    "moreActionsFor": "{name}: daha çox əməliyyat"
+  },
   "hero": {
-    "badge": "Azərbaycan pasportu üçün",
     "title": "Hara vizasız gedə bilərsən?",
     "subtitle": "Vizasız ölkələri tap, ən ucuz bilet və otel kombinasiyasını gör, viza sənədlərini bir yerdə topla.",
     "passportLabel": "Pasportum",
@@ -45,35 +48,6 @@
     "budgetPlaceholder": "məs. 500",
     "fromLabel": "Haradan",
     "cta": "Səyahət tap"
-  },
-  "stats": {
-    "visaFree": "vizasız",
-    "onArrival": "gəlişdə viza",
-    "evisa": "e-viza / ETA"
-  },
-  "features": {
-    "title": "Səyahəti planlamaq üçün hər şey bir yerdə",
-    "map": {
-      "title": "Vizasız ölkələr",
-      "text": "Pasportuna görə ölkələr qruplara bölünür: vizasız, gəlişdə viza, e-viza."
-    },
-    "budget": {
-      "title": "Büdcəyə görə axtarış",
-      "text": "Büdcəni yaz — bilet + otel daxil ən ucuz istiqamətləri sıralayaq."
-    },
-    "alerts": {
-      "title": "Qiymət xəbərdarlığı",
-      "text": "Qiymət düşəndə və ya qalxanda Telegram, bildiriş və ya e-poçtla xəbər alırsan."
-    },
-    "visa": {
-      "title": "Viza köməkçisi",
-      "text": "Sənəd siyahısı, rəsmi növbə linkləri və xatırlatmalar."
-    },
-    "open": "Aç"
-  },
-  "trust": {
-    "title": "Etibarlı məlumat",
-    "text": "Viza qaydaları partnyor mənbədən avtomatik yenilənir və komandamız tərəfindən yoxlanılır. Hər qaydanın yanında rəsmi mənbə linki var."
   },
   "visaType": {
     "visa_free": "Vizasız",
@@ -1082,7 +1056,10 @@
     "visaType": "Viza növü",
     "altTitle": "Üçüncü ölkə vizası ilə giriş",
     "altVisas": "Keçərli vizalar",
-    "altStay": "Qalma müddəti"
+    "altStay": "Qalma müddəti",
+    "cheapDates": "Ucuz tarixləri gör",
+    "forTrip": "Səfər üçün",
+    "fromPrice": "{price}-dan"
   },
   "search": {
     "metaTitle": "Büdcəyə görə səyahət axtarışı",
@@ -1164,11 +1141,11 @@
       "exceedsMaxStay": "İcazə verilən müddətdən uzundur ({days} gün)",
       "budgetLeft": "{amount} qalır",
       "budgetOver": "{amount} artıq",
-      "cheapest": "Ən ucuz",
       "priceNote": "Qiymətlər son axtarışlara əsaslanan təxmini qiymətlərdir. Son qiymət partnyor saytında göstərilir.",
       "mockNotice": "Demo qiymətlər: real provayder hələ qoşulmayıb.",
       "partial": "Bəzi istiqamətləri yoxlamaq alınmadı, nəticələr natamam ola bilər.",
-      "sponsored": "Partnyor linki"
+      "sponsored": "Partnyor linki",
+      "sortedCheapest": "Ən ucuzdan bahaya sıralanıb"
     },
     "empty": {
       "title": "Büdcənizi yazın, qalanını biz hesablayaq",
@@ -2579,7 +2556,11 @@
     "totalPartial": "Cəmi, yalnız məlum xərclər",
     "previousValues": "Yeni hesablama alınmadı — əvvəlki rəqəmlər göstərilir.",
     "saveTrip": "Səfər kimi saxla",
-    "signInToSave": "Səfər kimi saxlamaq üçün daxil olun"
+    "signInToSave": "Səfər kimi saxlamaq üçün daxil olun",
+    "travelersCount": {
+      "one": "{count} nəfər",
+      "other": "{count} nəfər"
+    }
   },
   "trips": {
     "title": "Səfərlərim",
@@ -2826,7 +2807,6 @@
     "sortDate": "Tarixə görə",
     "listEmpty": "Bu ay üçün qiymət yoxdur.",
     "openDay": "Gün təfərrüatları",
-    "cta": "Ucuz tarixlər",
     "otherDates": "Başqa tarixlər",
     "viewInCalendar": "Təqvimdə bax",
     "nightsAdjusted": "{requested} yoxdur, {shown} göstərilir",

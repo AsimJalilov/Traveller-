@@ -2,14 +2,14 @@ import Link from 'next/link';
 import { Lightbulb, Plus } from 'lucide-react';
 import { TRAVEL_TIP_LIMITS } from '@travelapp/core';
 import { getPrisma, travelTipRepo } from '@travelapp/db';
-import { format, getMessages, plural, regionName, type Locale } from '@travelapp/i18n';
+import { format, getMessages, plural, type Locale } from '@travelapp/i18n';
 import { RetryButton } from '@/components/retry-button';
 import { toTipCard, visaFor } from '@/lib/travel-tips';
-import { TipSearchBox } from './search-box';
+import { buttonClass } from '@/components/ui/button';
 import { TipCard } from './tip-card';
 import { TipsDisclaimer, tipsSignInHref } from './ui';
 
-/** "Səyyah məsləhətləri" on the country page: count, compact search, top 3, write. */
+/** "Səyyah məsləhətləri" on the country page: count, top 2, "see all" and "write" links. */
 export async function CountryTipsBlock({
   locale,
   countryCode,
@@ -27,7 +27,6 @@ export async function CountryTipsBlock({
 }) {
   const m = getMessages(locale);
   const t = m.tips;
-  const name = regionName(locale, countryCode);
   const listHref = `/${locale}/country/${slug}/tips`;
   const newHref = `/${locale}/tips/new?country=${countryCode}`;
   const writeHref = userId ? newHref : tipsSignInHref(locale, newHref);
@@ -35,7 +34,7 @@ export async function CountryTipsBlock({
   try {
     data = await travelTipRepo.listTips(
       getPrisma(),
-      { country: countryCode, sort: 'helpful', pageSize: 3 },
+      { country: countryCode, sort: 'helpful', pageSize: 2 },
       { userId },
     );
   } catch (e) {
@@ -45,7 +44,7 @@ export async function CountryTipsBlock({
   return (
     <section
       aria-labelledby="tips-title"
-      className={`rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 ${className}`}
+      className={`rounded-group bg-surface p-4 ring-1 ring-separator sm:p-6 ${className}`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
@@ -58,15 +57,6 @@ export async function CountryTipsBlock({
             {data && data.total > 0 && <> · {plural(locale, t.count, data.total)}</>}
           </p>
         </div>
-        {data && data.total > 0 && (
-          <Link
-            href={writeHref}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50"
-          >
-            <Plus aria-hidden className="size-4" />
-            {t.write}
-          </Link>
-        )}
       </div>
 
       {!data ? (
@@ -79,26 +69,14 @@ export async function CountryTipsBlock({
       ) : data.total === 0 ? (
         <div className="mt-4 rounded-2xl border border-dashed border-ink-200 p-6 text-center">
           <p className="font-semibold text-ink-900">{t.empty.country}</p>
-          <Link
-            href={writeHref}
-            className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
-          >
+          <Link href={writeHref} className={`mt-3 ${buttonClass({ variant: 'tinted' })}`}>
             <Plus aria-hidden className="size-4" />
             {t.empty.first}
           </Link>
         </div>
       ) : (
         <>
-          <div className="mt-4 max-w-xl">
-            <TipSearchBox
-              t={t}
-              action={listHref}
-              q={null}
-              compact
-              placeholder={format(t.search.placeholderCountry, { country: name })}
-            />
-          </div>
-          <ul className="mt-4 grid gap-4 md:grid-cols-3">
+          <ul className="mt-4 grid gap-4 md:grid-cols-2">
             {data.items.map((tip) => (
               <li key={tip.id}>
                 <TipCard
@@ -115,12 +93,13 @@ export async function CountryTipsBlock({
               </li>
             ))}
           </ul>
-          <p className="mt-4">
-            <Link
-              href={listHref}
-              className="inline-flex min-h-11 items-center font-semibold text-brand-700 hover:underline"
-            >
+          <p className="mt-3 flex flex-wrap gap-x-2">
+            <Link href={listHref} className={buttonClass({ variant: 'plain' })}>
               {format(t.seeAll, { count: data.total })}
+            </Link>
+            <Link href={writeHref} className={buttonClass({ variant: 'plain' })}>
+              <Plus aria-hidden className="size-4" />
+              {t.write}
             </Link>
           </p>
         </>

@@ -51,7 +51,10 @@ export function BudgetCalculator({
   visaType,
   hasChecklist,
   hasGuide,
+  bare = false,
 }: {
+  /** Inside a disclosure row that already shows the title (country screen). */
+  bare?: boolean;
   slug: string;
   /** For "Save as trip" (Səfərlərim); without it the button is not shown. */
   countryCode?: string;
@@ -162,15 +165,18 @@ export function BudgetCalculator({
     </View>
   );
 
+  const Wrap = bare ? View : Card;
   return (
-    <Card style={{ gap: 14 }}>
+    <Wrap style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-        <Text
-          accessibilityRole="header"
-          style={{ fontSize: 17, fontWeight: '700', color: colors.text }}
-        >
-          {c.title}
-        </Text>
+        {bare ? null : (
+          <Text
+            accessibilityRole="header"
+            style={{ fontSize: 17, fontWeight: '700', color: colors.text }}
+          >
+            {c.title}
+          </Text>
+        )}
         <View style={[styles.badge, { backgroundColor: colors.warnBg }]}>
           <Text style={[styles.badgeText, { color: colors.warnText }]}>{c.estimateBadge}</Text>
         </View>
@@ -346,20 +352,23 @@ export function BudgetCalculator({
               })
             }
           />
-          {result.flight ? (
-            <Button
-              label={t.weekend.flight}
-              kind="secondary"
-              onPress={() => void Linking.openURL(result.flight?.href ?? '')}
-            />
-          ) : null}
-          {result.hotel ? (
-            <Button
-              label={t.weekend.hotel}
-              kind="secondary"
-              onPress={() => void Linking.openURL(result.hotel?.href ?? '')}
-            />
-          ) : null}
+          {/* One filled action; partner links are plain text buttons side by side. */}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+            {result.flight ? (
+              <Button
+                label={t.weekend.flight}
+                kind="plain"
+                onPress={() => void Linking.openURL(result.flight?.href ?? '')}
+              />
+            ) : null}
+            {result.hotel ? (
+              <Button
+                label={t.weekend.hotel}
+                kind="plain"
+                onPress={() => void Linking.openURL(result.hotel?.href ?? '')}
+              />
+            ) : null}
+          </View>
           <Text style={{ color: colors.muted, fontSize: 12 }}>
             {`${t.search.results.sponsored} · ${t.mobile.search.openPartner}`}
           </Text>
@@ -391,6 +400,6 @@ export function BudgetCalculator({
           ) : null}
         </View>
       ) : null}
-    </Card>
+    </Wrap>
   );
 }

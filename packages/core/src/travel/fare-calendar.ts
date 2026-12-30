@@ -86,8 +86,9 @@ export function nearestCalendarNights(nights: number): FareCalendarNights {
 
 /**
  * Builds the month grid: Monday-first weeks; bands by tertiles of the priced, non-past days
- * (all `mid` with fewer than 3); every day at the minimum price is `cheapest` when prices
- * differ at all.
+ * (all `mid` with fewer than 3); every priced day at the minimum price is `cheapest`, so the
+ * marker always points at `cheapestCents` — also when the bookable days left all cost the same
+ * (e.g. the last two days of the month).
  */
 export function buildFareCalendar(month: string, fares: DayFare[], today: string): FareCalendar {
   const first = `${month}-01`;
@@ -102,7 +103,6 @@ export function buildFareCalendar(month: string, fares: DayFare[], today: string
   const sorted = [...live].sort((a, b) => a - b);
   const n = sorted.length;
   const min = sorted[0] ?? null;
-  const max = sorted[n - 1] ?? null;
   const cheapCut = n >= 3 ? (sorted[Math.ceil(n / 3) - 1] ?? 0) : 0;
   const midCut = n >= 3 ? (sorted[Math.ceil((2 * n) / 3) - 1] ?? 0) : 0;
   const bandOf = (cents: number): FareBand =>
@@ -129,8 +129,7 @@ export function buildFareCalendar(month: string, fares: DayFare[], today: string
       past,
       fare,
       band: fare ? bandOf(fare.pricePerPersonCents) : null,
-      cheapest:
-        !!fare && min !== null && max !== null && min < max && fare.pricePerPersonCents === min,
+      cheapest: !!fare && fare.pricePerPersonCents === min,
     });
   }
   while (cells.length % 7 !== 0)

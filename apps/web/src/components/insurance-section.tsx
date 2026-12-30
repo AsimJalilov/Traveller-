@@ -17,6 +17,7 @@ export async function InsuranceSection({
   stacked,
   pageSize,
   changeDatesHref,
+  collapsible,
   className,
 }: {
   locale: Locale;
@@ -31,6 +32,8 @@ export async function InsuranceSection({
   stacked?: boolean;
   pageSize?: number;
   changeDatesHref?: string;
+  /** Country page: closed row with the cheapest offer's price. */
+  collapsible?: boolean;
   className?: string;
 }) {
   const l = getMessages(locale).insurance;
@@ -56,6 +59,7 @@ export async function InsuranceSection({
       stacked={stacked}
       pageSize={pageSize}
       changeDatesHref={changeDatesHref}
+      collapsible={collapsible}
       className={className}
     />
   );

@@ -11,6 +11,7 @@ export function EsimSection({
   offers,
   className = '',
   stacked = false,
+  collapsible = false,
 }: {
   t: Messages;
   locale: Locale;
@@ -19,8 +20,14 @@ export function EsimSection({
   className?: string;
   /** One plan per row (narrow side column, e.g. the trip page). */
   stacked?: boolean;
+  /** Country page: closed row with the cheapest plan's price. */
+  collapsible?: boolean;
 }) {
   const e = t.esim;
+  const cheapest = offers?.plans.reduce<RankedEsimPlan | null>(
+    (best, p) => (!best || p.priceCents < best.priceCents ? p : best),
+    null,
+  );
   return (
     <OfferSection
       id="esim"
@@ -29,6 +36,17 @@ export function EsimSection({
       title={e.title}
       subtitle={e.subtitle}
       className={className}
+      collapsible={
+        collapsible
+          ? {
+              value: cheapest
+                ? format(t.country.fromPrice, {
+                    price: formatMoney(locale, cheapest.priceCents, cheapest.currency),
+                  })
+                : null,
+            }
+          : undefined
+      }
     >
       {!offers || offers.plans.length === 0 ? (
         <p className="mt-5 rounded-2xl border border-dashed border-ink-200 p-5 text-sm text-ink-500">

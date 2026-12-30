@@ -58,8 +58,11 @@ function Shell({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby="weekend-title" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <h2 id="weekend-title" className="text-2xl font-bold tracking-tight">
+    <section
+      aria-labelledby="weekend-title"
+      className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8"
+    >
+      <h2 id="weekend-title" className="text-title-2 text-label">
         {t.weekend.title}
       </h2>
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -212,34 +215,39 @@ export async function WeekendTrips({
             );
           return (
             <div key={w.departDate}>
-              <div className="grid gap-4 lg:grid-cols-3">
-                {w.options.map((o, i) => (
-                  <TripCard
+              {/* Phones: one swipe row (cards peek in from the right), grid from lg. */}
+              <div className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pt-2 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pt-0">
+                {w.options.map((o) => (
+                  <div
                     key={o.destinationCode}
-                    t={t}
-                    locale={locale}
-                    option={o}
-                    country={countryOf(o.destinationCode)}
-                    travelers={1}
-                    budgetCents={0}
-                    currency={trips.currency}
-                    rank={i + 1}
-                    origin={trips.origin}
-                    compact
-                    save={
-                      userId
-                        ? {
-                            labels,
-                            signedIn: true,
-                            savedId:
-                              saved.get(
-                                tripRepo.tripKey(o.destinationCode, o.departDate, o.returnDate),
-                              ) ?? null,
-                            returnPath: '#weekend',
-                          }
-                        : undefined
-                    }
-                  />
+                    className="flex w-[85%] max-w-sm shrink-0 snap-start scroll-ml-4 flex-col sm:w-[45%] lg:w-auto lg:max-w-none"
+                  >
+                    <TripCard
+                      key={o.destinationCode}
+                      t={t}
+                      locale={locale}
+                      option={o}
+                      country={countryOf(o.destinationCode)}
+                      travelers={1}
+                      budgetCents={0}
+                      currency={trips.currency}
+                      origin={trips.origin}
+                      compact
+                      save={
+                        userId
+                          ? {
+                              labels,
+                              signedIn: true,
+                              savedId:
+                                saved.get(
+                                  tripRepo.tripKey(o.destinationCode, o.departDate, o.returnDate),
+                                ) ?? null,
+                              returnPath: '#weekend',
+                            }
+                          : undefined
+                      }
+                    />
+                  </div>
                 ))}
               </div>
               <div className="mt-3">
@@ -264,9 +272,12 @@ export function WeekendTripsSkeleton({ t, origin }: { t: Messages; origin: strin
             <div key={i} className="h-11 animate-pulse rounded-full bg-ink-100 sm:w-24" />
           ))}
         </div>
-        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <div className="mt-4 flex gap-3 overflow-hidden lg:grid lg:grid-cols-3 lg:gap-4">
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="h-96 animate-pulse rounded-[var(--radius-card)] bg-ink-100" />
+            <div
+              key={i}
+              className="h-56 w-[85%] shrink-0 animate-pulse rounded-[var(--radius-card)] bg-ink-100 sm:w-[45%] lg:w-auto"
+            />
           ))}
         </div>
       </div>

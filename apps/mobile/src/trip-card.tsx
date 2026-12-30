@@ -1,12 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import type { WeekendTrip } from './api-core';
 import { useI18n } from './i18n';
 import { format, formatMoney, formatWeekdayDayMonth, plural } from './i18n-core';
-import { SaveTripButton } from './save-trip';
+import { useSaveTrip } from './save-trip';
 import { colors } from './theme';
-import { Button, Card, VisaBadge, styles } from './ui';
+import { Button, Card, MoreButton, VisaBadge, styles } from './ui';
 
 /** Flight + hotel trip card (weekend trips; the search tab can adopt it later). */
 export function TripOptionCard({
@@ -25,6 +25,19 @@ export function TripOptionCard({
   const { t, locale } = useI18n();
   const r = t.search.results;
   const money = (c: number) => formatMoney(locale, c, currency);
+  const saver = useSaveTrip({
+    destinationCode: trip.destinationCode,
+    startDate: trip.departDate,
+    endDate: trip.returnDate,
+    travelers: 1,
+    style: 'budget',
+    originAirport: origin,
+    flightUrl: trip.flightUrl,
+    hotelUrl: trip.hotelUrl,
+    savedPriceCents: trip.flightTotalCents,
+    savedHotelCents: trip.hotelTotalCents,
+    savedCurrency: currency,
+  });
   const line = (icon: 'airplane-outline' | 'bed-outline', label: string, amount: number) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <Ionicons name={icon} size={18} color={colors.brand} accessibilityElementsHidden />
@@ -67,29 +80,25 @@ export function TripOptionCard({
           trip.hotelTotalCents,
         )}
       </View>
+      {/* One action; the hotel link and "Save trip" sit in the "…" sheet. */}
       <View style={{ marginTop: 'auto', gap: 10 }}>
-        <Button label={t.weekend.flight} onPress={() => void Linking.openURL(trip.flightUrl)} />
-        <Button
-          label={t.weekend.hotel}
-          kind="secondary"
-          onPress={() => void Linking.openURL(trip.hotelUrl)}
-        />
-        <SaveTripButton
-          label={t.weekend.saveTrip}
-          trip={{
-            destinationCode: trip.destinationCode,
-            startDate: trip.departDate,
-            endDate: trip.returnDate,
-            travelers: 1,
-            style: 'budget',
-            originAirport: origin,
-            flightUrl: trip.flightUrl,
-            hotelUrl: trip.hotelUrl,
-            savedPriceCents: trip.flightTotalCents,
-            savedHotelCents: trip.hotelTotalCents,
-            savedCurrency: currency,
-          }}
-        />
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <View style={{ flex: 1 }}>
+            <Button label={t.weekend.flight} onPress={() => void Linking.openURL(trip.flightUrl)} />
+          </View>
+          <MoreButton
+            label={format(t.common.moreActionsFor, { name: trip.name })}
+            actions={[
+              { label: t.weekend.hotel, onPress: () => void Linking.openURL(trip.hotelUrl) },
+              {
+                label: saver.signedIn ? t.weekend.saveTrip : t.trips.signInToSave,
+                onPress: () => void saver.save(),
+              },
+            ]}
+          />
+        </View>
+        {saver.busy ? <ActivityIndicator color={colors.brand} /> : null}
+        {saver.notice}
         <Text style={{ color: colors.muted, fontSize: 12 }}>
           {`${r.sponsored} · ${t.mobile.search.openPartner}`}
         </Text>

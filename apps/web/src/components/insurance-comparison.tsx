@@ -161,6 +161,8 @@ export interface InsuranceComparisonProps {
   pageSize?: number;
   /** Trip page: "Change trip dates" link in the empty state. */
   changeDatesHref?: string;
+  /** Country page: closed row with the cheapest offer's price. */
+  collapsible?: boolean;
   className?: string;
 }
 
@@ -176,6 +178,7 @@ export function InsuranceComparison({
   stacked = false,
   pageSize = 6,
   changeDatesHref,
+  collapsible = false,
   className = '',
 }: InsuranceComparisonProps) {
   const [schengenOnly, setSchengenOnly] = useState(false);
@@ -220,6 +223,8 @@ export function InsuranceComparison({
       title={l.title}
       subtitle={subtitle}
       className={className}
+      // Quotes come cheapest first.
+      collapsible={collapsible ? { value: data.quotes[0]?.display.price ?? null } : undefined}
     >
       <p className="mt-5 flex items-start gap-2 rounded-2xl bg-ink-50 p-4 text-sm leading-relaxed text-ink-700 ring-1 ring-ink-100">
         <Info className="mt-0.5 size-4 shrink-0 text-ink-500" aria-hidden />
@@ -459,10 +464,12 @@ export function InsuranceComparison({
 export function InsuranceSkeleton({
   labels: l,
   stacked = false,
+  collapsible = false,
   className = '',
 }: {
   labels: Pick<L, 'title' | 'disclaimer'>;
   stacked?: boolean;
+  collapsible?: boolean;
   className?: string;
 }) {
   return (
@@ -472,6 +479,7 @@ export function InsuranceSkeleton({
       iconClassName="bg-emerald-50 text-emerald-700"
       title={l.title}
       className={className}
+      collapsible={collapsible ? {} : undefined}
       busy
     >
       <p className="mt-5 flex items-start gap-2 rounded-2xl bg-ink-50 p-4 text-sm leading-relaxed text-ink-700 ring-1 ring-ink-100">

@@ -59,7 +59,7 @@ export function GuidesHub({
     );
   };
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 md:grid-cols-2">
+    <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 md:grid-cols-2">
       <InsetList id="guides" title={t.nav.hub.guides}>
         {guideLinks(base, t, navFlags()).map(row)}
       </InsetList>

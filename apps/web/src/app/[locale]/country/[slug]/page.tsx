@@ -6,9 +6,8 @@ import {
   ArrowLeft,
   Banknote,
   CalendarDays,
-  ExternalLink,
   FileCheck2,
-  ChevronRight,
+  Globe,
   Languages,
   Lightbulb,
   Plug,
@@ -49,6 +48,8 @@ import { saveTripLabels } from '@/components/trips/trip-ui';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { VisaBadge } from '@/components/visa-badge';
+import { ButtonLink } from '@/components/ui/button';
+import { InsetRow, InsetValueRow } from '@/components/ui/inset-list';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { hasChecklist } from '@/lib/checklist';
 import { guideDestinations } from '@/lib/visa-guide';
@@ -141,109 +142,137 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
         }}
       />
       <SiteHeader locale={locale} t={t} user={user} />
-      <main id="main" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <main id="main" className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
         <Link
           href={`/${locale}#destinations`}
-          className="-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-white hover:text-ink-900"
+          className="-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-subhead font-medium text-tint hover:bg-tint-soft"
         >
           <ArrowLeft className="size-4" aria-hidden /> {t.country.backToMap}
         </Link>
 
-        {/* Header */}
-        <header className="mt-4 flex flex-col gap-5 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-center sm:p-8">
-          <span
-            className="grid size-20 shrink-0 place-items-center rounded-3xl bg-ink-50 text-5xl"
-            aria-hidden
-          >
-            {country.flag || flagEmoji(country.code)}
-          </span>
-          <div className="flex-1">
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{name}</h1>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              {rule ? (
-                <VisaBadge type={rule.type} label={t.visaType[rule.type]} />
-              ) : (
-                <span className="rounded-full bg-ink-100 px-2.5 py-1 text-xs font-semibold text-ink-500">
-                  {t.country.unknown}
-                </span>
-              )}
-              <span className="text-sm text-ink-500">
-                {t.country.yourPassport}: {flagEmoji(passport)} {passportName}
-              </span>
+        {/* Header: one primary action (Ucuz tarixləri gör); "Ən ucuz vaxt" is a plain link. */}
+        <header className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <span
+              className="grid size-16 shrink-0 place-items-center rounded-group bg-surface text-5xl ring-1 ring-separator"
+              aria-hidden
+            >
+              {country.flag || flagEmoji(country.code)}
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]">
+                {name}
+              </h1>
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                {rule ? (
+                  <VisaBadge type={rule.type} label={t.visaType[rule.type]} />
+                ) : (
+                  <span className="rounded-full bg-ink-100 px-2.5 py-1 text-xs font-semibold text-ink-700">
+                    {t.country.unknown}
+                  </span>
+                )}
+                {rule?.maxStayDays ? (
+                  <span className="text-subhead text-secondary-label">
+                    {plural(locale, t.destinations.maxStay, rule.maxStayDays)}
+                  </span>
+                ) : null}
+              </p>
             </div>
           </div>
           {airport && (
-            <div className="flex shrink-0 flex-col gap-2">
-              <Link
+            <div className="flex shrink-0 flex-col gap-1 sm:items-end">
+              <ButtonLink
+                size="lg"
                 href={fareCalendarPath(locale, {
                   origin: user?.homeAirport ?? 'GYD',
                   destination: airport,
                 })}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
+                className="w-full sm:w-auto"
               >
-                <CalendarDays aria-hidden className="size-4" />
-                {t.calendar.cta}
-              </Link>
+                <CalendarDays aria-hidden className="size-5" />
+                {t.country.cheapDates}
+              </ButtonLink>
               {bestTimeEnabled() && (
-                <Link
+                <ButtonLink
+                  variant="plain"
                   href={bestTimePath(locale, {
                     origin: user?.homeAirport ?? undefined,
                     destination: airport,
                   })}
-                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
                 >
                   <TrendingDown aria-hidden className="size-4" />
                   {t.bestTime.entry.country}
-                </Link>
+                </ButtonLink>
               )}
             </div>
           )}
         </header>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-5">
-          {/* Visa */}
-          <section
-            aria-labelledby="visa-title"
-            className="rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 lg:col-span-3"
-          >
-            <h2 id="visa-title" className="text-lg font-bold">
+        <div className="mt-8 flex flex-col gap-8">
+          {/* Entry: the visa facts first, then the official links as rows. */}
+          <section aria-labelledby="visa-title">
+            <h2 id="visa-title" className="mb-2 px-1 text-title-2 text-label">
               {format(t.country.visaTitle, { passport: passportName })}
             </h2>
-
             {rule ? (
               <>
-                <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-                  <Fact icon={ShieldCheck} label={t.country.visaType}>
-                    {t.visaType[rule.type]}
-                  </Fact>
-                  <Fact icon={CalendarDays} label={t.country.maxStay}>
+                <ul className="divide-y divide-separator overflow-hidden rounded-group bg-surface ring-1 ring-separator">
+                  <InsetValueRow label={t.country.visaType}>
+                    <span className="font-semibold text-label">{t.visaType[rule.type]}</span>
+                  </InsetValueRow>
+                  <InsetValueRow label={t.country.maxStay}>
                     {rule.maxStayDays
                       ? plural(locale, t.destinations.maxStay, rule.maxStayDays)
                       : t.country.unknown}
-                  </Fact>
-                </dl>
+                  </InsetValueRow>
+                  <InsetValueRow label={t.country.yourPassport}>
+                    <span aria-hidden>{flagEmoji(passport)}</span> {passportName}
+                  </InsetValueRow>
+                  {checklist && (
+                    <InsetRow
+                      href={`/${locale}/visa/${country.slug}`}
+                      icon={<FileCheck2 className="size-[1.125rem]" />}
+                      title={visaGuide ? t.visaGuide.countryLink : t.visa.countryCta}
+                      subtitle={visaGuide ? t.visaGuide.countryLinkText : t.visa.countryCtaText}
+                    />
+                  )}
+                  {rule.evisaUrl && (
+                    <InsetRow
+                      href={rule.evisaUrl}
+                      external
+                      icon={<Globe className="size-[1.125rem]" />}
+                      title={t.country.evisaButton}
+                    />
+                  )}
+                  <InsetRow
+                    href={rule.sourceUrl}
+                    external
+                    icon={<ShieldCheck className="size-[1.125rem]" />}
+                    title={t.country.sourceButton}
+                  />
+                </ul>
 
                 {rule.altEntry && (
-                  <div className="mt-5 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-100">
-                    <h3 className="font-semibold text-ink-900">{t.country.altTitle}</h3>
-                    <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                  <div className="mt-3 rounded-group bg-tint-soft p-4 ring-1 ring-brand-100">
+                    <h3 className="text-headline text-label">{t.country.altTitle}</h3>
+                    <dl className="mt-2 grid gap-3 text-subhead sm:grid-cols-2">
                       <div>
-                        <dt className="text-ink-500">{t.country.altVisas}</dt>
-                        <dd className="mt-0.5 font-medium text-ink-900">
+                        <dt className="text-secondary-label">{t.country.altVisas}</dt>
+                        <dd className="mt-0.5 font-medium text-label">
                           {rule.altEntry.visas.map((code) => t.visaList.visaNames[code]).join(', ')}
                         </dd>
                       </div>
                       {rule.altEntry.maxStayDays && (
                         <div>
-                          <dt className="text-ink-500">{t.country.altStay}</dt>
-                          <dd className="mt-0.5 font-medium text-ink-900">
+                          <dt className="text-secondary-label">{t.country.altStay}</dt>
+                          <dd className="mt-0.5 font-medium text-label">
                             {plural(locale, t.destinations.maxStay, rule.altEntry.maxStayDays)}
                           </dd>
                         </div>
                       )}
                     </dl>
                     {altConditions(rule.altEntry, locale) && (
-                      <p className="mt-3 text-sm leading-relaxed text-ink-700">
+                      <p className="mt-2 text-subhead leading-relaxed text-ink-700">
                         {altConditions(rule.altEntry, locale)}
                       </p>
                     )}
@@ -251,43 +280,22 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
                 )}
 
                 {rule.notes && (
-                  <div className="mt-5 rounded-2xl bg-ink-50 p-4 text-sm leading-relaxed text-ink-700">
-                    <p className="mb-1 text-xs font-semibold tracking-wide text-ink-500 uppercase">
+                  <div className="mt-3 rounded-group bg-surface p-4 text-subhead leading-relaxed text-ink-700 ring-1 ring-separator">
+                    <p className="mb-1 text-footnote font-semibold text-secondary-label">
                       {t.country.notes}
                     </p>
                     {rule.notes}
                   </div>
                 )}
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {rule.evisaUrl && (
-                    <a
-                      href={rule.evisaUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
-                    >
-                      {t.country.evisaButton} <ExternalLink className="size-4" aria-hidden />
-                    </a>
-                  )}
-                  <a
-                    href={rule.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
-                  >
-                    {t.country.sourceButton} <ExternalLink className="size-4" aria-hidden />
-                  </a>
-                </div>
               </>
             ) : (
-              <p className="mt-4 rounded-2xl border border-dashed border-ink-200 p-6 text-sm text-ink-500">
+              <p className="rounded-group border border-dashed border-ink-200 bg-surface p-6 text-subhead text-secondary-label">
                 {format(t.country.noRule, { passport: passportName })}
               </p>
             )}
 
             {showPassport && (
-              <div className="mt-6">
+              <div className="mt-3">
                 <CountryPassportBlock
                   tp={t.passportValidity}
                   locale={locale}
@@ -298,108 +306,12 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
                 />
               </div>
             )}
-
-            {checklist && (
-              <Link
-                href={`/${locale}/visa/${country.slug}`}
-                className="group mt-6 flex items-center gap-4 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-100 transition hover:ring-brand-300"
-              >
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-brand-600">
-                  <FileCheck2 className="size-5" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold text-ink-900">
-                    {visaGuide ? t.visaGuide.countryLink : t.visa.countryCta}
-                  </span>
-                  <span className="block text-sm text-ink-500">
-                    {visaGuide ? t.visaGuide.countryLinkText : t.visa.countryCtaText}
-                  </span>
-                </span>
-                <ChevronRight
-                  className="size-5 shrink-0 text-brand-600 transition group-hover:translate-x-0.5"
-                  aria-hidden
-                />
-              </Link>
-            )}
-          </section>
-
-          {/* Guide */}
-          <section
-            aria-labelledby="guide-title"
-            className="rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 lg:col-span-2"
-          >
-            <h2 id="guide-title" className="text-lg font-bold">
-              {t.country.guideTitle}
-            </h2>
-            {guide ? (
-              <>
-                <dl className="mt-5 grid grid-cols-2 gap-4">
-                  <Fact icon={Wallet} label={t.country.dailyBudget} hint={t.country.budgetHint}>
-                    {format(t.country.perDay, {
-                      amount: money.converts('USD')
-                        ? formatMoney(
-                            locale,
-                            money.show(guide.avgDailyBudget * 100),
-                            money.currency,
-                          )
-                        : formatMoney(locale, guide.avgDailyBudget * 100, 'USD'),
-                    })}
-                  </Fact>
-                  <Fact icon={Banknote} label={t.country.currency}>
-                    {guide.currency}
-                  </Fact>
-                  <Fact icon={Languages} label={t.country.language}>
-                    {languageName(locale, guide.language)}
-                  </Fact>
-                  <Fact icon={Plug} label={t.country.plug}>
-                    {guide.plugType}
-                  </Fact>
-                  <div className="col-span-2">
-                    <dt className="text-xs font-medium text-ink-500">{t.country.safety}</dt>
-                    <dd className="mt-1.5 flex items-center gap-2">
-                      <span className="flex gap-1" aria-hidden>
-                        {[1, 2, 3, 4, 5].map((i) => (
-                          <span
-                            key={i}
-                            className={`h-2 w-6 rounded-full ${i <= guide.safety ? 'bg-emerald-500' : 'bg-ink-100'}`}
-                          />
-                        ))}
-                      </span>
-                      <span className="text-sm font-semibold">
-                        {format(t.country.safetyValue, { value: guide.safety })}
-                      </span>
-                    </dd>
-                  </div>
-                </dl>
-                {guide.tips.length > 0 && (
-                  <div className="mt-6">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold">
-                      <Lightbulb className="size-4 text-amber-500" aria-hidden />{' '}
-                      {travelTipsEnabled() ? t.tips.guideTipsLabel : t.country.tips}
-                    </h3>
-                    <ul className="mt-3 space-y-2">
-                      {guide.tips.map((tip) => (
-                        <li
-                          key={tip}
-                          className="rounded-xl bg-amber-50/60 px-3.5 py-2.5 text-sm text-ink-700"
-                        >
-                          {tip}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </>
-            ) : (
-              <p className="mt-4 rounded-2xl border border-dashed border-ink-200 p-6 text-sm text-ink-500">
-                {t.country.noGuide}
-              </p>
-            )}
           </section>
 
           <BudgetCalculator
             locale={locale}
             slug={country.slug}
+            collapsible
             labels={{
               c: t.calculator,
               visaType: t.visaType,
@@ -438,6 +350,61 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
             }}
           />
 
+          {/* Guide: compact facts, TravelApp tips as plain rows. */}
+          <section aria-labelledby="guide-title">
+            <h2 id="guide-title" className="mb-2 px-1 text-title-2 text-label">
+              {t.country.guideTitle}
+            </h2>
+            {guide ? (
+              <div className="overflow-hidden rounded-group bg-surface ring-1 ring-separator">
+                <dl className="grid grid-cols-2 gap-px bg-separator">
+                  <Fact icon={Wallet} label={t.country.dailyBudget} hint={t.country.budgetHint}>
+                    {format(t.country.perDay, {
+                      amount: money.converts('USD')
+                        ? formatMoney(
+                            locale,
+                            money.show(guide.avgDailyBudget * 100),
+                            money.currency,
+                          )
+                        : formatMoney(locale, guide.avgDailyBudget * 100, 'USD'),
+                    })}
+                  </Fact>
+                  <Fact icon={Banknote} label={t.country.currency}>
+                    {guide.currency}
+                  </Fact>
+                  <Fact icon={Languages} label={t.country.language}>
+                    {languageName(locale, guide.language)}
+                  </Fact>
+                  <Fact icon={Plug} label={t.country.plug}>
+                    {guide.plugType}
+                  </Fact>
+                  <Fact icon={ShieldCheck} label={t.country.safety}>
+                    {format(t.country.safetyValue, { value: guide.safety })}
+                  </Fact>
+                </dl>
+                {guide.tips.length > 0 && (
+                  <div className="border-t border-separator px-4 py-3">
+                    <h3 className="flex items-center gap-2 text-headline text-label">
+                      <Lightbulb className="size-4 text-tint" aria-hidden />{' '}
+                      {travelTipsEnabled() ? t.tips.guideTipsLabel : t.country.tips}
+                    </h3>
+                    <ul className="mt-1 divide-y divide-separator">
+                      {guide.tips.map((tip) => (
+                        <li key={tip} className="py-2.5 text-subhead text-ink-700">
+                          {tip}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="rounded-group border border-dashed border-ink-200 bg-surface p-6 text-subhead text-secondary-label">
+                {t.country.noGuide}
+              </p>
+            )}
+          </section>
+
           {travelTipsEnabled() && (
             <CountryTipsBlock
               locale={locale}
@@ -445,46 +412,57 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
               slug={country.slug}
               passport={passport}
               userId={user?.id ?? null}
-              className="lg:col-span-5"
             />
           )}
 
-          <EsimSection
-            t={t}
-            locale={locale}
-            countryCode={country.code}
-            offers={esim}
-            className="lg:col-span-5"
-          />
-
-          <Suspense
-            fallback={
-              <InsuranceSkeleton
-                labels={{ title: t.insurance.title, disclaimer: t.insurance.disclaimer }}
-                className="lg:col-span-5"
-              />
-            }
-          >
-            <InsuranceSection
-              locale={locale}
-              countryCode={country.code}
-              startDate={insuranceWindow.startDate}
-              endDate={insuranceWindow.endDate}
-              travelers={1}
-              visaType={rule?.type ?? null}
-              currency={user?.currency}
-              className="lg:col-span-5"
-            />
-          </Suspense>
-
-          <Suspense fallback={<ToursSkeleton locale={locale} className="lg:col-span-5" />}>
-            <ToursSection
-              locale={locale}
-              countryCode={country.code}
-              currency={user?.currency}
-              className="lg:col-span-5"
-            />
-          </Suspense>
+          {/* Səfər üçün: partner offers as closed rows; the offers stay in the HTML. */}
+          <section aria-labelledby="for-trip-title">
+            <h2 id="for-trip-title" className="mb-2 px-1 text-title-2 text-label">
+              {t.country.forTrip}
+            </h2>
+            <ul className="divide-y divide-separator overflow-hidden rounded-group bg-surface ring-1 ring-separator">
+              <li>
+                <EsimSection
+                  t={t}
+                  locale={locale}
+                  countryCode={country.code}
+                  offers={esim}
+                  collapsible
+                />
+              </li>
+              <li>
+                <Suspense
+                  fallback={
+                    <InsuranceSkeleton
+                      labels={{ title: t.insurance.title, disclaimer: t.insurance.disclaimer }}
+                      collapsible
+                    />
+                  }
+                >
+                  <InsuranceSection
+                    locale={locale}
+                    countryCode={country.code}
+                    startDate={insuranceWindow.startDate}
+                    endDate={insuranceWindow.endDate}
+                    travelers={1}
+                    visaType={rule?.type ?? null}
+                    currency={user?.currency}
+                    collapsible
+                  />
+                </Suspense>
+              </li>
+              <li>
+                <Suspense fallback={<ToursSkeleton locale={locale} collapsible />}>
+                  <ToursSection
+                    locale={locale}
+                    countryCode={country.code}
+                    currency={user?.currency}
+                    collapsible
+                  />
+                </Suspense>
+              </li>
+            </ul>
+          </section>
         </div>
       </main>
       <SiteFooter t={t} locale={locale} />
@@ -504,19 +482,14 @@ function Fact({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-3">
-      <dt className="contents">
-        <span
-          aria-hidden
-          className="row-span-2 grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-600"
-        >
-          <Icon className="size-5" />
-        </span>
-        <span className="col-start-2 text-xs font-medium text-ink-500" title={hint}>
+    <div className="flex min-h-11 items-start gap-3 bg-surface px-4 py-3 last:odd:col-span-2">
+      <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-tint" />
+      <div className="min-w-0">
+        <dt className="text-footnote text-secondary-label" title={hint}>
           {label}
-        </span>
-      </dt>
-      <dd className="col-start-2 row-start-2 mt-0.5 font-semibold">{children}</dd>
+        </dt>
+        <dd className="text-body font-semibold text-label">{children}</dd>
+      </div>
     </div>
   );
 }

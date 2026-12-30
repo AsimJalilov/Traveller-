@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, ExternalLink } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /**
@@ -41,8 +41,11 @@ export function InsetRow({
   title,
   subtitle,
   value,
+  external = false,
 }: {
   href: string;
+  /** Official page on another site: new tab, external-link icon instead of the chevron. */
+  external?: boolean;
   /** Decorative icon (aria-hidden); the title carries the meaning. */
   icon?: ReactNode;
   title: string;
@@ -50,29 +53,53 @@ export function InsetRow({
   /** Short value on the right, e.g. "8,81 ₼-dan". */
   value?: string;
 }) {
+  const className =
+    'flex min-h-11 items-center gap-3 px-4 py-2.5 text-label transition-colors hover:bg-ink-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tint';
+  const content = (
+    <>
+      {icon ? (
+        <span
+          aria-hidden
+          className="grid size-8 shrink-0 place-items-center rounded-lg bg-tint-soft text-tint"
+        >
+          {icon}
+        </span>
+      ) : null}
+      <span className="min-w-0 flex-1">
+        <span className="block text-body">{title}</span>
+        {subtitle ? (
+          <span className="block text-subhead text-secondary-label">{subtitle}</span>
+        ) : null}
+      </span>
+      {value ? <span className="shrink-0 text-body text-secondary-label">{value}</span> : null}
+      {external ? (
+        <ExternalLink aria-hidden className="size-4 shrink-0 text-ink-500" />
+      ) : (
+        <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-500" />
+      )}
+    </>
+  );
   return (
     <li>
-      <Link
-        href={href}
-        className="flex min-h-11 items-center gap-3 px-4 py-2.5 text-label transition-colors hover:bg-ink-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tint"
-      >
-        {icon ? (
-          <span
-            aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-lg bg-tint-soft text-tint"
-          >
-            {icon}
-          </span>
-        ) : null}
-        <span className="min-w-0 flex-1">
-          <span className="block text-body">{title}</span>
-          {subtitle ? (
-            <span className="block text-subhead text-secondary-label">{subtitle}</span>
-          ) : null}
-        </span>
-        {value ? <span className="shrink-0 text-body text-secondary-label">{value}</span> : null}
-        <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-500" />
-      </Link>
+      {external ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+          {content}
+        </a>
+      ) : (
+        <Link href={href} className={className}>
+          {content}
+        </Link>
+      )}
+    </li>
+  );
+}
+
+/** A non-interactive row of an `InsetList`: label on the left, value on the right. */
+export function InsetValueRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <li className="flex min-h-11 items-center justify-between gap-4 px-4 py-2.5">
+      <span className="text-body text-label">{label}</span>
+      <span className="text-right text-body text-secondary-label">{children}</span>
     </li>
   );
 }

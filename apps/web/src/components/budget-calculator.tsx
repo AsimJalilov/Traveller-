@@ -17,11 +17,12 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { TravelStyle, VisaType } from '@travelapp/core';
-import { format, type Locale, type Messages } from '@travelapp/i18n';
+import { format, plural, type Locale, type Messages } from '@travelapp/i18n';
 import { estimateAction } from '@/app/[locale]/country/[slug]/actions';
 import { saveTripBudgetAction } from '@/app/[locale]/trips/actions';
 import type { EstimateView } from '@/lib/search/estimate';
 import { Stepper } from './stepper';
+import { DisclosureSummary } from './ui/disclosure';
 import { SaveTripButton, type SaveTripLabels } from './trips/save-trip-button';
 import { VisaBadge } from './visa-badge';
 
@@ -68,6 +69,7 @@ export function BudgetCalculator({
   save,
   saveToTrip,
   embedded = false,
+  collapsible = false,
 }: {
   locale: Locale;
   slug: string;
@@ -81,6 +83,11 @@ export function BudgetCalculator({
   saveToTrip?: { tripId: string; labels: SaveToTripLabels };
   /** Inside another card (trip page): no own card, title or visa box; one column. */
   embedded?: boolean;
+  /**
+   * Country page: a closed summary row ("5 gün, 1 nəfər · Qənaətcil" and the total) that opens
+   * the calculator in place.
+   */
+  collapsible?: boolean;
 }) {
   const c = labels.c;
   const [startDate, setStartDate] = useState(config.defaultStartDate);
@@ -158,51 +165,36 @@ export function BudgetCalculator({
   const fresh = status === 'ok' && !dateError;
 
   const Wrapper = embedded ? 'div' : 'section';
-  return (
-    <Wrapper
-      id={embedded ? undefined : 'calculator'}
-      aria-labelledby={embedded ? undefined : 'calculator-title'}
-      className={
-        embedded
-          ? ''
-          : 'scroll-mt-24 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 lg:col-span-5'
-      }
-    >
-      {!embedded && (
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id="calculator-title" className="text-lg font-bold">
-            {c.title}
-          </h2>
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200 ring-inset">
-            <Sparkles aria-hidden className="size-3.5" />
-            {c.estimateBadge}
-          </span>
-        </div>
+  const title = (
+    <div className="flex flex-wrap items-center gap-2">
+      <h2 id="calculator-title" className="text-lg font-bold">
+        {c.title}
+      </h2>
+      <EstimateBadge text={c.estimateBadge} />
+    </div>
+  );
+  const visaBox = !visaFree && !embedded && (
+    <div className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+      <div className="flex flex-wrap items-center gap-2">
+        <AlertTriangle aria-hidden className="size-4 shrink-0" />
+        {visa.type && <VisaBadge type={visa.type} label={labels.visaType[visa.type]} />}
+        <span className="font-semibold">{c.visaFeeNotIncluded}</span>
+      </div>
+      <p className="mt-2 leading-relaxed">
+        {visa.type ? format(c.visaWarning, { type: labels.visaType[visa.type] }) : c.visaUnknown}
+      </p>
+      {visa.helperHref && (
+        <Link
+          href={visa.helperHref}
+          className="mt-1 inline-flex min-h-11 items-center gap-1 font-semibold text-amber-900 underline underline-offset-2"
+        >
+          {c.visaHelper}
+        </Link>
       )}
-
-      {!visaFree && !embedded && (
-        <div className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
-          <div className="flex flex-wrap items-center gap-2">
-            <AlertTriangle aria-hidden className="size-4 shrink-0" />
-            {visa.type && <VisaBadge type={visa.type} label={labels.visaType[visa.type]} />}
-            <span className="font-semibold">{c.visaFeeNotIncluded}</span>
-          </div>
-          <p className="mt-2 leading-relaxed">
-            {visa.type
-              ? format(c.visaWarning, { type: labels.visaType[visa.type] })
-              : c.visaUnknown}
-          </p>
-          {visa.helperHref && (
-            <Link
-              href={visa.helperHref}
-              className="mt-1 inline-flex min-h-11 items-center gap-1 font-semibold text-amber-900 underline underline-offset-2"
-            >
-              {c.visaHelper}
-            </Link>
-          )}
-        </div>
-      )}
-
+    </div>
+  );
+  const body = (
+    <>
       <div className={`grid gap-6 ${embedded ? '' : 'mt-5 lg:grid-cols-2 lg:items-start'}`}>
         {/* Inputs */}
         <div className="space-y-5">
@@ -338,7 +330,53 @@ export function BudgetCalculator({
           )}
         </div>
       </div>
+    </>
+  );
+
+  if (collapsible)
+    return (
+      <section id="calculator" aria-labelledby="calculator-title" className="scroll-mt-24">
+        <details className="group/disclosure overflow-hidden rounded-group bg-surface ring-1 ring-separator">
+          <DisclosureSummary
+            icon={<Wallet className="size-[1.125rem]" />}
+            title={c.title}
+            heading="h2"
+            headingId="calculator-title"
+            subtitle={`${plural(locale, c.daysCount, days)}, ${plural(locale, c.travelersCount, travelers)} · ${styleName[style]}`}
+            value={result && fresh ? result.display.total : undefined}
+          />
+          <div className="px-4 pb-5">
+            <EstimateBadge text={c.estimateBadge} />
+            {visaBox}
+            {body}
+          </div>
+        </details>
+      </section>
+    );
+
+  return (
+    <Wrapper
+      id={embedded ? undefined : 'calculator'}
+      aria-labelledby={embedded ? undefined : 'calculator-title'}
+      className={
+        embedded
+          ? ''
+          : 'scroll-mt-24 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 lg:col-span-5'
+      }
+    >
+      {!embedded && title}
+      {visaBox}
+      {body}
     </Wrapper>
+  );
+}
+
+function EstimateBadge({ text }: { text: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200 ring-inset">
+      <Sparkles aria-hidden className="size-3.5" />
+      {text}
+    </span>
   );
 }
 

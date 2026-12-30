@@ -36,8 +36,11 @@
       "compensationRow": "Uçuşun mu gecikti?"
     }
   },
+  "common": {
+    "options": "Seçenekler",
+    "moreActionsFor": "{name}: diğer işlemler"
+  },
   "hero": {
-    "badge": "Azerbaycan pasaportu için",
     "title": "Vizesiz nereye gidebilirsin?",
     "subtitle": "Vizesiz ülkeleri bul, en ucuz uçak + otel kombinasyonunu gör, vize belgelerini tek yerde topla.",
     "passportLabel": "Pasaportum",
@@ -45,35 +48,6 @@
     "budgetPlaceholder": "örn. 500",
     "fromLabel": "Nereden",
     "cta": "Seyahat bul"
-  },
-  "stats": {
-    "visaFree": "vizesiz",
-    "onArrival": "kapıda vize",
-    "evisa": "e-vize / ETA"
-  },
-  "features": {
-    "title": "Seyahat planlamak için her şey tek yerde",
-    "map": {
-      "title": "Vizesiz ülkeler",
-      "text": "Pasaportunuza göre ülkeler gruplara ayrılır: vizesiz, varışta vize, e-vize."
-    },
-    "budget": {
-      "title": "Bütçe araması",
-      "text": "Bütçeni yaz — uçak + otel dahil en ucuz rotaları sıralayalım."
-    },
-    "alerts": {
-      "title": "Fiyat alarmı",
-      "text": "Fiyat düştüğünde veya yükseldiğinde Telegram, bildirim veya e-postayla haber alırsın."
-    },
-    "visa": {
-      "title": "Vize asistanı",
-      "text": "Belge listeleri, resmi randevu linkleri ve hatırlatıcılar."
-    },
-    "open": "Aç"
-  },
-  "trust": {
-    "title": "Güvenilir bilgi",
-    "text": "Vize kuralları partner kaynaktan otomatik güncellenir ve ekibimiz tarafından kontrol edilir. Her kuralın yanında resmi kaynak bağlantısı var."
   },
   "visaType": {
     "visa_free": "Vizesiz",
@@ -1082,7 +1056,10 @@
     "visaType": "Vize türü",
     "altTitle": "Başka ülke vizesiyle giriş",
     "altVisas": "Geçerli vizeler",
-    "altStay": "Kalış süresi"
+    "altStay": "Kalış süresi",
+    "cheapDates": "Ucuz tarihleri gör",
+    "forTrip": "Seyahatiniz için",
+    "fromPrice": "başlangıç {price}"
   },
   "search": {
     "metaTitle": "Bütçeye göre seyahat arama",
@@ -1164,11 +1141,11 @@
       "exceedsMaxStay": "İzin verilen süreden uzun ({days} gün)",
       "budgetLeft": "{amount} kalıyor",
       "budgetOver": "{amount} fazla",
-      "cheapest": "En ucuz",
       "priceNote": "Fiyatlar son aramalara dayanan tahmini fiyatlardır. Son fiyat partner sitesinde gösterilir.",
       "mockNotice": "Demo fiyatlar: gerçek sağlayıcı henüz bağlı değil.",
       "partial": "Bazı rotalar kontrol edilemedi, sonuçlar eksik olabilir.",
-      "sponsored": "Partner bağlantısı"
+      "sponsored": "Partner bağlantısı",
+      "sortedCheapest": "En ucuzdan pahalıya"
     },
     "empty": {
       "title": "Bütçenizi yazın, gerisini biz hesaplayalım",
@@ -2579,7 +2556,11 @@
     "totalPartial": "Toplam, yalnızca bilinen harcamalar",
     "previousValues": "Yeni hesaplama yapılamadı — önceki rakamlar gösteriliyor.",
     "saveTrip": "Seyahat olarak kaydet",
-    "signInToSave": "Seyahat olarak kaydetmek için giriş yapın"
+    "signInToSave": "Seyahat olarak kaydetmek için giriş yapın",
+    "travelersCount": {
+      "one": "{count} kişi",
+      "other": "{count} kişi"
+    }
   },
   "trips": {
     "title": "Seyahatlerim",
@@ -2826,7 +2807,6 @@
     "sortDate": "Tarihe göre",
     "listEmpty": "Bu ay için fiyat yok.",
     "openDay": "Gün ayrıntıları",
-    "cta": "Ucuz tarihler",
     "otherDates": "Başka tarihler",
     "viewInCalendar": "Takvimde gör",
     "nightsAdjusted": "{requested} seçeneği yok, {shown} gösteriliyor",

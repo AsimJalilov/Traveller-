@@ -76,12 +76,30 @@ describe('buildFareCalendar', () => {
     expect(cell(c.weeks, '2026-12-25')).toMatchObject({ past: false });
   });
 
-  it('no cheapest marker when all prices are equal or there is none', () => {
+  it('marks the cheapest day even when every bookable day costs the same', () => {
     const one = buildFareCalendar('2027-01', [fare('2027-01-04', 80)], today);
-    expect(cells(one.weeks).some((c) => c.cheapest)).toBe(false);
+    expect(cell(one.weeks, '2027-01-04')).toMatchObject({ cheapest: true });
+    expect(one.cheapestCents).toBe(8_000);
     const empty = buildFareCalendar('2027-01', [], today);
     expect(empty.pricedDays).toBe(0);
     expect(empty.cheapestCents).toBeNull();
+    expect(cells(empty.weeks).some((c) => c.cheapest)).toBe(false);
+  });
+
+  it('month end: the last bookable days at one price are all cheapest (30 Dec 2026)', () => {
+    const c = buildFareCalendar(
+      '2026-12',
+      [fare('2026-12-28', 60), fare('2026-12-30', 77), fare('2026-12-31', 77)],
+      '2026-12-30',
+    );
+    expect(c.pricedDays).toBe(2);
+    expect(c.cheapestCents).toBe(7_700);
+    expect(cell(c.weeks, '2026-12-28')).toMatchObject({ past: true, cheapest: false });
+    expect(cell(c.weeks, '2026-12-30')).toMatchObject({ band: 'mid', cheapest: true });
+    expect(cell(c.weeks, '2026-12-31')).toMatchObject({ band: 'mid', cheapest: true });
+    // The API contract the clients rely on: every marked day is at cheapestCents.
+    const marked = cells(c.weeks).filter((x) => x.cheapest);
+    expect(marked.every((x) => x.fare?.pricePerPersonCents === c.cheapestCents)).toBe(true);
   });
 });
 
