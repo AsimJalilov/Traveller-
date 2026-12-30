@@ -395,6 +395,9 @@ function MoreMenu() {
   const session = useSession();
   const m = t.mobile.menu;
   const items = [
+    ...(session.config?.travelMapEnabled && session.me
+      ? [{ label: t.travelMap.title, go: () => router.push('/travel-map') }]
+      : []),
     ...(session.config?.discountCodesEnabled
       ? [{ label: m.discountCodes, go: () => router.push('/discount-codes') }]
       : []),

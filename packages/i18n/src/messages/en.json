@@ -2347,7 +2347,8 @@
           "11": "Discount codes: the code you share (encrypted), the brand, expiry date, percent and conditions (public text, shown without your name), and your reveals, claims, feedback and reports. A poster is never shown by name, e-mail or profile.",
           "12": "Holiday reminders: whether the switch is on, the holiday kinds you chose and which reminder was sent when.",
           "13": "\"Cheapest time\": the question you type is sent to Anthropic (Claude) to answer it. We do not store the text; we only record the question count (date, destination, outcome). An anonymous monthly price summary (no user data) is kept for 400 days.",
-          "14": "Traveller tips: the tip you write (country, city, category, title, text, trip month, language) is public text, shown with the name from your profile. When you send it, the text (title, text, city, country name, category and language — not your name, e-mail or phone) goes to Anthropic (Claude) for an automatic topic check; refused text is not stored. Your \"Helpful\" votes and reports are stored too."
+          "14": "Traveller tips: the tip you write (country, city, category, title, text, trip month, language) is public text, shown with the name from your profile. When you send it, the text (title, text, city, country name, category and language — not your name, e-mail or phone) goes to Anthropic (Claude) for an automatic topic check; refused text is not stored. Your \"Helpful\" votes and reports are stored too.",
+          "15": "My travel map: the countries you mark and, if you add it, an approximate number of days in each (encrypted), how each was added (by hand, from a trip, from a country page), the map's visibility (private by default) and what the card shows. If you make the map public, anyone with the link sees only the fields you chose; switching back to private stops the link at once. Share cards are generated on request and never stored."
         }
       },
       "s3": {
@@ -4569,6 +4570,170 @@
       "restored": "Your tip “{title}” is visible again.",
       "footer": "Traveller tips",
       "link": "See my tips"
+    }
+  },
+  "travelMap": {
+    "title": "My travel map",
+    "metaDescription": "Mark the countries you have been to, see your stats and share them as a card.",
+    "signedOut": "Mark the countries you have been to, see your stats and share them as a card. Sign in to start.",
+    "stats": {
+      "countries": {
+        "one": "country",
+        "other": "countries"
+      },
+      "countriesCount": {
+        "one": "{count} country",
+        "other": "{count} countries"
+      },
+      "days": {
+        "one": "day",
+        "other": "days"
+      },
+      "daysCount": {
+        "one": "{count} day",
+        "other": "{count} days"
+      },
+      "visaFree": "visa-free",
+      "seenOf": "{seen} / {total}",
+      "easyEntry": "Visa on arrival / e-visa: {seen} / {total}",
+      "daysMissing": {
+        "one": "Days not added for {count} country",
+        "other": "Days not added for {count} countries"
+      },
+      "pickPassport": "Choose your passport",
+      "label": "Stats"
+    },
+    "map": {
+      "legendVisited": "I've been here",
+      "legendHome": "Home country",
+      "notOnMap": "Not visible on the map: {list}"
+    },
+    "empty": "You haven't marked any countries yet",
+    "add": "Add countries",
+    "mine": {
+      "title": "My countries",
+      "addDays": "Add days",
+      "changeDays": "Change days",
+      "remove": "Remove"
+    },
+    "menu": {
+      "label": "Travel map: more actions",
+      "card": "Share card",
+      "visibility": "Visibility",
+      "clearAll": "Remove all"
+    },
+    "clear": {
+      "title": "Remove all countries?",
+      "body": {
+        "one": "{count} country will be removed from the map. This can't be undone.",
+        "other": "{count} countries will be removed from the map. This can't be undone."
+      },
+      "confirm": "Remove all",
+      "cancel": "Cancel"
+    },
+    "picker": {
+      "title": "Add countries",
+      "search": "Search countries",
+      "home": "Home country",
+      "none": "Nothing found",
+      "save": "Save",
+      "saveCount": "Save ({n})",
+      "cancel": "Cancel"
+    },
+    "regions": {
+      "title": "Regions",
+      "count": {
+        "one": "{count} region",
+        "other": "{count} regions"
+      },
+      "europe": "Europe",
+      "asia": "Asia",
+      "africa": "Africa",
+      "north_america": "North America",
+      "south_america": "South America",
+      "oceania": "Oceania"
+    },
+    "next": {
+      "title": "Next visa-free",
+      "footnote": "Countries you can visit visa-free with a {passport} passport and haven't been to yet."
+    },
+    "days": {
+      "title": "{country}: how many days?",
+      "label": "Number of days (approximate)",
+      "hint": "Approximate total across all visits. Leave empty to not count it.",
+      "save": "Save",
+      "clear": "Remove days",
+      "error": "Enter a whole number from 1 to 3,650."
+    },
+    "trips": {
+      "title": "From past trips",
+      "row": "{country} · {month} trip",
+      "already": "{country} · already on the map",
+      "add": "Add",
+      "dismiss": "No",
+      "extend": "Add days? +{n}",
+      "prompt": "Add this to your travel map?",
+      "added": "Added to the map",
+      "addFor": "Add {country} to the map",
+      "dismissFor": "{country}: don't add"
+    },
+    "visibility": {
+      "row": "Visibility",
+      "private": "Private",
+      "public": "Public",
+      "publicSubtitle": "Anyone with the link can see it",
+      "title": "Who can see it?",
+      "privateBody": "Only you can see your map. You can still download the share card.",
+      "publicBody": "When public, anyone with the link (even people who aren't signed in) can see your map.",
+      "shown": "What is shown",
+      "link": "Public link",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "share": "Share",
+      "newLink": "Create a new link",
+      "newLinkConfirm": "The old link will stop working for good. Create a new link?",
+      "previews": "Previews already shown in messengers can't be recalled.",
+      "save": "Save",
+      "saved": "Saved"
+    },
+    "options": {
+      "days": "Days",
+      "visaFree": "Visa-free",
+      "names": "Country names",
+      "name": "My name",
+      "noName": "No name in your profile"
+    },
+    "card": {
+      "title": "Share card",
+      "format": "Size",
+      "story": "Story 9:16",
+      "square": "Square 1:1",
+      "preview": "Share card preview",
+      "share": "Share",
+      "download": "Download image",
+      "addLink": "Add the link",
+      "shareText": "My travel map",
+      "visaFreeLine": "{passport} passport: visa-free {seen} / {total}",
+      "more": "+{count}",
+      "by": "— {name}"
+    },
+    "public": {
+      "title": "Travel map",
+      "titleNamed": "{name}: travel map",
+      "cta": "Create your own travel map",
+      "ctaBody": "Mark the countries you've been to and see how many of your passport's visa-free countries you've seen."
+    },
+    "country": {
+      "question": "Have you been here?",
+      "been": "I've been here"
+    },
+    "errors": {
+      "country_unknown": "This country is not on our list.",
+      "home_country": "You can't mark your home country.",
+      "days_invalid": "Enter a whole number from 1 to 3,650.",
+      "rate_limited": "Too many requests. Try again in a few minutes.",
+      "generic": "Not saved. Please try again.",
+      "load": "The map didn't load."
     }
   }
 }

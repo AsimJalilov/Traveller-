@@ -69,6 +69,17 @@ export function GuidesSection() {
       sf: 'airplane.departure',
       ion: 'airplane-outline',
     },
+    ...(c?.travelMapEnabled && session.me
+      ? [
+          {
+            key: 'travel-map',
+            label: t.travelMap.title,
+            href: '/travel-map' as Href,
+            sf: 'map' as SfName,
+            ion: 'map-outline' as IonName,
+          },
+        ]
+      : []),
     {
       key: 'passport',
       label: t.passportValidity.menu,

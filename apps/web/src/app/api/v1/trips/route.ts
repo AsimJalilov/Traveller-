@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { travelMapPrompts } from '@/lib/travel-map/prompts';
 import { REQUEST_LIMITS } from '@travelapp/core';
 import { TripLimitError, billingRepo, getPrisma, tripRepo } from '@travelapp/db';
 import { apiBody, apiError, apiJson, apiLocale, apiUser } from '@/lib/api';
@@ -14,15 +15,18 @@ export async function GET(req: Request) {
   const user = await apiUser(req);
   if (user instanceof NextResponse) return user;
   const locale = apiLocale(req, user.locale);
-  const [{ upcoming, past }, usage, pv] = await Promise.all([
+  const [{ upcoming, past }, usage, pv, prompts] = await Promise.all([
     listTripSummaries(user.id, locale),
     tripUsage(user.id),
     viewerPassportCheck(user),
+    travelMapPrompts(user),
   ]);
   return apiJson({
     upcoming: upcoming.map((s) => tripSummaryJson(s, locale, pv)),
     past: past.map((s) => tripSummaryJson(s, locale, pv)),
     usage: tripUsageJson(usage),
+    // Səyahət xəritəm: ended trips still waiting for "add to the map?" (empty when off).
+    travelMapPrompts: [...prompts.values()],
   });
 }
 

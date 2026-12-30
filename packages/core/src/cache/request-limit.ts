@@ -59,6 +59,10 @@ export const REQUEST_LIMITS = {
   travelTipCheck: { name: 'tip-check', max: 10, windowSeconds: 3600 },
   /** Signed-out API reads and searches, per IP. */
   travelTipListIp: { name: 'tip-list-ip', max: 300, windowSeconds: 600 },
+  /** Səyahət xəritəm: share card images per user (web + app). */
+  travelMapCard: { name: 'map-card', max: 30, windowSeconds: 600 },
+  /** Public map pages and their card image, per IP. */
+  travelMapPublicIp: { name: 'map-public-ip', max: 120, windowSeconds: 600 },
   api: { name: 'api', max: 120, windowSeconds: 60 },
   apiDevLogin: { name: 'api-dev-login', max: 10, windowSeconds: 600 },
 } as const satisfies Record<string, LimitRule>;

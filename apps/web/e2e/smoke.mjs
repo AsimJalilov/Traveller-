@@ -376,8 +376,10 @@ async function navChecks(page, width, signedIn) {
   }));
   check(hub.guides.length >= 7, `${tag} Kəşf et shows Bələdçilər (${hub.guides.length} rows)`);
   check(
-    signedIn ? hub.account.length === 5 : hub.account.length === 0,
-    `${tag} Hesabım group ${signedIn ? 'lists 5 account pages' : 'is hidden signed out'} (${hub.account.length})`,
+    signedIn
+      ? hub.account.length === 6 && hub.account[0] === '/az/travel-map'
+      : hub.account.length === 0,
+    `${tag} Hesabım group ${signedIn ? 'lists Səyahət xəritəm + 5 account pages' : 'is hidden signed out'} (${hub.account.length})`,
   );
   check(
     hub.small === 0,
@@ -4036,6 +4038,172 @@ try {
     }
   }
 
+  // ---------- Səyahət xəritəm: mark, days, stats, page 375/1440, card PNGs, public link ----------
+  {
+    const mapAuth = { ...wkAuth, 'content-type': 'application/json' };
+    const cfg = await (await fetch(`${BASE}/api/v1/config`)).json();
+    check(cfg.travelMapEnabled === true, 'config reports travelMapEnabled');
+    const guest = await fetch(`${BASE}/api/v1/travel-map`);
+    check(guest.status === 401, `/api/v1/travel-map without token answers 401 (${guest.status})`);
+    const me = await (await fetch(`${BASE}/api/v1/me`, { headers: wkAuth })).json();
+    const home = me.passportCountryCode ?? 'AZ';
+    const homeRes = await fetch(`${BASE}/api/v1/travel-map/countries`, {
+      method: 'PUT',
+      headers: mapAuth,
+      body: JSON.stringify({ add: [{ code: home }] }),
+    });
+    check(
+      homeRes.status === 400 && (await homeRes.json()).error === 'home_country',
+      `the passport country cannot be marked (${homeRes.status})`,
+    );
+    const marked = ['GE', 'TR', 'AE', 'FR'].filter((c) => c !== home);
+    const put = await fetch(`${BASE}/api/v1/travel-map/countries`, {
+      method: 'PUT',
+      headers: mapAuth,
+      body: JSON.stringify({ add: marked.map((code, i) => ({ code, days: i === 0 ? 6 : null })) }),
+    });
+    check(put.status === 200, `picker batch saves ${marked.length} countries (${put.status})`);
+    const days = await fetch(`${BASE}/api/v1/travel-map/countries/TR`, {
+      method: 'PATCH',
+      headers: mapAuth,
+      body: JSON.stringify({ days: 4 }),
+    });
+    check(days.status === 200, `days are saved for one country (${days.status})`);
+    const bad = await fetch(`${BASE}/api/v1/travel-map/countries/TR`, {
+      method: 'PATCH',
+      headers: mapAuth,
+      body: JSON.stringify({ days: 0 }),
+    });
+    check(bad.status === 400, `0 days is refused (${bad.status})`);
+    const map = await (
+      await fetch(`${BASE}/api/v1/travel-map?locale=az`, { headers: wkAuth })
+    ).json();
+    check(
+      map.stats?.countries === marked.length && map.stats?.days === 10,
+      `stats count ${marked.length} countries and 10 days (${map.stats?.countries}, ${map.stats?.days})`,
+    );
+    check(
+      !map.stats?.visaFree || map.stats.visaFree.seen >= 2,
+      `visa-free headline counts visa_free countries only (${JSON.stringify(map.stats?.visaFree)})`,
+    );
+    check(
+      map.settings?.visibility === 'private' && map.settings.publicUrl === null,
+      'private by default, no link',
+    );
+    if (hasDb && exportUserId) {
+      const plain = sql(
+        `SELECT count(*) FROM "VisitedCountry" WHERE "userId" = :'u' AND ("countryCode" NOT LIKE 'v1.%' OR "countryCode" IN ('GE','TR','AE','FR'))`,
+        { u: exportUserId },
+      );
+      check(plain === '0', `visited countries are stored encrypted (${plain} plain rows)`);
+    }
+
+    for (const width of [375, 1440]) {
+      await page.setViewportSize({ width, height: width < 768 ? 812 : 900 });
+      await visit(page, '/az/travel-map', width);
+      const info = await page.evaluate(() => ({
+        rows: document.querySelectorAll('[aria-labelledby="tm-mine"] li').length,
+        svg: !!document.querySelector('svg[aria-hidden] path'),
+        robots: document.querySelector('meta[name=robots]')?.getAttribute('content') ?? '',
+      }));
+      check(
+        info.rows === marked.length,
+        `/az/travel-map @${width} lists ${marked.length} countries (${info.rows})`,
+      );
+      check(info.svg, `/az/travel-map @${width} draws the world map`);
+      check(info.robots.includes('noindex'), `/az/travel-map @${width} is noindex`);
+    }
+    // Card PNGs (story 1080×1920, square 1080×1080), never cached.
+    const size = (buf) => {
+      const v = new DataView(buf);
+      return `${v.getUint32(16)}x${v.getUint32(20)}`;
+    };
+    for (const [format, want] of [
+      ['story', '1080x1920'],
+      ['square', '1080x1080'],
+    ]) {
+      const r = await fetch(`${BASE}/api/v1/travel-map/card.png?format=${format}&locale=az`, {
+        headers: wkAuth,
+      });
+      const buf = r.status === 200 ? await r.arrayBuffer() : new ArrayBuffer(24);
+      check(
+        r.status === 200 && r.headers.get('content-type') === 'image/png' && size(buf) === want,
+        `${format} card is a ${want} PNG (${r.status}, ${size(buf)})`,
+      );
+      check(
+        (r.headers.get('cache-control') ?? '').includes('no-store'),
+        `${format} card is not cached`,
+      );
+      if (process.env.SMOKE_SHOTS) {
+        const { writeFileSync, mkdirSync } = await import('node:fs');
+        mkdirSync(process.env.SMOKE_SHOTS, { recursive: true });
+        writeFileSync(`${process.env.SMOKE_SHOTS}/card-${format}.png`, Buffer.from(buf));
+      }
+    }
+    // Public link: on → page 200 noindex + OG card; new link → old 404; private → 404 the same.
+    const pub = await (
+      await fetch(`${BASE}/api/v1/travel-map/settings?locale=az`, {
+        method: 'PATCH',
+        headers: mapAuth,
+        body: JSON.stringify({ visibility: 'public', options: { names: true } }),
+      })
+    ).json();
+    const pubPath = pub.publicUrl ? new URL(pub.publicUrl).pathname : '';
+    check(
+      /^\/az\/map\/[A-Za-z0-9_-]{22}$/.test(pubPath),
+      `public link has a random id (${pubPath})`,
+    );
+    const pubRes = await fetch(`${BASE}${pubPath}`);
+    const pubHtml = pubRes.status === 200 ? await pubRes.text() : '';
+    check(pubRes.status === 200, `public map page answers 200 (${pubRes.status})`);
+    check(
+      /<meta name="robots" content="noindex, nofollow"/.test(pubHtml),
+      'public map page is noindex, nofollow',
+    );
+    check(
+      pubRes.headers.get('referrer-policy') === 'no-referrer',
+      'public map page sends no referrer',
+    );
+    check(pubHtml.includes('/brand/logo.svg'), 'public map page shows the platform logo');
+    check(!pubHtml.includes(me.email ?? '@@'), 'public map page has no e-mail address');
+    const og = /property="og:image" content="([^"]+)"/.exec(pubHtml)?.[1] ?? '';
+    const ogRes = og ? await fetch(og.replace(/^https?:\/\/[^/]+/, BASE)) : null;
+    check(ogRes?.status === 200, `public map OG card answers 200 (${ogRes?.status})`);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await visit(page, pubPath, 375);
+    const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
+    check(
+      !sitemap.includes('/map/') && !sitemap.includes('/travel-map'),
+      'maps are not in the sitemap',
+    );
+    const renewed = await (
+      await fetch(`${BASE}/api/v1/travel-map/settings/new-link?locale=az`, {
+        method: 'POST',
+        headers: wkAuth,
+      })
+    ).json();
+    const old = await fetch(`${BASE}${pubPath}`);
+    check(old.status === 404, `the replaced link answers 404 (${old.status})`);
+    await fetch(`${BASE}/api/v1/travel-map/settings`, {
+      method: 'PATCH',
+      headers: mapAuth,
+      body: JSON.stringify({ visibility: 'private' }),
+    });
+    const priv = await fetch(`${BASE}${new URL(renewed.publicUrl ?? `${BASE}/x`).pathname}`);
+    check(priv.status === 404, `a private map's link answers 404 (${priv.status})`);
+    // Kəşf et "Hesabım" row with the count.
+    await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+    const row = await page
+      .locator('a[href="/az/travel-map"]')
+      .first()
+      .textContent()
+      .catch(() => '');
+    check(
+      (row ?? '').includes(String(marked.length)),
+      `Hesabım row shows the country count (${row})`,
+    );
+  }
+
   // ---------- Admin panel on phones: every admin page fits 375 / 768 / 1440 px ----------
   if (hasDb) {
     const first = (q) => {
@@ -4241,6 +4409,13 @@ try {
         sql(`SELECT count(*) FROM "AdvisorQuestion" WHERE "userId" = :'u'`, { u: exportUserId }) ===
           '0',
         'account deletion removes the "Ən ucuz vaxt" usage rows',
+      );
+      check(
+        sql(
+          `SELECT (SELECT count(*) FROM "VisitedCountry" WHERE "userId" = :'u') + (SELECT count(*) FROM "TravelMapSettings" WHERE "userId" = :'u')`,
+          { u: exportUserId },
+        ) === '0',
+        'account deletion removes the travel map (countries and settings)',
       );
       if (globalThis.__smokeHolidayIds?.length)
         sql(`DELETE FROM "HolidayPeriod" WHERE "nameEn" LIKE 'Smoke holiday%'`);

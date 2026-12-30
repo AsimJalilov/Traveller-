@@ -51,6 +51,9 @@ import { VisaBadge } from '@/components/visa-badge';
 import { ButtonLink } from '@/components/ui/button';
 import { InsetRow, InsetValueRow } from '@/components/ui/inset-list';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
+import { CountryToggle } from '@/components/travel-map/map-ui';
+import { getPrisma, travelMapRepo } from '@travelapp/db';
+import { travelMapEnabled } from '@/lib/travel-map/flag';
 import { hasChecklist } from '@/lib/checklist';
 import { guideDestinations } from '@/lib/visa-guide';
 import { getCountryBySlug, getGuide } from '@/lib/country';
@@ -123,6 +126,12 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
   const showPassport = country.code !== passport && pv.countryCode === passport;
   const passportRule = showPassport ? pv.rule(country.code) : null;
   const passportCheck = showPassport && user ? pv.countryCheck(country.code) : null;
+  // Səyahət xəritəm: signed in, feature on, not the user's own passport country.
+  const ownPassport = user?.passports[0]?.countryCode ?? null;
+  const mapToggle =
+    user && travelMapEnabled() && country.code !== ownPassport
+      ? { visited: await travelMapRepo.isVisited(getPrisma(), user.id, country.code) }
+      : null;
 
   return (
     <>
@@ -292,6 +301,24 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
               <p className="rounded-group border border-dashed border-ink-200 bg-surface p-6 text-subhead text-secondary-label">
                 {format(t.country.noRule, { passport: passportName })}
               </p>
+            )}
+
+            {mapToggle && (
+              <ul className="mt-3 divide-y divide-separator overflow-hidden rounded-group bg-surface ring-1 ring-separator">
+                <CountryToggle
+                  tm={t.travelMap}
+                  closeLabel={t.common.close}
+                  code={country.code}
+                  name={name}
+                  initial={mapToggle.visited !== null}
+                  days={mapToggle.visited?.days ?? null}
+                  daysText={
+                    mapToggle.visited?.days
+                      ? plural(locale, t.travelMap.stats.daysCount, mapToggle.visited.days)
+                      : null
+                  }
+                />
+              </ul>
             )}
 
             {showPassport && (

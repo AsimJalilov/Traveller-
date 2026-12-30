@@ -6,7 +6,7 @@ import { Text } from '@/themed-text';
 import { AppIcon, type IonName, type SfName } from '@/app-icon';
 import { errorMessageKey, type TripList, type TripSummary } from '@/api-core';
 import { useI18n } from '@/i18n';
-import { format } from '@/i18n-core';
+import { countryName, format, formatDate } from '@/i18n-core';
 import { ledgerAppRoute, type SharedLedger } from '@/expenses-api';
 import { OfflineTripsList, PackNotice } from '@/offline-ui';
 import { TripPassportChip } from '@/passport-ui';
@@ -80,6 +80,63 @@ function TripRow({
         {'›'}
       </Text>
     </Pressable>
+  );
+}
+
+/** "Səyahət xəritənizə əlavə edək?" for ended trips; nothing is marked without a tap. */
+function TripMapPrompts({
+  prompts,
+  onDone,
+}: {
+  prompts: NonNullable<TripList['travelMapPrompts']>;
+  onDone: () => void;
+}) {
+  const { t, locale } = useI18n();
+  const tm = t.travelMap;
+  const session = useSession();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [extendBy, setExtendBy] = useState<Record<string, number>>({});
+  const answer = async (tripId: string, a: 'add' | 'dismiss' | 'extend') => {
+    setBusy(tripId);
+    try {
+      const r = await session.travelMap.answerTrip(tripId, a);
+      if (r.status === 'already_marked') setExtendBy((p) => ({ ...p, [tripId]: r.extendBy }));
+      else onDone();
+    } catch {
+      onDone();
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <ListSection title={tm.trips.title}>
+      {prompts.map((p) => {
+        const more = extendBy[p.tripId] ?? (p.kind === 'extend' ? p.days : null);
+        const name = countryName(locale, p.code);
+        return (
+          <View key={p.tripId} style={{ padding: 16, gap: 8 }}>
+            <Text style={[textStyle.body, { color: semantic.label }]}>
+              {p.kind === 'add'
+                ? format(tm.trips.row, { country: name, month: formatDate(locale, p.startDate) })
+                : format(tm.trips.already, { country: name })}
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Button
+                kind="tinted"
+                busy={busy === p.tripId}
+                label={more !== null ? format(tm.trips.extend, { n: more }) : tm.trips.add}
+                onPress={() => void answer(p.tripId, more !== null ? 'extend' : 'add')}
+              />
+              <Button
+                kind="plain"
+                label={tm.trips.dismiss}
+                onPress={() => void answer(p.tripId, 'dismiss')}
+              />
+            </View>
+          </View>
+        );
+      })}
+    </ListSection>
   );
 }
 
@@ -190,6 +247,9 @@ export default function Trips() {
           )}
           {data.past.length > 0 ? (
             <ListSection title={tr.past}>{rows(data.past)}</ListSection>
+          ) : null}
+          {data.travelMapPrompts?.length ? (
+            <TripMapPrompts prompts={data.travelMapPrompts} onDone={() => void load()} />
           ) : null}
         </>
       )}

@@ -12,6 +12,8 @@ export interface NavLink {
   key: string;
   href: string;
   label: string;
+  /** Short value on the right of a hub row, e.g. "4 ölkə". */
+  value?: string;
 }
 
 /** Kill switches of the features that can be turned off (all on by default). */
@@ -41,7 +43,16 @@ const OWNED: Record<Exclude<TabKey, 'explore'>, string[]> = {
 };
 
 /** Pages that are not part of any section (no tab is marked). */
-const NONE = ['/profile', '/premium', '/admin', '/sign-in', '/privacy', '/reminders'];
+const NONE = [
+  '/profile',
+  '/premium',
+  '/admin',
+  '/sign-in',
+  '/privacy',
+  '/reminders',
+  '/travel-map',
+  '/map',
+];
 
 const under = (rest: string, prefix: string) => rest === prefix || rest.startsWith(`${prefix}/`);
 
@@ -75,9 +86,26 @@ export function guideLinks(base: string, t: Messages, flags: NavFlags): NavLink[
   ];
 }
 
-/** Signed-in rows that used to sit in the account menu ("Hesabım" group on Kəşf et). */
-export function accountLinks(base: string, t: Messages): NavLink[] {
+/**
+ * Signed-in rows that used to sit in the account menu ("Hesabım" group on Kəşf et).
+ * `travelMap`: the Səyahət xəritəm row with its count as the value (omitted when switched off).
+ */
+export function accountLinks(
+  base: string,
+  t: Messages,
+  travelMap?: { value: string } | null,
+): NavLink[] {
   return [
+    ...(travelMap
+      ? [
+          {
+            key: 'travel-map',
+            href: `${base}/travel-map`,
+            label: t.travelMap.title,
+            value: travelMap.value,
+          },
+        ]
+      : []),
     { key: 'passport', href: `${base}/passport`, label: t.passportValidity.menu },
     { key: 'reminders', href: `${base}/reminders`, label: t.nav.reminders },
     { key: 'bookings', href: `${base}/bookings`, label: t.nav.bookings },

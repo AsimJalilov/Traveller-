@@ -123,6 +123,10 @@ model User {
 
   /// Ən ucuz vaxt: one usage row per model call (never the question text).
   advisorQuestions AdvisorQuestion[]
+
+  /// Səyahət xəritəm: visited countries (encrypted) and the map's visibility / card options.
+  visitedCountries  VisitedCountry[]
+  travelMapSettings TravelMapSettings?
 }
 
 model Passport {
@@ -526,6 +530,9 @@ model Trip {
   arrivalAirport  String?  @db.VarChar(3)
   /// Airport guide: 0–2 user-picked change airports (IATA codes only, no flight data).
   transitAirports String[] @default([])
+  /// Səyahət xəritəm prompt for an ended trip: null (not answered) | added | marked (country was
+  /// already on the map, "+N days" still offered) | extended | dismissed.
+  travelMapPrompt String?  @db.VarChar(10)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -1954,4 +1961,39 @@ model TravelTipNotice {
   tip  TravelTip? @relation(fields: [tipId], references: [id], onDelete: Cascade)
 
   @@index([sentAt, createdAt])
+}
+
+/// Səyahət xəritəm: one row per user and visited country (owner decision 31 Dec 2026: encrypted).
+/// No foreign key to Country (the code is encrypted); the repository checks codes on write.
+model VisitedCountry {
+  id          String   @id @default(cuid())
+  userId      String
+  /// HMAC blind index of "visited:<userId>:<code>": one row per user and country, no plaintext.
+  countryKey  String   @db.VarChar(64)
+  /// AES-GCM encrypted ISO 3166-1 alpha-2 (FIELD_ENCRYPTION_KEY).
+  countryCode String
+  /// AES-GCM encrypted whole number 1–3650 (approximate total days), or null.
+  days        String?
+  source      String   @db.VarChar(12) // manual | trip | country_page
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, countryKey])
+  @@index([userId])
+}
+
+/// Səyahət xəritəm visibility (private by default) and what the card / public page show.
+/// A missing row means private with the default options.
+model TravelMapSettings {
+  userId     String   @id
+  visibility String   @default("private") @db.VarChar(10) // private | public
+  /// Random 128-bit base64url id of the public link; kept when switched back to private.
+  publicId   String?  @unique @db.VarChar(32)
+  options    Json // { days, visaFree, names, name }
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

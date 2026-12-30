@@ -70,6 +70,7 @@ function Screens() {
         <Stack.Screen name="profile" options={{ title: t.mobile.tabs.profile }} />
         <Stack.Screen name="calendar" options={{ title: t.calendar.title }} />
         <Stack.Screen name="passport" options={{ title: t.passportValidity.title }} />
+        <Stack.Screen name="travel-map" options={{ title: t.travelMap.title }} />
         <Stack.Screen name="reminders/index" options={{ title: t.mobile.reminders.myReminders }} />
         <Stack.Screen name="reminders/new" options={{ title: t.reminders.newTitle }} />
         <Stack.Screen name="holidays/index" options={{ title: t.holidays.title }} />

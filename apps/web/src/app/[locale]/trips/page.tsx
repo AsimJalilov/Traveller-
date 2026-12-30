@@ -20,6 +20,9 @@ import { FocusOnMount } from '@/components/trips/trip-actions';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { countdownText, tripRange } from '@/components/trips/trip-ui';
+import { TripPromptButtons } from '@/components/travel-map/map-ui';
+import { travelMapPrompts } from '@/lib/travel-map/prompts';
+import type { TripSuggestion } from '@travelapp/core';
 import { ButtonLink } from '@/components/ui/button';
 import { DisclosureSummary } from '@/components/ui/disclosure';
 import { InsetList, InsetRow } from '@/components/ui/inset-list';
@@ -53,11 +56,14 @@ function TripRow({
   locale,
   trip,
   pv,
+  prompt,
 }: {
   t: Messages;
   locale: Locale;
   trip: TripSummary;
   pv: PassportContext;
+  /** Səyahət xəritəm: "add this ended trip to the map?" (once per country, never automatic). */
+  prompt?: TripSuggestion;
 }) {
   const tr = t.trips;
   const status = (done: boolean, text: string, Icon: typeof Plane) => (
@@ -112,6 +118,22 @@ function TripRow({
         </span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-500" />
       </Link>
+      {prompt ? (
+        <div className="flex flex-col gap-2 px-4 pb-3 pl-[3.75rem] sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-subhead text-secondary-label">{t.travelMap.trips.prompt}</p>
+          <TripPromptButtons
+            tm={t.travelMap}
+            compact
+            row={{
+              tripId: prompt.tripId,
+              title: trip.name,
+              name: trip.name,
+              kind: prompt.kind,
+              days: prompt.days,
+            }}
+          />
+        </div>
+      ) : null}
     </li>
   );
 }
@@ -140,11 +162,12 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
   const user = await requireUser(locale, '/trips');
   const t = getMessages(locale);
   const tr = t.trips;
-  const [{ upcoming, past }, usage, shared, pv] = await Promise.all([
+  const [{ upcoming, past }, usage, shared, pv, mapPrompts] = await Promise.all([
     listTripSummaries(user.id, locale),
     tripUsage(user.id),
     sharedLedgerList(user.id, locale),
     viewerPassportCheck(user),
+    travelMapPrompts(user),
   ]);
   const ex = t.expenses;
   const full = usage.used >= usage.limit;
@@ -214,7 +237,14 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
                   </h2>
                   <ul className={groupCls}>
                     {pastShown.map((trip) => (
-                      <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
+                      <TripRow
+                        key={trip.id}
+                        t={t}
+                        locale={locale}
+                        trip={trip}
+                        pv={pv}
+                        prompt={mapPrompts.get(trip.id)}
+                      />
                     ))}
                     {pastMore.length > 0 && (
                       <li>
@@ -222,7 +252,14 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
                           <DisclosureSummary title={plural(locale, tr.showPast, pastMore.length)} />
                           <ul className="divide-y divide-separator border-t border-separator">
                             {pastMore.map((trip) => (
-                              <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
+                              <TripRow
+                                key={trip.id}
+                                t={t}
+                                locale={locale}
+                                trip={trip}
+                                pv={pv}
+                                prompt={mapPrompts.get(trip.id)}
+                              />
                             ))}
                           </ul>
                         </details>

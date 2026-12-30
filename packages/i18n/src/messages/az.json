@@ -2347,7 +2347,8 @@
           "11": "Endirim kodları: paylaşdığınız kod (şifrələnmiş), brend, bitmə tarixi, faiz və şərtlər (açıq mətn, sizin adınız göstərilmədən), kodu açmağınız, götürməyiniz, rəyiniz və şikayətləriniz. Paylaşan heç vaxt adla, e-poçtla və ya profillə göstərilmir.",
           "12": "Bayram xatırlatmaları: açarın vəziyyəti, seçdiyiniz bayram növləri və hansı xatırlatmanın nə vaxt göndərildiyi.",
           "13": "\"Ən ucuz vaxt\": yazdığınız sual cavab üçün Anthropic-ə (Claude) göndərilir. Sualın mətnini saxlamırıq; yalnız sual sayını (tarix, istiqamət, nəticə) qeyd edirik. Qiymətlərin aylıq anonim xülasəsi (istifadəçisiz) 400 gün saxlanır.",
-          "14": "Səyyah məsləhətləri: yazdığınız məsləhət (ölkə, şəhər, kateqoriya, başlıq, mətn, səfər ayı, dil) açıq mətn kimi hamıya görünür, altında profilinizdəki ad göstərilir. Göndərəndə mətn (başlıq, mətn, şəhər, ölkə adı, kateqoriya və dil — adınız, e-poçtunuz və telefonunuz yox) avtomatik mövzu yoxlaması üçün Anthropic-ə (Claude) göndərilir; rədd edilən mətni saxlamırıq. \"Faydalı\" səsləriniz və şikayətləriniz də saxlanılır."
+          "14": "Səyyah məsləhətləri: yazdığınız məsləhət (ölkə, şəhər, kateqoriya, başlıq, mətn, səfər ayı, dil) açıq mətn kimi hamıya görünür, altında profilinizdəki ad göstərilir. Göndərəndə mətn (başlıq, mətn, şəhər, ölkə adı, kateqoriya və dil — adınız, e-poçtunuz və telefonunuz yox) avtomatik mövzu yoxlaması üçün Anthropic-ə (Claude) göndərilir; rədd edilən mətni saxlamırıq. \"Faydalı\" səsləriniz və şikayətləriniz də saxlanılır.",
+          "15": "Səyahət xəritəm: qeyd etdiyiniz ölkələr və istəyə görə hər birində təxmini gün sayı (şifrələnmiş), haradan əlavə olunduğu (əl ilə, səfər, ölkə səhifəsi), xəritənin görünməsi (defolt olaraq gizli) və kartda nəyin göstərildiyi. Xəritəni \"Açıq\" etsəniz, linki olan hər kəs yalnız seçdiyiniz sahələri görür; \"Gizli\"yə qaytaranda link dərhal işləmir. Paylaşma kartı sorğu zamanı yaradılır və saxlanılmır."
         }
       },
       "s3": {
@@ -4569,6 +4570,170 @@
       "restored": "«{title}» məsləhətiniz yenidən görünür.",
       "footer": "Səyyah məsləhətləri",
       "link": "Məsləhətlərimə bax"
+    }
+  },
+  "travelMap": {
+    "title": "Səyahət xəritəm",
+    "metaDescription": "Olduğunuz ölkələri qeyd edin, statistikanızı görün və kartla paylaşın.",
+    "signedOut": "Olduğunuz ölkələri qeyd edin, statistikanızı görün və kartla paylaşın. Bunun üçün daxil olun.",
+    "stats": {
+      "countries": {
+        "one": "ölkə",
+        "other": "ölkə"
+      },
+      "countriesCount": {
+        "one": "{count} ölkə",
+        "other": "{count} ölkə"
+      },
+      "days": {
+        "one": "gün",
+        "other": "gün"
+      },
+      "daysCount": {
+        "one": "{count} gün",
+        "other": "{count} gün"
+      },
+      "visaFree": "vizasız",
+      "seenOf": "{seen} / {total}",
+      "easyEntry": "Gəlişdə viza / e-Viza: {seen} / {total}",
+      "daysMissing": {
+        "one": "{count} ölkədə günlər qeyd olunmayıb",
+        "other": "{count} ölkədə günlər qeyd olunmayıb"
+      },
+      "pickPassport": "Pasportunu seç",
+      "label": "Statistika"
+    },
+    "map": {
+      "legendVisited": "Olmuşam",
+      "legendHome": "Ev ölkəsi",
+      "notOnMap": "Xəritədə görünməyənlər: {list}"
+    },
+    "empty": "Hələ ölkə qeyd etməmisiniz",
+    "add": "Ölkə əlavə et",
+    "mine": {
+      "title": "Ölkələrim",
+      "addDays": "Gün əlavə et",
+      "changeDays": "Günləri dəyiş",
+      "remove": "Sil"
+    },
+    "menu": {
+      "label": "Səyahət xəritəsi: daha çox əməliyyat",
+      "card": "Paylaşma kartı",
+      "visibility": "Görünmə",
+      "clearAll": "Hamısını sil"
+    },
+    "clear": {
+      "title": "Bütün ölkələr silinsin?",
+      "body": {
+        "one": "{count} ölkə xəritədən silinəcək. Bunu geri qaytarmaq olmur.",
+        "other": "{count} ölkə xəritədən silinəcək. Bunu geri qaytarmaq olmur."
+      },
+      "confirm": "Hamısını sil",
+      "cancel": "Ləğv et"
+    },
+    "picker": {
+      "title": "Ölkə əlavə et",
+      "search": "Ölkə axtar",
+      "home": "Ev ölkəsi",
+      "none": "Heç nə tapılmadı",
+      "save": "Yadda saxla",
+      "saveCount": "Yadda saxla ({n})",
+      "cancel": "Ləğv et"
+    },
+    "regions": {
+      "title": "Regionlar",
+      "count": {
+        "one": "{count} region",
+        "other": "{count} region"
+      },
+      "europe": "Avropa",
+      "asia": "Asiya",
+      "africa": "Afrika",
+      "north_america": "Şimali Amerika",
+      "south_america": "Cənubi Amerika",
+      "oceania": "Okeaniya"
+    },
+    "next": {
+      "title": "Növbəti vizasız",
+      "footnote": "{passport} pasportu ilə vizasız gedə bildiyiniz, hələ olmadığınız ölkələr."
+    },
+    "days": {
+      "title": "{country}: neçə gün?",
+      "label": "Gün sayı (təxminən)",
+      "hint": "Bütün səfərlər üzrə təxminən. Boş saxlasanız, sayılmır.",
+      "save": "Yadda saxla",
+      "clear": "Günləri sil",
+      "error": "1 ilə 3 650 arasında tam ədəd yazın."
+    },
+    "trips": {
+      "title": "Keçmiş səfərlərdən",
+      "row": "{country} · {month} səfəri",
+      "already": "{country} · artıq xəritədə",
+      "add": "Əlavə et",
+      "dismiss": "Yox",
+      "extend": "Günləri artır? +{n}",
+      "prompt": "Səyahət xəritənizə əlavə edək?",
+      "added": "Xəritəyə əlavə olundu",
+      "addFor": "{country} xəritəyə əlavə et",
+      "dismissFor": "{country}: əlavə etmə"
+    },
+    "visibility": {
+      "row": "Görünmə",
+      "private": "Gizli",
+      "public": "Açıq",
+      "publicSubtitle": "Linki olan hər kəs görə bilər",
+      "title": "Kim görə bilər?",
+      "privateBody": "Xəritənizi yalnız siz görürsünüz. Paylaşma kartını yenə də yükləyə bilərsiniz.",
+      "publicBody": "Açıq olanda linki olan hər kəs (daxil olmayanlar da) xəritənizi görə bilər.",
+      "shown": "Görünəcək",
+      "link": "Açıq link",
+      "copy": "Linki kopyala",
+      "copied": "Kopyalandı",
+      "share": "Paylaş",
+      "newLink": "Yeni link yarat",
+      "newLinkConfirm": "Köhnə link həmişəlik işləməyəcək. Yeni link yaradılsın?",
+      "previews": "Messencerlərdə artıq göstərilmiş önizləmələri geri almaq olmur.",
+      "save": "Yadda saxla",
+      "saved": "Yadda saxlandı"
+    },
+    "options": {
+      "days": "Günlər",
+      "visaFree": "Vizasız",
+      "names": "Ölkə adları",
+      "name": "Adım",
+      "noName": "Profildə ad yoxdur"
+    },
+    "card": {
+      "title": "Paylaşma kartı",
+      "format": "Ölçü",
+      "story": "Hekayə 9:16",
+      "square": "Kvadrat 1:1",
+      "preview": "Paylaşma kartının önizləməsi",
+      "share": "Paylaş",
+      "download": "Şəkli yüklə",
+      "addLink": "Linki əlavə et",
+      "shareText": "Mənim səyahət xəritəm",
+      "visaFreeLine": "{passport} pasportu ilə vizasız {seen} / {total}",
+      "more": "+{count}",
+      "by": "— {name}"
+    },
+    "public": {
+      "title": "Səyahət xəritəsi",
+      "titleNamed": "{name}: səyahət xəritəsi",
+      "cta": "Öz səyahət xəritəni yarat",
+      "ctaBody": "Olduğun ölkələri qeyd et və pasportunla vizasız ölkələrdən neçəsini gördüyünü öyrən."
+    },
+    "country": {
+      "question": "Burada olmusunuz?",
+      "been": "Olmuşam"
+    },
+    "errors": {
+      "country_unknown": "Bu ölkə siyahımızda yoxdur.",
+      "home_country": "Ev ölkənizi qeyd etmək olmur.",
+      "days_invalid": "1 ilə 3 650 arasında tam ədəd yazın.",
+      "rate_limited": "Çox sorğu göndərildi. Bir neçə dəqiqə sonra yenidən cəhd edin.",
+      "generic": "Yadda saxlanmadı. Yenidən cəhd edin.",
+      "load": "Xəritə yüklənmədi."
     }
   }
 }

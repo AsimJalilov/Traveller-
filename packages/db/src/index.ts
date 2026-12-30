@@ -65,3 +65,12 @@ export type {
   TipAuthor,
   TravelTipErrorCode,
 } from './repositories/travel-tips';
+export * as travelMapRepo from './repositories/travel-map';
+export { TravelMapError } from './repositories/travel-map';
+export type {
+  MapSettings,
+  PublicMapOwner,
+  TravelMapErrorCode,
+  TripAnswer,
+  TripAnswerResult,
+} from './repositories/travel-map';

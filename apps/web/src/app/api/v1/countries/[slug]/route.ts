@@ -6,6 +6,8 @@ import { getCountryBySlug, getGuide } from '@/lib/country';
 import { userMoney } from '@/lib/currency';
 import { publicRule, viewerPassportCheck } from '@/lib/passport';
 import { getVisaRule } from '@/lib/visa';
+import { travelMapEnabled } from '@/lib/travel-map/flag';
+import { getPrisma, travelMapRepo } from '@travelapp/db';
 
 /**
  * One country: the visa rule for a passport and the travel guide. Public data; with an optional
@@ -42,6 +44,14 @@ export async function GET(req: Request, ctx: RouteContext<'/api/v1/countries/[sl
           };
         })()
       : null;
+  // Səyahət xəritəm switch (signed in, feature on, not the user's own passport country).
+  const ownPassport = user?.passports[0]?.countryCode ?? null;
+  const visited =
+    user && travelMapEnabled() && country.code !== ownPassport
+      ? await travelMapRepo.isVisited(getPrisma(), user.id, country.code)
+      : undefined;
+  const travelMap =
+    visited === undefined ? null : { visited: visited !== null, days: visited?.days ?? null };
   const converts = money.converts('USD');
   const dailyBudget = (usd: number) => {
     const cents = converts ? money.show(usd * 100) : usd * 100;
@@ -60,6 +70,7 @@ export async function GET(req: Request, ctx: RouteContext<'/api/v1/countries/[sl
     hasChecklist: checklist,
     passportRule: country.code !== passport ? publicRule(passportRule) : null,
     passportCheck,
+    travelMap,
     rule: rule
       ? {
           type: rule.type,

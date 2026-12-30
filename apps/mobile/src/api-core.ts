@@ -87,6 +87,8 @@ export interface CountryDetail {
     latestDay: string | null;
     idCardOk: boolean;
   } | null;
+  /** Səyahət xəritəm switch; null when signed out, switched off or the home country. */
+  travelMap?: { visited: boolean; days: number | null } | null;
   /** A visa / entry checklist exists for this passport. */
   hasChecklist: boolean;
   slug: string;
@@ -151,6 +153,8 @@ export interface ApiConfig {
   holidaysEnabled?: boolean;
   /** "Ən ucuz vaxt"; missing on older servers: treat as off. */
   bestTimeEnabled?: boolean;
+  /** Səyahət xəritəm; missing on older servers: treat as off. */
+  travelMapEnabled?: boolean;
 }
 
 export class ApiError extends Error {
@@ -206,6 +210,13 @@ export function createApi(opts: {
 
   return {
     raw: call,
+    /** Absolute API URL (for downloads that bypass `call`, e.g. the card PNG). */
+    url: (path: string) => `${base}/api/v1${path}`,
+    /** Bearer header for those downloads; empty when signed out. */
+    authHeaders: async (): Promise<Record<string, string>> => {
+      const token = await opts.getToken();
+      return token ? { Authorization: `Bearer ${token}` } : {};
+    },
     config: () => call<ApiConfig>('/config'),
     devSignIn: (email: string) =>
       call<{ token: string }>('/auth/dev', { method: 'POST', body: JSON.stringify({ email }) }),
@@ -901,6 +912,14 @@ export interface TripList {
   upcoming: TripSummary[];
   past: TripSummary[];
   usage: TripUsage;
+  /** Səyahət xəritəm: ended trips waiting for an answer (missing on older servers). */
+  travelMapPrompts?: {
+    tripId: string;
+    code: string;
+    startDate: string;
+    days: number;
+    kind: 'add' | 'extend';
+  }[];
 }
 
 /** Switches on the trip screen (each saves on its own). */

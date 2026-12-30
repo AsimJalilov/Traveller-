@@ -85,6 +85,8 @@ describe('hub links', () => {
       '/az/compensation/claims',
       '/az/expenses/join',
     ]);
+    const withMap = accountLinks('/az', t, { value: '4 ölkə' });
+    expect(withMap[0]).toMatchObject({ href: '/az/travel-map', value: '4 ölkə' });
   });
   it('has a label for every link in every language', () => {
     for (const l of LOCALES) {

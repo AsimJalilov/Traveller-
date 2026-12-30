@@ -5,6 +5,7 @@ import {
   FileText,
   IdCard,
   Lightbulb,
+  Map as MapIcon,
   Plane,
   ReceiptText,
   Sparkles,
@@ -31,6 +32,7 @@ const ICONS: Record<string, LucideIcon> = {
   bookings: Ticket,
   claims: FileText,
   expenses: ReceiptText,
+  'travel-map': MapIcon,
 };
 
 /**
@@ -41,19 +43,23 @@ export function GuidesHub({
   t,
   locale,
   signedIn,
+  travelMap = null,
 }: {
   t: Messages;
   locale: Locale;
   signedIn: boolean;
+  /** Səyahət xəritəm row value ("4 ölkə"); null when the feature is off. */
+  travelMap?: { value: string } | null;
 }) {
   const base = `/${locale}`;
-  const row = (l: { key: string; href: string; label: string }) => {
+  const row = (l: { key: string; href: string; label: string; value?: string }) => {
     const Icon = ICONS[l.key];
     return (
       <InsetRow
         key={l.key}
         href={l.href}
         title={l.label}
+        value={l.value}
         icon={Icon ? <Icon className="size-[1.125rem]" /> : undefined}
       />
     );
@@ -65,7 +71,7 @@ export function GuidesHub({
       </InsetList>
       {signedIn ? (
         <InsetList id="account" title={t.nav.hub.account}>
-          {accountLinks(base, t).map(row)}
+          {accountLinks(base, t, travelMap).map(row)}
         </InsetList>
       ) : null}
     </div>

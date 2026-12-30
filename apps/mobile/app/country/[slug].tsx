@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n';
 import { InsuranceSection, ToursSection } from '@/insurance-section';
 import { countryName, format, languageName, plural } from '@/i18n-core';
 import { CountryPassportBlock } from '@/passport-ui';
+import { TravelMapToggle } from '@/travel-map-toggle';
 import { useSession } from '@/session';
 import { colors, semantic, textStyle } from '@/theme';
 import { AppIcon, type IonName, type SfName } from '@/app-icon';
@@ -176,6 +177,10 @@ export default function CountryScreen() {
       {rule?.notes ? <Text style={styles.muted}>{rule.notes}</Text> : null}
 
       <CountryPassportBlock country={data} signedIn={!!session.me} />
+
+      {session.me && data.travelMap ? (
+        <TravelMapToggle key={data.code} code={data.code} initial={data.travelMap} />
+      ) : null}
 
       <Disclosure
         standalone

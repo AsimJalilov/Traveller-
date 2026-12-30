@@ -3,7 +3,16 @@ import path from 'node:path';
 
 const config: NextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@travelapp/core', '@travelapp/db', '@travelapp/i18n'],
+  transpilePackages: ['@travelapp/brand', '@travelapp/core', '@travelapp/db', '@travelapp/i18n'],
+  // The logo is read from packages/brand at runtime (one source, spec 2026-12-31-travel-map);
+  // the card renderer's fonts come from @fontsource/inter.
+  outputFileTracingIncludes: {
+    '/**': [
+      '../../packages/brand/package.json',
+      '../../packages/brand/logo.*',
+      './node_modules/@fontsource/inter/files/inter-{latin,latin-ext,cyrillic}-{400,800}-normal.woff',
+    ],
+  },
   serverExternalPackages: ['@prisma/adapter-pg', 'pg', 'web-push'],
   turbopack: { root: path.resolve(import.meta.dirname, '../..') },
   poweredByHeader: false,
@@ -27,7 +36,17 @@ const config: NextConfig = {
       });
     if (process.env.SITE_NOINDEX === '1')
       security.push({ key: 'X-Robots-Tag', value: 'noindex, nofollow' });
-    return [{ source: '/:path*', headers: security }];
+    // Public travel maps: no referrer leaks the link id, nothing cached (Gizli takes effect at once).
+    const publicMap = [
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Cache-Control', value: 'no-store' },
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+    ];
+    return [
+      { source: '/:path*', headers: security },
+      { source: '/:locale/map/:id', headers: publicMap },
+      { source: '/map/:id/card.png', headers: publicMap },
+    ];
   },
 };
 

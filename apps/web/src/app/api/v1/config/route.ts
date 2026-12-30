@@ -7,6 +7,7 @@ import { discountCodesEnabled } from '@/lib/discount-codes';
 import { travelTipsEnabled } from '@/lib/travel-tips-flag';
 import { holidaysEnabled } from '@/lib/holidays';
 import { liveRoutesEnabled } from '@/lib/live-routes';
+import { travelMapEnabled } from '@/lib/travel-map/flag';
 
 /** Public settings the app needs before sign-in. The Supabase key here is the public one. */
 export async function GET() {
@@ -23,5 +24,6 @@ export async function GET() {
     travelTipsEnabled: travelTipsEnabled(),
     holidaysEnabled: holidaysEnabled(),
     bestTimeEnabled: bestTimeEnabled(),
+    travelMapEnabled: travelMapEnabled(),
   });
 }

@@ -2347,7 +2347,8 @@
           "11": "İndirim kodları: paylaştığınız kod (şifreli), marka, son kullanma tarihi, yüzde ve koşullar (açık metin, adınız gösterilmeden) ile kodu açmanız, almanız, yorumlarınız ve şikâyetleriniz. Paylaşan kişi asla adı, e-postası veya profiliyle gösterilmez.",
           "12": "Bayram hatırlatmaları: anahtarın açık olup olmadığı, seçtiğiniz bayram türleri ve hangi hatırlatmanın ne zaman gönderildiği.",
           "13": "\"En ucuz zaman\": yazdığınız soru cevap için Anthropic'e (Claude) gönderilir. Metni saklamayız; yalnızca soru sayısını (tarih, yön, sonuç) kaydederiz. Fiyatların anonim aylık özeti (kullanıcısız) 400 gün saklanır.",
-          "14": "Gezgin ipuçları: yazdığınız ipucu (ülke, şehir, kategori, başlık, metin, seyahat ayı, dil) herkese açık metindir ve profilinizdeki adla gösterilir. Gönderdiğinizde metin (başlık, metin, şehir, ülke adı, kategori ve dil — adınız, e-postanız ve telefonunuz değil) otomatik konu kontrolü için Anthropic’e (Claude) gönderilir; reddedilen metin saklanmaz. \"Faydalı\" oylarınız ve şikâyetleriniz de saklanır."
+          "14": "Gezgin ipuçları: yazdığınız ipucu (ülke, şehir, kategori, başlık, metin, seyahat ayı, dil) herkese açık metindir ve profilinizdeki adla gösterilir. Gönderdiğinizde metin (başlık, metin, şehir, ülke adı, kategori ve dil — adınız, e-postanız ve telefonunuz değil) otomatik konu kontrolü için Anthropic’e (Claude) gönderilir; reddedilen metin saklanmaz. \"Faydalı\" oylarınız ve şikâyetleriniz de saklanır.",
+          "15": "Seyahat haritam: işaretlediğiniz ülkeler ve isterseniz her birinde yaklaşık gün sayısı (şifreli), nasıl eklendiği (elle, seyahatten, ülke sayfasından), haritanın görünürlüğü (varsayılan olarak gizli) ve kartta neyin gösterildiği. Haritayı açık yaparsanız bağlantısı olan herkes yalnızca seçtiğiniz alanları görür; gizliye döndüğünüzde bağlantı hemen çalışmaz. Paylaşım kartları istek üzerine oluşturulur ve saklanmaz."
         }
       },
       "s3": {
@@ -4569,6 +4570,170 @@
       "restored": "“{title}” ipucunuz yeniden görünüyor.",
       "footer": "Gezgin ipuçları",
       "link": "İpuçlarıma bak"
+    }
+  },
+  "travelMap": {
+    "title": "Seyahat haritam",
+    "metaDescription": "Gittiğiniz ülkeleri işaretleyin, istatistiklerinizi görün ve kartla paylaşın.",
+    "signedOut": "Gittiğiniz ülkeleri işaretleyin, istatistiklerinizi görün ve kartla paylaşın. Başlamak için giriş yapın.",
+    "stats": {
+      "countries": {
+        "one": "ülke",
+        "other": "ülke"
+      },
+      "countriesCount": {
+        "one": "{count} ülke",
+        "other": "{count} ülke"
+      },
+      "days": {
+        "one": "gün",
+        "other": "gün"
+      },
+      "daysCount": {
+        "one": "{count} gün",
+        "other": "{count} gün"
+      },
+      "visaFree": "vizesiz",
+      "seenOf": "{seen} / {total}",
+      "easyEntry": "Kapıda vize / e-Vize: {seen} / {total}",
+      "daysMissing": {
+        "one": "{count} ülke için gün girilmedi",
+        "other": "{count} ülke için gün girilmedi"
+      },
+      "pickPassport": "Pasaportunu seç",
+      "label": "İstatistikler"
+    },
+    "map": {
+      "legendVisited": "Burada bulundum",
+      "legendHome": "Kendi ülkem",
+      "notOnMap": "Haritada görünmeyenler: {list}"
+    },
+    "empty": "Henüz ülke işaretlemediniz",
+    "add": "Ülke ekle",
+    "mine": {
+      "title": "Ülkelerim",
+      "addDays": "Gün ekle",
+      "changeDays": "Günleri değiştir",
+      "remove": "Kaldır"
+    },
+    "menu": {
+      "label": "Seyahat haritası: diğer işlemler",
+      "card": "Paylaşım kartı",
+      "visibility": "Görünürlük",
+      "clearAll": "Tümünü kaldır"
+    },
+    "clear": {
+      "title": "Tüm ülkeler kaldırılsın mı?",
+      "body": {
+        "one": "{count} ülke haritadan kaldırılacak. Bu geri alınamaz.",
+        "other": "{count} ülke haritadan kaldırılacak. Bu geri alınamaz."
+      },
+      "confirm": "Tümünü kaldır",
+      "cancel": "Vazgeç"
+    },
+    "picker": {
+      "title": "Ülke ekle",
+      "search": "Ülke ara",
+      "home": "Kendi ülkem",
+      "none": "Sonuç bulunamadı",
+      "save": "Kaydet",
+      "saveCount": "Kaydet ({n})",
+      "cancel": "Vazgeç"
+    },
+    "regions": {
+      "title": "Bölgeler",
+      "count": {
+        "one": "{count} bölge",
+        "other": "{count} bölge"
+      },
+      "europe": "Avrupa",
+      "asia": "Asya",
+      "africa": "Afrika",
+      "north_america": "Kuzey Amerika",
+      "south_america": "Güney Amerika",
+      "oceania": "Okyanusya"
+    },
+    "next": {
+      "title": "Sıradaki vizesiz",
+      "footnote": "{passport} pasaportuyla vizesiz gidebileceğiniz ve henüz gitmediğiniz ülkeler."
+    },
+    "days": {
+      "title": "{country}: kaç gün?",
+      "label": "Gün sayısı (yaklaşık)",
+      "hint": "Tüm ziyaretler için yaklaşık toplam. Boş bırakırsanız sayılmaz.",
+      "save": "Kaydet",
+      "clear": "Günleri sil",
+      "error": "1 ile 3.650 arasında tam sayı girin."
+    },
+    "trips": {
+      "title": "Geçmiş seyahatlerden",
+      "row": "{country} · {month} seyahati",
+      "already": "{country} · zaten haritada",
+      "add": "Ekle",
+      "dismiss": "Hayır",
+      "extend": "Gün eklensin mi? +{n}",
+      "prompt": "Seyahat haritanıza ekleyelim mi?",
+      "added": "Haritaya eklendi",
+      "addFor": "{country} haritaya ekle",
+      "dismissFor": "{country}: ekleme"
+    },
+    "visibility": {
+      "row": "Görünürlük",
+      "private": "Gizli",
+      "public": "Açık",
+      "publicSubtitle": "Bağlantısı olan herkes görebilir",
+      "title": "Kim görebilir?",
+      "privateBody": "Haritanızı yalnızca siz görürsünüz. Paylaşım kartını yine de indirebilirsiniz.",
+      "publicBody": "Açık olduğunda bağlantısı olan herkes (giriş yapmayanlar da) haritanızı görebilir.",
+      "shown": "Görünecekler",
+      "link": "Açık bağlantı",
+      "copy": "Bağlantıyı kopyala",
+      "copied": "Kopyalandı",
+      "share": "Paylaş",
+      "newLink": "Yeni bağlantı oluştur",
+      "newLinkConfirm": "Eski bağlantı kalıcı olarak çalışmayacak. Yeni bağlantı oluşturulsun mu?",
+      "previews": "Mesajlaşma uygulamalarında zaten gösterilmiş önizlemeler geri alınamaz.",
+      "save": "Kaydet",
+      "saved": "Kaydedildi"
+    },
+    "options": {
+      "days": "Günler",
+      "visaFree": "Vizesiz",
+      "names": "Ülke adları",
+      "name": "Adım",
+      "noName": "Profilde ad yok"
+    },
+    "card": {
+      "title": "Paylaşım kartı",
+      "format": "Boyut",
+      "story": "Hikâye 9:16",
+      "square": "Kare 1:1",
+      "preview": "Paylaşım kartı önizlemesi",
+      "share": "Paylaş",
+      "download": "Görseli indir",
+      "addLink": "Bağlantıyı ekle",
+      "shareText": "Seyahat haritam",
+      "visaFreeLine": "{passport} pasaportuyla vizesiz {seen} / {total}",
+      "more": "+{count}",
+      "by": "— {name}"
+    },
+    "public": {
+      "title": "Seyahat haritası",
+      "titleNamed": "{name}: seyahat haritası",
+      "cta": "Kendi seyahat haritanı oluştur",
+      "ctaBody": "Gittiğin ülkeleri işaretle, pasaportunla vizesiz gidilen ülkelerin kaçını gördüğünü öğren."
+    },
+    "country": {
+      "question": "Burada bulundunuz mu?",
+      "been": "Burada bulundum"
+    },
+    "errors": {
+      "country_unknown": "Bu ülke listemizde yok.",
+      "home_country": "Kendi ülkenizi işaretleyemezsiniz.",
+      "days_invalid": "1 ile 3.650 arasında tam sayı girin.",
+      "rate_limited": "Çok fazla istek. Birkaç dakika sonra tekrar deneyin.",
+      "generic": "Kaydedilmedi. Lütfen tekrar deneyin.",
+      "load": "Harita yüklenemedi."
     }
   }
 }

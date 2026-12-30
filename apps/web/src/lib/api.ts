@@ -58,3 +58,16 @@ export async function apiUser(req: Request): Promise<AppUser | NextResponse> {
     return apiError('unauthorized', 401);
   }
 }
+
+/**
+ * Bearer token (app) or the web session cookie (same-site `<img>` previews and downloads on
+ * the web page). Read-only GET routes only: writes from the web go through server actions.
+ */
+export async function apiUserOrSession(req: Request): Promise<AppUser | NextResponse> {
+  if (req.headers.get('authorization')) return apiUser(req);
+  const limited = await apiThrottle();
+  if (limited) return limited;
+  const { getCurrentUser } = await import('@/lib/auth/session');
+  const user = await getCurrentUser().catch(() => null);
+  return user ?? apiError('unauthorized', 401);
+}

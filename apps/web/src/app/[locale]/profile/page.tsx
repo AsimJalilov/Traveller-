@@ -11,6 +11,7 @@ import {
   Trash2,
   TicketPercent,
   Users,
+  Map as MapIcon,
 } from 'lucide-react';
 import { pageMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
@@ -31,6 +32,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { requireUser } from '@/lib/auth/session';
 import { navFlags } from '@/lib/nav-flags';
+import { travelMapRowValue } from '@/lib/travel-map/nav-row';
 import { InsetList, InsetRow } from '@/components/ui/inset-list';
 import { PageHeader } from '@/components/ui/page-header';
 import { emailIsMock, pushPublicKey, telegramBotUsername } from '@/lib/notify';
@@ -62,9 +64,10 @@ export default async function ProfilePage({
   const sp = await searchParams;
   const flags = navFlags();
 
-  const [withData, notifyStatus] = await Promise.all([
+  const [withData, notifyStatus, travelMap] = await Promise.all([
     getPrisma().visaRule.groupBy({ by: ['passportCountryCode'] }),
     notificationRepo.notificationStatus(getPrisma(), user.id),
+    travelMapRowValue(user, t, locale),
   ]);
   const hasData = new Set(withData.map((r) => r.passportCountryCode));
   const passports = SUPPORTED_PASSPORTS.map((code) => ({
@@ -147,6 +150,14 @@ export default async function ProfilePage({
           )}
 
           <InsetList title={t.profile.moreTitle} id="profile-more">
+            {travelMap ? (
+              <InsetRow
+                href={`/${locale}/travel-map`}
+                icon={<MapIcon className="size-[1.125rem]" />}
+                title={t.travelMap.title}
+                value={travelMap.value}
+              />
+            ) : null}
             <InsetRow
               href={`/${locale}/premium`}
               icon={<Sparkles className="size-[1.125rem]" />}
