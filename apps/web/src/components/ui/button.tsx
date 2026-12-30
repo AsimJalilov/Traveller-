@@ -1,5 +1,9 @@
-import Link from 'next/link';
-import type { ButtonHTMLAttributes, ComponentProps } from 'react';
+import Link, { type LinkProps } from 'next/link';
+import type { AnchorHTMLAttributes } from 'react';
+
+type AnchorLinkProps = LinkProps &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps>;
+import type { ButtonHTMLAttributes } from 'react';
 
 /**
  * One primary action per screen (`filled`), at most one `tinted` secondary, the rest `plain`
@@ -62,7 +66,7 @@ export function ButtonLink({
   full,
   className = '',
   ...rest
-}: ComponentProps<typeof Link> & Style) {
+}: AnchorLinkProps & Style) {
   return (
     <Link className={`${buttonClass({ variant, size, full })} ${className}`.trim()} {...rest} />
   );

@@ -1,6 +1,10 @@
 'use client';
 
-import Link from 'next/link';
+import Link, { type LinkProps } from 'next/link';
+import type { AnchorHTMLAttributes } from 'react';
+
+type AnchorLinkProps = LinkProps &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps>;
 import {
   useEffect,
   useId,
@@ -114,7 +118,7 @@ export function OverflowMenu({
   );
 }
 
-export function MenuLink({ className = '', ...rest }: ComponentProps<typeof Link>) {
+export function MenuLink({ className = '', ...rest }: AnchorLinkProps) {
   return <Link role="menuitem" tabIndex={-1} className={`${ITEM} ${className}`.trim()} {...rest} />;
 }
 
