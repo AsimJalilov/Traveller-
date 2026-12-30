@@ -9,11 +9,14 @@ import {
   getMessages,
   isLocale,
   plural,
+  signedMoney,
   type Locale,
 } from '@travelapp/i18n';
 import { Toast } from '@/components/admin/ui';
 import { AlertForm, type AlertFormValues } from '@/components/alerts/alert-form';
 import { DealCard, type DealCardData } from '@/components/alerts/deal-card';
+import { NewAlertSheet } from '@/components/alerts/new-alert-sheet';
+import { PageHeader } from '@/components/ui/page-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { checkIntervalHours, destinationOptions } from '@/lib/alerts/alerts';
@@ -80,28 +83,49 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
   return (
     <>
       <SiteHeader locale={locale} t={t} user={user} />
-      <main id="main" className="mx-auto w-full max-w-5xl px-4 pb-20 pt-10 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-3xl px-4 pt-6 pb-20 sm:px-6 sm:pt-10">
         <Toast kind={one(sp.toast)} t={t.alerts.toast} />
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t.alerts.title}</h1>
-        <p className="mt-2 text-ink-500">{t.alerts.subtitle}</p>
-        <p className="mt-1 text-sm text-ink-500">
-          {plural(locale, t.alerts.everyHours, checkIntervalHours())}
-        </p>
+        <PageHeader
+          title={t.alerts.title}
+          subtitle={plural(locale, t.alerts.everyHours, checkIntervalHours())}
+          action={
+            <NewAlertSheet
+              label={t.alerts.newTitle}
+              closeLabel={t.common.close}
+              openInitially={prefilled}
+            >
+              <AlertForm
+                premiumLabel={t.premium.upgrade}
+                optionsLabel={t.common.options}
+                t={t.alerts}
+                locale={locale}
+                values={values}
+                destinations={destinations.map(({ code, name, flag }) => ({ code, name, flag }))}
+                today={today}
+                reachable={{
+                  email: notify.email,
+                  telegram: notify.telegram,
+                  push: notify.pushCount > 0,
+                }}
+                profileHref={`/${locale}/profile#notifications`}
+                currency={{ code: m.currency, symbol: currencySymbol(locale, m.currency) }}
+              />
+            </NewAlertSheet>
+          }
+        />
 
-        <section aria-labelledby="alerts-list" className="mt-8">
+        <section aria-labelledby="alerts-list" className="mt-6">
           <h2 id="alerts-list" className="sr-only">
             {t.alerts.title}
           </h2>
           {alerts.length === 0 ? (
-            !prefilled && (
-              <div className="flex flex-col items-center gap-2 rounded-[var(--radius-card)] bg-gradient-to-br from-brand-50 to-sky-50 px-6 py-10 text-center">
-                <BellRing aria-hidden className="size-10 text-brand-600" />
-                <p className="text-lg font-bold">{t.alerts.empty.title}</p>
-                <p className="max-w-md text-ink-500">{t.alerts.empty.text}</p>
-              </div>
-            )
+            <div className="flex flex-col items-center gap-2 rounded-group bg-surface px-6 py-10 text-center ring-1 ring-separator">
+              <BellRing aria-hidden className="size-10 text-tint" />
+              <p className="text-headline">{t.alerts.empty.title}</p>
+              <p className="max-w-md text-subhead text-secondary-label">{t.alerts.empty.text}</p>
+            </div>
           ) : (
-            <ul className="grid gap-5 sm:grid-cols-2">
+            <ul className="divide-y divide-separator overflow-hidden rounded-group bg-surface ring-1 ring-separator">
               {alerts.map((a, i) => (
                 <li key={a.id}>
                   <DealCard
@@ -113,27 +137,6 @@ export default async function AlertsPage({ params, searchParams }: PageProps<'/[
               ))}
             </ul>
           )}
-        </section>
-
-        <section aria-labelledby="new-alert" className="mt-12" id="new">
-          <h2 id="new-alert" className="mb-4 text-xl font-bold tracking-tight">
-            {t.alerts.newTitle}
-          </h2>
-          <AlertForm
-            premiumLabel={t.premium.upgrade}
-            t={t.alerts}
-            locale={locale}
-            values={values}
-            destinations={destinations.map(({ code, name, flag }) => ({ code, name, flag }))}
-            today={today}
-            reachable={{
-              email: notify.email,
-              telegram: notify.telegram,
-              push: notify.pushCount > 0,
-            }}
-            profileHref={`/${locale}/profile#notifications`}
-            currency={{ code: m.currency, symbol: currencySymbol(locale, m.currency) }}
-          />
         </section>
       </main>
       <SiteFooter t={t} locale={locale} />
@@ -157,6 +160,14 @@ function dealData(
   const checks = [...a.snapshots].reverse();
   const trend = priceTrend(checks.map((s) => s.priceCents));
   const latest = a.snapshots.find((s) => s.priceCents !== null);
+  const change =
+    trend && a.lastPriceCents !== null
+      ? signedMoney(
+          locale,
+          m.show(a.lastPriceCents, a.currency) - m.show(trend.typicalCents, a.currency),
+          shown,
+        )
+      : null;
   return {
     id: a.id,
     origin: a.origin,
@@ -166,6 +177,7 @@ function dealData(
     active: a.active,
     price: a.lastPriceCents !== null ? money(a.lastPriceCents) : null,
     typical: trend ? money(trend.typicalCents) : null,
+    change,
     target: money(a.maxPriceCents),
     reached: a.lastPriceCents !== null && a.lastPriceCents <= a.maxPriceCents,
     trend,

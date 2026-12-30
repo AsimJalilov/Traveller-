@@ -13,7 +13,7 @@ import { format, isoDayFromToday, plural } from '@/i18n-core';
 import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { DateField } from '@/date-field';
-import { Button, Card, Chip, ErrorState, Loading, Notice, Toggle, styles } from '@/ui';
+import { Button, Card, Chip, Disclosure, ErrorState, Loading, Notice, Toggle, styles } from '@/ui';
 
 const NIGHTS = [3, 5, 7, 10, 14];
 export default function NewAlert() {
@@ -99,6 +99,8 @@ export default function NewAlert() {
     }
   };
 
+  // A hidden field with an error opens "Seçimlər".
+  const optionsError = ['origin', 'nights', 'dropPercent', 'channels'].some((f) => errors[f]);
   const channelLabels: Record<Channel, string> = {
     push: t.mobile.push.channelPush,
     telegram: ta.form.channelTelegram,
@@ -111,18 +113,6 @@ export default function NewAlert() {
       keyboardShouldPersistTaps="handled"
     >
       <Card style={{ gap: 16 }}>
-        <View>
-          <Text style={styles.label}>{ta.form.origin}</Text>
-          <TextInput
-            value={origin}
-            onChangeText={(v) => setOrigin(v.toUpperCase())}
-            style={styles.input}
-            autoCapitalize="characters"
-            maxLength={3}
-            accessibilityLabel={ta.form.origin}
-          />
-          {err('origin')}
-        </View>
         <View>
           <Text style={styles.label}>{ta.form.destination}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -158,19 +148,6 @@ export default function NewAlert() {
           </View>
         </View>
         <View>
-          <Text style={styles.label}>{ta.form.nights}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {NIGHTS.map((n) => (
-              <Chip
-                key={n}
-                label={plural(locale, ta.form.nightsCount, n)}
-                selected={nights === n}
-                onPress={() => setNights(n)}
-              />
-            ))}
-          </View>
-        </View>
-        <View>
           <Text style={styles.label}>{`${ta.form.maxPrice} (${opts.currency})`}</Text>
           <TextInput
             value={maxPrice}
@@ -185,47 +162,84 @@ export default function NewAlert() {
           </Text>
           {err('maxPrice')}
         </View>
-        <View>
-          <Text style={styles.label}>{ta.form.dropPercent}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <Chip label={ta.form.dropNone} selected={drop === null} onPress={() => setDrop(null)} />
-            {opts.dropPercentOptions.map((p) => (
-              <Chip
-                key={p}
-                label={format(ta.form.dropOption, { percent: p })}
-                selected={drop === p}
-                onPress={() => setDrop(p)}
-              />
-            ))}
+        <Disclosure
+          key={optionsError ? 'open' : 'closed'}
+          standalone
+          defaultOpen={optionsError}
+          title={t.common.options}
+          value={`${origin} · ${plural(locale, ta.form.nightsCount, nights)}${drop !== null ? ` · ${drop}%` : ''}`}
+        >
+          <View>
+            <Text style={styles.label}>{ta.form.origin}</Text>
+            <TextInput
+              value={origin}
+              onChangeText={(v) => setOrigin(v.toUpperCase())}
+              style={styles.input}
+              autoCapitalize="characters"
+              maxLength={3}
+              accessibilityLabel={ta.form.origin}
+            />
+            {err('origin')}
           </View>
-          {drop !== null ? (
-            <View style={{ marginTop: 8 }}>
-              <Toggle label={ta.form.notifyRise} value={notifyRise} onChange={setNotifyRise} />
-              <Text style={[styles.muted, { fontSize: 13 }]}>{ta.form.notifyRiseHint}</Text>
+          <View>
+            <Text style={styles.label}>{ta.form.nights}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {NIGHTS.map((n) => (
+                <Chip
+                  key={n}
+                  label={plural(locale, ta.form.nightsCount, n)}
+                  selected={nights === n}
+                  onPress={() => setNights(n)}
+                />
+              ))}
             </View>
-          ) : null}
-        </View>
-        <View>
-          <Text style={styles.label}>{ta.form.channels}</Text>
-          {(['push', 'telegram', 'email'] as Channel[]).map((c) =>
-            opts.channels[c] ? (
-              <Toggle
-                key={c}
-                label={channelLabels[c]}
-                value={channels.includes(c)}
-                onChange={(v) =>
-                  setChannels(v ? [...channels, c] : channels.filter((x) => x !== c))
-                }
+          </View>
+          <View>
+            <Text style={styles.label}>{ta.form.dropPercent}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Chip
+                label={ta.form.dropNone}
+                selected={drop === null}
+                onPress={() => setDrop(null)}
               />
-            ) : null,
-          )}
-          {!opts.channels.push ? (
-            <Text style={[styles.muted, { fontSize: 13 }]}>{t.mobile.push.enable}</Text>
-          ) : null}
-          {err('channels')}
-        </View>
+              {opts.dropPercentOptions.map((p) => (
+                <Chip
+                  key={p}
+                  label={format(ta.form.dropOption, { percent: p })}
+                  selected={drop === p}
+                  onPress={() => setDrop(p)}
+                />
+              ))}
+            </View>
+            {drop !== null ? (
+              <View style={{ marginTop: 8 }}>
+                <Toggle label={ta.form.notifyRise} value={notifyRise} onChange={setNotifyRise} />
+                <Text style={[styles.muted, { fontSize: 13 }]}>{ta.form.notifyRiseHint}</Text>
+              </View>
+            ) : null}
+          </View>
+          <View>
+            <Text style={styles.label}>{ta.form.channels}</Text>
+            {(['push', 'telegram', 'email'] as Channel[]).map((c) =>
+              opts.channels[c] ? (
+                <Toggle
+                  key={c}
+                  label={channelLabels[c]}
+                  value={channels.includes(c)}
+                  onChange={(v) =>
+                    setChannels(v ? [...channels, c] : channels.filter((x) => x !== c))
+                  }
+                />
+              ) : null,
+            )}
+            {!opts.channels.push ? (
+              <Text style={[styles.muted, { fontSize: 13 }]}>{t.mobile.push.enable}</Text>
+            ) : null}
+            {err('channels')}
+          </View>
+        </Disclosure>
         {formError ? <Notice text={formError} tone="error" /> : null}
-        <Button label={ta.form.submit} onPress={() => void submit()} busy={busy} />
+        <Button label={ta.form.submit} kind="filled" onPress={() => void submit()} busy={busy} />
       </Card>
     </ScrollView>
   );

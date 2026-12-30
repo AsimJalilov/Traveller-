@@ -38,7 +38,8 @@
   },
   "common": {
     "options": "Seçenekler",
-    "moreActionsFor": "{name}: diğer işlemler"
+    "moreActionsFor": "{name}: diğer işlemler",
+    "close": "Kapat"
   },
   "hero": {
     "title": "Vizesiz nereye gidebilirsin?",
@@ -140,7 +141,10 @@
       "USD": "ABD doları",
       "EUR": "Euro"
     },
-    "soon": "Yakında"
+    "soon": "Yakında",
+    "accountTitle": "Hesap",
+    "passportCountry": "Pasaport ülkesi",
+    "moreTitle": "Diğer"
   },
   "admin": {
     "nav": {
@@ -1257,8 +1261,9 @@
       "deleteConfirm": "Bu alarm ve tüm fiyat geçmişi silinsin mi?",
       "viewFlights": "Uçuşlara bak",
       "lowestLabel": "En düşük",
-      "lastNotifiedLabel": "Son bildirim",
-      "lastChange": "Son değişim"
+      "lastChange": "Son değişim",
+      "actions": "Uyarı işlemleri",
+      "deleteTitle": "Bu uyarı silinsin mi?"
     },
     "toast": {
       "created": "Alarm oluşturuldu.",
@@ -1277,7 +1282,6 @@
     "deal": {
       "usually": "genelde ~{amount}",
       "roundTrip": "Gidiş-dönüş · {nights}",
-      "cheapest": "En ucuz gün",
       "below": "Normalden %{percent} ucuz",
       "above": "Normalden %{percent} pahalı",
       "same": "Normal fiyat",
@@ -2564,7 +2568,6 @@
   },
   "trips": {
     "title": "Seyahatlerim",
-    "subtitle": "Her seyahat için bir sayfa: tarihler, uçuş ve otel, vize belgeleri, bütçe ve notlar.",
     "new": "Yeni seyahat",
     "usage": "{total} yaklaşan seyahatten {used}",
     "usageFull": "Limit doldu",
@@ -2746,7 +2749,20 @@
     "budgetClose": "Kapat",
     "budgetSave": "Seyahate kaydet",
     "budgetLimit": "Bu tarihlerle yaklaşan seyahat sınırı aşılıyor.",
-    "budgetSaveError": "Kaydedilemedi. Lütfen tekrar deneyin."
+    "budgetSaveError": "Kaydedilemedi. Lütfen tekrar deneyin.",
+    "more": "Diğer",
+    "prep": {
+      "title": "Hazırlık",
+      "visa": "Vize belgeleri",
+      "passport": "Pasaport",
+      "passportOk": "Yeterli",
+      "passportTight": "Sınırda",
+      "passportProblem": "Sorun var",
+      "passportNoRule": "Kontrol edin",
+      "passportNoDate": "Tarih yok",
+      "visaDocs": "Vize belgelerine bak",
+      "planning": "Planlama"
+    }
   },
   "calendar": {
     "metaTitle": "Ucuz tarih takvimi",

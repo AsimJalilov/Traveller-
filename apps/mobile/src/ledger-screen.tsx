@@ -36,6 +36,7 @@ import {
   Card,
   Chip,
   ErrorState,
+  ListRow,
   Loading,
   Notice,
   SignInPrompt,
@@ -1069,13 +1070,12 @@ function InviteNative({
   );
 }
 
-/** "Xərclər" card on the trip and plan screens: balance + open, or start / join; hidden otherwise. */
-export function ExpensesEntry({ subject }: { subject: Subject }) {
+/** Balance line of a trip / plan ledger, or whether the user may start or join one. */
+function useExpensesEntry(subject: Subject) {
   const { kind, id } = subject;
   const { t } = useI18n();
   const e = t.expenses;
   const session = useSession();
-  const router = useRouter();
   const [info, setInfo] = useState<
     | { kind: 'ledger'; balance: string; total: string; direction: string }
     | { kind: 'start' | 'join' }
@@ -1105,11 +1105,40 @@ export function ExpensesEntry({ subject }: { subject: Subject }) {
       live = false;
     };
   }, [session.expenses, kind, id]);
-  if (!info) return null;
   const route =
     subject.kind === 'trip'
       ? `/trips/${subject.id}/expenses`
       : `/buddy/plans/${subject.id}/expenses`;
+  return { info, route };
+}
+
+/** "Xərclər" as a row of the trip page's Planlama list. */
+export function ExpensesRow({ subject, icon }: { subject: Subject; icon?: ReactNode }) {
+  const { t } = useI18n();
+  const e = t.expenses;
+  const router = useRouter();
+  const { info, route } = useExpensesEntry(subject);
+  if (!info) return null;
+  return (
+    <ListRow
+      icon={icon}
+      title={e.card.title}
+      subtitle={
+        info.kind === 'ledger' ? info.balance : info.kind === 'join' ? e.joinButton : e.card.start
+      }
+      value={info.kind === 'ledger' ? info.total : undefined}
+      onPress={() => router.push(route as never)}
+    />
+  );
+}
+
+/** "Xərclər" card on the plan screen: balance + open, or start / join; hidden otherwise. */
+export function ExpensesEntry({ subject }: { subject: Subject }) {
+  const { t } = useI18n();
+  const e = t.expenses;
+  const router = useRouter();
+  const { info, route } = useExpensesEntry(subject);
+  if (!info) return null;
   return (
     <Section title={e.card.title}>
       {info.kind === 'ledger' ? (

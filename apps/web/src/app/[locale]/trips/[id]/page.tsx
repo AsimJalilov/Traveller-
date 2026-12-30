@@ -4,16 +4,18 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   ArrowLeft,
-  BellRing,
+  BedDouble,
   ExternalLink,
   FileCheck2,
+  IdCard,
   NotebookPen,
   Plane,
+  ReceiptText,
   Sparkles,
   TrendingDown,
   Wallet,
 } from 'lucide-react';
-import { formatMoney, getMessages, isLocale, plural, type Locale } from '@travelapp/i18n';
+import { format, formatMoney, getMessages, isLocale, plural, type Locale } from '@travelapp/i18n';
 import {
   ESTIMATE_MAX_DAYS,
   MAX_TRAVELERS,
@@ -35,16 +37,24 @@ import { SiteHeader } from '@/components/site-header';
 import { BuyAdviceError, BuyAdviceNoChannel, BuyAdvicePanel } from '@/components/alerts/buy-advice';
 import { adviceView } from '@/lib/buy-advice';
 import {
-  TripBookings,
+  OpenRemindersButton,
+  PrepStatus,
+  TripBookingDetails,
+  TripBookingStatus,
   TripBuyAdviceSwitch,
   TripFlightAdvice,
   TripBudgetEdit,
+  TripNextStep,
   TripNotes,
   TripReminders,
+  TripRemindersSheet,
   TripSettingsProvider,
 } from '@/components/trips/trip-controls';
+import { DisclosureRow } from '@/components/ui/disclosure';
+import { InsetList, InsetRow } from '@/components/ui/inset-list';
+import { OpenDetailsLink } from '@/components/ui/open-details-link';
 import { TripActionsMenu } from '@/components/trips/trip-actions';
-import { CountdownPill, TripVisaWarning, tripRange } from '@/components/trips/trip-ui';
+import { CountdownPill, tripRange } from '@/components/trips/trip-ui';
 import { guideDestinations } from '@/lib/visa-guide';
 import { VisaBadge } from '@/components/visa-badge';
 import { Checklist } from '@/components/visa/checklist';
@@ -53,8 +63,7 @@ import { TripPassportCard } from '@/components/passport/passport-ui';
 import { viewerPassportCheck } from '@/lib/passport';
 import { pageMetadata } from '@/lib/seo';
 import { todayUtc } from '@/lib/search/search';
-import { loadTripDetail } from '@/lib/trips';
-import { ExpensesCard } from '@/components/expenses/expenses-card';
+import { checklistProgress, loadTripDetail } from '@/lib/trips';
 import { ledgerCard } from '@/lib/expenses';
 import { expenseRepo, getPrisma } from '@travelapp/db';
 import { deleteTripAction } from '../actions';
@@ -74,27 +83,6 @@ export async function generateMetadata({
     path: '/trips',
     index: false,
   });
-}
-
-const card = 'rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8';
-
-function CardTitle({
-  id,
-  icon,
-  children,
-}: {
-  id: string;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <h2 id={id} className="flex items-center gap-2 text-lg font-bold">
-      <span aria-hidden className="text-brand-600">
-        {icon}
-      </span>
-      {children}
-    </h2>
-  );
 }
 
 export default async function TripPage({
@@ -170,6 +158,7 @@ export default async function TripPage({
           style: trip.style,
         })
       : null;
+  const expenseCard = ledgerCard(expenseLedger, locale);
   const deleteLabels = {
     delete: tr.delete,
     confirmTitle: tr.confirmDeleteTitle,
@@ -177,17 +166,43 @@ export default async function TripPage({
     cancel: tr.form.cancel,
   };
 
+  const passportCheck = ended ? null : pv.tripCheck(trip);
+  const progress = checklistProgress(trip.checklist);
+  const visaLeft = progress ? progress.requiredTotal - progress.requiredDone : 0;
+  const visaValue = progress
+    ? format(t.visa.progress, { done: progress.requiredDone, total: progress.requiredTotal })
+    : trip.visaType
+      ? t.visaType[trip.visaType]
+      : undefined;
+  const flightRow = { href: trip.flightHref, savedPrice: money(trip.savedPriceCents) };
+  const hotelRow = { href: trip.hotelHref, savedPrice: money(trip.savedHotelCents) };
+  const pp = tr.prep;
+  const passportValue = !passportCheck
+    ? null
+    : passportCheck.status === 'ok'
+      ? { done: true, text: pp.passportOk }
+      : passportCheck.status === 'tight'
+        ? { done: false, text: pp.passportTight }
+        : passportCheck.status === 'no_rule'
+          ? { done: false, text: pp.passportNoRule }
+          : passportCheck.status === 'no_expiry'
+            ? { done: false, text: pp.passportNoDate }
+            : { done: false, text: pp.passportProblem };
+  const passportProblem =
+    !!passportCheck && ['fails', 'ends_during_trip', 'expired'].includes(passportCheck.status);
+  const visaFreeOk = trip.visaType === 'visa_free';
+
   return (
     <>
       <SiteHeader locale={locale} t={t} user={user} />
-      <main id="main" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <main id="main" className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
         <Link
           href={`/${locale}/trips`}
-          className="-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-white hover:text-ink-900"
+          className="-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-subhead font-medium text-tint hover:bg-tint-soft"
         >
           <ArrowLeft className="size-4" aria-hidden /> {tr.backToList}
         </Link>
-        <div className="mt-4">
+        <div className="mt-2">
           <Toast kind={typeof sp.toast === 'string' ? sp.toast : undefined} t={tr.toast} />
         </div>
 
@@ -199,127 +214,147 @@ export default async function TripPage({
             ...trip.settings,
           }}
         >
-          {/* 1. Header */}
-          <header className={`${card} flex flex-col gap-4`}>
-            <div className="flex items-start gap-4">
-              <span
-                aria-hidden
-                className="grid size-16 shrink-0 place-items-center rounded-3xl bg-ink-50 text-4xl"
-              >
-                {trip.flag}
-              </span>
-              <div className="min-w-0 flex-1">
-                <h1 className="text-3xl font-extrabold tracking-tight text-balance">{trip.name}</h1>
-                <p className="mt-1 text-ink-500">
-                  {tripRange(locale, trip.startDate, trip.endDate)} ·{' '}
-                  {plural(locale, t.search.results.nights, trip.nights)} ·{' '}
-                  {plural(locale, tr.travelers, trip.travelers)}
-                </p>
+          {/* Header: where, when, how long until; the "…" menu holds the rest. */}
+          <header className="mt-2 flex items-start gap-4">
+            <span
+              aria-hidden
+              className="grid size-14 shrink-0 place-items-center rounded-group bg-surface text-4xl ring-1 ring-separator"
+            >
+              {trip.flag}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-large-title text-balance text-label">{trip.name}</h1>
+              <p className="mt-1 text-body text-secondary-label">
+                {tripRange(locale, trip.startDate, trip.endDate)} ·{' '}
+                {plural(locale, t.search.results.nights, trip.nights)} ·{' '}
+                {plural(locale, tr.travelers, trip.travelers)}
+              </p>
+              <div className="mt-2">
+                <CountdownPill t={tr} locale={locale} countdown={trip.countdown} />
               </div>
-              <TripActionsMenu
-                label={tr.actions}
-                editHref={`/${locale}/trips/${trip.id}/edit`}
-                editLabel={tr.edit}
-                action={deleteTripAction}
-                locale={locale}
-                tripId={trip.id}
-                labels={deleteLabels}
-              />
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <CountdownPill t={tr} locale={locale} countdown={trip.countdown} large />
-            </div>
-            <TripVisaWarning
-              t={t}
-              type={trip.visaType}
-              helperHref={visaHref}
-              insuranceHref={trip.insuranceRequired ? '#insurance' : undefined}
+            <TripActionsMenu
+              label={tr.actions}
+              editHref={`/${locale}/trips/${trip.id}/edit`}
+              editLabel={tr.edit}
+              remindersLabel={tr.reminders.title}
+              action={deleteTripAction}
+              locale={locale}
+              tripId={trip.id}
+              labels={deleteLabels}
             />
-            {trip.countdown.kind !== 'ended' && (
-              <TripPassportCard
-                tp={t.passportValidity}
-                locale={locale}
-                check={pv.tripCheck(trip)}
-                rule={pv.rule(trip.destinationCode)}
-                expiresOn={pv.expiresOn}
-              />
-            )}
           </header>
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-5">
-            <div className="min-w-0 space-y-6 lg:col-span-3">
-              {/* 2. Flight & hotel */}
-              <section aria-labelledby="bookings-title" className={card}>
-                <CardTitle id="bookings-title" icon={<Plane className="size-5" />}>
-                  {tr.flightHotel}
-                </CardTitle>
-                <div className="mt-5">
-                  <TripBookings
-                    t={tr}
-                    flight={{ href: trip.flightHref, savedPrice: money(trip.savedPriceCents) }}
-                    hotel={{ href: trip.hotelHref, savedPrice: money(trip.savedHotelCents) }}
-                    searchHref={trip.searchHref}
-                    hotelSearchHref={trip.hotelSearchHref}
-                    flightExtra={
-                      ended ? null : (
-                        <TripFlightAdvice
-                          panel={advicePanel}
-                          watchOff={
-                            <p className="my-2 text-sm text-ink-500" data-testid="buy-advice-off">
-                              {t.buyAdvice.watchOff}{' '}
-                              <a
-                                href="#reminders-title"
-                                className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline"
-                              >
-                                {t.buyAdvice.watchOffLink}
-                              </a>
-                            </p>
-                          }
-                          extra={
-                            bestTimeHref && (
-                              <Link
-                                href={bestTimeHref}
-                                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"
-                              >
-                                <TrendingDown aria-hidden className="size-4" />
-                                {t.bestTime.entry.trip}
-                              </Link>
-                            )
-                          }
-                        />
-                      )
-                    }
-                  />
-                </div>
-              </section>
-
-              {/* Airports: the order of the journey, under the flight / hotel card */}
-              <TripAirportsSection
-                t={t.airportGuide}
-                locale={locale}
-                tripId={trip.id}
-                view={trip.airports}
-                hasTransits={trip.transitAirports.length > 0}
-                card={card}
-                mapsEmbedKey={mapsEmbedKey()}
-                liveRoutes={liveRoutesEnabled()}
+          {!ended && (
+            <div className="mt-5">
+              <TripNextStep
+                t={tr}
+                flight={flightRow}
+                hotel={hotelRow}
+                searchHref={trip.searchHref}
+                hotelSearchHref={trip.hotelSearchHref}
+                visa={
+                  trip.checklist && visaLeft > 0
+                    ? { href: `/${locale}/visa/${trip.checklist.slug}`, label: pp.visaDocs }
+                    : null
+                }
               />
+            </div>
+          )}
 
-              {/* 3. Visa */}
-              <section aria-labelledby="visa-title" className={card}>
-                <CardTitle id="visa-title" icon={<FileCheck2 className="size-5" />}>
-                  {tr.visa}
-                </CardTitle>
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <div className="mt-8 flex flex-col gap-8">
+            {/* Hazırlıq: four rows, each opens its detail in place. */}
+            <InsetList title={pp.title} id="prep">
+              <DisclosureRow
+                id="flight"
+                icon={<Plane className="size-[1.125rem]" />}
+                title={tr.flight}
+                value={<TripBookingStatus kind="flight" t={tr} />}
+              >
+                <TripBookingDetails
+                  kind="flight"
+                  t={tr}
+                  row={flightRow}
+                  searchHref={trip.searchHref}
+                  hotelSearchHref={trip.hotelSearchHref}
+                  extra={
+                    ended ? null : (
+                      <TripFlightAdvice
+                        panel={advicePanel}
+                        watchOff={
+                          <p
+                            className="my-2 text-subhead text-secondary-label"
+                            data-testid="buy-advice-off"
+                          >
+                            {t.buyAdvice.watchOff}{' '}
+                            <OpenRemindersButton className="inline-flex min-h-11 items-center font-semibold text-tint hover:underline">
+                              {t.buyAdvice.watchOffLink}
+                            </OpenRemindersButton>
+                          </p>
+                        }
+                        extra={
+                          bestTimeHref && (
+                            <Link
+                              href={bestTimeHref}
+                              className="inline-flex min-h-11 items-center gap-1.5 text-subhead font-semibold text-tint hover:underline"
+                            >
+                              <TrendingDown aria-hidden className="size-4" />
+                              {t.bestTime.entry.trip}
+                            </Link>
+                          )
+                        }
+                      />
+                    )
+                  }
+                />
+              </DisclosureRow>
+              <DisclosureRow
+                id="hotel"
+                icon={<BedDouble className="size-[1.125rem]" />}
+                title={tr.hotel}
+                value={<TripBookingStatus kind="hotel" t={tr} />}
+              >
+                <TripBookingDetails
+                  kind="hotel"
+                  t={tr}
+                  row={hotelRow}
+                  searchHref={trip.searchHref}
+                  hotelSearchHref={trip.hotelSearchHref}
+                />
+              </DisclosureRow>
+              <DisclosureRow
+                id="visa"
+                icon={<FileCheck2 className="size-[1.125rem]" />}
+                title={pp.visa}
+                subtitle={
+                  trip.visaType === 'visa_free'
+                    ? undefined
+                    : trip.visaType
+                      ? tr.visaLine[trip.visaType]
+                      : tr.visaUnknown
+                }
+                value={
+                  visaValue ? (
+                    <PrepStatus done={progress ? visaLeft === 0 : visaFreeOk} text={visaValue} />
+                  ) : undefined
+                }
+              >
+                <div className="flex flex-wrap items-center gap-2 text-subhead">
                   {trip.visaType ? (
                     <VisaBadge type={trip.visaType} label={t.visaType[trip.visaType]} />
                   ) : null}
-                  {trip.visaType === 'visa_free' ? (
-                    <span className="text-ink-700">{tr.visaFree}</span>
-                  ) : null}
+                  {visaFreeOk ? <span className="text-ink-700">{tr.visaFree}</span> : null}
+                  {trip.insuranceRequired && (
+                    <OpenDetailsLink
+                      target="insurance"
+                      className="inline-flex min-h-11 items-center font-semibold text-tint hover:underline"
+                    >
+                      {t.insurance.seeInsurance}
+                    </OpenDetailsLink>
+                  )}
                 </div>
                 {trip.checklist ? (
-                  <div className="mt-5">
+                  <div className="mt-3">
                     <Checklist
                       locale={locale}
                       t={t.visa}
@@ -331,63 +366,72 @@ export default async function TripPage({
                     />
                     <Link
                       href={`/${locale}/visa/${trip.checklist.slug}`}
-                      className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-600 hover:underline"
+                      className="mt-2 inline-flex min-h-11 items-center gap-1 text-subhead font-semibold text-tint hover:underline"
                     >
                       {tr.checklistAll}
                     </Link>
                   </div>
                 ) : (
-                  <div className="mt-4 text-sm text-ink-500">
+                  <div className="mt-2 text-subhead text-secondary-label">
                     <p>{tr.noChecklist}</p>
                     <Link
                       href={visaHref}
-                      className="mt-1 inline-flex min-h-11 items-center gap-1 font-semibold text-brand-600 hover:underline"
+                      className="inline-flex min-h-11 items-center gap-1 font-semibold text-tint hover:underline"
                     >
                       {tr.visaHelper}
                       <ExternalLink aria-hidden className="size-3.5" />
                     </Link>
                   </div>
                 )}
-              </section>
+              </DisclosureRow>
+              {passportCheck && passportValue && (
+                <DisclosureRow
+                  id="passport"
+                  open={passportProblem}
+                  icon={<IdCard className="size-[1.125rem]" />}
+                  title={pp.passport}
+                  value={<PrepStatus done={passportValue.done} text={passportValue.text} />}
+                >
+                  <TripPassportCard
+                    tp={t.passportValidity}
+                    locale={locale}
+                    check={passportCheck}
+                    rule={pv.rule(trip.destinationCode)}
+                    expiresOn={pv.expiresOn}
+                  />
+                </DisclosureRow>
+              )}
+            </InsetList>
 
-              {/* Shared expenses: who owes whom */}
-              <ExpensesCard
-                t={t.expenses}
-                href={`/${locale}/trips/${trip.id}/expenses`}
-                card={ledgerCard(expenseLedger, locale)}
-                mode={expenseLedger ? 'ledger' : 'start'}
-              />
-
-              {/* 5. Budget */}
-              <section aria-labelledby="budget-title" className={card}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle id="budget-title" icon={<Wallet className="size-5" />}>
-                      {tr.budget}
-                    </CardTitle>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200 ring-inset">
-                      <Sparkles aria-hidden className="size-3.5" />
-                      {t.calculator.estimateBadge}
-                    </span>
-                  </div>
-                </div>
-                <p className="mt-2 text-sm text-ink-500">
-                  {`${styleName} · ${plural(locale, t.calculator.daysCount, trip.days)} · ${plural(locale, tr.travelers, trip.travelers)}`}
-                </p>
+            {/* Planlama: budget, shared expenses, notes. */}
+            <InsetList title={pp.planning} id="planning">
+              <DisclosureRow
+                id="budget"
+                icon={<Wallet className="size-[1.125rem]" />}
+                title={tr.budget}
+                subtitle={`${styleName} · ${plural(locale, t.calculator.daysCount, trip.days)} · ${plural(locale, tr.travelers, trip.travelers)}`}
+                value={e && !trip.budgetSkipped ? `~${e.display.total}` : undefined}
+              >
                 {trip.budgetSkipped ? (
-                  <p className="mt-4 text-sm text-ink-500">{tr.budgetEnded}</p>
+                  <p className="text-subhead text-secondary-label">{tr.budgetEnded}</p>
                 ) : !e ? (
-                  <p role="alert" className="mt-4 text-sm font-medium text-amber-800">
+                  <p role="alert" className="text-subhead font-medium text-amber-800">
                     {tr.budgetError}
                   </p>
                 ) : (
-                  <div className="mt-4 rounded-2xl bg-ink-50 p-5 ring-1 ring-ink-100">
-                    <p className="text-sm font-medium text-ink-500">{e.display.totalLabel}</p>
-                    <p className="mt-0.5 text-3xl font-extrabold tracking-tight tabular-nums">
-                      {e.display.total}
+                  <div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <p className="text-subhead text-secondary-label">{e.display.totalLabel}</p>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-caption text-amber-800 ring-1 ring-amber-200 ring-inset">
+                        <Sparkles aria-hidden className="size-3.5" />
+                        {t.calculator.estimateBadge}
+                      </span>
+                    </div>
+                    <p className="text-title-2 tabular-nums">{e.display.total}</p>
+                    <p className="text-subhead text-secondary-label tabular-nums">
+                      {e.display.perPerson}
                     </p>
-                    <p className="text-sm text-ink-500 tabular-nums">{e.display.perPerson}</p>
-                    <dl className="mt-4 divide-y divide-ink-100 border-y border-ink-100 text-sm">
+                    <dl className="mt-3 divide-y divide-separator border-y border-separator text-subhead">
                       {[
                         [e.display.flightLabel, e.display.flight ?? t.calculator.noPriceYet],
                         [e.display.hotelLabel, e.display.hotel ?? t.calculator.noPriceYet],
@@ -404,17 +448,15 @@ export default async function TripPage({
                         </div>
                       ))}
                     </dl>
-                    <p className="mt-3 text-xs leading-relaxed text-ink-500">
+                    <p className="mt-3 text-footnote text-secondary-label">
                       {t.calculator.disclaimer}
+                      {e.isMock && ` ${t.search.results.mockNotice}`}
                     </p>
-                    {e.isMock && (
-                      <p className="mt-1 text-xs text-ink-500">{t.search.results.mockNotice}</p>
-                    )}
                   </div>
                 )}
                 {!trip.budgetSkipped &&
                   (trip.slug ? (
-                    <div className="mt-4">
+                    <div className="mt-3">
                       <TripBudgetEdit label={tr.budgetChange} closeLabel={tr.budgetClose}>
                         <BudgetCalculator
                           embedded
@@ -462,85 +504,105 @@ export default async function TripPage({
                   ) : (
                     <Link
                       href={`/${locale}/trips/${trip.id}/edit`}
-                      className="mt-4 inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-brand-600 ring-1 ring-brand-200 hover:bg-brand-50"
+                      className="mt-3 inline-flex min-h-11 items-center text-subhead font-semibold text-tint hover:underline"
                     >
                       {tr.editTrip}
                     </Link>
                   ))}
-              </section>
-            </div>
-
-            <div className="min-w-0 space-y-6 lg:col-span-2">
-              {/* 6. Reminders */}
-              <section aria-labelledby="reminders-title" className={card}>
-                <CardTitle id="reminders-title" icon={<BellRing className="size-5" />}>
-                  {tr.reminders.title}
-                </CardTitle>
-                <div className="mt-4">
-                  <TripReminders
-                    t={tr}
-                    locale={locale}
-                    ended={ended}
-                    hasChecklist={trip.checklist !== null}
-                    hasChannel={trip.hasChannel}
-                    channelsHref={`/${locale}/profile#notifications`}
-                  />
-                </div>
-              </section>
-
-              {/* 4. eSIM */}
-              <EsimSection
-                t={t}
-                locale={locale}
-                countryCode={trip.destinationCode}
-                offers={trip.esim}
-                stacked
+              </DisclosureRow>
+              <InsetRow
+                href={`/${locale}/trips/${trip.id}/expenses`}
+                icon={<ReceiptText className="size-[1.125rem]" />}
+                title={t.expenses.card.title}
+                subtitle={expenseCard ? expenseCard.balance : t.expenses.card.start}
               />
+              <DisclosureRow
+                id="notes"
+                icon={<NotebookPen className="size-[1.125rem]" />}
+                title={tr.notes.title}
+                subtitle={trip.notes ? trip.notes.slice(0, 60) : tr.notes.private}
+              >
+                <TripNotes t={tr.notes} tripId={trip.id} initial={trip.notes ?? ''} />
+              </DisclosureRow>
+            </InsetList>
 
-              {/* Tours (below eSIM, streamed) */}
-              <Suspense fallback={<ToursSkeleton locale={locale} stacked />}>
-                <ToursSection
+            {/* Səfər üçün: airports and partner offers as closed rows (offers stay in the HTML). */}
+            <section aria-labelledby="for-trip-title">
+              <h2 id="for-trip-title" className="mb-2 px-1 text-title-2 text-label">
+                {t.country.forTrip}
+              </h2>
+              <ul className="divide-y divide-separator overflow-hidden rounded-group bg-surface ring-1 ring-separator">
+                <TripAirportsSection
+                  t={t.airportGuide}
                   locale={locale}
-                  countryCode={trip.destinationCode}
-                  currency={user.currency}
-                  stacked
+                  tripId={trip.id}
+                  view={trip.airports}
+                  hasTransits={trip.transitAirports.length > 0}
+                  card=""
+                  collapsible
+                  mapsEmbedKey={mapsEmbedKey()}
+                  liveRoutes={liveRoutesEnabled()}
                 />
-              </Suspense>
-
-              {/* 7. Notes */}
-              <section aria-labelledby="notes-title" className={card}>
-                <CardTitle id="notes-title" icon={<NotebookPen className="size-5" />}>
-                  {tr.notes.title}
-                </CardTitle>
-                <div className="mt-4">
-                  <TripNotes t={tr.notes} tripId={trip.id} initial={trip.notes ?? ''} />
-                </div>
-              </section>
-            </div>
+                <li>
+                  <EsimSection
+                    t={t}
+                    locale={locale}
+                    countryCode={trip.destinationCode}
+                    offers={trip.esim}
+                    stacked
+                    collapsible
+                  />
+                </li>
+                <li>
+                  <Suspense
+                    fallback={
+                      <InsuranceSkeleton
+                        labels={{ title: t.insurance.title, disclaimer: t.insurance.disclaimer }}
+                        collapsible
+                      />
+                    }
+                  >
+                    <InsuranceSection
+                      locale={locale}
+                      countryCode={trip.destinationCode}
+                      startDate={insuranceDates.startDate}
+                      endDate={insuranceDates.endDate}
+                      travelers={trip.travelers}
+                      visaType={trip.visaType}
+                      currency={user.currency}
+                      dateRange={
+                        upcoming ? tripRange(locale, trip.startDate, trip.endDate) : undefined
+                      }
+                      changeDatesHref={`/${locale}/trips/${trip.id}/edit`}
+                      collapsible
+                    />
+                  </Suspense>
+                </li>
+                <li>
+                  <Suspense fallback={<ToursSkeleton locale={locale} collapsible />}>
+                    <ToursSection
+                      locale={locale}
+                      countryCode={trip.destinationCode}
+                      currency={user.currency}
+                      stacked
+                      collapsible
+                    />
+                  </Suspense>
+                </li>
+              </ul>
+            </section>
           </div>
 
-          {/* Insurance comparison: a full-width row under the grid (table on desktop). */}
-          <Suspense
-            fallback={
-              <InsuranceSkeleton
-                labels={{ title: t.insurance.title, disclaimer: t.insurance.disclaimer }}
-                className="mt-6"
-              />
-            }
-          >
-            <InsuranceSection
+          <TripRemindersSheet title={tr.reminders.title} closeLabel={tr.budgetClose}>
+            <TripReminders
+              t={tr}
               locale={locale}
-              countryCode={trip.destinationCode}
-              startDate={insuranceDates.startDate}
-              endDate={insuranceDates.endDate}
-              travelers={trip.travelers}
-              visaType={trip.visaType}
-              currency={user.currency}
-              dateRange={upcoming ? tripRange(locale, trip.startDate, trip.endDate) : undefined}
-              changeDatesHref={`/${locale}/trips/${trip.id}/edit`}
-              className="mt-6"
+              ended={ended}
+              hasChecklist={trip.checklist !== null}
+              hasChannel={trip.hasChannel}
+              channelsHref={`/${locale}/profile#notifications`}
             />
-          </Suspense>
+          </TripRemindersSheet>
         </TripSettingsProvider>
       </main>
       <SiteFooter t={t} locale={locale} />

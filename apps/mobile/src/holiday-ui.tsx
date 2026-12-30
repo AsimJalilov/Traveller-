@@ -240,7 +240,6 @@ export function HolidayReminderCard() {
         disabled={busy}
         onChange={(v) => void save({ enabled: v, kinds: s.kinds })}
       />
-      <Text style={styles.muted}>{h.remindHint}</Text>
       {s.enabled ? (
         <View style={{ gap: 8 }}>
           <Text style={styles.label}>{h.remindKinds}</Text>

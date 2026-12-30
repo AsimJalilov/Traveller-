@@ -11,11 +11,22 @@ import {
   useTransition,
   type ReactNode,
 } from 'react';
-import { AlertTriangle, BedDouble, ExternalLink, Lock, Plane, Search } from 'lucide-react';
+import {
+  AlertTriangle,
+  BedDouble,
+  CheckCircle2,
+  Circle,
+  ExternalLink,
+  Lock,
+  Plane,
+  Search,
+} from 'lucide-react';
 import { format, plural, type Locale, type Messages } from '@travelapp/i18n';
 import { TRIP_NOTES_MAX, TRIP_PRICE_DAYS, type TripSettings } from '@travelapp/core';
 import { saveTripNotesAction, setTripSettingAction } from '@/app/[locale]/trips/actions';
 import { TRIP_BUDGET_SAVED } from '@/components/budget-calculator';
+import { buttonClass } from '@/components/ui/button';
+import { Sheet } from '@/components/ui/sheet';
 
 type Settings = Required<TripSettings>;
 
@@ -23,6 +34,9 @@ const Ctx = createContext<{
   settings: Settings;
   update: (patch: TripSettings) => void;
   error: boolean;
+  /** The "Xatırlatmalar" sheet (opened from the "…" menu and the price-watch line). */
+  remindersOpen: boolean;
+  setRemindersOpen: (open: boolean) => void;
 } | null>(null);
 
 function useTripSettings() {
@@ -43,6 +57,7 @@ export function TripSettingsProvider({
 }) {
   const [settings, setSettings] = useState(initial);
   const [error, setError] = useState(false);
+  const [remindersOpen, setRemindersOpen] = useState(false);
   const [, start] = useTransition();
   const update = (patch: TripSettings) => {
     const before = settings;
@@ -56,7 +71,11 @@ export function TripSettingsProvider({
       }
     });
   };
-  return <Ctx.Provider value={{ settings, update, error }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={{ settings, update, error, remindersOpen, setRemindersOpen }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 /** `<button role="switch">` with a visible on/off track (state is also announced). */
@@ -121,98 +140,211 @@ function SaveError({ text }: { text: string }) {
   );
 }
 
-interface BookingRow {
+export interface BookingRow {
   href: string | null;
   savedPrice: string | null;
 }
 
-/** Flight & hotel card: saved price, partner button (via /go) and the bought / booked switch. */
-export function TripBookings({
+const partnerBtn =
+  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control bg-tint-soft px-4 text-subhead font-semibold text-brand-700 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tint sm:self-start';
+
+/**
+ * Inside the "Aviabilet" / "Otel" row of Hazırlıq: the bought / booked switch first, then the
+ * saved price and the partner link (via /go), then extras ("When to buy").
+ */
+export function TripBookingDetails({
+  kind,
+  t,
+  row: r,
+  searchHref,
+  hotelSearchHref,
+  extra,
+}: {
+  kind: 'flight' | 'hotel';
+  t: Messages['trips'];
+  row: BookingRow;
+  searchHref: string;
+  /** `/go` link to hotels for the trip's dates (used when no hotel link is saved). */
+  hotelSearchHref: string | null;
+  /** Under the partner link (flight: "When to buy" panel). */
+  extra?: ReactNode;
+}) {
+  const { settings, update } = useTripSettings();
+  const on = kind === 'flight' ? settings.flightBought : settings.hotelBooked;
+  return (
+    <div className="flex flex-col gap-1">
+      <Switch
+        id={`switch-${kind}`}
+        checked={on}
+        onChange={(v) => update(kind === 'flight' ? { flightBought: v } : { hotelBooked: v })}
+        label={kind === 'flight' ? t.flightBought : t.hotelBooked}
+        description={kind === 'flight' && on ? t.priceStopped : undefined}
+      />
+      {r.savedPrice && (
+        <p className="text-subhead text-secondary-label">
+          {format(t.savedPrice, { amount: r.savedPrice })}
+        </p>
+      )}
+      {r.href ? (
+        <a href={r.href} target="_blank" rel="sponsored nofollow noopener" className={partnerBtn}>
+          {kind === 'flight' ? t.openFlight : t.openHotel}
+          <ExternalLink aria-hidden className="size-4" />
+          <span className="sr-only"> {t.opensPartner}</span>
+        </a>
+      ) : kind === 'flight' ? (
+        <Link href={searchHref} className={partnerBtn}>
+          <Search aria-hidden className="size-4" />
+          {t.searchFlights}
+        </Link>
+      ) : hotelSearchHref ? (
+        <a
+          href={hotelSearchHref}
+          target="_blank"
+          rel="sponsored nofollow noopener"
+          className={partnerBtn}
+        >
+          <Search aria-hidden className="size-4" />
+          {t.searchHotels}
+          <ExternalLink aria-hidden className="size-4" />
+          <span className="sr-only"> {t.opensPartner}</span>
+        </a>
+      ) : null}
+      {extra}
+      <SaveError text={t.reminders.saveError} />
+    </div>
+  );
+}
+
+/** Status on the right of a Hazırlıq row; follows the switch at once (icon + text). */
+export function TripBookingStatus({ kind, t }: { kind: 'flight' | 'hotel'; t: Messages['trips'] }) {
+  const { settings } = useTripSettings();
+  const on = kind === 'flight' ? settings.flightBought : settings.hotelBooked;
+  const text =
+    kind === 'flight'
+      ? on
+        ? t.flightBought
+        : t.flightNotBought
+      : on
+        ? t.hotelBooked
+        : t.hotelNotBooked;
+  return <PrepStatus done={on} text={text} />;
+}
+
+/** "✓ Bilet alınıb" / "○ Otel yoxdur": the icon repeats the word, never colour alone. */
+export function PrepStatus({ done, text }: { done: boolean; text: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {done ? (
+        <CheckCircle2 aria-hidden className="size-4 text-emerald-700" />
+      ) : (
+        <Circle aria-hidden className="size-4 text-ink-500" />
+      )}
+      <span className={done ? 'text-label' : ''}>{text}</span>
+    </span>
+  );
+}
+
+/**
+ * The trip page's one primary action: the first unfinished step (flight, then hotel, then the
+ * visa documents). Nothing once everything is done or the trip has ended.
+ */
+export function TripNextStep({
   t,
   flight,
   hotel,
   searchHref,
   hotelSearchHref,
-  flightExtra,
+  visa,
 }: {
   t: Messages['trips'];
   flight: BookingRow;
   hotel: BookingRow;
   searchHref: string;
-  /** `/go` link to hotels for the trip's dates (used when no hotel link is saved). */
   hotelSearchHref: string | null;
-  /** Shown in the flight row under the partner button ("When to buy" panel). */
-  flightExtra?: ReactNode;
+  /** Visa documents still to prepare: label + link; null when done or none. */
+  visa: { href: string; label: string } | null;
 }) {
-  const { settings, update } = useTripSettings();
-  const row = (kind: 'flight' | 'hotel', r: BookingRow, on: boolean, set: (v: boolean) => void) => (
-    <div className="py-4 first:pt-0 last:pb-0">
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600"
-        >
-          {kind === 'flight' ? <Plane className="size-5" /> : <BedDouble className="size-5" />}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">{kind === 'flight' ? t.flight : t.hotel}</p>
-          {r.savedPrice && (
-            <p className="text-sm text-ink-500">{format(t.savedPrice, { amount: r.savedPrice })}</p>
-          )}
-        </div>
-      </div>
-      <div className="mt-3 flex flex-col gap-1">
-        {r.href ? (
-          <a
-            href={r.href}
-            target="_blank"
-            rel="sponsored nofollow noopener"
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:self-start"
-          >
-            {kind === 'flight' ? t.openFlight : t.openHotel}
-            <ExternalLink aria-hidden className="size-4" />
-            <span className="sr-only"> {t.opensPartner}</span>
-          </a>
-        ) : kind === 'flight' ? (
-          <Link
-            href={searchHref}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-50 px-4 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-100 sm:self-start"
-          >
-            <Search aria-hidden className="size-4" />
-            {t.searchFlights}
-          </Link>
-        ) : hotelSearchHref ? (
-          <a
-            href={hotelSearchHref}
-            target="_blank"
-            rel="sponsored nofollow noopener"
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-50 px-4 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:self-start"
-          >
-            <Search aria-hidden className="size-4" />
-            {t.searchHotels}
-            <ExternalLink aria-hidden className="size-4" />
-            <span className="sr-only"> {t.opensPartner}</span>
-          </a>
-        ) : null}
-        {kind === 'flight' && flightExtra}
-        <Switch
-          id={`switch-${kind}`}
-          checked={on}
-          onChange={set}
-          label={kind === 'flight' ? t.flightBought : t.hotelBooked}
-        />
-      </div>
-      {kind === 'flight' && on && <p className="mt-1 text-sm text-ink-500">{t.priceStopped}</p>}
-    </div>
+  const { settings } = useTripSettings();
+  const cls = buttonClass({ size: 'lg', full: true });
+  const partner = (href: string, label: string, icon: ReactNode) => (
+    <a href={href} target="_blank" rel="sponsored nofollow noopener" className={cls}>
+      {icon}
+      {label}
+      <ExternalLink aria-hidden className="size-4" />
+      <span className="sr-only"> {t.opensPartner}</span>
+    </a>
   );
+  if (!settings.flightBought)
+    return flight.href ? (
+      partner(flight.href, t.openFlight, <Plane aria-hidden className="size-5" />)
+    ) : (
+      <Link href={searchHref} className={cls}>
+        <Search aria-hidden className="size-5" />
+        {t.searchFlights}
+      </Link>
+    );
+  if (!settings.hotelBooked) {
+    const href = hotel.href ?? hotelSearchHref;
+    if (href)
+      return partner(
+        href,
+        hotel.href ? t.openHotel : t.searchHotels,
+        <BedDouble aria-hidden className="size-5" />,
+      );
+  }
+  if (visa)
+    return (
+      <Link href={visa.href} className={cls}>
+        {visa.label}
+      </Link>
+    );
+  return null;
+}
+
+/** Button (or menu item) that opens the "Xatırlatmalar" sheet. */
+export function OpenRemindersButton({
+  className,
+  children,
+  role,
+}: {
+  className: string;
+  children: ReactNode;
+  role?: 'menuitem';
+}) {
+  const { setRemindersOpen } = useTripSettings();
   return (
-    <div>
-      <div className="divide-y divide-ink-100">
-        {row('flight', flight, settings.flightBought, (v) => update({ flightBought: v }))}
-        {row('hotel', hotel, settings.hotelBooked, (v) => update({ hotelBooked: v }))}
-      </div>
-      <SaveError text={t.reminders.saveError} />
-    </div>
+    <button
+      type="button"
+      role={role}
+      tabIndex={role ? -1 : undefined}
+      onClick={() => setRemindersOpen(true)}
+      className={className}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** "Xatırlatmalar" in a sheet (HIG sheets): opened from the "…" menu. */
+export function TripRemindersSheet({
+  title,
+  closeLabel,
+  children,
+}: {
+  title: string;
+  closeLabel: string;
+  children: ReactNode;
+}) {
+  const { remindersOpen, setRemindersOpen } = useTripSettings();
+  return (
+    <Sheet
+      open={remindersOpen}
+      onClose={() => setRemindersOpen(false)}
+      title={title}
+      closeLabel={closeLabel}
+    >
+      {children}
+    </Sheet>
   );
 }
 
@@ -381,7 +513,7 @@ export function TripNotes({
         <button
           type="submit"
           disabled={pending || tooLong}
-          className="inline-flex min-h-11 items-center rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-700 disabled:opacity-60"
+          className={buttonClass({ variant: 'tinted' })}
         >
           {t.save}
         </button>
@@ -428,7 +560,7 @@ export function TripBudgetEdit({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-brand-600 ring-1 ring-brand-200 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        className={buttonClass({ variant: 'tinted' })}
       >
         {open ? closeLabel : label}
       </button>

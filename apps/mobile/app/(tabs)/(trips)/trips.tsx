@@ -1,7 +1,8 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, SectionList, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { AppIcon, type IonName, type SfName } from '@/app-icon';
 import { errorMessageKey, type TripList, type TripSummary } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { format } from '@/i18n-core';
@@ -9,10 +10,20 @@ import { ledgerAppRoute, type SharedLedger } from '@/expenses-api';
 import { OfflineTripsList, PackNotice } from '@/offline-ui';
 import { TripPassportChip } from '@/passport-ui';
 import { useSession } from '@/session';
-import { colors } from '@/theme';
+import { colors, semantic, textStyle } from '@/theme';
 import { countdownColors } from '@/trip-status';
-import { Button, Card, ErrorState, Loading, SignInPrompt, styles } from '@/ui';
+import {
+  Button,
+  Card,
+  ErrorState,
+  ListRow,
+  ListSection,
+  Loading,
+  SignInPrompt,
+  styles,
+} from '@/ui';
 
+/** One trip as a list row: flag, name, dates, bought / booked words, countdown on the right. */
 function TripRow({
   trip,
   onPress,
@@ -26,61 +37,47 @@ function TripRow({
   const { t } = useI18n();
   const tr = t.trips;
   const c = countdownColors(trip.countdown.kind);
-  const chip = (on: boolean, onText: string, offText: string) => (
-    <View
-      style={[
-        styles.badge,
-        { backgroundColor: on ? colors.successBg : '#eef0f3', flexDirection: 'row', gap: 4 },
-      ]}
-    >
-      <Text style={[styles.badgeText, { color: on ? colors.success : colors.muted }]}>
-        {`${on ? '✓' : '×'} ${on ? onText : offText}`}
-      </Text>
-    </View>
-  );
+  const word = (on: boolean, onText: string, offText: string) =>
+    `${on ? '✓' : '×'} ${on ? onText : offText}`;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${trip.name}, ${trip.display.range}, ${trip.display.countdown}`}
       onPress={onPress}
+      style={({ pressed }) => [
+        { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, padding: 12 },
+        pressed && { backgroundColor: '#eef1f6' },
+      ]}
     >
-      <Card style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
-          <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
-            {trip.flag}
-          </Text>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>{trip.name}</Text>
-            <Text style={styles.muted}>{`${trip.display.range} · ${trip.display.nights}`}</Text>
-          </View>
-          <View style={[styles.badge, { backgroundColor: c.bg }]}>
-            <Text style={[styles.badgeText, { color: c.text }]}>{trip.display.countdown}</Text>
-          </View>
-        </View>
+      <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
+        {trip.flag}
+      </Text>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[textStyle.headline, { color: semantic.label }]}>{trip.name}</Text>
+        <Text style={[textStyle.subhead, { color: semantic.secondaryLabel }]}>
+          {`${trip.display.range} · ${trip.display.nights}`}
+        </Text>
+        <Text style={[textStyle.footnote, { color: semantic.secondaryLabel }]}>
+          {`${word(trip.flightBought, tr.flightBought, tr.flightNotBought)}  ${word(trip.hotelBooked, tr.hotelBooked, tr.hotelNotBooked)}`}
+        </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {chip(trip.flightBought, tr.flightBought, tr.flightNotBought)}
-          {chip(trip.hotelBooked, tr.hotelBooked, tr.hotelNotBooked)}
           {trip.countdown.kind !== 'ended' ? <TripPassportChip check={trip.passportCheck} /> : null}
           {saved ? (
-            <View
-              style={[
-                styles.badge,
-                {
-                  backgroundColor: colors.successBg,
-                  flexDirection: 'row',
-                  gap: 4,
-                  alignItems: 'center',
-                },
-              ]}
-            >
+            <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
               <Ionicons name="cloud-done-outline" size={14} color={colors.success} />
-              <Text style={[styles.badgeText, { color: colors.success }]}>
+              <Text style={[textStyle.footnote, { color: colors.success }]}>
                 {t.offlinePack.chip}
               </Text>
             </View>
           ) : null}
         </View>
-      </Card>
+      </View>
+      <View style={[styles.badge, { backgroundColor: c.bg }]}>
+        <Text style={[styles.badgeText, { color: c.text }]}>{trip.display.countdown}</Text>
+      </View>
+      <Text style={{ fontSize: 20, color: semantic.secondaryLabel }} accessibilityElementsHidden>
+        {'›'}
+      </Text>
     </Pressable>
   );
 }
@@ -128,106 +125,102 @@ export default function Trips() {
 
   const open = (id: string) => router.push({ pathname: '/trips/[id]', params: { id } });
   const links = (
-    <View style={{ gap: 10 }}>
-      <Button label={tr.weekendLink} onPress={() => router.push('/')} />
-      <Button label={tr.searchLink} kind="secondary" onPress={() => router.push('/search')} />
+    <View style={{ gap: 4 }}>
+      <Button label={tr.weekendLink} kind="tinted" onPress={() => router.push('/')} />
+      <Button label={tr.searchLink} kind="plain" onPress={() => router.push('/search')} />
     </View>
   );
   const empty = data.upcoming.length === 0 && data.past.length === 0;
-  const sections = [
-    { key: 'upcoming', title: tr.upcoming, data: data.upcoming },
-    ...(data.past.length > 0 ? [{ key: 'past', title: tr.past, data: data.past }] : []),
-  ];
+  const rows = (list: TripSummary[]) =>
+    list.map((item) => (
+      <TripRow
+        key={item.id}
+        trip={item}
+        saved={session.packs.some((p) => p.tripId === item.id)}
+        onPress={() => open(item.id)}
+      />
+    ));
+  const icon = (sf: SfName, ion: IonName) => (
+    <AppIcon sf={sf} ion={ion} size={17} color={semantic.tint} />
+  );
 
   return (
-    <SectionList
+    <ScrollView
       contentInsetAdjustmentBehavior="automatic"
-      sections={empty ? [] : sections}
-      keyExtractor={(trip) => trip.id}
-      contentContainerStyle={{ padding: 16, gap: 10 }}
-      stickySectionHeadersEnabled={false}
-      ListHeaderComponent={
-        <View style={{ gap: 6, paddingBottom: 6 }}>
-          <PackNotice />
-          <Text style={styles.muted}>{tr.subtitle}</Text>
-          <Text
-            style={{
-              color: data.usage.full ? colors.warnText : colors.text,
-              fontWeight: '600',
-            }}
-          >
-            {format(tr.usage, { used: data.usage.used, total: data.usage.limit }) +
-              (data.usage.full ? ` · ${tr.usageFull}` : '')}
-          </Text>
-        </View>
-      }
-      ListEmptyComponent={
+      contentContainerStyle={{ padding: 16, gap: 22 }}
+    >
+      <View style={{ gap: 6 }}>
+        <PackNotice />
+        <Text
+          style={[
+            textStyle.subhead,
+            data.usage.full
+              ? { color: colors.warnText, fontWeight: '600' }
+              : { color: semantic.secondaryLabel },
+          ]}
+        >
+          {format(tr.usage, { used: data.usage.used, total: data.usage.limit }) +
+            (data.usage.full ? ` · ${tr.usageFull}` : '')}
+        </Text>
+      </View>
+      {empty ? (
         <Card style={{ gap: 12 }}>
-          <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>{tr.empty}</Text>
+          <Text style={[textStyle.headline, { color: semantic.label }]}>{tr.empty}</Text>
           <Text style={styles.muted}>{tr.emptyHint}</Text>
           {links}
         </Card>
-      }
-      renderSectionHeader={({ section }) => (
-        <View style={{ gap: 10, paddingTop: 8 }}>
-          <Text accessibilityRole="header" style={styles.label}>
-            {section.title}
-          </Text>
-          {section.key === 'upcoming' && section.data.length === 0 ? (
-            <Card style={{ gap: 12 }}>
-              <Text style={styles.muted}>{tr.emptyUpcoming}</Text>
-              {links}
-            </Card>
-          ) : null}
-        </View>
-      )}
-      renderItem={({ item }) => (
-        <TripRow
-          trip={item}
-          saved={session.packs.some((p) => p.tripId === item.id)}
-          onPress={() => open(item.id)}
-        />
-      )}
-      ListFooterComponent={
-        <View style={{ gap: 10, paddingTop: 16 }}>
-          <Text accessibilityRole="header" style={styles.label}>
-            {t.expenses.shared.title}
-          </Text>
-          {shared.length === 0 && <Text style={styles.muted}>{t.expenses.shared.empty}</Text>}
-          {shared.map((l) => (
-            <Pressable
-              key={l.id}
-              accessibilityRole="button"
-              onPress={() => router.push(ledgerAppRoute({ kind: l.kind, id: l.subjectId }))}
-            >
-              <Card style={{ gap: 4 }}>
-                <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
-                  {l.title}
-                </Text>
-                <Text style={styles.muted}>{`${l.dates} · ${l.owner}`}</Text>
-                <Text
-                  style={{
-                    fontWeight: '600',
-                    color:
-                      l.direction === 'owes'
-                        ? colors.danger
-                        : l.direction === 'owed'
-                          ? colors.success
-                          : colors.text,
-                  }}
-                >
-                  {l.readOnly ? `${l.balance} · ${t.expenses.readOnlyBadge}` : l.balance}
-                </Text>
+      ) : (
+        <>
+          {data.upcoming.length === 0 ? (
+            <View style={{ gap: 8 }}>
+              <Text
+                accessibilityRole="header"
+                style={[textStyle.title3, { color: semantic.label }]}
+              >
+                {tr.upcoming}
+              </Text>
+              <Card style={{ gap: 12 }}>
+                <Text style={styles.muted}>{tr.emptyUpcoming}</Text>
+                {links}
               </Card>
-            </Pressable>
+            </View>
+          ) : (
+            <ListSection title={tr.upcoming}>{rows(data.upcoming)}</ListSection>
+          )}
+          {data.past.length > 0 ? (
+            <ListSection title={tr.past}>{rows(data.past)}</ListSection>
+          ) : null}
+        </>
+      )}
+      {shared.length > 0 ? (
+        <ListSection title={t.expenses.shared.title}>
+          {shared.map((l) => (
+            <ListRow
+              key={l.id}
+              title={l.title}
+              subtitle={`${l.dates} · ${l.owner}`}
+              value={l.readOnly ? `${l.balance} · ${t.expenses.readOnlyBadge}` : l.balance}
+              onPress={() => router.push(ledgerAppRoute({ kind: l.kind, id: l.subjectId }))}
+            />
           ))}
-          <Button
-            label={t.expenses.shared.joinByCode}
-            kind="secondary"
-            onPress={() => router.push('/expenses/join')}
-          />
-        </View>
-      }
-    />
+        </ListSection>
+      ) : null}
+      <ListSection
+        title={tr.more}
+        footer={shared.length === 0 ? t.expenses.shared.empty : undefined}
+      >
+        <ListRow
+          icon={icon('key', 'key-outline')}
+          title={t.expenses.shared.joinByCode}
+          subtitle={t.expenses.shared.title}
+          onPress={() => router.push('/expenses/join')}
+        />
+        <ListRow
+          icon={icon('doc.text', 'document-text-outline')}
+          title={t.nav.claims}
+          onPress={() => router.push('/claims')}
+        />
+      </ListSection>
+    </ScrollView>
   );
 }

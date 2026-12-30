@@ -1,8 +1,9 @@
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Alert as NativeAlert,
   Linking,
+  Modal,
   Pressable,
   ScrollView,
   Text,
@@ -21,39 +22,29 @@ import { AirportCardView, takeAirportsChanged } from '@/airport-card';
 import { useI18n } from '@/i18n';
 import { InsuranceSection, ToursSection } from '@/insurance-section';
 import { format, isoDayFromToday, plural } from '@/i18n-core';
-import { ExpensesEntry } from '@/ledger-screen';
+import { AppIcon, type IonName, type SfName } from '@/app-icon';
+import { ExpensesRow } from '@/ledger-screen';
 import { OfflinePackCard } from '@/offline-ui';
 import { TripPassportCard } from '@/passport-ui';
 import { useSession } from '@/session';
-import { colors } from '@/theme';
+import { colors, semantic, textStyle } from '@/theme';
 import { countdownColors } from '@/trip-status';
 import { BuyAdviceErrorCard, BuyAdviceNoChannel, BuyAdvicePanel } from '@/buy-advice';
 import {
   Button,
   Card,
   Chip,
+  Disclosure,
   ErrorState,
+  ListSection,
   Loading,
+  MoreButton,
   Notice,
   SignInPrompt,
   Toggle,
   VisaBadge,
   styles,
 } from '@/ui';
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Card style={{ gap: 10 }}>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 17, fontWeight: '700', color: colors.text }}
-      >
-        {title}
-      </Text>
-      {children}
-    </Card>
-  );
-}
 
 export default function TripScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -68,9 +59,8 @@ export default function TripScreen() {
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [notes, setNotes] = useState('');
   const [notesState, setNotesState] = useState<'idle' | 'busy' | 'saved' | 'error'>('idle');
-  // "Watch off" links to the Reminders card further down the screen.
-  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const remindersY = useRef(0);
+  // "Xatırlatmalar" sheet (from the "…" menu and the price-watch line).
+  const [remindersOpen, setRemindersOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!session.me) return;
@@ -210,285 +200,470 @@ export default function TripScreen() {
     comfort: t.calculator.styleComfort,
   }[trip.style];
 
+  const pp = tr.prep;
+  const icon = (sf: SfName, ion: IonName) => (
+    <AppIcon sf={sf} ion={ion} size={17} color={semantic.tint} />
+  );
+  const status = (done: boolean, text: string) => `${done ? '✓' : '○'} ${text}`;
+  const pc = trip.passportCheck;
+  const passportProblem = !!pc && ['fails', 'ends_during_trip', 'expired'].includes(pc.status);
+  const passportText = !pc
+    ? null
+    : pc.status === 'ok'
+      ? status(true, pp.passportOk)
+      : pc.status === 'tight'
+        ? status(false, pp.passportTight)
+        : pc.status === 'no_rule'
+          ? status(false, pp.passportNoRule)
+          : pc.status === 'no_expiry'
+            ? status(false, pp.passportNoDate)
+            : status(false, pp.passportProblem);
+  const requiredTotal = trip.checklist ? trip.checklist.items.filter((i) => i.required).length : 0;
+  const visaValue = trip.checklist
+    ? status(
+        requiredLeft === 0,
+        format(t.visa.progress, { done: requiredTotal - requiredLeft, total: requiredTotal }),
+      )
+    : trip.visa.type
+      ? status(trip.visa.visaFree, t.visaType[trip.visa.type])
+      : undefined;
+  const searchFlights = () =>
+    router.push({
+      pathname: '/search',
+      params: {
+        origin: trip.originAirport,
+        departDate: trip.startDate,
+        returnDate: trip.endDate,
+        travelers: String(trip.travelers),
+      },
+    });
+  const openChecklist = () =>
+    trip.checklist
+      ? router.push({ pathname: '/visa/[slug]', params: { slug: trip.checklist.slug } })
+      : router.push('/visa');
+  // The one primary action: the first unfinished step.
+  const next = ended
+    ? null
+    : !trip.flightBought
+      ? trip.flightUrl
+        ? { label: tr.openFlight, onPress: () => open(trip.flightUrl) }
+        : { label: tr.searchFlights, onPress: searchFlights }
+      : !trip.hotelBooked && trip.hotelUrl
+        ? { label: tr.openHotel, onPress: () => open(trip.hotelUrl) }
+        : trip.checklist && requiredLeft > 0
+          ? { label: pp.visaDocs, onPress: openChecklist }
+          : null;
+  const cheapestEsim = trip.esim?.plans[0]?.price;
+  const showAirports = trip.airportsError || trip.airports.length > 0 || trip.transitPickable;
+  const packEntry = session.packs.find((p) => p.tripId === trip.id);
+
   return (
     <ScrollView
-      ref={scroll}
-      contentContainerStyle={{ padding: 16, gap: 14 }}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ padding: 16, gap: 22 }}
       keyboardShouldPersistTaps="handled"
     >
-      <Stack.Screen options={{ title: trip.name }} />
-
-      {/* 1. Header */}
-      <Card style={{ gap: 10 }}>
-        <Text style={styles.h1} accessibilityRole="header">{`${trip.flag} ${trip.name}`}</Text>
-        <Text style={styles.muted}>
-          {`${trip.display.range} · ${trip.display.nights} · ${trip.display.travelers}`}
-        </Text>
-        <View
-          style={[
-            styles.badge,
-            { backgroundColor: c.bg, paddingHorizontal: 14, paddingVertical: 6 },
-          ]}
-        >
-          <Text style={{ color: c.text, fontSize: 17, fontWeight: '700' }}>
-            {trip.display.countdown}
-          </Text>
-        </View>
-        {trip.visa.type ? <VisaBadge type={trip.visa.type} /> : null}
-        {!trip.visa.visaFree ? (
-          <View style={{ gap: 8, padding: 12, borderRadius: 12, backgroundColor: colors.warnBg }}>
-            <Text style={{ color: colors.warnText, lineHeight: 20, fontWeight: '600' }}>
-              {trip.visa.type
-                ? tr.visaLine[trip.visa.type as keyof typeof tr.visaLine]
-                : tr.visaUnknown}
-            </Text>
-            <Button
-              label={tr.visaHelper}
-              kind="secondary"
-              onPress={() =>
-                trip.checklist
-                  ? router.push({ pathname: '/visa/[slug]', params: { slug: trip.checklist.slug } })
-                  : router.push('/visa')
-              }
+      <Stack.Screen
+        options={{
+          title: trip.name,
+          headerRight: () => (
+            <MoreButton
+              label={tr.actions}
+              actions={[
+                { label: r.title, onPress: () => setRemindersOpen(true) },
+                { label: tr.delete, onPress: remove, destructive: true },
+              ]}
             />
+          ),
+        }}
+      />
+
+      {/* Header: where, when, how long until */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontSize: 44 }} accessibilityElementsHidden importantForAccessibility="no">
+          {trip.flag}
+        </Text>
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text style={[textStyle.body, { color: semantic.secondaryLabel }]}>
+            {`${trip.display.range} · ${trip.display.nights} · ${trip.display.travelers}`}
+          </Text>
+          <View style={[styles.badge, { backgroundColor: c.bg, alignSelf: 'flex-start' }]}>
+            <Text style={[styles.badgeText, { color: c.text }]}>{trip.display.countdown}</Text>
           </View>
-        ) : null}
-        {!ended ? <TripPassportCard check={trip.passportCheck} /> : null}
-      </Card>
+        </View>
+      </View>
 
-      {/* Offline pack: the thing to do before leaving */}
-      <OfflinePackCard tripId={trip.id} ended={ended} />
-
+      {next ? <Button label={next.label} kind="filled" onPress={next.onPress} /> : null}
       {saveError ? <Notice text={r.saveError} tone="error" /> : null}
 
-      {/* 2. Flight & hotel */}
-      <Section title={tr.flightHotel}>
-        <Text style={{ color: colors.text, fontWeight: '600' }}>{tr.flight}</Text>
-        {trip.savedFlightText ? (
-          <Text style={styles.muted}>
-            {format(tr.savedPrice, { amount: trip.savedFlightText })}
-          </Text>
-        ) : null}
-        {trip.flightUrl ? (
-          <Button label={tr.openFlight} onPress={() => open(trip.flightUrl)} />
-        ) : (
-          <Button
-            label={tr.searchFlights}
-            kind="secondary"
-            onPress={() =>
-              router.push({
-                pathname: '/search',
-                params: {
-                  origin: trip.originAirport,
-                  departDate: trip.startDate,
-                  returnDate: trip.endDate,
-                  travelers: String(trip.travelers),
-                },
-              })
-            }
+      {/* Hazırlıq: four rows, each opens in place */}
+      <ListSection title={pp.title}>
+        <Disclosure
+          title={tr.flight}
+          icon={icon('airplane', 'airplane-outline')}
+          value={status(
+            trip.flightBought,
+            trip.flightBought ? tr.flightBought : tr.flightNotBought,
+          )}
+        >
+          <Toggle
+            variant="switch"
+            label={tr.flightBought}
+            description={trip.flightBought ? tr.priceStopped : undefined}
+            value={trip.flightBought}
+            onChange={(v) => void set({ flightBought: v })}
           />
-        )}
-        {!trip.flightBought && !ended ? (
-          !trip.remindPrice ? (
+          {trip.savedFlightText ? (
+            <Text style={styles.muted}>
+              {format(tr.savedPrice, { amount: trip.savedFlightText })}
+            </Text>
+          ) : null}
+          {trip.flightUrl ? (
+            <Button label={tr.openFlight} kind="tinted" onPress={() => open(trip.flightUrl)} />
+          ) : (
+            <Button label={tr.searchFlights} kind="tinted" onPress={searchFlights} />
+          )}
+          {!trip.flightBought && !ended ? (
+            !trip.remindPrice ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityHint={t.buyAdvice.watchOffLink}
+                onPress={() => setRemindersOpen(true)}
+                style={{ minHeight: 44, justifyContent: 'center', gap: 2 }}
+              >
+                <Text style={styles.muted}>{t.buyAdvice.watchOff}</Text>
+                <Text style={{ color: colors.brand, fontWeight: '700' }}>
+                  {t.buyAdvice.watchOffLink}
+                </Text>
+              </Pressable>
+            ) : trip.buyAdviceError ? (
+              <BuyAdviceErrorCard onRetry={() => void load()} />
+            ) : trip.buyAdvice ? (
+              <BuyAdvicePanel
+                advice={trip.buyAdvice}
+                switchSlot={
+                  <>
+                    {!trip.hasChannel ? <BuyAdviceNoChannel /> : null}
+                    <Toggle
+                      variant="switch"
+                      label={t.buyAdvice.notifySwitch}
+                      description={t.buyAdvice.notifySwitchHint}
+                      value={trip.remindBuyAdvice}
+                      onChange={(v) => void set({ remindBuyAdvice: v })}
+                    />
+                  </>
+                }
+              />
+            ) : null
+          ) : null}
+          {trip.bestTime && !trip.flightBought && !ended ? (
             <Pressable
               accessibilityRole="link"
-              accessibilityHint={t.buyAdvice.watchOffLink}
-              onPress={() => scroll.current?.scrollTo({ y: remindersY.current, animated: true })}
-              style={{ minHeight: 44, justifyContent: 'center', gap: 2 }}
+              onPress={() => {
+                const q = trip.bestTime;
+                if (q)
+                  router.push({
+                    pathname: '/best-time',
+                    params: {
+                      to: q.to,
+                      from: q.from,
+                      nights: String(q.nights),
+                      travellers: String(q.travellers),
+                      style: q.style,
+                    },
+                  });
+              }}
+              style={{ minHeight: 44, justifyContent: 'center' }}
             >
-              <Text style={styles.muted}>{t.buyAdvice.watchOff}</Text>
               <Text style={{ color: colors.brand, fontWeight: '700' }}>
-                {t.buyAdvice.watchOffLink}
+                {t.bestTime.entry.trip}
               </Text>
             </Pressable>
-          ) : trip.buyAdviceError ? (
-            <BuyAdviceErrorCard onRetry={() => void load()} />
-          ) : trip.buyAdvice ? (
-            <BuyAdvicePanel
-              advice={trip.buyAdvice}
-              switchSlot={
-                <>
-                  {!trip.hasChannel ? <BuyAdviceNoChannel /> : null}
-                  <Toggle
-                    variant="switch"
-                    label={t.buyAdvice.notifySwitch}
-                    description={t.buyAdvice.notifySwitchHint}
-                    value={trip.remindBuyAdvice}
-                    onChange={(v) => void set({ remindBuyAdvice: v })}
-                  />
-                </>
-              }
-            />
-          ) : null
-        ) : null}
-        {trip.bestTime && !trip.flightBought && !ended ? (
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => {
-              const q = trip.bestTime;
-              if (q)
-                router.push({
-                  pathname: '/best-time',
-                  params: {
-                    to: q.to,
-                    from: q.from,
-                    nights: String(q.nights),
-                    travellers: String(q.travellers),
-                    style: q.style,
-                  },
-                });
-            }}
-            style={{ minHeight: 44, justifyContent: 'center' }}
-          >
-            <Text style={{ color: colors.brand, fontWeight: '700' }}>{t.bestTime.entry.trip}</Text>
-          </Pressable>
-        ) : null}
-        <Toggle
-          variant="switch"
-          label={tr.flightBought}
-          value={trip.flightBought}
-          onChange={(v) => void set({ flightBought: v })}
-        />
-        {trip.flightBought ? <Text style={styles.muted}>{tr.priceStopped}</Text> : null}
-        <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
-        <Text style={{ color: colors.text, fontWeight: '600' }}>{tr.hotel}</Text>
-        {trip.savedHotelText ? (
-          <Text style={styles.muted}>{format(tr.savedPrice, { amount: trip.savedHotelText })}</Text>
-        ) : null}
-        {trip.hotelUrl ? (
-          <Button label={tr.openHotel} kind="secondary" onPress={() => open(trip.hotelUrl)} />
-        ) : null}
-        <Toggle
-          variant="switch"
-          label={tr.hotelBooked}
-          value={trip.hotelBooked}
-          onChange={(v) => void set({ hotelBooked: v })}
-        />
-        <Text style={{ color: colors.muted, fontSize: 12 }}>
-          {`${t.search.results.sponsored} · ${t.mobile.search.openPartner}`}
-        </Text>
-      </Section>
-
-      {/* Airports (published cards only; hidden when there is nothing to show or pick) */}
-      {trip.airportsError ? (
-        <Section title={t.airportGuide.sectionTitle}>
-          <Text style={styles.muted}>{t.airportGuide.loadError}</Text>
-          <Button label={t.airportGuide.retry} kind="secondary" onPress={() => void load()} />
-        </Section>
-      ) : trip.airports.length > 0 || trip.transitPickable ? (
-        <Section title={t.airportGuide.sectionTitle}>
-          {trip.airports.map((a) => (
-            <AirportCardView
-              key={`${a.role ?? ''}-${a.code}`}
-              card={a}
-              compact
-              liveRoutes="button"
-              onMore={() => router.push({ pathname: '/airport/[iata]', params: { iata: a.code } })}
-            />
-          ))}
-          {trip.arrivalChoice || trip.transitPickable || trip.transitAirports.length > 0 ? (
-            <Button
-              kind="secondary"
-              label={
-                trip.transitPickable
-                  ? t.airportGuide.pickTransit
-                  : trip.arrivalChoice
-                    ? t.airportGuide.pickArrival
-                    : t.airportGuide.change
-              }
-              onPress={() =>
-                router.push({ pathname: '/trips/[id]/airports', params: { id: trip.id } })
-              }
-            />
           ) : null}
-        </Section>
-      ) : null}
-
-      {/* 3. Visa */}
-      <Section title={tr.visa}>
-        {trip.visa.visaFree ? <Text style={styles.muted}>{tr.visaFree}</Text> : null}
-        {trip.checklist ? (
-          <>
-            <Text style={{ color: colors.text, fontWeight: '600' }}>
-              {`${trip.checklist.items.filter((i) => checked.has(i.id)).length} / ${trip.checklist.items.length}`}
+          <Text style={[textStyle.footnote, { color: semantic.secondaryLabel }]}>
+            {`${t.search.results.sponsored} · ${t.mobile.search.openPartner}`}
+          </Text>
+        </Disclosure>
+        <Disclosure
+          title={tr.hotel}
+          icon={icon('bed.double', 'bed-outline')}
+          value={status(trip.hotelBooked, trip.hotelBooked ? tr.hotelBooked : tr.hotelNotBooked)}
+        >
+          <Toggle
+            variant="switch"
+            label={tr.hotelBooked}
+            value={trip.hotelBooked}
+            onChange={(v) => void set({ hotelBooked: v })}
+          />
+          {trip.savedHotelText ? (
+            <Text style={styles.muted}>
+              {format(tr.savedPrice, { amount: trip.savedHotelText })}
             </Text>
-            {requiredLeft > 0 ? (
-              <Text style={styles.muted}>{plural(locale, t.visa.requiredLeft, requiredLeft)}</Text>
-            ) : null}
-            {trip.checklist.items.map((i) => (
-              <Toggle
-                key={i.id}
-                label={i.required ? `${i.label} *` : i.label}
-                description={i.description ?? undefined}
-                value={checked.has(i.id)}
-                onChange={(v) => void tick(i.id, v)}
-              />
-            ))}
-            <Button
-              label={tr.checklistAll}
-              kind="secondary"
-              onPress={() =>
-                trip.checklist &&
-                router.push({ pathname: '/visa/[slug]', params: { slug: trip.checklist.slug } })
+          ) : null}
+          {trip.hotelUrl ? (
+            <Button label={tr.openHotel} kind="tinted" onPress={() => open(trip.hotelUrl)} />
+          ) : null}
+        </Disclosure>
+        <Disclosure
+          title={pp.visa}
+          icon={icon('doc.text', 'document-text-outline')}
+          subtitle={
+            trip.visa.visaFree
+              ? undefined
+              : trip.visa.type
+                ? tr.visaLine[trip.visa.type as keyof typeof tr.visaLine]
+                : tr.visaUnknown
+          }
+          value={visaValue}
+        >
+          {trip.visa.type ? <VisaBadge type={trip.visa.type} /> : null}
+          {trip.visa.visaFree ? <Text style={styles.muted}>{tr.visaFree}</Text> : null}
+          {trip.checklist ? (
+            <>
+              {requiredLeft > 0 ? (
+                <Text style={styles.muted}>
+                  {plural(locale, t.visa.requiredLeft, requiredLeft)}
+                </Text>
+              ) : null}
+              {trip.checklist.items.map((i) => (
+                <Toggle
+                  key={i.id}
+                  label={i.required ? `${i.label} *` : i.label}
+                  description={i.description ?? undefined}
+                  value={checked.has(i.id)}
+                  onChange={(v) => void tick(i.id, v)}
+                />
+              ))}
+              <Button label={tr.checklistAll} kind="plain" onPress={openChecklist} />
+            </>
+          ) : (
+            <>
+              <Text style={styles.muted}>{tr.noChecklist}</Text>
+              <Button label={tr.visaHelper} kind="plain" onPress={openChecklist} />
+            </>
+          )}
+        </Disclosure>
+        {!ended && pc && passportText ? (
+          <Disclosure
+            title={pp.passport}
+            icon={icon('person.text.rectangle', 'id-card-outline')}
+            value={passportText}
+            defaultOpen={passportProblem}
+          >
+            <TripPassportCard check={pc} />
+          </Disclosure>
+        ) : null}
+      </ListSection>
+
+      {/* Planlama: budget, shared expenses, notes, offline pack */}
+      <ListSection title={pp.planning}>
+        <Disclosure
+          title={tr.budget}
+          icon={icon('wallet.pass', 'wallet-outline')}
+          subtitle={`${styleName} · ${plural(locale, t.calculator.daysCount, trip.days)} · ${trip.display.travelers}`}
+          value={e && !trip.budgetSkipped ? `~${e.display.total}` : undefined}
+        >
+          {trip.budgetSkipped ? (
+            <Text style={styles.muted}>{tr.budgetEnded}</Text>
+          ) : e ? (
+            <View style={{ gap: 4 }}>
+              <Text style={styles.muted}>
+                {`${e.display.totalLabel} · ${t.calculator.estimateBadge}`}
+              </Text>
+              <Text style={[textStyle.title2, { color: semantic.label }]}>{e.display.total}</Text>
+              <Text style={styles.muted}>{e.display.perPerson}</Text>
+              {(
+                [
+                  [e.display.flightLabel, e.display.flight ?? t.calculator.noPriceYet],
+                  [e.display.hotelLabel, e.display.hotel ?? t.calculator.noPriceYet],
+                  [e.display.dailyLabel, e.display.daily ?? t.calculator.dailyNoData],
+                ] as const
+              ).map(([k, v]) => (
+                <View
+                  key={k}
+                  style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}
+                >
+                  <Text style={[styles.muted, { flex: 1 }]}>{k}</Text>
+                  <Text style={{ color: colors.text, fontWeight: '600' }}>{v}</Text>
+                </View>
+              ))}
+              {!trip.visa.visaFree ? (
+                <Text style={{ color: colors.warnText, fontWeight: '600' }}>
+                  {t.calculator.visaFeeNotIncluded}
+                </Text>
+              ) : null}
+              <Text style={[textStyle.footnote, { color: semantic.secondaryLabel }]}>
+                {t.calculator.disclaimer}
+              </Text>
+            </View>
+          ) : (
+            <Notice text={tr.budgetError} />
+          )}
+        </Disclosure>
+        <ExpensesRow
+          subject={{ kind: 'trip', id: trip.id }}
+          icon={icon('person.2', 'people-outline')}
+        />
+        <Disclosure
+          title={tr.notes.title}
+          icon={icon('note.text', 'create-outline')}
+          subtitle={notes ? notes.slice(0, 60) : tr.notes.private}
+        >
+          <TextInput
+            value={notes}
+            onChangeText={(v) => {
+              setNotes(v);
+              setNotesState('idle');
+            }}
+            multiline
+            maxLength={TRIP_NOTES_MAX}
+            style={[styles.input, { minHeight: 110, textAlignVertical: 'top', paddingTop: 12 }]}
+            accessibilityLabel={tr.notes.label}
+            accessibilityHint={tr.notes.private}
+          />
+          <Text style={styles.muted}>
+            {`🔒 ${tr.notes.private} · ${format(tr.notes.counter, { count: notes.length, max: TRIP_NOTES_MAX })}`}
+          </Text>
+          {notesState === 'saved' ? (
+            <Text style={{ color: colors.success }}>{tr.notes.saved}</Text>
+          ) : null}
+          {notesState === 'error' ? <Notice text={tr.notes.error} tone="error" /> : null}
+          <Button
+            label={tr.notes.save}
+            kind="tinted"
+            busy={notesState === 'busy'}
+            onPress={() => void saveNotes()}
+          />
+        </Disclosure>
+        {session.packsSupported && (packEntry || !ended) ? (
+          <Disclosure
+            title={t.offlinePack.title}
+            icon={icon('icloud.and.arrow.down', 'cloud-download-outline')}
+            value={packEntry ? status(true, t.offlinePack.saved) : undefined}
+          >
+            <OfflinePackCard tripId={trip.id} ended={ended} bare />
+          </Disclosure>
+        ) : null}
+      </ListSection>
+
+      {/* Səfər üçün: airports and partner offers behind closed rows */}
+      <ListSection title={t.country.forTrip}>
+        {showAirports ? (
+          <Disclosure
+            title={t.airportGuide.sectionTitle}
+            icon={icon('airplane.arrival', 'navigate-outline')}
+            value={trip.airports.map((a) => a.code).join(' · ') || undefined}
+          >
+            {trip.airportsError ? (
+              <>
+                <Text style={styles.muted}>{t.airportGuide.loadError}</Text>
+                <Button label={t.airportGuide.retry} kind="tinted" onPress={() => void load()} />
+              </>
+            ) : (
+              <>
+                {trip.airports.map((a) => (
+                  <AirportCardView
+                    key={`${a.role ?? ''}-${a.code}`}
+                    card={a}
+                    compact
+                    liveRoutes="button"
+                    onMore={() =>
+                      router.push({ pathname: '/airport/[iata]', params: { iata: a.code } })
+                    }
+                  />
+                ))}
+                {trip.arrivalChoice || trip.transitPickable || trip.transitAirports.length > 0 ? (
+                  <Button
+                    kind="plain"
+                    label={
+                      trip.transitPickable
+                        ? t.airportGuide.pickTransit
+                        : trip.arrivalChoice
+                          ? t.airportGuide.pickArrival
+                          : t.airportGuide.change
+                    }
+                    onPress={() =>
+                      router.push({ pathname: '/trips/[id]/airports', params: { id: trip.id } })
+                    }
+                  />
+                ) : null}
+              </>
+            )}
+          </Disclosure>
+        ) : null}
+        <Disclosure
+          title={t.esim.title}
+          icon={icon('simcard', 'cellular-outline')}
+          value={cheapestEsim ? format(t.country.fromPrice, { price: cheapestEsim }) : undefined}
+        >
+          {!trip.esim || trip.esim.plans.length === 0 ? (
+            <Text style={styles.muted}>{trip.esim ? t.esim.unavailable : tr.esimError}</Text>
+          ) : (
+            trip.esim.plans.map((p) => (
+              <View key={p.id} style={{ gap: 6, paddingVertical: 6 }}>
+                <Text style={{ color: colors.text, fontWeight: '700' }}>
+                  {`${p.dataGb === null ? t.esim.unlimited : format(t.esim.data, { gb: p.dataGb })} · ${plural(locale, t.esim.validity, p.validityDays)}`}
+                </Text>
+                <Button
+                  label={`${t.esim.buy} · ${p.price}`}
+                  kind="tinted"
+                  onPress={() => open(p.href)}
+                />
+              </View>
+            ))
+          )}
+        </Disclosure>
+        {trip.slug ? (
+          <Disclosure title={t.insurance.title} icon={icon('cross.case', 'medkit-outline')}>
+            <InsuranceSection
+              bare
+              slug={trip.slug}
+              dates={
+                upcoming
+                  ? { start: trip.startDate, end: trip.endDate, travelers: trip.travelers }
+                  : { travelers: trip.travelers }
+              }
+              subtitle={
+                !upcoming
+                  ? undefined
+                  : format(t.insurance.forDates, {
+                      range: trip.display.range,
+                      travelers: plural(locale, t.insurance.travelers, trip.travelers),
+                    })
               }
             />
-          </>
-        ) : (
-          <Text style={styles.muted}>{tr.noChecklist}</Text>
-        )}
-      </Section>
+          </Disclosure>
+        ) : null}
+        {trip.slug ? (
+          <Disclosure title={t.tours.title} icon={icon('map', 'map-outline')}>
+            <ToursSection bare slug={trip.slug} />
+          </Disclosure>
+        ) : null}
+      </ListSection>
 
-      {/* 5. Budget */}
-      <ExpensesEntry subject={{ kind: 'trip', id: trip.id }} />
-
-      <Section title={`${tr.budget} · ${t.calculator.estimateBadge}`}>
-        <Text style={styles.muted}>
-          {`${styleName} · ${plural(locale, t.calculator.daysCount, trip.days)} · ${trip.display.travelers}`}
-        </Text>
-        {trip.budgetSkipped ? (
-          <Text style={styles.muted}>{tr.budgetEnded}</Text>
-        ) : e ? (
-          <View style={{ gap: 4 }}>
-            <Text style={styles.muted}>{e.display.totalLabel}</Text>
-            <Text style={{ fontSize: 26, fontWeight: '800', color: colors.text }}>
-              {e.display.total}
+      {/* Xatırlatmalar: a sheet from the "…" menu */}
+      <Modal
+        visible={remindersOpen}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setRemindersOpen(false)}
+      >
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Text
+              accessibilityRole="header"
+              style={[textStyle.title3, { flex: 1, color: semantic.label }]}
+            >
+              {r.title}
             </Text>
-            <Text style={styles.muted}>{e.display.perPerson}</Text>
-            {(
-              [
-                [e.display.flightLabel, e.display.flight ?? t.calculator.noPriceYet],
-                [e.display.hotelLabel, e.display.hotel ?? t.calculator.noPriceYet],
-                [e.display.dailyLabel, e.display.daily ?? t.calculator.dailyNoData],
-              ] as const
-            ).map(([k, v]) => (
-              <View
-                key={k}
-                style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}
-              >
-                <Text style={[styles.muted, { flex: 1 }]}>{k}</Text>
-                <Text style={{ color: colors.text, fontWeight: '600' }}>{v}</Text>
-              </View>
-            ))}
-            {!trip.visa.visaFree ? (
-              <Text style={{ color: colors.warnText, fontWeight: '600' }}>
-                {t.calculator.visaFeeNotIncluded}
-              </Text>
-            ) : null}
-            <Text style={{ color: colors.muted, fontSize: 12 }}>{t.calculator.disclaimer}</Text>
+            <Button label={t.common.close} kind="plain" onPress={() => setRemindersOpen(false)} />
           </View>
-        ) : (
-          <Notice text={tr.budgetError} />
-        )}
-      </Section>
-
-      {/* 6. Reminders */}
-      <View onLayout={(e) => (remindersY.current = e.nativeEvent.layout.y)}>
-        <Section title={r.title}>
           {ended ? (
             <Text style={styles.muted}>{r.ended}</Text>
           ) : (
             <>
               {!trip.hasChannel ? <Notice text={r.noChannel} /> : null}
+              {saveError ? <Notice text={r.saveError} tone="error" /> : null}
               <Toggle
                 variant="switch"
                 label={r.departure}
@@ -543,81 +718,8 @@ export default function TripScreen() {
               />
             </>
           )}
-        </Section>
-      </View>
-
-      {/* 4. eSIM */}
-      <Section title={t.esim.title}>
-        {!trip.esim || trip.esim.plans.length === 0 ? (
-          <Text style={styles.muted}>{trip.esim ? t.esim.unavailable : tr.esimError}</Text>
-        ) : (
-          trip.esim.plans.map((p) => (
-            <View key={p.id} style={{ gap: 6, paddingVertical: 6 }}>
-              <Text style={{ color: colors.text, fontWeight: '700' }}>
-                {`${p.dataGb === null ? t.esim.unlimited : format(t.esim.data, { gb: p.dataGb })} · ${plural(locale, t.esim.validity, p.validityDays)}`}
-              </Text>
-              <Button
-                label={`${t.esim.buy} · ${p.price}`}
-                kind="secondary"
-                onPress={() => open(p.href)}
-              />
-            </View>
-          ))
-        )}
-      </Section>
-
-      {/* Insurance comparison + tours (below eSIM) */}
-      {trip.slug ? (
-        <>
-          <InsuranceSection
-            slug={trip.slug}
-            dates={
-              upcoming
-                ? { start: trip.startDate, end: trip.endDate, travelers: trip.travelers }
-                : { travelers: trip.travelers }
-            }
-            subtitle={
-              !upcoming
-                ? undefined
-                : format(t.insurance.forDates, {
-                    range: trip.display.range,
-                    travelers: plural(locale, t.insurance.travelers, trip.travelers),
-                  })
-            }
-          />
-          <ToursSection slug={trip.slug} />
-        </>
-      ) : null}
-
-      {/* 7. Notes */}
-      <Section title={tr.notes.title}>
-        <TextInput
-          value={notes}
-          onChangeText={(v) => {
-            setNotes(v);
-            setNotesState('idle');
-          }}
-          multiline
-          maxLength={TRIP_NOTES_MAX}
-          style={[styles.input, { minHeight: 110, textAlignVertical: 'top', paddingTop: 12 }]}
-          accessibilityLabel={tr.notes.label}
-          accessibilityHint={tr.notes.private}
-        />
-        <Text style={styles.muted}>
-          {`🔒 ${tr.notes.private} · ${format(tr.notes.counter, { count: notes.length, max: TRIP_NOTES_MAX })}`}
-        </Text>
-        {notesState === 'saved' ? (
-          <Text style={{ color: colors.success }}>{tr.notes.saved}</Text>
-        ) : null}
-        {notesState === 'error' ? <Notice text={tr.notes.error} tone="error" /> : null}
-        <Button
-          label={tr.notes.save}
-          busy={notesState === 'busy'}
-          onPress={() => void saveNotes()}
-        />
-      </Section>
-
-      <Button label={tr.delete} kind="danger" onPress={remove} />
+        </ScrollView>
+      </Modal>
     </ScrollView>
   );
 }

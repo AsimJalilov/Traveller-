@@ -6,6 +6,8 @@ import { DROP_PERCENT_OPTIONS } from '@travelapp/core/alerts';
 import { format, plural, type Locale, type Messages } from '@travelapp/i18n';
 import { createAlertAction, type AlertFormState } from '@/app/[locale]/alerts/actions';
 import { submitKeepingValues } from '@/lib/use-submit-keep-values';
+import { Button } from '@/components/ui/button';
+import { DisclosureSummary } from '@/components/ui/disclosure';
 
 export interface AlertFormValues {
   origin: string;
@@ -36,7 +38,10 @@ export function AlertForm({
   profileHref,
   premiumLabel,
   currency,
+  optionsLabel,
 }: {
+  /** "Seçimlər" (common.options). */
+  optionsLabel: string;
   t: Messages['alerts'];
   locale: Locale;
   premiumLabel: string;
@@ -59,18 +64,25 @@ export function AlertForm({
   };
   const f = t.form;
 
+  const optionsError = !!(errors.origin || errors.nights || errors.dropPercent || errors.channels);
+  const optionsSummary = [
+    values.origin,
+    plural(locale, f.nightsCount, Number(values.nights) || 5),
+    values.dropPercent ? format(f.dropOption, { percent: values.dropPercent }) : f.dropNone,
+  ].join(' · ');
+
   return (
     <form
       action={action}
       onSubmit={submitKeepingValues(action)}
-      className="grid grid-cols-2 gap-4 rounded-[1.75rem] bg-white p-5 shadow-soft ring-1 ring-ink-100 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-4"
       noValidate
     >
       <input type="hidden" name="locale" value={locale} />
       {state.status === 'error' && state.limit && (
         <p
           role="alert"
-          className="col-span-full rounded-xl bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700"
+          className="col-span-full rounded-control bg-rose-50 px-3 py-2 text-subhead font-medium text-rose-700"
         >
           {t.errors.limit_reached}{' '}
           <a href={`/${locale}/premium`} className="font-semibold underline">
@@ -79,18 +91,6 @@ export function AlertForm({
         </p>
       )}
 
-      <Field wide id="a-origin" label={f.origin} error={err('origin')}>
-        <input
-          id="a-origin"
-          name="origin"
-          defaultValue={values.origin}
-          maxLength={3}
-          autoComplete="off"
-          aria-invalid={!!errors.origin}
-          aria-describedby="a-origin-error"
-          className="input uppercase"
-        />
-      </Field>
       <Field wide id="a-destination" label={f.destination} error={err('destination')}>
         <select
           id="a-destination"
@@ -134,16 +134,8 @@ export function AlertForm({
           className="input"
         />
       </Field>
-      <Field id="a-nights" label={f.nights} error={err('nights')}>
-        <select id="a-nights" name="nights" defaultValue={values.nights} className="input">
-          {NIGHT_OPTIONS.map((n) => (
-            <option key={n} value={n}>
-              {plural(locale, f.nightsCount, n)}
-            </option>
-          ))}
-        </select>
-      </Field>
       <Field
+        wide
         id="a-maxPrice"
         label={f.maxPrice}
         hint={`${f.maxPriceHint}. ${format(f.priceIn, { currency: currency.code })}`}
@@ -169,89 +161,116 @@ export function AlertForm({
           />
         </div>
       </Field>
-      <Field wide id="a-dropPercent" label={f.dropPercent} error={err('dropPercent')}>
-        <select
-          id="a-dropPercent"
-          name="dropPercent"
-          defaultValue={values.dropPercent}
-          className="input"
-        >
-          <option value="">{f.dropNone}</option>
-          {DROP_PERCENT_OPTIONS.map((p) => (
-            <option key={p} value={p}>
-              {format(f.dropOption, { percent: p })}
-            </option>
-          ))}
-        </select>
-        <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-2xl bg-ink-50 p-3.5 ring-1 ring-ink-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-500">
-          <input
-            type="checkbox"
-            name="notifyRise"
-            defaultChecked={values.notifyRise}
-            className="mt-0.5 size-5 accent-brand-600"
-          />
-          <span>
-            <span className="block text-sm font-semibold text-ink-900">{f.notifyRise}</span>
-            <span className="block text-xs text-ink-500">{f.notifyRiseHint}</span>
-          </span>
-        </label>
-      </Field>
 
-      <fieldset
-        className="col-span-full"
-        aria-describedby={errors.channels ? 'a-channels-error' : undefined}
+      {/* Seçimlər: the rest of the alert, with a summary of the defaults. */}
+      <details
+        open={optionsError || undefined}
+        className="group/disclosure col-span-full overflow-hidden rounded-group bg-ink-50 ring-1 ring-separator"
       >
-        <legend className="text-sm font-medium text-ink-700">{f.channels}</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Channel
-            name={f.channelTelegram}
-            value="telegram"
-            defaultChecked={reachable.telegram}
-            disabled={!reachable.telegram}
-            note={reachable.telegram ? null : f.channelConnect}
-            href={reachable.telegram ? null : profileHref}
-          />
-          <Channel
-            name={f.channelPush}
-            value="push"
-            defaultChecked={reachable.push}
-            disabled={!reachable.push}
-            note={reachable.push ? null : f.channelConnect}
-            href={reachable.push ? null : profileHref}
-          />
-          <Channel
-            name={f.channelEmail}
-            value="email"
-            defaultChecked={reachable.email}
-            disabled={!reachable.email}
-            note={reachable.email ? null : f.noEmail}
-            href={null}
-          />
-        </div>
-        {err('channels') && (
-          <p
-            id="a-channels-error"
-            role="alert"
-            className="mt-1.5 text-sm font-medium text-rose-600"
-          >
-            {err('channels')}
-          </p>
-        )}
-      </fieldset>
+        <DisclosureSummary title={optionsLabel} subtitle={optionsSummary} />
+        <div className="grid grid-cols-2 gap-4 px-4 pt-1 pb-4">
+          <Field id="a-origin" label={f.origin} error={err('origin')}>
+            <input
+              id="a-origin"
+              name="origin"
+              defaultValue={values.origin}
+              maxLength={3}
+              autoComplete="off"
+              aria-invalid={!!errors.origin}
+              aria-describedby="a-origin-error"
+              className="input uppercase"
+            />
+          </Field>
+          <Field id="a-nights" label={f.nights} error={err('nights')}>
+            <select id="a-nights" name="nights" defaultValue={values.nights} className="input">
+              {NIGHT_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {plural(locale, f.nightsCount, n)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field wide id="a-dropPercent" label={f.dropPercent} error={err('dropPercent')}>
+            <select
+              id="a-dropPercent"
+              name="dropPercent"
+              defaultValue={values.dropPercent}
+              className="input"
+            >
+              <option value="">{f.dropNone}</option>
+              {DROP_PERCENT_OPTIONS.map((p) => (
+                <option key={p} value={p}>
+                  {format(f.dropOption, { percent: p })}
+                </option>
+              ))}
+            </select>
+            <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-control bg-surface p-3.5 ring-1 ring-ink-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-500">
+              <input
+                type="checkbox"
+                name="notifyRise"
+                defaultChecked={values.notifyRise}
+                className="mt-0.5 size-5 accent-brand-600"
+              />
+              <span>
+                <span className="block text-subhead font-semibold text-label">{f.notifyRise}</span>
+                <span className="block text-footnote text-secondary-label">{f.notifyRiseHint}</span>
+              </span>
+            </label>
+          </Field>
 
-      <div className="col-span-full flex justify-end">
-        <button
-          type="submit"
-          disabled={pending}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-6 font-semibold text-white shadow-soft transition hover:bg-brand-700 disabled:opacity-70 sm:w-auto"
-        >
+          <fieldset
+            className="col-span-full"
+            aria-describedby={errors.channels ? 'a-channels-error' : undefined}
+          >
+            <legend className="text-subhead font-medium text-ink-700">{f.channels}</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Channel
+                name={f.channelTelegram}
+                value="telegram"
+                defaultChecked={reachable.telegram}
+                disabled={!reachable.telegram}
+                note={reachable.telegram ? null : f.channelConnect}
+                href={reachable.telegram ? null : profileHref}
+              />
+              <Channel
+                name={f.channelPush}
+                value="push"
+                defaultChecked={reachable.push}
+                disabled={!reachable.push}
+                note={reachable.push ? null : f.channelConnect}
+                href={reachable.push ? null : profileHref}
+              />
+              <Channel
+                name={f.channelEmail}
+                value="email"
+                defaultChecked={reachable.email}
+                disabled={!reachable.email}
+                note={reachable.email ? null : f.noEmail}
+                href={null}
+              />
+            </div>
+            {err('channels') && (
+              <p
+                id="a-channels-error"
+                role="alert"
+                className="mt-1.5 text-subhead font-medium text-rose-700"
+              >
+                {err('channels')}
+              </p>
+            )}
+          </fieldset>
+        </div>
+      </details>
+
+      <div className="col-span-full">
+        <Button type="submit" size="lg" full disabled={pending}>
           {pending ? (
             <Loader2 aria-hidden className="size-5 animate-spin" />
           ) : (
             <BellPlus aria-hidden className="size-5" />
           )}
           {f.submit}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -274,7 +293,7 @@ function Channel({
 }) {
   return (
     <label
-      className={`flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 ring-1 ring-ink-200 transition has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500 ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:ring-ink-400'}`}
+      className={`flex min-h-11 items-center gap-2.5 rounded-control bg-surface px-3.5 py-1 ring-1 ring-ink-200 transition has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-500 ${disabled ? 'cursor-not-allowed bg-ink-50' : 'cursor-pointer hover:ring-ink-400'}`}
     >
       <input
         type="checkbox"
@@ -282,19 +301,21 @@ function Channel({
         value={value}
         defaultChecked={defaultChecked}
         disabled={disabled}
-        className="size-4 accent-brand-600"
+        className="size-4 accent-brand-600 disabled:opacity-50"
       />
-      <span className="text-sm font-semibold">{name}</span>
+      <span className={`text-subhead font-semibold ${disabled ? 'text-secondary-label' : ''}`}>
+        {name}
+      </span>
       {note &&
         (href ? (
           <a
             href={href}
-            className="text-xs font-semibold text-brand-600 underline-offset-2 hover:underline"
+            className="inline-flex min-h-11 items-center text-footnote font-semibold text-tint underline-offset-2 hover:underline"
           >
             {note}
           </a>
         ) : (
-          <span className="text-xs text-ink-500">{note}</span>
+          <span className="text-footnote text-secondary-label">{note}</span>
         ))}
     </label>
   );
@@ -317,16 +338,16 @@ function Field({
 }) {
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 ${wide ? 'col-span-2' : ''}`}>
-      <label htmlFor={id} className="text-sm font-medium text-ink-700">
+      <label htmlFor={id} className="text-subhead font-medium text-ink-700">
         {label}
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-sm font-medium text-rose-600">
+        <p id={`${id}-error`} role="alert" className="text-subhead font-medium text-rose-700">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-ink-500">
+        <p id={`${id}-hint`} className="text-footnote text-secondary-label">
           {hint}
         </p>
       ) : null}

@@ -239,6 +239,7 @@ export function Disclosure({
   value,
   icon,
   standalone = false,
+  defaultOpen = false,
   children,
 }: {
   title: string;
@@ -246,9 +247,11 @@ export function Disclosure({
   value?: string;
   icon?: ReactNode;
   standalone?: boolean;
+  /** Start open (e.g. a passport problem on the trip page). */
+  defaultOpen?: boolean;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <View
       style={
@@ -296,6 +299,8 @@ export function Disclosure({
 export interface MoreAction {
   label: string;
   onPress: () => void;
+  /** Delete and the like: red, and the iOS action sheet marks it destructive. */
+  destructive?: boolean;
 }
 
 /**
@@ -309,7 +314,11 @@ export function MoreButton({ label, actions }: { label: string; actions: MoreAct
   const show = () => {
     if (Platform.OS === 'ios')
       ActionSheetIOS.showActionSheetWithOptions(
-        { options: [...actions.map((a) => a.label), cancel], cancelButtonIndex: actions.length },
+        {
+          options: [...actions.map((a) => a.label), cancel],
+          cancelButtonIndex: actions.length,
+          destructiveButtonIndex: actions.flatMap((a, i) => (a.destructive ? [i] : [])),
+        },
         (i) => actions[i]?.onPress(),
       );
     else setOpen(true);
@@ -372,7 +381,14 @@ export function MoreButton({ label, actions }: { label: string; actions: MoreAct
                   pressed && { backgroundColor: '#eef1f6' },
                 ]}
               >
-                <Text style={[textStyle.body, { color: semantic.tint }]}>{a.label}</Text>
+                <Text
+                  style={[
+                    textStyle.body,
+                    { color: a.destructive ? semantic.destructive : semantic.tint },
+                  ]}
+                >
+                  {a.label}
+                </Text>
               </Pressable>
             ))}
             <Pressable

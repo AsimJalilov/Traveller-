@@ -37,7 +37,16 @@ export function countdownLabel(t: Messages, locale: Locale, c: PackCountdown) {
 export const updatedAt = (locale: Locale, iso: string) => formatDateTime(locale, iso);
 
 /** "Oflayn" card on the trip screen (online): save, saved with time + size, refresh, view, remove. */
-export function OfflinePackCard({ tripId, ended }: { tripId: string; ended: boolean }) {
+export function OfflinePackCard({
+  tripId,
+  ended,
+  bare = false,
+}: {
+  tripId: string;
+  ended: boolean;
+  /** Inside a closed row of the trip screen: no card, no heading, tinted save button. */
+  bare?: boolean;
+}) {
   const { t, locale } = useI18n();
   const session = useSession();
   const router = useRouter();
@@ -66,19 +75,27 @@ export function OfflinePackCard({ tripId, ended }: { tripId: string; ended: bool
     ]);
   const view = () => router.push({ pathname: '/trips/offline/[id]', params: { id: tripId } });
 
+  const Wrap = bare ? View : Card;
   return (
-    <Card style={{ gap: 10 }}>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 17, fontWeight: '700', color: colors.text }}
-      >
-        {o.title}
-      </Text>
+    <Wrap style={{ gap: 10 }}>
+      {bare ? null : (
+        <Text
+          accessibilityRole="header"
+          style={{ fontSize: 17, fontWeight: '700', color: colors.text }}
+        >
+          {o.title}
+        </Text>
+      )}
       {!entry ? (
         ended ? null : (
           <>
             <Text style={styles.muted}>{o.intro}</Text>
-            <Button label={busy ? o.saving : o.save} busy={busy} onPress={() => void save()} />
+            <Button
+              label={busy ? o.saving : o.save}
+              kind={bare ? 'tinted' : 'filled'}
+              busy={busy}
+              onPress={() => void save()}
+            />
             <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18 }}>{o.privacy}</Text>
           </>
         )
@@ -140,7 +157,7 @@ export function OfflinePackCard({ tripId, ended }: { tripId: string; ended: bool
           />
         </>
       ) : null}
-    </Card>
+    </Wrap>
   );
 }
 

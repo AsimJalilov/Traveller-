@@ -1,6 +1,17 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { AlertTriangle, ChevronRight, Download, IdCard } from 'lucide-react';
+import {
+  AlertTriangle,
+  BellRing,
+  ChevronDown,
+  Download,
+  Lightbulb,
+  LogOut,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  TicketPercent,
+  Users,
+} from 'lucide-react';
 import { pageMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import {
@@ -19,6 +30,9 @@ import { holidaysEnabled } from '@/lib/holidays';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { requireUser } from '@/lib/auth/session';
+import { navFlags } from '@/lib/nav-flags';
+import { InsetList, InsetRow } from '@/components/ui/inset-list';
+import { PageHeader } from '@/components/ui/page-header';
 import { emailIsMock, pushPublicKey, telegramBotUsername } from '@/lib/notify';
 
 export const dynamic = 'force-dynamic';
@@ -46,6 +60,7 @@ export default async function ProfilePage({
   const user = await requireUser(locale);
   const t = getMessages(locale);
   const sp = await searchParams;
+  const flags = navFlags();
 
   const [withData, notifyStatus] = await Promise.all([
     getPrisma().visaRule.groupBy({ by: ['passportCountryCode'] }),
@@ -62,24 +77,36 @@ export default async function ProfilePage({
   return (
     <>
       <SiteHeader locale={locale} t={t} user={user} />
-      <main id="main" className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <h1 className="text-3xl font-bold tracking-tight">{t.profile.title}</h1>
-        <p className="mt-1.5 text-ink-500">{t.profile.subtitle}</p>
-        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm text-ink-700 ring-1 ring-ink-100">
-          {t.profile.signedInAs}{' '}
-          <strong className="font-semibold">{user.email ?? user.phone}</strong>
-        </p>
+      <main id="main" className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+        <PageHeader title={t.profile.title} />
+        {/* Who is signed in: initial, name, e-mail (iOS Settings header row). */}
+        <div className="mt-4 flex items-center gap-3 rounded-group bg-surface px-4 py-3 ring-1 ring-separator">
+          <span
+            aria-hidden
+            className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-600 text-title-3 text-white"
+          >
+            {(user.displayName ?? user.email ?? '?').charAt(0).toUpperCase()}
+          </span>
+          <span className="min-w-0">
+            {user.displayName && (
+              <span className="block truncate text-headline text-label">{user.displayName}</span>
+            )}
+            <span className="block truncate text-subhead text-secondary-label">
+              {t.profile.signedInAs} {user.email ?? user.phone}
+            </span>
+          </span>
+        </div>
         {sp.n === 'rate-limited' && (
           <p
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 ring-1 ring-amber-200"
+            className="mt-4 flex items-start gap-2 rounded-control bg-amber-50 px-4 py-3 text-subhead font-medium text-amber-800 ring-1 ring-amber-200"
           >
             <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
             {t.rateLimit.message}
           </p>
         )}
 
-        <section className="mt-8 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8">
+        <div className="mt-8 flex flex-col gap-8">
           <ProfileForm
             t={t.profile}
             tp={t.passportValidity}
@@ -96,63 +123,126 @@ export default async function ProfilePage({
               remindPassportExpiry: user.passports[0]?.remindExpiry ?? true,
             }}
           />
-        </section>
 
-        <Link
-          href={`/${locale}/passport`}
-          className="mt-6 flex min-h-14 items-center gap-4 rounded-[1.75rem] bg-white p-5 shadow-soft ring-1 ring-ink-100 transition hover:shadow-lift sm:px-8"
-        >
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
-            <IdCard className="size-5" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">{t.passportValidity.menu}</span>
-            <span className="block text-sm text-ink-500">{t.passportValidity.seeResult}</span>
-          </span>
-          <ChevronRight className="size-5 shrink-0 text-ink-500" aria-hidden />
-        </Link>
+          <NotificationsSection
+            t={t.notifications}
+            locale={locale}
+            status={notifyStatus}
+            bot={telegramBotUsername()}
+            pushKey={pushPublicKey()}
+            email={user.email}
+            emailMock={emailIsMock()}
+            notice={typeof sp.n === 'string' ? sp.n : undefined}
+          />
 
-        <NotificationsSection
-          t={t.notifications}
-          locale={locale}
-          status={notifyStatus}
-          bot={telegramBotUsername()}
-          pushKey={pushPublicKey()}
-          email={user.email}
-          emailMock={emailIsMock()}
-          notice={typeof sp.n === 'string' ? sp.n : undefined}
-        />
+          {holidaysEnabled() && (
+            <div id="holiday-reminders" className="-mt-4 scroll-mt-20">
+              <HolidayReminderBox
+                t={t}
+                locale={locale}
+                userId={user.id}
+                idPrefix="profile-holiday-remind"
+              />
+            </div>
+          )}
 
-        {holidaysEnabled() && (
-          <div id="holiday-reminders" className="mt-6 scroll-mt-20">
-            <HolidayReminderBox
-              t={t}
-              locale={locale}
-              userId={user.id}
-              idPrefix="profile-holiday-remind"
+          <InsetList title={t.profile.moreTitle} id="profile-more">
+            <InsetRow
+              href={`/${locale}/premium`}
+              icon={<Sparkles className="size-[1.125rem]" />}
+              title={t.nav.premium}
             />
-          </div>
-        )}
+            <InsetRow
+              href={`/${locale}/reminders`}
+              icon={<BellRing className="size-[1.125rem]" />}
+              title={t.nav.reminders}
+            />
+            {flags.tips && (
+              <InsetRow
+                href={`/${locale}/tips/mine`}
+                icon={<Lightbulb className="size-[1.125rem]" />}
+                title={t.tips.mine.title}
+              />
+            )}
+            {flags.discountCodes && (
+              <InsetRow
+                href={`/${locale}/discount-codes/mine`}
+                icon={<TicketPercent className="size-[1.125rem]" />}
+                title={t.discountCodes.mine}
+              />
+            )}
+            <InsetRow
+              href={`/${locale}/buddy/mine`}
+              icon={<Users className="size-[1.125rem]" />}
+              title={t.buddy.mine.title}
+            />
+            <InsetRow
+              href={`/${locale}/privacy`}
+              icon={<ShieldCheck className="size-[1.125rem]" />}
+              title={t.footer.privacy}
+            />
+          </InsetList>
 
-        <section className="mt-6 flex flex-col gap-4 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <div>
-            <h2 className="text-lg font-semibold">{t.profile.exportTitle}</h2>
-            <p className="mt-1 text-sm text-ink-500">{t.profile.exportText}</p>
-          </div>
-          <a
-            href={`/api/me/export?l=${locale}`}
-            download
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
-          >
-            <Download className="size-4" aria-hidden /> {t.profile.exportButton}
-          </a>
-        </section>
-
-        <section className="mt-6 rounded-[1.75rem] bg-white p-6 ring-1 ring-rose-200 sm:p-8">
-          <h2 className="text-lg font-semibold text-rose-700">{t.profile.dangerTitle}</h2>
-          <p className="mt-1 text-sm text-ink-500">{t.profile.dangerText}</p>
-          <DeleteAccountForm t={t.profile} locale={locale} />
-        </section>
+          {/* Data: export, sign out, delete (destructive, closed, asks for the word). */}
+          <section aria-labelledby="data-title">
+            <h2 id="data-title" className="mb-2 px-1 text-title-2 text-label">
+              {t.profile.exportTitle}
+            </h2>
+            <ul className="divide-y divide-separator overflow-hidden rounded-group bg-surface ring-1 ring-separator">
+              <li>
+                <a
+                  href={`/api/me/export?l=${locale}`}
+                  download
+                  className="flex min-h-11 items-center gap-3 px-4 py-2.5 text-label transition-colors hover:bg-ink-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tint"
+                >
+                  <span
+                    aria-hidden
+                    className="grid size-8 shrink-0 place-items-center rounded-lg bg-tint-soft text-tint"
+                  >
+                    <Download className="size-[1.125rem]" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body">{t.profile.exportButton}</span>
+                    <span className="block text-subhead text-secondary-label">
+                      {t.profile.exportText}
+                    </span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <form action="/auth/sign-out" method="post">
+                  <button
+                    type="submit"
+                    className="flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left text-body text-tint transition-colors hover:bg-ink-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tint"
+                  >
+                    <span aria-hidden className="grid size-8 shrink-0 place-items-center">
+                      <LogOut className="size-[1.125rem]" />
+                    </span>
+                    {t.nav.signOut}
+                  </button>
+                </form>
+              </li>
+              <li id="delete-account">
+                <details className="group/disclosure">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2.5 text-body text-destructive transition-colors hover:bg-ink-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tint [&::-webkit-details-marker]:hidden">
+                    <span aria-hidden className="grid size-8 shrink-0 place-items-center">
+                      <Trash2 className="size-[1.125rem]" />
+                    </span>
+                    <span className="flex-1">{t.profile.dangerTitle}</span>
+                    <ChevronDown
+                      aria-hidden
+                      className="size-5 shrink-0 text-ink-500 transition-transform group-open/disclosure:rotate-180"
+                    />
+                  </summary>
+                  <div className="px-4 pb-4">
+                    <p className="text-subhead text-secondary-label">{t.profile.dangerText}</p>
+                    <DeleteAccountForm t={t.profile} locale={locale} />
+                  </div>
+                </details>
+              </li>
+            </ul>
+          </section>
+        </div>
       </main>
       <SiteFooter t={t} locale={locale} />
     </>

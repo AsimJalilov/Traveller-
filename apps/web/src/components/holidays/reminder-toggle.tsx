@@ -70,7 +70,7 @@ export function HolidayReminderToggle({
     }`;
 
   return (
-    <div className="rounded-[var(--radius-card)] bg-white p-4 shadow-soft ring-1 ring-ink-100 sm:p-5">
+    <div className="rounded-group bg-surface p-4 ring-1 ring-separator sm:p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
           <Bell aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-600" />

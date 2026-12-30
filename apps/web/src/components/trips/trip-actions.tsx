@@ -1,9 +1,11 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
-import { Loader2, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { BellRing, Loader2, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button';
+import { MenuButton, MenuLink, OverflowMenu } from '@/components/ui/overflow-menu';
+import { OpenRemindersButton } from './trip-controls';
 
 export interface DeleteTripLabels {
   delete: string;
@@ -15,11 +17,7 @@ export interface DeleteTripLabels {
 function DeleteSubmit({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-70"
-    >
+    <button type="submit" disabled={pending} className={buttonClass({ variant: 'destructive' })}>
       {pending ? (
         <Loader2 aria-hidden className="size-4 animate-spin" />
       ) : (
@@ -66,7 +64,7 @@ export function DeleteTripDialog({
           // A click on the backdrop (the dialog element itself) cancels.
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[1.75rem] bg-white p-0 text-ink-900 shadow-lift backdrop:bg-ink-900/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[1.25rem] bg-surface p-0 text-label shadow-lift backdrop:bg-ink-900/40"
       >
         <div className="p-6">
           <h2 id={titleId} className="text-lg font-bold">
@@ -85,7 +83,7 @@ export function DeleteTripDialog({
               type="button"
               autoFocus
               onClick={() => ref.current?.close()}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
+              className={buttonClass({ variant: 'plain' })}
             >
               {labels.cancel}
             </button>
@@ -97,11 +95,15 @@ export function DeleteTripDialog({
   );
 }
 
-/** Trip page "⋯" menu: Edit and Delete. Closes on Escape (focus back on the button) and outside click. */
+/**
+ * Trip page "…" menu (HIG menus): Edit, Reminders (sheet) and Delete (confirm dialog). The
+ * delete item is destructive; focus returns to the "…" button when the dialog closes.
+ */
 export function TripActionsMenu({
   label,
   editHref,
   editLabel,
+  remindersLabel,
   action,
   locale,
   tripId,
@@ -110,76 +112,40 @@ export function TripActionsMenu({
   label: string;
   editHref: string;
   editLabel: string;
+  remindersLabel: string;
   action: (form: FormData) => Promise<void>;
   locale: string;
   tripId: string;
   labels: DeleteTripLabels;
 }) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const menuId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
-  const item =
-    'flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600';
+  const triggerId = useId();
   return (
     <DeleteTripDialog
       action={action}
       locale={locale}
       tripId={tripId}
       labels={labels}
-      onClose={() => button.current?.focus()}
+      onClose={() => document.getElementById(triggerId)?.focus()}
       trigger={(openDialog) => (
-        <div ref={root} className="relative">
-          <button
-            ref={button}
-            type="button"
-            aria-label={label}
-            aria-expanded={open}
-            aria-controls={menuId}
-            onClick={() => setOpen((v) => !v)}
-            className="grid size-11 place-items-center rounded-full text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        <OverflowMenu
+          label={label}
+          triggerId={triggerId}
+          trigger={<MoreHorizontal className="size-5" aria-hidden />}
+          triggerClassName="grid size-11 place-items-center rounded-full bg-tint-soft text-tint hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tint"
+        >
+          <MenuLink href={editHref}>
+            <Pencil className="size-4 text-secondary-label" aria-hidden /> {editLabel}
+          </MenuLink>
+          <OpenRemindersButton
+            role="menuitem"
+            className="flex min-h-11 w-full items-center gap-2.5 rounded-[0.5rem] px-3 text-left text-body text-label hover:bg-ink-50 focus-visible:bg-ink-50 focus-visible:outline-none"
           >
-            <MoreHorizontal className="size-5" aria-hidden />
-          </button>
-          <div
-            id={menuId}
-            hidden={!open}
-            className="absolute right-0 z-20 mt-2 w-52 rounded-2xl bg-white p-1.5 shadow-lift ring-1 ring-ink-100"
-          >
-            <Link href={editHref} className={`${item} text-ink-700 hover:bg-ink-50`}>
-              <Pencil className="size-4" aria-hidden /> {editLabel}
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                openDialog();
-              }}
-              className={`${item} font-semibold text-rose-700 hover:bg-rose-50`}
-            >
-              <Trash2 className="size-4" aria-hidden /> {labels.delete}
-            </button>
-          </div>
-        </div>
+            <BellRing className="size-4 text-secondary-label" aria-hidden /> {remindersLabel}
+          </OpenRemindersButton>
+          <MenuButton onClick={openDialog} className="text-destructive">
+            <Trash2 className="size-4" aria-hidden /> {labels.delete}
+          </MenuButton>
+        </OverflowMenu>
       )}
     />
   );

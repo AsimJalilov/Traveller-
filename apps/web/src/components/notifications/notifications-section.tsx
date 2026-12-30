@@ -5,6 +5,7 @@ import {
   disconnectTelegram,
   sendTestNotification,
 } from '@/app/[locale]/profile/notification-actions';
+import { Button } from '@/components/ui/button';
 import { PushToggle } from './push-toggle';
 
 export function NotificationsSection({
@@ -40,20 +41,15 @@ export function NotificationsSection({
         : null;
 
   return (
-    <section
-      id="notifications"
-      aria-labelledby="notifications-title"
-      className="mt-6 scroll-mt-20 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
-    >
-      <h2 id="notifications-title" className="text-lg font-semibold">
+    <section id="notifications" aria-labelledby="notifications-title" className="scroll-mt-20">
+      <h2 id="notifications-title" className="mb-2 px-1 text-title-2 text-label">
         {t.title}
       </h2>
-      <p className="mt-1 text-sm text-ink-500">{t.subtitle}</p>
 
       {noticeText && (
         <p
           role="status"
-          className="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200"
+          className="mb-3 flex items-center gap-2 rounded-control bg-emerald-50 px-4 py-3 text-subhead font-medium text-emerald-800 ring-1 ring-emerald-200"
         >
           <CheckCircle2 aria-hidden className="size-4" />
           {noticeText}
@@ -62,13 +58,13 @@ export function NotificationsSection({
       {testChannel === 'failed' && (
         <p
           role="alert"
-          className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 ring-1 ring-rose-200"
+          className="mb-3 rounded-control bg-rose-50 px-4 py-3 text-subhead font-medium text-rose-700 ring-1 ring-rose-200"
         >
           {t.test.failed}
         </p>
       )}
 
-      <ul className="mt-5 divide-y divide-ink-100">
+      <ul className="divide-y divide-separator overflow-hidden rounded-group bg-surface ring-1 ring-separator">
         <Row
           icon={<MessageCircle className="size-5" />}
           title={t.telegram.title}
@@ -80,23 +76,17 @@ export function NotificationsSection({
             (status.telegram ? (
               <form action={disconnectTelegram}>
                 <input type="hidden" name="locale" value={locale} />
-                <button
-                  type="submit"
-                  className="inline-flex h-10 items-center rounded-xl bg-white px-4 text-sm font-semibold ring-1 ring-ink-200 transition hover:bg-ink-50"
-                >
+                <Button type="submit" variant="plain">
                   {t.telegram.disconnect}
-                </button>
+                </Button>
               </form>
             ) : (
               <form action={connectTelegram}>
                 <input type="hidden" name="locale" value={locale} />
-                <button
-                  type="submit"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#1a74a8] px-4 text-sm font-semibold text-white transition hover:brightness-95"
-                >
+                <Button type="submit" variant="tinted">
                   <Send aria-hidden className="size-4" />
                   {t.telegram.connect}
-                </button>
+                </Button>
               </form>
             ))}
         </Row>
@@ -122,20 +112,17 @@ export function NotificationsSection({
           on={!!email}
           hint={email && emailMock ? t.email.mock : null}
         />
+        <li className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-footnote text-secondary-label">{t.order}</p>
+          <form action={sendTestNotification}>
+            <input type="hidden" name="locale" value={locale} />
+            <Button type="submit" variant="plain" className="-ml-4 sm:ml-0">
+              {t.test.button}
+            </Button>
+          </form>
+        </li>
       </ul>
-
-      <div className="mt-5 flex flex-col gap-3 border-t border-ink-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-ink-500">{t.order}</p>
-        <form action={sendTestNotification}>
-          <input type="hidden" name="locale" value={locale} />
-          <button
-            type="submit"
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white transition hover:bg-ink-700"
-          >
-            {t.test.button}
-          </button>
-        </form>
-      </div>
+      <p className="mt-2 px-4 text-footnote text-secondary-label">{t.subtitle}</p>
     </section>
   );
 }
@@ -156,15 +143,19 @@ function Row({
   children?: React.ReactNode;
 }) {
   return (
-    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
-        <span aria-hidden className={`mt-0.5 ${on ? 'text-emerald-600' : 'text-ink-500'}`}>
+        <span aria-hidden className={`mt-0.5 ${on ? 'text-emerald-700' : 'text-ink-500'}`}>
           {icon}
         </span>
         <div className="min-w-0">
-          <p className="font-semibold">{title}</p>
-          <p className={`truncate text-sm ${on ? 'text-emerald-700' : 'text-ink-500'}`}>{state}</p>
-          {hint && <p className="mt-1 max-w-md text-xs text-ink-500">{hint}</p>}
+          <p className="text-body text-label">{title}</p>
+          <p
+            className={`truncate text-subhead ${on ? 'text-emerald-700' : 'text-secondary-label'}`}
+          >
+            {state}
+          </p>
+          {hint && <p className="mt-1 max-w-md text-footnote text-secondary-label">{hint}</p>}
         </div>
       </div>
       {children}

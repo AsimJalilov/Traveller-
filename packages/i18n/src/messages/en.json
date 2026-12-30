@@ -38,7 +38,8 @@
   },
   "common": {
     "options": "Options",
-    "moreActionsFor": "More actions for {name}"
+    "moreActionsFor": "More actions for {name}",
+    "close": "Close"
   },
   "hero": {
     "title": "Where can you go without a visa?",
@@ -140,7 +141,10 @@
       "USD": "US dollar",
       "EUR": "Euro"
     },
-    "soon": "Soon"
+    "soon": "Soon",
+    "accountTitle": "Account",
+    "passportCountry": "Passport country",
+    "moreTitle": "More"
   },
   "admin": {
     "nav": {
@@ -1257,8 +1261,9 @@
       "deleteConfirm": "Delete this alert and its whole price history?",
       "viewFlights": "View flights",
       "lowestLabel": "Lowest",
-      "lastNotifiedLabel": "Last notification",
-      "lastChange": "Latest change"
+      "lastChange": "Latest change",
+      "actions": "Alert actions",
+      "deleteTitle": "Delete this alert?"
     },
     "toast": {
       "created": "Alert created.",
@@ -1277,7 +1282,6 @@
     "deal": {
       "usually": "usually ~{amount}",
       "roundTrip": "Round trip · {nights}",
-      "cheapest": "Cheapest day",
       "below": "{percent}% below usual",
       "above": "{percent}% above usual",
       "same": "Usual price",
@@ -2564,7 +2568,6 @@
   },
   "trips": {
     "title": "My trips",
-    "subtitle": "One page per trip: dates, flight and hotel, visa documents, budget and notes.",
     "new": "New trip",
     "usage": "{used} of {total} upcoming trips",
     "usageFull": "Limit reached",
@@ -2746,7 +2749,20 @@
     "budgetClose": "Close",
     "budgetSave": "Save to trip",
     "budgetLimit": "These dates would go over your upcoming trips limit.",
-    "budgetSaveError": "Could not save. Please try again."
+    "budgetSaveError": "Could not save. Please try again.",
+    "more": "More",
+    "prep": {
+      "title": "Getting ready",
+      "visa": "Visa documents",
+      "passport": "Passport",
+      "passportOk": "Valid enough",
+      "passportTight": "Tight",
+      "passportProblem": "Problem",
+      "passportNoRule": "Check",
+      "passportNoDate": "No date",
+      "visaDocs": "See visa documents",
+      "planning": "Planning"
+    }
   },
   "calendar": {
     "metaTitle": "Cheap-date calendar",

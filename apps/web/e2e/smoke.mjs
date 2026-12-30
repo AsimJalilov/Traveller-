@@ -896,6 +896,17 @@ try {
       tpInfo.switches.length >= 2 && !tpInfo.switches[0].on && !tpInfo.switches[1].on,
       `flight / hotel switches start off (${tpInfo.switches.length} switches)`,
     );
+    // Hazırlıq: four rows (flight, hotel, visa documents, passport) and one filled button.
+    const prep = await page.evaluate(() => ({
+      rows: document.querySelectorAll('#prep > ul > li').length,
+      filled: [...document.querySelectorAll('main a, main button')].filter(
+        (el) =>
+          el.getBoundingClientRect().width > 0 &&
+          getComputedStyle(el).backgroundColor === 'rgb(8, 102, 212)',
+      ).length,
+    }));
+    check(prep.rows === 4, `trip page "Hazırlıq" has 4 rows (${prep.rows})`);
+    check(prep.filled <= 1, `trip page has at most one filled button (${prep.filled})`);
     await page.goto(`${BASE}/az/trips`, { waitUntil: 'networkidle' });
     check(
       (await page.locator(`a[href="/az/trips/${savedId}"]`).count()) === 1,
@@ -2017,6 +2028,8 @@ try {
   // Price alert: create one from the form.
   await page.goto(`${BASE}/az/alerts`, { waitUntil: 'networkidle' });
   const before = await page.locator('a[href*="/az/alerts/"]').count();
+  // The form sits in a sheet behind the page's one primary action "Yeni xəbərdarlıq".
+  await page.locator('main button[aria-haspopup=dialog]', { hasText: 'Yeni xəbərdarlıq' }).click();
   await page.selectOption('select[name=destination]', { index: 1 });
   await page.fill('input[name=maxPrice]', '300');
   await submit(page, page.locator('form:has(select[name=destination]) button[type=submit]'));
@@ -2773,6 +2786,8 @@ try {
         try {
           await page.setViewportSize({ width: 375, height: 900 });
           await page.goto(`${BASE}/az/trips/${tid}`);
+          // Airports sit in a closed "Səfər üçün" row on the trip page: open it first.
+          await page.locator('[data-testid=trip-airports] summary').click();
           const cardSel = `[data-testid=airport-card][data-code=${CODE}]`;
           const idle = page.locator(`${cardSel} [data-testid=live-routes][data-state=idle] button`);
           check((await idle.count()) === 1, 'trip airport card offers live routes on demand');
@@ -4069,6 +4084,8 @@ try {
   await page.goto(`${BASE}/az/profile`, { waitUntil: 'networkidle' });
   const confirm = page.locator('input[name=confirm]');
   if (await confirm.count()) {
+    // "Hesabı sil" is a closed destructive row at the end of the profile: open it first.
+    await page.locator('#delete-account summary').click();
     await confirm.fill('DELETE');
     await submit(page, page.locator('form:has(input[name=confirm]) button[type=submit]'));
     const gone = await fetch(`${BASE}/api/v1/me`, { headers: auth });

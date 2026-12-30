@@ -29,8 +29,11 @@ export function OverflowMenu({
   header,
   align = 'end',
   side = 'bottom',
+  triggerId,
   children,
 }: {
+  /** id of the "…" button, e.g. to move focus back to it after a dialog the menu opened. */
+  triggerId?: string;
   /** Accessible name of the button. */
   label: string;
   trigger: ReactNode;
@@ -83,6 +86,7 @@ export function OverflowMenu({
     <div ref={root} className="relative" onKeyDown={onKeyDown}>
       <button
         ref={button}
+        id={triggerId}
         type="button"
         aria-label={label}
         aria-haspopup="menu"

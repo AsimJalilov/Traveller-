@@ -38,7 +38,8 @@
   },
   "common": {
     "options": "Seçimlər",
-    "moreActionsFor": "{name}: daha çox əməliyyat"
+    "moreActionsFor": "{name}: daha çox əməliyyat",
+    "close": "Bağla"
   },
   "hero": {
     "title": "Hara vizasız gedə bilərsən?",
@@ -140,7 +141,10 @@
       "USD": "ABŞ dolları",
       "EUR": "Avro"
     },
-    "soon": "Tezliklə"
+    "soon": "Tezliklə",
+    "accountTitle": "Hesab",
+    "passportCountry": "Pasport ölkəsi",
+    "moreTitle": "Digər"
   },
   "admin": {
     "nav": {
@@ -1257,8 +1261,9 @@
       "deleteConfirm": "Bu xəbərdarlıq və onun bütün qiymət tarixçəsi silinsin?",
       "viewFlights": "Biletlərə bax",
       "lowestLabel": "Ən aşağı",
-      "lastNotifiedLabel": "Son bildiriş",
-      "lastChange": "Son dəyişiklik"
+      "lastChange": "Son dəyişiklik",
+      "actions": "Xəbərdarlıq əməliyyatları",
+      "deleteTitle": "Xəbərdarlıq silinsin?"
     },
     "toast": {
       "created": "Xəbərdarlıq yaradıldı.",
@@ -1277,7 +1282,6 @@
     "deal": {
       "usually": "adətən ~{amount}",
       "roundTrip": "Gediş-dönüş · {nights}",
-      "cheapest": "Ən ucuz gün",
       "below": "Adi qiymətdən {percent}% ucuz",
       "above": "Adi qiymətdən {percent}% baha",
       "same": "Adi qiymətdədir",
@@ -2564,7 +2568,6 @@
   },
   "trips": {
     "title": "Səfərlərim",
-    "subtitle": "Hər səfər üçün bir səhifə: tarixlər, aviabilet və otel, viza sənədləri, büdcə və qeydlər.",
     "new": "Yeni səfər",
     "usage": "{total}-dən {used} qarşıdakı səfər",
     "usageFull": "Limit dolub",
@@ -2746,7 +2749,20 @@
     "budgetClose": "Bağla",
     "budgetSave": "Səfərdə saxla",
     "budgetLimit": "Bu tarixlərlə qarşıdakı səfərlərin limiti aşılır.",
-    "budgetSaveError": "Saxlamaq alınmadı. Yenidən cəhd edin."
+    "budgetSaveError": "Saxlamaq alınmadı. Yenidən cəhd edin.",
+    "more": "Digər",
+    "prep": {
+      "title": "Hazırlıq",
+      "visa": "Viza sənədləri",
+      "passport": "Pasport",
+      "passportOk": "Kifayətdir",
+      "passportTight": "Az fərqlə",
+      "passportProblem": "Problem var",
+      "passportNoRule": "Yoxlayın",
+      "passportNoDate": "Tarix yoxdur",
+      "visaDocs": "Viza sənədlərinə bax",
+      "planning": "Planlama"
+    }
   },
   "calendar": {
     "metaTitle": "Ucuz tarix təqvimi",

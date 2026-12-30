@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClass } from '@/components/ui/button';
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { BellOff, BellRing, Loader2 } from 'lucide-react';
@@ -130,11 +131,7 @@ export function PushToggle({
           type="button"
           onClick={status === 'on' ? disable : enable}
           disabled={pending}
-          className={
-            status === 'on'
-              ? 'inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold ring-1 ring-ink-200 transition hover:bg-ink-50 disabled:opacity-60'
-              : 'inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60'
-          }
+          className={buttonClass({ variant: status === 'on' ? 'plain' : 'tinted' })}
         >
           {pending ? (
             <Loader2 aria-hidden className="size-4 animate-spin" />
@@ -146,9 +143,9 @@ export function PushToggle({
           {pending ? t.working : status === 'on' ? t.disable : t.enable}
         </button>
       )}
-      {note && <p className="max-w-xs text-sm text-ink-500 sm:text-right">{note}</p>}
+      {note && <p className="max-w-xs text-footnote text-secondary-label sm:text-right">{note}</p>}
       {error && (
-        <p role="alert" className="text-sm font-medium text-rose-600">
+        <p role="alert" className="text-footnote font-medium text-rose-700">
           {t.error}
         </p>
       )}

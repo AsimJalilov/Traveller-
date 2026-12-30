@@ -5,9 +5,9 @@ import { ApiError, errorMessageKey, nearestCalendarNights, type AlertDetail } fr
 import { useI18n } from '@/i18n';
 import { format, formatDate, formatDateTime, formatMoney, formatSignedMoney } from '@/i18n-core';
 import { useSession } from '@/session';
-import { colors } from '@/theme';
+import { colors, semantic, textStyle } from '@/theme';
 import { AlertStatus } from '@/alert-status';
-import { Button, Card, ErrorState, Loading, Notice, Toggle, styles } from '@/ui';
+import { Button, Card, ErrorState, Loading, MoreButton, Notice, Toggle, styles } from '@/ui';
 import { BuyAdviceErrorCard, BuyAdviceNoChannel, BuyAdvicePanel } from '@/buy-advice';
 
 /** Simple bar chart of the latest checks; the target is drawn as a line. Data is also listed below. */
@@ -87,6 +87,7 @@ export default function AlertDetailScreen() {
       : null;
 
   const toggle = async () => {
+    if (busy) return;
     setBusy(true);
     setNotice(null);
     try {
@@ -135,24 +136,52 @@ export default function AlertDetailScreen() {
       },
     ]);
 
+  const stat = (label: string, value: string) => (
+    <View style={{ flex: 1, minWidth: 96, gap: 2 }}>
+      <Text style={[textStyle.footnote, { color: semantic.secondaryLabel }]}>{label}</Text>
+      <Text style={[textStyle.title3, { color: semantic.label }]}>{value}</Text>
+    </View>
+  );
+
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
-      <Stack.Screen options={{ title: route }} />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ padding: 16, gap: 16 }}
+    >
+      <Stack.Screen
+        options={{
+          title: route,
+          headerRight: () => (
+            <MoreButton
+              label={t.alerts.detail.actions}
+              actions={[
+                {
+                  label: a.active ? t.alerts.detail.pause : t.alerts.detail.resume,
+                  onPress: () => void toggle(),
+                },
+                { label: t.alerts.detail.delete, onPress: remove, destructive: true },
+              ]}
+            />
+          ),
+        }}
+      />
+      <View style={{ gap: 6 }}>
         <Text style={styles.h1} accessibilityRole="header">
           {route}
         </Text>
-        <AlertStatus alert={a} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+          <AlertStatus alert={a} />
+          <Text style={[textStyle.subhead, { color: semantic.secondaryLabel }]}>
+            {format(t.alerts.detail.window, {
+              from: formatDate(locale, a.departFrom),
+              to: formatDate(locale, a.departTo),
+            })}
+          </Text>
+        </View>
       </View>
-      <Text style={styles.muted}>
-        {format(t.alerts.detail.window, {
-          from: formatDate(locale, a.departFrom),
-          to: formatDate(locale, a.departTo),
-        })}
-      </Text>
       <Button
         label={t.calendar.viewInCalendar}
-        kind="secondary"
+        kind="filled"
         onPress={() =>
           router.push({
             pathname: '/calendar',
@@ -166,51 +195,29 @@ export default function AlertDetailScreen() {
           })
         }
       />
+      {notice ? <Notice text={notice} /> : null}
 
       <Card style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
-          <View>
-            <Text style={{ color: colors.muted, fontSize: 13 }}>{t.alerts.detail.target}</Text>
-            <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
-              {formatMoney(locale, a.maxPriceCents, a.currency)}
-            </Text>
-          </View>
-          <View>
-            <Text style={{ color: colors.muted, fontSize: 13 }}>{t.alerts.list.current}</Text>
-            <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
-              {a.lastPriceCents !== null
-                ? formatMoney(locale, a.lastPriceCents, a.currency)
-                : t.alerts.list.noPrice}
-            </Text>
-          </View>
-          {a.lowestPriceCents !== null ? (
-            <View>
-              <Text style={{ color: colors.muted, fontSize: 13 }}>
-                {t.alerts.detail.lowestLabel}
-              </Text>
-              <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
-                {formatMoney(locale, a.lowestPriceCents, a.currency)}
-              </Text>
-            </View>
-          ) : null}
-          {lastChange ? (
-            <View>
-              <Text style={{ color: colors.muted, fontSize: 13 }}>
-                {t.alerts.detail.lastChange}
-              </Text>
-              <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
-                {lastChange}
-              </Text>
-            </View>
-          ) : null}
+          {stat(
+            t.alerts.list.current,
+            a.lastPriceCents !== null
+              ? formatMoney(locale, a.lastPriceCents, a.currency)
+              : t.alerts.list.noPrice,
+          )}
+          {a.lowestPriceCents !== null
+            ? stat(t.alerts.detail.lowestLabel, formatMoney(locale, a.lowestPriceCents, a.currency))
+            : null}
+          {lastChange ? stat(t.alerts.detail.lastChange, lastChange) : null}
         </View>
-        {a.lastCheckedAt ? (
-          <Text style={{ color: colors.muted, fontSize: 13 }}>
-            {format(t.alerts.list.checked, { when: formatDateTime(locale, a.lastCheckedAt) })}
-          </Text>
-        ) : (
-          <Text style={{ color: colors.muted, fontSize: 13 }}>{t.alerts.list.neverChecked}</Text>
-        )}
+        <Text style={[textStyle.footnote, { color: semantic.secondaryLabel }]}>
+          {[
+            `${t.alerts.detail.target} ${formatMoney(locale, a.maxPriceCents, a.currency)}`,
+            a.lastCheckedAt
+              ? format(t.alerts.list.checked, { when: formatDateTime(locale, a.lastCheckedAt) })
+              : t.alerts.list.neverChecked,
+          ].join(' · ')}
+        </Text>
       </Card>
 
       {a.buyAdviceError ? (
@@ -236,7 +243,7 @@ export default function AlertDetailScreen() {
       ) : null}
 
       <Card style={{ gap: 12 }}>
-        <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
+        <Text accessibilityRole="header" style={[textStyle.headline, { color: semantic.label }]}>
           {t.alerts.detail.historyTitle}
         </Text>
         {prices.length ? (
@@ -271,15 +278,6 @@ export default function AlertDetailScreen() {
           <Text style={styles.muted}>{t.alerts.detail.historyEmpty}</Text>
         )}
       </Card>
-
-      {notice ? <Notice text={notice} /> : null}
-      <Button
-        label={a.active ? t.alerts.detail.pause : t.alerts.detail.resume}
-        kind="secondary"
-        busy={busy}
-        onPress={() => void toggle()}
-      />
-      <Button label={t.alerts.detail.delete} kind="secondary" onPress={remove} />
     </ScrollView>
   );
 }

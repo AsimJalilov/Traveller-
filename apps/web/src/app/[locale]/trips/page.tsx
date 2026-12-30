@@ -4,12 +4,14 @@ import { notFound } from 'next/navigation';
 import {
   BedDouble,
   Check,
+  ChevronRight,
+  FileText,
   KeyRound,
   Luggage,
   Plane,
   Plus,
-  ReceiptText,
   Search,
+  Ticket,
   X,
 } from 'lucide-react';
 import { format, getMessages, isLocale, plural, type Locale, type Messages } from '@travelapp/i18n';
@@ -17,7 +19,10 @@ import { Toast } from '@/components/admin/ui';
 import { FocusOnMount } from '@/components/trips/trip-actions';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
-import { CountdownPill, tripRange } from '@/components/trips/trip-ui';
+import { countdownText, tripRange } from '@/components/trips/trip-ui';
+import { ButtonLink } from '@/components/ui/button';
+import { DisclosureSummary } from '@/components/ui/disclosure';
+import { InsetList, InsetRow } from '@/components/ui/inset-list';
 import { requireUser } from '@/lib/auth/session';
 import { TripPassportChip } from '@/components/passport/passport-ui';
 import { viewerPassportCheck, type PassportContext } from '@/lib/passport';
@@ -42,28 +47,7 @@ export async function generateMetadata({
   });
 }
 
-function Chip({
-  on,
-  onText,
-  offText,
-  icon,
-}: {
-  on: boolean;
-  onText: string;
-  offText: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${on ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-ink-50 text-ink-500 ring-ink-200'}`}
-    >
-      <span aria-hidden>{icon}</span>
-      {on ? onText : offText}
-      {on ? <Check aria-hidden className="size-3" /> : <X aria-hidden className="size-3" />}
-    </span>
-  );
-}
-
+/** One trip as an inset row: flag, name, dates, bought / booked words, countdown on the right. */
 function TripRow({
   t,
   locale,
@@ -76,67 +60,74 @@ function TripRow({
   pv: PassportContext;
 }) {
   const tr = t.trips;
+  const status = (done: boolean, text: string, Icon: typeof Plane) => (
+    <span className="inline-flex items-center gap-1">
+      <Icon aria-hidden className="size-3.5" />
+      {text}
+      {done ? (
+        <Check aria-hidden className="size-3.5 text-emerald-700" />
+      ) : (
+        <X aria-hidden className="size-3.5" />
+      )}
+    </span>
+  );
   return (
     <li>
       <Link
         href={`/${locale}/trips/${trip.id}`}
-        className="flex h-full flex-col gap-3 rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 transition hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        className="flex min-h-11 items-center gap-3 px-4 py-3 text-label transition-colors hover:bg-ink-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tint"
       >
-        <div className="flex items-start gap-3">
-          <span aria-hidden className="text-3xl leading-none">
-            {trip.flag}
+        <span aria-hidden className="text-3xl leading-none">
+          {trip.flag}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-headline">{trip.name}</span>
+          <span className="block text-subhead text-secondary-label">
+            {tripRange(locale, trip.startDate, trip.endDate)} ·{' '}
+            {plural(locale, t.search.results.nights, trip.nights)}
           </span>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-lg font-bold text-balance">{trip.name}</h3>
-            <p className="text-sm text-ink-500">
-              {tripRange(locale, trip.startDate, trip.endDate)} ·{' '}
-              {plural(locale, t.search.results.nights, trip.nights)}
-            </p>
-          </div>
-          <CountdownPill t={tr} locale={locale} countdown={trip.countdown} />
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          <Chip
-            on={trip.flightBought}
-            onText={tr.flightBought}
-            offText={tr.flightNotBought}
-            icon={<Plane className="size-3" />}
-          />
-          <Chip
-            on={trip.hotelBooked}
-            onText={tr.hotelBooked}
-            offText={tr.hotelNotBooked}
-            icon={<BedDouble className="size-3" />}
-          />
-          {trip.countdown.kind !== 'ended' && (
-            <TripPassportChip
-              tp={t.passportValidity}
-              locale={locale}
-              check={pv.tripCheck(trip)}
-              expiresOn={pv.expiresOn}
-            />
-          )}
-        </div>
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-footnote text-secondary-label">
+            {status(
+              trip.flightBought,
+              trip.flightBought ? tr.flightBought : tr.flightNotBought,
+              Plane,
+            )}
+            {status(
+              trip.hotelBooked,
+              trip.hotelBooked ? tr.hotelBooked : tr.hotelNotBooked,
+              BedDouble,
+            )}
+            {trip.countdown.kind !== 'ended' && (
+              <TripPassportChip
+                tp={t.passportValidity}
+                locale={locale}
+                check={pv.tripCheck(trip)}
+                expiresOn={pv.expiresOn}
+              />
+            )}
+          </span>
+        </span>
+        <span className="shrink-0 text-right text-subhead text-secondary-label">
+          {countdownText(tr, locale, trip.countdown)}
+        </span>
+        <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-500" />
       </Link>
     </li>
   );
 }
 
+const groupCls =
+  'divide-y divide-separator overflow-hidden rounded-group bg-surface ring-1 ring-separator';
+
 function EmptyLinks({ t, locale }: { t: Messages['trips']; locale: Locale }) {
   return (
     <div className="flex flex-wrap justify-center gap-2">
-      <Link
-        href={`/${locale}#weekend`}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
-      >
+      <ButtonLink variant="tinted" href={`/${locale}#weekend`}>
         <Luggage aria-hidden className="size-4" /> {t.weekendLink}
-      </Link>
-      <Link
-        href={`/${locale}/search`}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
-      >
+      </ButtonLink>
+      <ButtonLink variant="plain" href={`/${locale}/search`}>
         <Search aria-hidden className="size-4" /> {t.searchLink}
-      </Link>
+      </ButtonLink>
     </div>
   );
 }
@@ -163,133 +154,143 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
   return (
     <>
       <SiteHeader locale={locale} t={t} user={user} />
-      <main id="main" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex items-start gap-4">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
-              <Luggage className="size-6" aria-hidden />
-            </span>
-            <div>
-              <h1
-                id="trips-title"
-                tabIndex={-1}
-                className="text-3xl font-extrabold tracking-tight outline-none"
-              >
-                {tr.title}
-              </h1>
-              {sp.toast === 'deleted' && <FocusOnMount id="trips-title" />}
-              <p className="mt-1.5 max-w-2xl text-ink-500">{tr.subtitle}</p>
-              <p
-                className={`mt-2 text-sm font-semibold ${full ? 'text-amber-800' : 'text-ink-700'}`}
-              >
-                {format(tr.usage, { used: usage.used, total: usage.limit })}
-                {full && ` · ${tr.usageFull}`}
-              </p>
-            </div>
+      <main id="main" className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+        <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+          <div className="min-w-0">
+            <h1
+              id="trips-title"
+              tabIndex={-1}
+              className="text-large-title text-label outline-none lg:text-[2.5rem] lg:leading-[3rem]"
+            >
+              {tr.title}
+            </h1>
+            {sp.toast === 'deleted' && <FocusOnMount id="trips-title" />}
+            <p
+              className={`mt-1 text-subhead ${full ? 'font-semibold text-amber-800' : 'text-secondary-label'}`}
+            >
+              {format(tr.usage, { used: usage.used, total: usage.limit })}
+              {full && ` · ${tr.usageFull}`}
+            </p>
           </div>
-          <Link
-            href={`/${locale}/trips/new`}
-            className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700 sm:w-auto"
-          >
+          <ButtonLink href={`/${locale}/trips/new`} className="w-full sm:w-auto">
             <Plus aria-hidden className="size-4" /> {tr.new}
-          </Link>
-        </div>
-        <div className="mt-6">
+          </ButtonLink>
+        </header>
+        <div className="mt-4">
           <Toast kind={typeof sp.toast === 'string' ? sp.toast : undefined} t={tr.toast} />
         </div>
 
-        {upcoming.length === 0 && past.length === 0 ? (
-          <div className="mt-4 flex flex-col items-center gap-3 rounded-[1.75rem] border-2 border-dashed border-ink-100 px-6 py-12 text-center">
-            <Luggage aria-hidden className="size-10 text-ink-500" />
-            <p className="text-lg font-semibold">{tr.empty}</p>
-            <p className="max-w-md text-ink-500">{tr.emptyHint}</p>
-            <EmptyLinks t={tr} locale={locale} />
-          </div>
-        ) : (
-          <>
-            <section aria-labelledby="upcoming-title" className="mt-4">
-              <h2 id="upcoming-title" className="text-lg font-bold">
-                {tr.upcoming}
-              </h2>
-              {upcoming.length === 0 ? (
-                <div className="mt-3 space-y-3 rounded-2xl bg-ink-50 p-5 text-center text-sm text-ink-500">
-                  <p>{tr.emptyUpcoming}</p>
-                  <EmptyLinks t={tr} locale={locale} />
-                </div>
-              ) : (
-                <ul className="mt-3 grid gap-4 md:grid-cols-2">
-                  {upcoming.map((trip) => (
-                    <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
-                  ))}
-                </ul>
-              )}
-            </section>
-            {past.length > 0 && (
-              <section aria-labelledby="past-title" className="mt-10">
-                <h2 id="past-title" className="text-lg font-bold">
-                  {tr.past}
+        <div className="mt-4 flex flex-col gap-8">
+          {upcoming.length === 0 && past.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 rounded-group bg-surface px-6 py-10 text-center ring-1 ring-separator">
+              <Luggage aria-hidden className="size-10 text-ink-500" />
+              <p className="text-headline">{tr.empty}</p>
+              <p className="max-w-md text-subhead text-secondary-label">{tr.emptyHint}</p>
+              <EmptyLinks t={tr} locale={locale} />
+            </div>
+          ) : (
+            <>
+              <section aria-labelledby="upcoming-title">
+                <h2 id="upcoming-title" className="mb-2 px-1 text-title-2 text-label">
+                  {tr.upcoming}
                 </h2>
-                <ul className="mt-3 grid gap-4 md:grid-cols-2">
-                  {pastShown.map((trip) => (
-                    <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
-                  ))}
-                </ul>
-                {pastMore.length > 0 && (
-                  <details className="mt-4">
-                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-brand-600">
-                      {plural(locale, tr.showPast, pastMore.length)}
-                    </summary>
-                    <ul className="mt-3 grid gap-4 md:grid-cols-2">
-                      {pastMore.map((trip) => (
-                        <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
-                      ))}
-                    </ul>
-                  </details>
+                {upcoming.length === 0 ? (
+                  <div className="space-y-3 rounded-group bg-surface p-5 text-center text-subhead text-secondary-label ring-1 ring-separator">
+                    <p>{tr.emptyUpcoming}</p>
+                    <EmptyLinks t={tr} locale={locale} />
+                  </div>
+                ) : (
+                  <ul className={groupCls}>
+                    {upcoming.map((trip) => (
+                      <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
+                    ))}
+                  </ul>
                 )}
               </section>
-            )}
-          </>
-        )}
-
-        {/* Ledgers of other people's trips and plans this user joined */}
-        <section aria-labelledby="shared-expenses-title" className="mt-10">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="shared-expenses-title" className="flex items-center gap-2 text-lg font-bold">
-              <ReceiptText aria-hidden className="size-5 text-brand-600" /> {ex.shared.title}
-            </h2>
-            <Link
-              href={`/${locale}/expenses/join`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
-            >
-              <KeyRound aria-hidden className="size-4" /> {ex.shared.joinByCode}
-            </Link>
-          </div>
-          {shared.length === 0 ? (
-            <p className="mt-3 text-sm text-ink-500">{ex.shared.empty}</p>
-          ) : (
-            <ul className="mt-3 grid gap-4 md:grid-cols-2" data-testid="shared-ledgers">
-              {shared.map((s) => (
-                <li key={s.id}>
-                  <Link
-                    href={ledgerPath(locale, { kind: s.kind, id: s.subjectId })}
-                    className="flex h-full flex-col gap-1 rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 transition hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                  >
-                    <span className="text-lg font-bold">{s.title}</span>
-                    <span className="text-sm text-ink-500">
-                      {s.dates} · {s.owner}
-                    </span>
-                    <span
-                      className={`mt-1 text-sm font-semibold ${s.direction === 'owes' ? 'text-rose-700' : s.direction === 'owed' ? 'text-emerald-700' : 'text-ink-700'}`}
-                    >
-                      {s.balance}
-                      {s.readOnly && ` · ${ex.readOnlyBadge}`}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+              {past.length > 0 && (
+                <section aria-labelledby="past-title">
+                  <h2 id="past-title" className="mb-2 px-1 text-title-2 text-label">
+                    {tr.past}
+                  </h2>
+                  <ul className={groupCls}>
+                    {pastShown.map((trip) => (
+                      <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
+                    ))}
+                    {pastMore.length > 0 && (
+                      <li>
+                        <details className="group/disclosure">
+                          <DisclosureSummary title={plural(locale, tr.showPast, pastMore.length)} />
+                          <ul className="divide-y divide-separator border-t border-separator">
+                            {pastMore.map((trip) => (
+                              <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
+                            ))}
+                          </ul>
+                        </details>
+                      </li>
+                    )}
+                  </ul>
+                </section>
+              )}
+            </>
           )}
-        </section>
+
+          {/* Ledgers of other people's trips and plans this user joined */}
+          {shared.length > 0 && (
+            <section aria-labelledby="shared-expenses-title">
+              <h2 id="shared-expenses-title" className="mb-2 px-1 text-title-2 text-label">
+                {ex.shared.title}
+              </h2>
+              <ul className={groupCls} data-testid="shared-ledgers">
+                {shared.map((s) => (
+                  <li key={s.id}>
+                    <Link
+                      href={ledgerPath(locale, { kind: s.kind, id: s.subjectId })}
+                      className="flex min-h-11 items-center gap-3 px-4 py-3 text-label transition-colors hover:bg-ink-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tint"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-headline">{s.title}</span>
+                        <span className="block text-subhead text-secondary-label">
+                          {s.dates} · {s.owner}
+                        </span>
+                      </span>
+                      <span
+                        className={`shrink-0 text-right text-subhead font-semibold ${s.direction === 'owes' ? 'text-rose-700' : s.direction === 'owed' ? 'text-emerald-700' : 'text-ink-700'}`}
+                      >
+                        {s.balance}
+                        {s.readOnly && ` · ${ex.readOnlyBadge}`}
+                      </span>
+                      <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-500" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* More for trips: join a shared list, bookings, compensation claims. */}
+          <InsetList
+            id="trips-more"
+            title={tr.more}
+            footer={shared.length === 0 ? ex.shared.empty : undefined}
+          >
+            <InsetRow
+              href={`/${locale}/expenses/join`}
+              icon={<KeyRound className="size-[1.125rem]" />}
+              title={ex.shared.joinByCode}
+              subtitle={ex.shared.title}
+            />
+            <InsetRow
+              href={`/${locale}/bookings`}
+              icon={<Ticket className="size-[1.125rem]" />}
+              title={t.nav.bookings}
+            />
+            <InsetRow
+              href={`/${locale}/compensation/claims`}
+              icon={<FileText className="size-[1.125rem]" />}
+              title={t.nav.claims}
+            />
+          </InsetList>
+        </div>
       </main>
       <SiteFooter t={t} locale={locale} />
     </>

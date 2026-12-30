@@ -16,8 +16,8 @@ import { LOCALES, countryName, format, formatDate, isLocale } from '@/i18n-core'
 import { OfflineTripsCard } from '@/offline-ui';
 import { HolidayReminderCard } from '@/holiday-ui';
 import { useSession } from '@/session';
-import { colors } from '@/theme';
-import { Button, Card, Chip, Notice, Toggle, styles } from '@/ui';
+import { colors, semantic, textStyle } from '@/theme';
+import { Button, Card, Chip, Disclosure, ListRow, ListSection, Notice, Toggle, styles } from '@/ui';
 
 const CURRENCIES = ['AZN', 'USD', 'EUR'] as const;
 
@@ -152,148 +152,184 @@ export default function Profile() {
     }
   };
 
+  const field = (bad: boolean) => [styles.input, bad && { borderColor: colors.danger }];
+  const initial = (me.displayName || me.email).slice(0, 1).toUpperCase();
+
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ padding: 16, gap: 16 }}
+      contentContainerStyle={{ padding: 16, gap: 22 }}
       keyboardShouldPersistTaps="handled"
     >
-      <Card style={{ gap: 6 }}>
-        <Text style={{ color: colors.muted, fontSize: 13 }}>{t.profile.signedInAs}</Text>
-        <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{me.email}</Text>
-        {me.premium ? (
-          <Text style={{ color: colors.brand, fontWeight: '600' }}>{t.mobile.profile.premium}</Text>
-        ) : null}
-      </Card>
-
-      <Card style={{ gap: 16 }}>
-        <View>
-          <Text style={styles.label}>{t.profile.nameLabel}</Text>
-          <TextInput
-            value={name}
-            onChangeText={setName}
-            style={[
-              styles.input,
-              badFields.includes('displayName') && { borderColor: colors.danger },
-            ]}
-            autoComplete="name"
-            maxLength={60}
-            accessibilityLabel={t.profile.nameLabel}
-          />
-        </View>
-        <View>
-          <Text style={styles.label}>{t.profile.passportLabel}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {(session.config?.passports ?? [passport]).map((p) => (
-              <Chip
-                key={p}
-                label={countryName(locale, p)}
-                selected={passport === p}
-                onPress={() => setPassport(p)}
-              />
-            ))}
+      {/* Who is signed in */}
+      <ListSection>
+        <View
+          accessible
+          accessibilityLabel={`${me.displayName ?? ''} ${t.profile.signedInAs} ${me.email}`}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 }}
+        >
+          <View
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 24,
+              backgroundColor: semantic.tint,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text style={[textStyle.title3, { color: '#fff' }]}>{initial}</Text>
           </View>
-        </View>
-        <View style={{ gap: 6 }}>
-          <DateField
-            label={tp.expiryLabel}
-            value={expiry}
-            onChange={setExpiry}
-            min={EXPIRY_MIN}
-            max={expiryMax()}
-            emptyLabel={tp.pickDate}
-            hint="2027-08-15"
-            a11yLabel={format(tp.pickerLabel, {
-              value: expiry ? formatDate(locale, expiry) : tp.notSelected,
-            })}
-          />
-          {badFields.includes('passportExpiresOn') ? (
-            <Text style={{ color: colors.danger, fontSize: 13 }} accessibilityRole="alert">
-              {tp.expiryError}
+          <View style={{ flex: 1, gap: 2 }}>
+            {me.displayName ? (
+              <Text style={[textStyle.headline, { color: semantic.label }]}>{me.displayName}</Text>
+            ) : null}
+            <Text style={[textStyle.subhead, { color: semantic.secondaryLabel }]}>
+              {`${t.profile.signedInAs} ${me.email}`}
             </Text>
-          ) : null}
-          <Text style={[styles.muted, { fontSize: 13 }]}>{tp.expiryHint}</Text>
-          {me.passport?.expiresOn && passport !== me.passportCountryCode ? (
-            <Notice text={tp.countryChangeNote} />
-          ) : null}
-          {expiry ? (
-            <>
-              <Toggle
-                variant="switch"
-                label={tp.remindLabel}
-                value={remindExpiry}
-                onChange={setRemindExpiry}
-              />
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setExpiry('')}
-                style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}
-              >
-                <Text style={{ color: colors.danger, fontWeight: '600' }}>{tp.clear}</Text>
-              </Pressable>
-            </>
-          ) : null}
-        </View>
-        <View>
-          <Text style={styles.label}>{t.profile.homeAirportLabel}</Text>
-          <TextInput
-            value={airport}
-            onChangeText={(v) => setAirport(v.toUpperCase())}
-            style={[
-              styles.input,
-              badFields.includes('homeAirport') && { borderColor: colors.danger },
-            ]}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            maxLength={3}
-            accessibilityLabel={t.profile.homeAirportLabel}
-            accessibilityHint={t.profile.homeAirportHint}
-          />
-          <Text style={[styles.muted, { fontSize: 13, marginTop: 4 }]}>
-            {badFields.includes('homeAirport')
-              ? t.profile.homeAirportError
-              : t.profile.homeAirportHint}
-          </Text>
-        </View>
-        <View>
-          <Text style={styles.label}>{t.profile.currencyLabel}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {CURRENCIES.map((c) => (
-              <Chip
-                key={c}
-                label={`${c} · ${t.profile.currencies[c]}`}
-                selected={currency === c}
-                onPress={() => setCurrency(c)}
-              />
-            ))}
+            {me.premium ? (
+              <Text style={[textStyle.subhead, { color: semantic.tint, fontWeight: '600' }]}>
+                {t.mobile.profile.premium}
+              </Text>
+            ) : null}
           </View>
-          <Text style={[styles.muted, { fontSize: 13, marginTop: 4 }]}>
-            {t.profile.currencyHint}
-          </Text>
         </View>
+      </ListSection>
+
+      {/* Hesab: name, home airport, currency (saved together with the passport below) */}
+      <ListSection title={t.profile.accountTitle}>
+        <View style={{ padding: 16, gap: 16 }}>
+          <View>
+            <Text style={styles.label}>{t.profile.nameLabel}</Text>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              style={field(badFields.includes('displayName'))}
+              autoComplete="name"
+              maxLength={60}
+              accessibilityLabel={t.profile.nameLabel}
+            />
+          </View>
+          <View>
+            <Text style={styles.label}>{t.profile.homeAirportLabel}</Text>
+            <TextInput
+              value={airport}
+              onChangeText={(v) => setAirport(v.toUpperCase())}
+              style={field(badFields.includes('homeAirport'))}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={3}
+              accessibilityLabel={t.profile.homeAirportLabel}
+              accessibilityHint={t.profile.homeAirportHint}
+            />
+            <Text style={[textStyle.footnote, { color: semantic.secondaryLabel, marginTop: 4 }]}>
+              {badFields.includes('homeAirport')
+                ? t.profile.homeAirportError
+                : t.profile.homeAirportHint}
+            </Text>
+          </View>
+          <View>
+            <Text style={styles.label}>{t.profile.currencyLabel}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {CURRENCIES.map((c) => (
+                <Chip
+                  key={c}
+                  radio
+                  label={`${c} · ${t.profile.currencies[c]}`}
+                  selected={currency === c}
+                  onPress={() => setCurrency(c)}
+                />
+              ))}
+            </View>
+            <Text style={[textStyle.footnote, { color: semantic.secondaryLabel, marginTop: 4 }]}>
+              {t.profile.currencyHint}
+            </Text>
+          </View>
+        </View>
+      </ListSection>
+
+      {/* Pasport: country and the optional expiry date */}
+      <ListSection title={t.profile.passportLabel}>
+        <View style={{ padding: 16, gap: 16 }}>
+          <View>
+            <Text style={styles.label}>{t.profile.passportCountry}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {(session.config?.passports ?? [passport]).map((p) => (
+                <Chip
+                  key={p}
+                  radio
+                  label={countryName(locale, p)}
+                  selected={passport === p}
+                  onPress={() => setPassport(p)}
+                />
+              ))}
+            </View>
+          </View>
+          <View style={{ gap: 6 }}>
+            <DateField
+              label={tp.expiryLabel}
+              value={expiry}
+              onChange={setExpiry}
+              min={EXPIRY_MIN}
+              max={expiryMax()}
+              emptyLabel={tp.pickDate}
+              hint="2027-08-15"
+              a11yLabel={format(tp.pickerLabel, {
+                value: expiry ? formatDate(locale, expiry) : tp.notSelected,
+              })}
+            />
+            {badFields.includes('passportExpiresOn') ? (
+              <Text style={{ color: colors.danger, fontSize: 13 }} accessibilityRole="alert">
+                {tp.expiryError}
+              </Text>
+            ) : null}
+            <Text style={[textStyle.footnote, { color: semantic.secondaryLabel }]}>
+              {tp.expiryHint}
+            </Text>
+            {me.passport?.expiresOn && passport !== me.passportCountryCode ? (
+              <Notice text={tp.countryChangeNote} />
+            ) : null}
+            {expiry ? (
+              <>
+                <Toggle
+                  variant="switch"
+                  label={tp.remindLabel}
+                  value={remindExpiry}
+                  onChange={setRemindExpiry}
+                />
+                <Button label={tp.clear} kind="plain" onPress={() => setExpiry('')} />
+              </>
+            ) : null}
+          </View>
+        </View>
+        <ListRow title={t.passportValidity.menu} onPress={() => router.push('/passport')} />
+      </ListSection>
+
+      <View style={{ gap: 8 }}>
         {message ? <Notice text={message.text} tone={message.tone} /> : null}
         {message?.tone === 'warn' && savedWithExpiry ? (
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.push('/passport')}
-            style={{ minHeight: 44, justifyContent: 'center' }}
-          >
-            <Text style={{ color: colors.brand, fontWeight: '600' }}>{`${tp.seeResult} →`}</Text>
-          </Pressable>
+          <Button label={tp.seeResult} kind="plain" onPress={() => router.push('/passport')} />
         ) : null}
-        <Button label={t.profile.save} onPress={() => void save()} busy={busy} />
-      </Card>
+        <Button label={t.profile.save} kind="filled" onPress={() => void save()} busy={busy} />
+      </View>
+
+      <LanguagePicker />
+
+      {/* Bildirişlər */}
+      <ListSection title={t.mobile.push.title}>
+        <PushRow />
+      </ListSection>
+      <HolidayReminderCard />
 
       <MoreMenu />
-      <PushCard />
-      <HolidayReminderCard />
-      <LanguagePicker />
-      <Button
-        label={t.mobile.profile.signOut}
-        kind="secondary"
-        onPress={() => void session.signOut()}
-      />
-      <DeleteAccount />
+
+      {/* Məlumatlar: sign out; deleting the account is behind a closed row and confirmed twice */}
+      <ListSection>
+        <ListRow title={t.mobile.profile.signOut} onPress={() => void session.signOut()} />
+        <Disclosure title={t.profile.dangerTitle}>
+          <DeleteAccount />
+        </Disclosure>
+      </ListSection>
     </ScrollView>
   );
 }
@@ -325,10 +361,7 @@ function DeleteAccount() {
   };
 
   return (
-    <Card style={{ gap: 10, borderColor: colors.danger, borderWidth: 1 }}>
-      <Text style={[styles.label, { color: colors.danger }]} accessibilityRole="header">
-        {p.dangerTitle}
-      </Text>
+    <View style={{ gap: 10 }}>
       <Text style={styles.muted}>{p.dangerText}</Text>
       <Text style={styles.label}>{format(p.deleteConfirmLabel, { word: CONFIRM_WORD })}</Text>
       <TextInput
@@ -352,7 +385,7 @@ function DeleteAccount() {
           ])
         }
       />
-    </Card>
+    </View>
   );
 }
 
@@ -381,45 +414,39 @@ function MoreMenu() {
     { label: m.privacy, go: () => void Linking.openURL(session.webUrl('/privacy', locale)) },
   ];
   return (
-    <Card style={{ gap: 4 }}>
-      <Text style={styles.label} accessibilityRole="header">
-        {m.title}
-      </Text>
+    <ListSection title={t.profile.moreTitle}>
       {items.map((i) => (
-        <Pressable
-          key={i.label}
-          accessibilityRole="button"
-          onPress={i.go}
-          style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12 }}
-        >
-          <Text style={{ color: colors.text, fontSize: 16 }}>{i.label}</Text>
-          <Text style={{ color: colors.muted }}>→</Text>
-        </Pressable>
+        <ListRow key={i.label} title={i.label} onPress={i.go} />
       ))}
-    </Card>
+    </ListSection>
   );
 }
 
 function LanguagePicker() {
   const { t, locale, setLocale } = useI18n();
   return (
-    <Card style={{ gap: 10 }}>
-      <Text style={styles.label}>{t.profile.localeLabel}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {LOCALES.map((l) => (
-          <Chip
-            key={l}
-            label={LANGUAGE_NAMES[l]}
-            selected={locale === l}
-            onPress={() => isLocale(l) && setLocale(l)}
-          />
-        ))}
-      </View>
-    </Card>
+    <ListSection>
+      <Disclosure title={t.profile.localeLabel} value={LANGUAGE_NAMES[locale]}>
+        <View
+          accessibilityRole="radiogroup"
+          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
+        >
+          {LOCALES.map((l) => (
+            <Chip
+              key={l}
+              radio
+              label={LANGUAGE_NAMES[l]}
+              selected={locale === l}
+              onPress={() => isLocale(l) && setLocale(l)}
+            />
+          ))}
+        </View>
+      </Disclosure>
+    </ListSection>
   );
 }
 
-function PushCard() {
+function PushRow() {
   const { t } = useI18n();
   const session = useSession();
   const [busy, setBusy] = useState(false);
@@ -434,15 +461,11 @@ function PushCard() {
     else if (status === 'unsupported') setNote(tp.unsupported);
     else if (status === 'error') setNote(tp.error);
   };
+  if (session.pushToken) return <ListRow title={tp.channelPush} value={tp.on} />;
   return (
-    <Card style={{ gap: 10 }}>
-      <Text style={styles.label}>{tp.title}</Text>
-      {session.pushToken ? (
-        <Text style={{ color: '#11643a', fontWeight: '600' }}>{tp.on}</Text>
-      ) : (
-        <Button label={tp.enable} kind="secondary" busy={busy} onPress={() => void turnOn()} />
-      )}
+    <View style={{ padding: 16, gap: 10 }}>
+      <Button label={tp.enable} kind="tinted" busy={busy} onPress={() => void turnOn()} />
       {note ? <Notice text={note} /> : null}
-    </Card>
+    </View>
   );
 }
