@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { currencySymbol, getMessages, isLocale, regionName } from '@travelapp/i18n';
 import { Features } from '@/components/features';
+import { GuidesHub } from '@/components/guides-hub';
 import { Hero } from '@/components/hero';
 import { NextHolidayCard } from '@/components/holidays/next-holiday-card';
 import { JsonLd } from '@/components/json-ld';
@@ -84,6 +85,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           passportName={regionName(locale, passport)}
           passport={passportList}
         />
+        <GuidesHub t={t} locale={locale} signedIn={!!user} />
         <Features t={t} locale={locale} />
       </main>
       <SiteFooter t={t} locale={locale} />

@@ -6,8 +6,6 @@
   "nav": {
     "map": "Visa-free countries",
     "search": "Budget search",
-    "alerts": "Price alerts",
-    "visaHelper": "Visa helper",
     "signIn": "Sign in",
     "language": "Language",
     "profile": "My profile",
@@ -23,15 +21,20 @@
       "label": "Main sections",
       "explore": "Explore",
       "search": "Search",
+      "trips": "Trips",
       "alerts": "Prices",
-      "visa": "Visa",
-      "more": "More"
+      "visa": "Visa"
     },
     "trips": "My trips",
     "passport": "My passport",
     "discountCodes": "Discount codes",
     "holidays": "Holiday calendar",
-    "tips": "Traveller tips"
+    "tips": "Traveller tips",
+    "hub": {
+      "guides": "Guides",
+      "account": "My account",
+      "compensationRow": "Flight delayed?"
+    }
   },
   "hero": {
     "badge": "For Azerbaijani passport holders",
@@ -87,8 +90,7 @@
     "disclaimer": "Information is for guidance only. Always check the official source before you travel.",
     "rights": "© {year} TravelApp",
     "privacy": "Privacy policy",
-    "contact": "Contact",
-    "holidays": "Holiday calendar"
+    "contact": "Contact"
   },
   "destinations": {
     "title": "Where your passport can take you",
@@ -2214,7 +2216,8 @@
       "profile": "Profile",
       "visa": "Visa",
       "alerts": "Prices",
-      "search": "Search"
+      "search": "Search",
+      "trips": "Trips"
     },
     "common": {
       "loading": "Loading…",

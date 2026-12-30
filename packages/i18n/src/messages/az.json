@@ -6,8 +6,6 @@
   "nav": {
     "map": "Vizasız ölkələr",
     "search": "Büdcə axtarışı",
-    "alerts": "Qiymət xəbərdarlığı",
-    "visaHelper": "Viza köməkçisi",
     "signIn": "Daxil ol",
     "language": "Dil",
     "profile": "Profilim",
@@ -23,15 +21,20 @@
       "label": "Əsas bölmələr",
       "explore": "Kəşf et",
       "search": "Axtarış",
+      "trips": "Səfərlər",
       "alerts": "Qiymətlər",
-      "visa": "Viza",
-      "more": "Daha çox"
+      "visa": "Viza"
     },
     "trips": "Səfərlərim",
     "passport": "Pasportum",
     "discountCodes": "Endirim kodları",
     "holidays": "Bayram təqvimi",
-    "tips": "Səyyah məsləhətləri"
+    "tips": "Səyyah məsləhətləri",
+    "hub": {
+      "guides": "Bələdçilər",
+      "account": "Hesabım",
+      "compensationRow": "Uçuş gecikdi?"
+    }
   },
   "hero": {
     "badge": "Azərbaycan pasportu üçün",
@@ -87,8 +90,7 @@
     "disclaimer": "Məlumat yalnız istiqamət üçündür. Səyahətdən əvvəl rəsmi mənbəni yoxlayın.",
     "rights": "© {year} TravelApp",
     "privacy": "Məxfilik siyasəti",
-    "contact": "Əlaqə",
-    "holidays": "Bayram təqvimi"
+    "contact": "Əlaqə"
   },
   "destinations": {
     "title": "Pasportunla gedə biləcəyin yerlər",
@@ -2214,7 +2216,8 @@
       "profile": "Profil",
       "visa": "Viza",
       "alerts": "Qiymətlər",
-      "search": "Axtarış"
+      "search": "Axtarış",
+      "trips": "Səfərlər"
     },
     "common": {
       "loading": "Yüklənir…",

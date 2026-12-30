@@ -51,11 +51,11 @@ function Screens() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="country/[slug]" options={{ title: '' }} />
+      <Stack.Screen name="profile" options={{ title: t.mobile.tabs.profile }} />
       <Stack.Screen name="calendar" options={{ title: t.calendar.title }} />
       <Stack.Screen name="passport" options={{ title: t.passportValidity.title }} />
       <Stack.Screen name="holidays/index" options={{ title: t.holidays.title }} />
       <Stack.Screen name="holidays/[id]" options={{ title: t.holidays.title }} />
-      <Stack.Screen name="trips/index" options={{ title: t.trips.title }} />
       <Stack.Screen name="trips/[id]" options={{ title: t.trips.title }} />
       <Stack.Screen name="trips/offline/[id]" options={{ title: t.offlinePack.title }} />
       <Stack.Screen name="trips/[id]/expenses" options={{ title: t.expenses.title }} />

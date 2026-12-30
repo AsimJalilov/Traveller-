@@ -37,6 +37,7 @@ export default function AlertsTab() {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="automatic"
       data={items}
       keyExtractor={(a) => a.id}
       contentContainerStyle={{ padding: 16, gap: 16 }}

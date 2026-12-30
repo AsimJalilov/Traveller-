@@ -1,15 +1,13 @@
 import { Tabs } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps } from 'react';
-import { View, type ColorValue } from 'react-native';
+import type { ColorValue } from 'react-native';
+import { View } from 'react-native';
+import { AppIcon, type IonName, type SfName } from '@/app-icon';
 import { useI18n } from '@/i18n';
 import { OfflineBanner } from '@/offline-banner';
-import { colors } from '@/theme';
+import { colors, semantic } from '@/theme';
 
-type IconName = ComponentProps<typeof Ionicons>['name'];
-
-/** Outline icon, filled when the tab is open. */
-const icon = (name: IconName, focusedName: IconName) =>
+/** SF Symbol on iOS (filled when the tab is open), Ionicons on Android and web. */
+const icon = (sf: SfName, sfOn: SfName, ion: IonName, ionOn: IonName) =>
   function TabIcon({
     color,
     focused,
@@ -19,9 +17,16 @@ const icon = (name: IconName, focusedName: IconName) =>
     focused: boolean;
     size: number;
   }) {
-    return <Ionicons name={focused ? focusedName : name} size={size} color={color as string} />;
+    return (
+      <AppIcon sf={focused ? sfOn : sf} ion={focused ? ionOn : ion} size={size} color={color} />
+    );
   };
 
+/**
+ * Five sections, same as the web (owner decision 30 Dec 2026): Kəşf et · Viza · Axtarış ·
+ * Səfərlər · Qiymətlər. Each tab has its own stack with a large title; the profile opens from
+ * the button in the Kəşf et header.
+ */
 export default function TabsLayout() {
   const { t } = useI18n();
   return (
@@ -33,37 +38,46 @@ export default function TabsLayout() {
         </View>
       )}
       screenOptions={{
-        tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: colors.muted,
-        headerTitleStyle: { color: colors.text },
+        headerShown: false,
+        tabBarActiveTintColor: semantic.tint,
+        tabBarInactiveTintColor: semantic.secondaryLabel,
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
       <Tabs.Screen
-        name="index"
-        options={{ title: t.mobile.tabs.explore, tabBarIcon: icon('compass-outline', 'compass') }}
+        name="(explore)"
+        options={{
+          title: t.mobile.tabs.explore,
+          tabBarIcon: icon('safari', 'safari.fill', 'compass-outline', 'compass'),
+        }}
       />
       <Tabs.Screen
-        name="search"
-        options={{ title: t.mobile.tabs.search, tabBarIcon: icon('search-outline', 'search') }}
-      />
-      <Tabs.Screen
-        name="visa"
+        name="(visa)"
         options={{
           title: t.mobile.tabs.visa,
-          tabBarIcon: icon('document-text-outline', 'document-text'),
+          tabBarIcon: icon('doc.text', 'doc.text.fill', 'document-text-outline', 'document-text'),
         }}
       />
       <Tabs.Screen
-        name="alerts"
+        name="(search)"
+        options={{
+          title: t.mobile.tabs.search,
+          tabBarIcon: icon('magnifyingglass', 'magnifyingglass', 'search-outline', 'search'),
+        }}
+      />
+      <Tabs.Screen
+        name="(trips)"
+        options={{
+          title: t.mobile.tabs.trips,
+          tabBarIcon: icon('suitcase', 'suitcase.fill', 'briefcase-outline', 'briefcase'),
+        }}
+      />
+      <Tabs.Screen
+        name="(alerts)"
         options={{
           title: t.mobile.tabs.alerts,
-          tabBarIcon: icon('notifications-outline', 'notifications'),
+          tabBarIcon: icon('bell', 'bell.fill', 'notifications-outline', 'notifications'),
         }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{ title: t.mobile.tabs.profile, tabBarIcon: icon('person-outline', 'person') }}
       />
     </Tabs>
   );

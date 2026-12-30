@@ -10,12 +10,13 @@ import {
 import { useI18n } from '@/i18n';
 import { countryName, format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
-import { colors, visaColors } from '@/theme';
+import { colors, semantic, textStyle, visaColors } from '@/theme';
 import { OfflineTripsCard } from '@/offline-ui';
 import { PassportBanner } from '@/passport-ui';
 import { Card, Chip, ErrorState, Loading, styles } from '@/ui';
 import { WeekendSection } from '@/weekend-section';
 import { NextHolidayCard } from '@/holiday-ui';
+import { GuidesSection } from '@/guides-section';
 
 /** Groups in the order shown: easiest entry first. */
 const ORDER: VisaType[] = ['visa_free', 'visa_on_arrival', 'evisa', 'eta', 'visa_required'];
@@ -89,7 +90,7 @@ export default function Explore() {
 
   const header = (
     <View style={{ gap: 12, paddingBottom: 4 }}>
-      <Text style={styles.h1} accessibilityRole="header">
+      <Text style={[textStyle.title2, { color: semantic.label }]} accessibilityRole="header">
         {t.mobile.explore.title}
       </Text>
       <OfflineTripsCard />
@@ -138,11 +139,17 @@ export default function Explore() {
 
   return (
     <SectionList
+      contentInsetAdjustmentBehavior="automatic"
       sections={sections}
       keyExtractor={(d, i) => `${d.code}-${i}`}
       contentContainerStyle={{ padding: 16, gap: 8 }}
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={header}
+      ListFooterComponent={
+        <View style={{ paddingTop: 24 }}>
+          <GuidesSection />
+        </View>
+      }
       refreshControl={
         <RefreshControl
           refreshing={refreshing}

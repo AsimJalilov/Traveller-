@@ -301,18 +301,18 @@ export default async function PlanPage({
           </div>
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-600">
             <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="size-4 text-ink-400" aria-hidden />
+              <CalendarDays className="size-4 text-ink-500" aria-hidden />
               {tripDates(locale, plan.startDate, plan.endDate)}
             </span>
             {left > 0 && (
               <span className="inline-flex items-center gap-1.5">
-                <Users className="size-4 text-ink-400" aria-hidden />
+                <Users className="size-4 text-ink-500" aria-hidden />
                 {plural(locale, b.plans.spotsLeft, left)}
               </span>
             )}
             {plan.budgetUsd !== null && (
               <span className="inline-flex items-center gap-1.5">
-                <Wallet className="size-4 text-ink-400" aria-hidden />
+                <Wallet className="size-4 text-ink-500" aria-hidden />
                 {format(b.plans.budget, {
                   amount: formatMoney(locale, plan.budgetUsd * 100, 'USD'),
                 })}

@@ -202,7 +202,7 @@ export function Ledger({
                       aria-label={x.a11y}
                     >
                       <span>{x.from}</span>
-                      <ArrowRight aria-hidden className="size-4 text-ink-400" />
+                      <ArrowRight aria-hidden className="size-4 text-ink-500" />
                       <span>{x.to}</span>
                       <span className="ml-auto tabular-nums" data-testid="transfer-amount">
                         {x.amount}

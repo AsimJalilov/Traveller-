@@ -109,7 +109,7 @@ export default async function ProfilePage({
             <span className="block font-semibold">{t.passportValidity.menu}</span>
             <span className="block text-sm text-ink-500">{t.passportValidity.seeResult}</span>
           </span>
-          <ChevronRight className="size-5 shrink-0 text-ink-400" aria-hidden />
+          <ChevronRight className="size-5 shrink-0 text-ink-500" aria-hidden />
         </Link>
 
         <NotificationsSection

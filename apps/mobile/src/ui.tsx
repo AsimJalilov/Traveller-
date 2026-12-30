@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import type { VisaType } from './api-core';
 import { useI18n } from './i18n';
-import { colors, radius, visaColors } from './theme';
+import { colors, radii, radius, semantic, textStyle, visaColors } from './theme';
 
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return <View style={[styles.card, style]}>{children}</View>;
@@ -19,6 +19,24 @@ export function VisaBadge({ type }: { type: VisaType }) {
   );
 }
 
+/**
+ * `filled`: the one primary action of a screen; `tinted`: at most one secondary; `plain`: text
+ * button for the rest; `destructive`: delete only (HIG buttons). `primary` / `secondary` /
+ * `danger` are the older names of filled / tinted / destructive.
+ */
+export type ButtonKind =
+  'filled' | 'tinted' | 'plain' | 'destructive' | 'primary' | 'secondary' | 'danger';
+
+const KIND: Record<ButtonKind, { bg: string; fg: string }> = {
+  filled: { bg: semantic.tint, fg: '#fff' },
+  primary: { bg: semantic.tint, fg: '#fff' },
+  tinted: { bg: semantic.tintSoft, fg: semantic.tint },
+  secondary: { bg: semantic.tintSoft, fg: semantic.tint },
+  plain: { bg: 'transparent', fg: semantic.tint },
+  destructive: { bg: semantic.destructive, fg: '#fff' },
+  danger: { bg: semantic.destructive, fg: '#fff' },
+};
+
 export function Button({
   label,
   onPress,
@@ -28,11 +46,11 @@ export function Button({
 }: {
   label: string;
   onPress: () => void;
-  kind?: 'primary' | 'secondary' | 'danger';
+  kind?: ButtonKind;
   disabled?: boolean;
   busy?: boolean;
 }) {
-  const primary = kind !== 'secondary';
+  const c = KIND[kind];
   return (
     <Pressable
       accessibilityRole="button"
@@ -41,16 +59,139 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        primary ? styles.buttonPrimary : styles.buttonSecondary,
-        kind === 'danger' && { backgroundColor: colors.danger },
+        { backgroundColor: c.bg },
+        kind === 'plain' && { minHeight: 44, paddingHorizontal: 8 },
         (pressed || disabled) && { opacity: 0.7 },
       ]}
     >
       {busy ? (
-        <ActivityIndicator color={primary ? '#fff' : colors.brand} />
+        <ActivityIndicator color={c.fg} />
       ) : (
-        <Text style={[styles.buttonText, { color: primary ? '#fff' : colors.brand }]}>{label}</Text>
+        <Text style={[styles.buttonText, { color: c.fg }]}>{label}</Text>
       )}
+    </Pressable>
+  );
+}
+
+/**
+ * Grouped inset list (HIG lists-and-tables) for short, fixed lists: optional header, white
+ * rounded group with hairline separators, optional footnote.
+ */
+export function ListSection({
+  title,
+  footer,
+  children,
+}: {
+  title?: string;
+  footer?: string;
+  children: ReactNode;
+}) {
+  const rows = Children.toArray(children).filter(Boolean);
+  return (
+    <View style={{ gap: 8 }}>
+      {title ? (
+        <Text
+          accessibilityRole="header"
+          style={[textStyle.title3, { color: semantic.label, paddingHorizontal: 4 }]}
+        >
+          {title}
+        </Text>
+      ) : null}
+      <View
+        style={{
+          backgroundColor: semantic.secondaryGroupedBackground,
+          borderRadius: radii.group,
+          borderCurve: 'continuous',
+          overflow: 'hidden',
+        }}
+      >
+        {rows.map((row, i) => (
+          <View key={i}>
+            {i > 0 ? (
+              <View
+                style={{
+                  height: StyleSheet.hairlineWidth,
+                  backgroundColor: semantic.separator,
+                  marginLeft: 56,
+                }}
+              />
+            ) : null}
+            {row}
+          </View>
+        ))}
+      </View>
+      {footer ? (
+        <Text
+          style={[textStyle.footnote, { color: semantic.secondaryLabel, paddingHorizontal: 16 }]}
+        >
+          {footer}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** One row of a ListSection: icon, title, optional subtitle and value, chevron. 44 pt minimum. */
+export function ListRow({
+  title,
+  subtitle,
+  value,
+  icon,
+  onPress,
+}: {
+  title: string;
+  subtitle?: string;
+  value?: string;
+  /** Decorative; hidden from screen readers. */
+  icon?: ReactNode;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[title, subtitle, value].filter(Boolean).join(', ')}
+      onPress={onPress}
+      style={({ pressed }) => [
+        {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          minHeight: 44,
+          paddingVertical: 10,
+          paddingHorizontal: 16,
+        },
+        pressed && { backgroundColor: '#eef1f6' },
+      ]}
+    >
+      {icon ? (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: 7,
+            borderCurve: 'continuous',
+            backgroundColor: semantic.tintSoft,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {icon}
+        </View>
+      ) : null}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[textStyle.body, { color: semantic.label }]}>{title}</Text>
+        {subtitle ? (
+          <Text style={[textStyle.subhead, { color: semantic.secondaryLabel }]}>{subtitle}</Text>
+        ) : null}
+      </View>
+      {value ? (
+        <Text style={[textStyle.body, { color: semantic.secondaryLabel }]}>{value}</Text>
+      ) : null}
+      <Text style={{ fontSize: 20, color: semantic.secondaryLabel }} accessibilityElementsHidden>
+        {'›'}
+      </Text>
     </Pressable>
   );
 }
@@ -124,13 +265,12 @@ export const styles = StyleSheet.create({
   badgeText: { fontSize: 13, fontWeight: '600' },
   button: {
     minHeight: 48,
-    borderRadius: 12,
+    borderRadius: radii.control,
+    borderCurve: 'continuous',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
-  buttonPrimary: { backgroundColor: colors.brand },
-  buttonSecondary: { backgroundColor: colors.brandSoft },
   buttonText: { fontSize: 16, fontWeight: '600' },
   chip: {
     minHeight: 44,

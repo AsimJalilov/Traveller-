@@ -195,7 +195,10 @@ export default function SearchTab() {
     const within = result.options.filter((o) => o.withinBudget);
     const over = result.options.filter((o) => !o.withinBudget);
     return (
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ padding: 16, gap: 12 }}
+      >
         <Button
           label={t.mobile.search.newSearch}
           kind="secondary"
@@ -249,6 +252,7 @@ export default function SearchTab() {
 
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ padding: 16, gap: 14 }}
       keyboardShouldPersistTaps="handled"
     >

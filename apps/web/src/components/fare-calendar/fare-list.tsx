@@ -88,7 +88,7 @@ export function FareList({
                 </span>
               </span>
               <span className="font-bold whitespace-nowrap tabular-nums">{c.fare?.priceText}</span>
-              <ChevronRight aria-hidden className="size-4 text-ink-400" />
+              <ChevronRight aria-hidden className="size-4 text-ink-500" />
             </button>
           </li>
         ))}

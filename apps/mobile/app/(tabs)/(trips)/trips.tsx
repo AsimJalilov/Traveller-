@@ -115,7 +115,10 @@ export default function Trips() {
   // Started without network: the packs saved on this phone, not "sign in".
   if (session.offline && !session.me)
     return (
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ padding: 16, gap: 10 }}
+      >
         <OfflineTripsList />
       </ScrollView>
     );
@@ -138,6 +141,7 @@ export default function Trips() {
 
   return (
     <SectionList
+      contentInsetAdjustmentBehavior="automatic"
       sections={empty ? [] : sections}
       keyExtractor={(trip) => trip.id}
       contentContainerStyle={{ padding: 16, gap: 10 }}

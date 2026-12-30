@@ -36,6 +36,7 @@ export default function VisaTab() {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="automatic"
       data={items}
       keyExtractor={(c) => c.destinationCode}
       contentContainerStyle={{ padding: 16, gap: 10 }}

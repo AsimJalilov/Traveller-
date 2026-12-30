@@ -112,12 +112,12 @@ export function PlanCard({
         </div>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-600">
           <span className="inline-flex items-center gap-1.5">
-            <CalendarDays className="size-4 text-ink-400" aria-hidden />
+            <CalendarDays className="size-4 text-ink-500" aria-hidden />
             {tripDates(locale, plan.startDate, plan.endDate)}
           </span>
           {plan.budgetUsd !== null && (
             <span className="inline-flex items-center gap-1.5">
-              <Wallet className="size-4 text-ink-400" aria-hidden />
+              <Wallet className="size-4 text-ink-500" aria-hidden />
               {format(t.plans.budget, { amount: formatMoney(locale, plan.budgetUsd * 100, 'USD') })}
             </span>
           )}

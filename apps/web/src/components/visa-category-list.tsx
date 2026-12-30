@@ -180,7 +180,7 @@ function Group({
         </span>
         <ChevronDown
           aria-hidden
-          className="size-5 shrink-0 text-ink-400 transition group-open:rotate-180"
+          className="size-5 shrink-0 text-ink-500 transition group-open:rotate-180"
         />
       </summary>
       {children}

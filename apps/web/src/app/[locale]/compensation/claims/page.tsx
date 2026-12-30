@@ -74,7 +74,7 @@ export default async function ClaimsPage({ params }: PageProps<'/[locale]/compen
                     </span>
                     <ClaimStatusBadge status={cl.status} t={c.status} />
                   </span>
-                  <ChevronRight className="size-4 text-ink-400" aria-hidden />
+                  <ChevronRight className="size-4 text-ink-500" aria-hidden />
                 </Link>
               </li>
             ))}

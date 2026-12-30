@@ -72,7 +72,7 @@ function CountryRow({
         </span>
         {row.idCardAccepted && <span className="block text-sm text-ink-500">{tp.idCard}</span>}
       </span>
-      <ChevronRight className="size-5 shrink-0 text-ink-400" aria-hidden />
+      <ChevronRight className="size-5 shrink-0 text-ink-500" aria-hidden />
     </>
   );
   const cls = 'flex min-h-14 items-center gap-3 rounded-xl px-2 py-2 hover:bg-ink-50';
@@ -124,7 +124,7 @@ function CountryList({
                 </span>
               </span>
               <ChevronDown
-                className="size-5 shrink-0 text-ink-400 transition group-open:rotate-180"
+                className="size-5 shrink-0 text-ink-500 transition group-open:rotate-180"
                 aria-hidden
               />
             </summary>

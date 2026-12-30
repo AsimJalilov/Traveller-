@@ -308,6 +308,126 @@ async function headerBoxes(page) {
   });
 }
 
+/**
+ * Navigation (owner decision 30 Dec 2026): five sections Kəşf et · Viza · Axtarış · Səfərlər ·
+ * Qiymətlər in the header (from 768) and the phone tab bar, no "More" menu, the current section
+ * marked, Bələdçilər on Kəşf et and in the footer with links that answer 200.
+ */
+const TAB_HREFS = ['/az', '/az/visa', '/az/search', '/az/trips', '/az/alerts'];
+async function navChecks(page, width, signedIn) {
+  const tag = `@${width}${signedIn ? ' signed in' : ''}`;
+  await page.goto(`${BASE}/az/visa`, { waitUntil: 'networkidle' });
+  const nav = await page.evaluate(() => {
+    const visible = (el) =>
+      !!el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
+    const header = document.querySelector('header nav');
+    const tabs = document.querySelector('#mobile-nav');
+    const hrefs = (root) =>
+      root ? [...root.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')) : [];
+    const current = (root) => root?.querySelector('a[aria-current]')?.getAttribute('href') ?? null;
+    return {
+      header: visible(header) ? hrefs(header) : null,
+      tabs: visible(tabs) ? hrefs(tabs) : null,
+      headerCurrent: current(header),
+      tabsCurrent: current(tabs),
+      more: [...document.querySelectorAll('header, #mobile-nav')].some((r) =>
+        /Daha çox/.test(r.textContent ?? ''),
+      ),
+      guides: [...document.querySelectorAll('footer a[href]')].map((a) => a.getAttribute('href')),
+      account: !!document.querySelector('header button[aria-haspopup=menu]'),
+      signIn: !!document.querySelector('header a[href="/az/sign-in"]'),
+    };
+  });
+  const bar = width < 768 ? nav.tabs : nav.header;
+  check(
+    JSON.stringify(bar) === JSON.stringify(TAB_HREFS),
+    `${tag} ${width < 768 ? 'tab bar' : 'header'} has the five sections in order (${JSON.stringify(bar)})`,
+  );
+  check(
+    (width < 768 ? nav.tabsCurrent : nav.headerCurrent) === '/az/visa',
+    `${tag} marks Viza as the current section on /az/visa`,
+  );
+  check(!nav.more, `${tag} has no "Daha çox" menu in the header or tab bar`);
+  check(
+    signedIn ? nav.account && !nav.signIn : nav.signIn && !nav.account,
+    `${tag} shows ${signedIn ? 'the account menu' : 'Daxil ol'}`,
+  );
+  check(
+    [
+      '/az/holidays',
+      '/az/tips',
+      '/az/discount-codes',
+      '/az/buddy',
+      '/az/compensation',
+      '/az/calendar',
+    ].every((h) => nav.guides.includes(h)),
+    `${tag} footer links every Bələdçilər page (${nav.guides.length} links)`,
+  );
+  // Bələdçilər hub on Kəşf et: every row answers 200 (signed in: also the Hesabım group).
+  await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+  const hub = await page.evaluate(() => ({
+    guides: [...document.querySelectorAll('#guides a[href]')].map((a) => a.getAttribute('href')),
+    account: [...document.querySelectorAll('#account a[href]')].map((a) => a.getAttribute('href')),
+    small: [
+      ...document.querySelectorAll('#guides a, #account a, #mobile-nav a, header a, header button'),
+    ]
+      .filter((el) => el.getClientRects().length > 0)
+      .filter((el) => el.getBoundingClientRect().height < 44).length,
+  }));
+  check(hub.guides.length >= 7, `${tag} Kəşf et shows Bələdçilər (${hub.guides.length} rows)`);
+  check(
+    signedIn ? hub.account.length === 5 : hub.account.length === 0,
+    `${tag} Hesabım group ${signedIn ? 'lists 5 account pages' : 'is hidden signed out'} (${hub.account.length})`,
+  );
+  check(
+    hub.small === 0,
+    `${tag} nav and hub targets are at least 44 px tall (${hub.small} smaller)`,
+  );
+  if (width === 375) {
+    for (const href of [...hub.guides, ...hub.account]) {
+      const r = await fetch(BASE + href, {
+        redirect: 'manual',
+        headers: {
+          cookie: (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join('; '),
+        },
+      });
+      check(
+        r.status === 200 || (!signedIn && [307, 308].includes(r.status)),
+        `${tag} hub link ${href} answers 200${signedIn ? '' : ' or sign-in redirect'} (got ${r.status})`,
+      );
+    }
+  }
+  if (signedIn && width >= 768) {
+    await page.locator('header button[aria-haspopup=menu]').click();
+    const menu = await page.evaluate(() =>
+      [...document.querySelectorAll('header [role=menu]:not([hidden]) [role=menuitem]')].map(
+        (el) => el.getAttribute('href') ?? el.textContent?.trim(),
+      ),
+    );
+    check(
+      menu[0] === '/az/profile' &&
+        menu[1] === '/az/premium' &&
+        menu.at(-1) === 'Çıxış' &&
+        menu.length <= 4,
+      `${tag} account menu is Profil, Premium, (Admin), Çıxış (${JSON.stringify(menu)})`,
+    );
+    await page.keyboard.press('Escape');
+    const closed = await page.evaluate(
+      () =>
+        !!document.querySelector('header [role=menu][hidden]') &&
+        document.activeElement?.getAttribute('aria-haspopup') === 'menu',
+    );
+    check(closed, `${tag} Escape closes the account menu and returns focus to the avatar`);
+  }
+  for (const w of width >= 768 ? [768, 1024] : []) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto(`${BASE}/ru`, { waitUntil: 'networkidle' });
+    const hdr = await headerBoxes(page);
+    check(hdr.ok, `/ru header on one line @${w}${signedIn ? ' signed in' : ''} (${hdr.why})`);
+  }
+  if (width >= 768) await page.setViewportSize({ width, height: 900 });
+}
+
 /** Insurance + tours sections on a page: disclaimer, market labels, no "recommended", no sideways scroll. */
 async function insuranceSection(page, path, width, { labels = true } = {}) {
   await page.goto(BASE + path, { waitUntil: 'networkidle' });
@@ -359,6 +479,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 812 : 900 } });
     const page = await ctx.newPage();
     for (const path of PUBLIC) await visit(page, path, width);
+    await navChecks(page, width, false);
     // Weekend trips, signed out: only the one-line sign-in card, no trips or prices.
     await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
     const guest = await page.evaluate(() => ({
@@ -591,6 +712,10 @@ try {
   check(!page.url().includes('sign-in'), 'test sign-in works');
 
   for (const path of PRIVATE) await visit(page, path, 375);
+  await navChecks(page, 375, true);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await navChecks(page, 1440, true);
+  await page.setViewportSize({ width: 375, height: 812 });
 
   // Profile: change currency and home airport, then read it back.
   await page.goto(`${BASE}/az/profile`, { waitUntil: 'networkidle' });
@@ -768,6 +893,12 @@ try {
     );
     // Saving the same card again links to the saved trip instead of a second copy.
     await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+    // The weekend section streams in (Suspense); wait for the saved link before counting.
+    await page
+      .locator(`[role=tabpanel]:not([hidden]) a[href="/az/trips/${savedId}"]`)
+      .first()
+      .waitFor({ timeout: 15000 })
+      .catch(() => {});
     check(
       (await page
         .locator(`[role=tabpanel]:not([hidden]) a[href="/az/trips/${savedId}"]`)

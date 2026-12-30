@@ -70,7 +70,7 @@ function Row({
         >
           {badge}
         </span>
-        <ChevronRight className="size-4 shrink-0 text-ink-400" aria-hidden />
+        <ChevronRight className="size-4 shrink-0 text-ink-500" aria-hidden />
       </Link>
     </li>
   );

@@ -6,8 +6,6 @@
   "nav": {
     "map": "Vizesiz ülkeler",
     "search": "Bütçe araması",
-    "alerts": "Fiyat alarmı",
-    "visaHelper": "Vize asistanı",
     "signIn": "Giriş yap",
     "language": "Dil",
     "profile": "Profilim",
@@ -23,15 +21,20 @@
       "label": "Ana bölümler",
       "explore": "Keşfet",
       "search": "Arama",
+      "trips": "Seyahatler",
       "alerts": "Fiyatlar",
-      "visa": "Vize",
-      "more": "Daha fazla"
+      "visa": "Vize"
     },
     "trips": "Seyahatlerim",
     "passport": "Pasaportum",
     "discountCodes": "İndirim kodları",
     "holidays": "Bayram takvimi",
-    "tips": "Gezgin ipuçları"
+    "tips": "Gezgin ipuçları",
+    "hub": {
+      "guides": "Rehberler",
+      "account": "Hesabım",
+      "compensationRow": "Uçuşun mu gecikti?"
+    }
   },
   "hero": {
     "badge": "Azerbaycan pasaportu için",
@@ -87,8 +90,7 @@
     "disclaimer": "Bilgiler yalnızca yol göstermek içindir. Seyahatten önce resmi kaynağı kontrol edin.",
     "rights": "© {year} TravelApp",
     "privacy": "Gizlilik politikası",
-    "contact": "İletişim",
-    "holidays": "Bayram takvimi"
+    "contact": "İletişim"
   },
   "destinations": {
     "title": "Pasaportunla gidebileceğin yerler",
@@ -2214,7 +2216,8 @@
       "profile": "Profil",
       "visa": "Vize",
       "alerts": "Fiyatlar",
-      "search": "Arama"
+      "search": "Arama",
+      "trips": "Seyahatler"
     },
     "common": {
       "loading": "Yükleniyor…",

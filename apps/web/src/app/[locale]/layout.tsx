@@ -1,10 +1,18 @@
 import type { Metadata, Viewport } from 'next';
+import { Inter } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { LOCALES, getMessages, isLocale } from '@travelapp/i18n';
 import { Analytics } from '@/components/analytics';
 import { ServiceWorker } from '@/components/service-worker';
 import { pageMetadata, siteUrl } from '@/lib/seo';
 import '../globals.css';
+
+/** Fallback face where there is no system UI font (SF); covers ə, ğ, ı, ş and Russian. */
+const inter = Inter({
+  subsets: ['latin', 'latin-ext', 'cyrillic'],
+  display: 'swap',
+  variable: '--font-inter',
+});
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -28,7 +36,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale}>
+    <html lang={locale} className={inter.variable}>
       <body className="min-h-dvh font-sans max-md:has-[#mobile-nav]:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
         <a
           href="#main"

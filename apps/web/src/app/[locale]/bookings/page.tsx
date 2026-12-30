@@ -58,7 +58,7 @@ export default async function BookingsPage({ params }: PageProps<'/[locale]/book
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2 font-semibold">
                       {x.origin}
-                      <ArrowRight className="size-3.5 text-ink-400" aria-hidden />
+                      <ArrowRight className="size-3.5 text-ink-500" aria-hidden />
                       {x.destination}
                       {x.testMode && (
                         <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
@@ -73,7 +73,7 @@ export default async function BookingsPage({ params }: PageProps<'/[locale]/book
                   <span className="font-semibold">
                     {formatMoney(locale, x.totalCents, x.currency)}
                   </span>
-                  <ChevronRight className="size-4 text-ink-400" aria-hidden />
+                  <ChevronRight className="size-4 text-ink-500" aria-hidden />
                 </Link>
               </li>
             ))}

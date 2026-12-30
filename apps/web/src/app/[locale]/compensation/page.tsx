@@ -379,7 +379,7 @@ function ResultCard({
           {positive ? (
             <CheckCircle2 className="mt-1 size-7 shrink-0 text-emerald-600" aria-hidden />
           ) : (
-            <XCircle className="mt-1 size-7 shrink-0 text-ink-400" aria-hidden />
+            <XCircle className="mt-1 size-7 shrink-0 text-ink-500" aria-hidden />
           )}
           <div>
             <h2 id="result-title" className="text-2xl font-extrabold tracking-tight">

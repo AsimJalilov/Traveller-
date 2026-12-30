@@ -39,7 +39,7 @@ export function Itinerary({
             <span className="text-xs text-ink-500">{day(locale, first.departAt)}</span>
             <span className="flex items-center gap-2 font-semibold">
               {`${time(locale, first.departAt)} ${first.from}`}
-              <ArrowRight className="size-3.5 text-ink-400" aria-hidden />
+              <ArrowRight className="size-3.5 text-ink-500" aria-hidden />
               {`${time(locale, last.arriveAt)} ${last.to}`}
             </span>
             <span className="text-ink-600">
@@ -55,7 +55,7 @@ export function Itinerary({
                     .map((g) => g.to)
                     .join(', ')})`}
             </span>
-            <span className="text-xs text-ink-400">
+            <span className="text-xs text-ink-500">
               {s.segments.map((g) => g.flightNumber).join(' / ')}
             </span>
           </li>
