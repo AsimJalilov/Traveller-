@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert as NativeAlert, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert as NativeAlert, ScrollView, TextInput, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError, errorMessageKey, type PlanDetail } from '@/api-core';
 import { ContactCard, PlanSummary, ratingLabel } from '@/buddy-ui';
 import { RatingForm } from '@/rating-form';

@@ -110,7 +110,7 @@ export default async function HolidayPage({
 
         <header className="mt-2">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
+            <h1 className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem] text-balance sm:text-4xl">
               {name}
             </h1>
             {p.lunar && <LunarTag t={h} />}
@@ -118,7 +118,7 @@ export default async function HolidayPage({
           <p className="mt-2 text-lg text-ink-700">{text}</p>
         </header>
 
-        <div className="mt-5 rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:p-6">
+        <div className="mt-5 rounded-group bg-surface p-5 ring-1 ring-separator sm:p-6">
           <HolidayDayStrip t={h} locale={locale} period={p} />
           <div className="mt-4">
             <HolidayLegend t={h} />

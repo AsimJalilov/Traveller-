@@ -38,6 +38,7 @@
   },
   "common": {
     "options": "Seçimlər",
+    "change": "Dəyiş",
     "moreActionsFor": "{name}: daha çox əməliyyat",
     "close": "Bağla"
   },
@@ -1344,7 +1345,7 @@
     "indexTitle": "Viza köməkçisi",
     "indexSubtitle": "{passport} pasportu üçün sənəd siyahıları. Hazırladığınızı işarələyin — heç nə yükləmək lazım deyil.",
     "indexEmpty": "Pasportunuz üçün hələ sənəd siyahısı yoxdur.",
-    "open": "Siyahını aç",
+    "listsTitle": "Sənəd siyahıları",
     "items": {
       "one": "{count} sənəd",
       "other": "{count} sənəd"
@@ -1399,6 +1400,7 @@
     "resume": "Davam et",
     "delete": "Sil",
     "confirmDelete": "Xatırlatma silinsin?",
+    "confirmDeleteText": "{country} üçün xatırlatma silinəcək. Bunu geri qaytarmaq olmur.",
     "noChecklists": "Xatırlatma sənəd siyahısı olan ölkələr üçün qurulur.",
     "honest": "TravelApp rəsmi saytı özü yoxlamır — sadəcə seçdiyiniz vaxtda xatırladır və rəsmi linki göndərir.",
     "watchesTitle": "İzlədiyiniz boş vaxt xəbərləri",
@@ -2300,7 +2302,6 @@
       "pickDate": "Tarix seçin"
     },
     "tips": {
-      "mine": "Məsləhətlərim",
       "searchLabel": "Məsləhətlərdə axtar",
       "verifyOnWeb": "Telefonu təsdiqlə (vebdə)",
       "country": "Ölkə",

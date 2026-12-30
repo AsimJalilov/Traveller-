@@ -79,7 +79,7 @@ export default async function DiscountCodePage({
         {card.isOwner && code.owner && (
           <section
             aria-label={tc.status.label}
-            className="rounded-card bg-white p-5 shadow-soft ring-1 ring-ink-100"
+            className="rounded-group bg-surface p-5 ring-1 ring-separator"
           >
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-medium text-ink-500">{tc.status.label}:</span>
@@ -97,7 +97,7 @@ export default async function DiscountCodePage({
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link
                   href={`/${locale}/discount-codes/${id}/edit`}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-surface px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
                 >
                   <Pencil aria-hidden className="size-4" />
                   {tc.edit}

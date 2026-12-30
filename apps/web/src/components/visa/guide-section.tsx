@@ -34,7 +34,7 @@ export function GuideSection({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="rounded-[1.75rem] bg-white shadow-soft ring-1 ring-ink-100"
+      className="rounded-group bg-surface ring-1 ring-separator"
     >
       <details
         id={id}
@@ -42,7 +42,7 @@ export function GuideSection({
         onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
         className="group scroll-mt-24"
       >
-        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-[1.75rem] px-6 py-4 sm:px-8 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-group px-6 py-4 sm:px-8 [&::-webkit-details-marker]:hidden">
           <h2 id={`${id}-title`} tabIndex={-1} className="text-lg font-bold">
             {title}
           </h2>

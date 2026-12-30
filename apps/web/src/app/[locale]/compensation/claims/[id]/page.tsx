@@ -66,7 +66,7 @@ export default async function ClaimPage({
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
           href={`/${locale}/compensation/claims`}
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-ink-500 hover:bg-white hover:text-ink-900"
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-ink-500 hover:bg-surface hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {c.list.title}
         </Link>
@@ -75,7 +75,7 @@ export default async function ClaimPage({
         </div>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="text-title-1 text-label">
               {format(c.summary, {
                 flight: claim.flightNumber,
                 date: flightDate,
@@ -105,7 +105,7 @@ export default async function ClaimPage({
             [d.bookingRef, claim.bookingRef],
             [d.iban, claim.payoutIban ? maskIban(claim.payoutIban) : '—'],
           ].map(([k, v]) => (
-            <div key={k} className="rounded-xl bg-white p-3 ring-1 ring-ink-100">
+            <div key={k} className="rounded-xl bg-surface p-3 ring-1 ring-ink-100">
               <dt className="text-xs text-ink-500">{k}</dt>
               <dd className="font-semibold break-words">{v}</dd>
             </div>
@@ -125,7 +125,7 @@ export default async function ClaimPage({
 
         <section
           aria-labelledby="letter-title"
-          className="mt-8 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
+          className="mt-8 rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8"
         >
           <h2 id="letter-title" className="text-lg font-bold">
             {d.letterTitle}
@@ -138,7 +138,7 @@ export default async function ClaimPage({
           )}
           <pre
             lang="en"
-            className="mt-4 max-h-96 overflow-auto rounded-2xl bg-ink-50 p-4 font-sans text-sm whitespace-pre-wrap text-ink-800"
+            className="mt-4 max-h-96 overflow-auto rounded-2xl bg-ink-50 p-4 font-sans text-sm whitespace-pre-wrap text-ink-900"
           >
             {claim.letter}
           </pre>
@@ -146,7 +146,7 @@ export default async function ClaimPage({
 
         <section
           aria-labelledby="auth-title"
-          className="mt-6 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
+          className="mt-6 rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8"
         >
           <h2 id="auth-title" className="flex items-center gap-2 text-lg font-bold">
             <ShieldCheck className="size-5 text-brand-600" aria-hidden /> {d.authTitle}
@@ -192,7 +192,7 @@ export default async function ClaimPage({
                 {i === claim.events.length - 1 ? (
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
                 ) : (
-                  <Circle className="mt-0.5 size-4 shrink-0 text-ink-300" aria-hidden />
+                  <Circle className="mt-0.5 size-4 shrink-0 text-ink-400" aria-hidden />
                 )}
                 <span>
                   <span className="font-medium">

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button';
 import { REMINDER_TIMEZONES } from '@travelapp/core';
 import type { Messages } from '@travelapp/i18n';
 import { createReminderAction, type ReminderFormState } from '@/app/[locale]/reminders/actions';
@@ -11,7 +12,7 @@ const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Monday first
 const WEEKDAYS = [1, 2, 3, 4, 5];
 
 const inputCls =
-  'mt-1.5 block w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none aria-[invalid=true]:ring-rose-400';
+  'mt-1.5 block w-full rounded-xl border-0 bg-surface px-3.5 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none aria-[invalid=true]:ring-rose-400';
 
 export function ReminderForm({
   locale,
@@ -56,11 +57,7 @@ export function ReminderForm({
   const anyChannel = reachable.telegram || reachable.push || reachable.email;
 
   return (
-    <form
-      action={action}
-      onSubmit={submitKeepingValues(action)}
-      className="space-y-5 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
-    >
+    <form action={action} onSubmit={submitKeepingValues(action)} className="space-y-5">
       <input type="hidden" name="locale" value={locale} />
       {(state?.errors?._form || (state?.errors && Object.keys(state.errors).length > 0)) && (
         <p
@@ -100,8 +97,8 @@ export function ReminderForm({
                 key={d}
                 className={`grid h-10 min-w-12 cursor-pointer place-items-center rounded-xl px-3 text-sm font-semibold ring-1 transition has-focus-visible:outline-2 has-focus-visible:outline-brand-500 ${
                   on
-                    ? 'bg-brand-600 text-white ring-brand-600'
-                    : 'bg-white text-ink-700 ring-ink-200 hover:bg-ink-50'
+                    ? 'bg-brand-600 text-on-fill ring-brand-600'
+                    : 'bg-surface text-ink-700 ring-ink-200 hover:bg-ink-50'
                 }`}
               >
                 <input
@@ -166,7 +163,7 @@ export function ReminderForm({
           {(['telegram', 'push', 'email'] as const).map((c) => (
             <label
               key={c}
-              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ring-1 ring-ink-200 ${reachable[c] ? 'cursor-pointer bg-white' : 'bg-ink-50 text-ink-500'}`}
+              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ring-1 ring-ink-200 ${reachable[c] ? 'cursor-pointer bg-surface' : 'bg-ink-50 text-ink-500'}`}
             >
               <input
                 type="checkbox"
@@ -191,13 +188,9 @@ export function ReminderForm({
         {err('channels') && <p className="mt-1 text-xs text-rose-600">{err('channels')}</p>}
       </fieldset>
 
-      <p className="rounded-xl bg-ink-50 p-3 text-xs text-ink-500">{t.honest}</p>
+      <p className="text-footnote text-secondary-label">{t.honest}</p>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60 sm:w-auto"
-      >
+      <button type="submit" disabled={pending} className={buttonClass({ size: 'lg', full: true })}>
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {t.create}
       </button>

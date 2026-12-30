@@ -156,7 +156,7 @@ export function TripCard({
   return (
     <article
       aria-labelledby={headingId}
-      className={`flex flex-1 flex-col rounded-[var(--radius-card)] bg-white shadow-soft ring-1 ring-ink-100 transition hover:shadow-lift ${compact ? 'gap-3 p-4' : 'gap-4 p-5'}`}
+      className={`flex flex-1 flex-col rounded-group bg-surface ring-1 ring-separator transition hover:shadow-lift ${compact ? 'gap-3 p-4' : 'gap-4 p-5'}`}
     >
       <header className="flex min-w-0 items-start gap-3">
         <span aria-hidden className="text-4xl leading-none">

@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert as NativeAlert, FlatList, Text, View } from 'react-native';
+import { Alert as NativeAlert, FlatList, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { errorMessageKey, type Reminder } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { countryName, format, formatDate, formatTime } from '@/i18n-core';

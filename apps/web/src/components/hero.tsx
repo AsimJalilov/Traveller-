@@ -33,7 +33,7 @@ export function Hero({
         <Form
           action={`/${locale}/search`}
           aria-label={t.nav.search}
-          className="mx-auto mt-6 grid max-w-4xl gap-2 rounded-[1.75rem] bg-white p-2 shadow-lift ring-1 ring-ink-100 sm:grid-cols-[1fr_1fr_1fr_auto]"
+          className="mx-auto mt-6 grid max-w-4xl gap-2 rounded-group bg-surface p-2 shadow-lift ring-1 ring-ink-100 sm:grid-cols-[1fr_1fr_1fr_auto]"
         >
           <Field icon={<MapPin className="size-5" />} label={t.hero.passportLabel}>
             <select
@@ -73,7 +73,7 @@ export function Hero({
           </Field>
           <button
             type="submit"
-            className="flex h-14 items-center justify-center gap-2 rounded-[1.25rem] bg-brand-600 px-7 text-base font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:h-auto"
+            className="flex h-14 items-center justify-center gap-2 rounded-group bg-brand-600 px-7 text-base font-semibold text-on-fill transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:h-auto"
           >
             <Search aria-hidden className="size-5" />
             {t.hero.cta}
@@ -94,7 +94,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex cursor-text items-center gap-3 rounded-[1.25rem] px-4 py-3 transition hover:bg-ink-50 focus-within:bg-ink-50">
+    <label className="flex cursor-text items-center gap-3 rounded-group px-4 py-3 transition hover:bg-ink-50 focus-within:bg-ink-50">
       <span className="text-brand-600">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-medium text-ink-500">{label}</span>

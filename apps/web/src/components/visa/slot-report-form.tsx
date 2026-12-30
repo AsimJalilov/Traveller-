@@ -22,7 +22,7 @@ export function SlotReportForm({
     return c ? (t.errors[c as keyof T['errors']] ?? t.errors.invalid) : null;
   };
   const input =
-    'mt-1 w-full rounded-xl border-0 bg-white px-3 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none';
+    'mt-1 w-full rounded-xl border-0 bg-surface px-3 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none';
   if (state?.ok)
     return (
       <p
@@ -82,7 +82,7 @@ export function SlotReportForm({
       </label>
       <button
         disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-700 disabled:opacity-60"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-tint-soft px-4 text-sm font-semibold text-tint hover:bg-brand-100 disabled:opacity-60"
       >
         <Send className="size-4" aria-hidden /> {t.submit}
       </button>

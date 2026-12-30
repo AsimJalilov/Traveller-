@@ -65,8 +65,8 @@ export function HolidayReminderToggle({
   const chip = (on: boolean) =>
     `inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-semibold ring-1 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600 ${
       on
-        ? 'bg-brand-600 text-white ring-brand-600'
-        : 'bg-white text-ink-700 ring-ink-200 hover:bg-ink-50'
+        ? 'bg-brand-600 text-on-fill ring-brand-600'
+        : 'bg-surface text-ink-700 ring-ink-200 hover:bg-ink-50'
     }`;
 
   return (
@@ -97,7 +97,7 @@ export function HolidayReminderToggle({
         >
           <span
             aria-hidden
-            className={`inline-flex size-9 items-center justify-center rounded-full bg-white shadow transition ${
+            className={`inline-flex size-9 items-center justify-center rounded-full bg-surface shadow transition ${
               state.enabled ? 'translate-x-5' : ''
             }`}
           >

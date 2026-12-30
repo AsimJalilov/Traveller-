@@ -50,13 +50,13 @@ function Row({
   const toneCls = {
     attention: 'bg-amber-50 text-amber-800 ring-amber-200',
     good: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-    muted: 'bg-ink-50 text-ink-600 ring-ink-200',
+    muted: 'bg-ink-50 text-ink-700 ring-ink-200',
   }[tone];
   return (
     <li>
       <Link
         href={href}
-        className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-ink-100 hover:bg-ink-50/50"
+        className="flex items-center gap-3 rounded-2xl bg-surface p-4 shadow-soft ring-1 ring-ink-100 hover:bg-ink-50/50"
       >
         <span className="text-2xl" aria-hidden>
           {flagEmoji(code)}
@@ -109,7 +109,7 @@ export default async function MinePage({
     <>
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{b.mine.title}</h1>
+        <h1 className="text-title-1 text-label">{b.mine.title}</h1>
         <div className="mt-6">
           <Toast kind={typeof sp.toast === 'string' ? sp.toast : undefined} t={b.toastPlans} />
           <BuddyTabs locale={locale} t={b} current="mine" />
@@ -181,7 +181,7 @@ export default async function MinePage({
           {chats.length === 0 ? (
             <Empty text={b.chat.noConversations} />
           ) : (
-            <ul className="mt-3 divide-y divide-ink-100 rounded-2xl bg-white shadow-soft ring-1 ring-ink-100">
+            <ul className="mt-3 divide-y divide-ink-100 rounded-2xl bg-surface shadow-soft ring-1 ring-ink-100">
               {chats.map((c) => (
                 <li key={c.requestId}>
                   <Link
@@ -197,7 +197,7 @@ export default async function MinePage({
                       </span>
                     </span>
                     {c.unread > 0 && (
-                      <span className="shrink-0 rounded-full bg-brand-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+                      <span className="shrink-0 rounded-full bg-brand-600 px-2.5 py-0.5 text-xs font-semibold text-on-fill">
                         {plural(locale, b.chat.unread, c.unread)}
                       </span>
                     )}
@@ -215,7 +215,7 @@ export default async function MinePage({
           {blocks.length === 0 ? (
             <Empty text={b.blocked.empty} />
           ) : (
-            <ul className="mt-3 divide-y divide-ink-100 rounded-2xl bg-white shadow-soft ring-1 ring-ink-100">
+            <ul className="mt-3 divide-y divide-ink-100 rounded-2xl bg-surface shadow-soft ring-1 ring-ink-100">
               {blocks.map((x) => (
                 <li key={x.blockedId} className="flex items-center justify-between gap-3 px-4 py-3">
                   <span className="font-medium">{x.blocked.displayName}</span>

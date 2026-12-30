@@ -11,9 +11,9 @@ type T = Messages['auth'];
 type Status = { kind: 'idle' } | { kind: 'loading' } | { kind: 'error'; key: keyof T };
 
 const inputCls =
-  'mt-1.5 block w-full rounded-2xl border-0 bg-ink-50 px-4 py-3.5 text-base ring-1 ring-ink-200 transition placeholder:text-ink-500 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none';
+  'mt-1.5 block w-full rounded-control border-0 bg-ink-50 px-4 py-3.5 text-base ring-1 ring-ink-200 transition placeholder:text-ink-500 focus:bg-surface focus:ring-2 focus:ring-brand-500 focus:outline-none';
 const primaryBtn =
-  'flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3.5 font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60';
+  'flex min-h-[3.125rem] w-full items-center justify-center gap-2 rounded-control bg-tint px-5 text-headline text-on-fill transition hover:bg-tint-pressed disabled:opacity-60';
 
 export function SignInForm({
   t,
@@ -54,7 +54,7 @@ export function SignInForm({
               type="button"
               aria-selected={tab === k}
               onClick={() => setTab(k)}
-              className="flex items-center justify-center gap-2 rounded-xl py-2.5 text-ink-500 transition aria-selected:bg-white aria-selected:text-ink-900 aria-selected:shadow-soft"
+              className="flex items-center justify-center gap-2 rounded-xl py-2.5 text-ink-500 transition aria-selected:bg-surface aria-selected:text-ink-900 aria-selected:shadow-soft"
             >
               {k === 'email' ? <Mail className="size-4" /> : <Smartphone className="size-4" />}
               {k === 'email' ? t.tabEmail : t.tabPhone}
@@ -93,7 +93,7 @@ function GoogleButton({ t, next }: { t: T; next: string }) {
           options: { redirectTo: callbackUrl(next) },
         });
       }}
-      className="flex w-full items-center justify-center gap-3 rounded-2xl bg-white px-5 py-3.5 font-semibold ring-1 ring-ink-200 transition hover:bg-ink-50 disabled:opacity-60"
+      className="flex min-h-[3.125rem] w-full items-center justify-center gap-3 rounded-control bg-surface px-5 font-semibold ring-1 ring-ink-200 transition hover:bg-ink-50 disabled:opacity-60"
     >
       <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
         <path

@@ -79,7 +79,7 @@ export function PassportRuleForm({
     <form
       action={action}
       onSubmit={submitKeepingValues(action)}
-      className="space-y-6 rounded-2xl bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
+      className="space-y-6 rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
     >
       <input type="hidden" name="locale" value={locale} />
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
@@ -217,7 +217,7 @@ export function PassportRuleForm({
         </Link>
         <button
           disabled={pending}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60"
         >
           {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {t.form.save}

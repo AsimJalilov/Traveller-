@@ -35,10 +35,7 @@ export default async function SignInPage({ params, searchParams }: PageProps<'/[
   const methods = await getAuthMethods();
 
   return (
-    <main id="main" className="relative grid min-h-dvh place-items-center px-4 py-10">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-32 left-1/2 h-[30rem] w-[50rem] -translate-x-1/2 rounded-full bg-gradient-to-br from-brand-100 via-sky-50 to-amber-50 blur-3xl" />
-      </div>
+    <main id="main" className="grid min-h-dvh place-items-center px-4 py-10">
       <div className="w-full max-w-md">
         <Link
           href={`/${locale}`}
@@ -48,9 +45,9 @@ export default async function SignInPage({ params, searchParams }: PageProps<'/[
           <img src="/icon.svg" alt="" width={36} height={36} className="size-9" />
           <span className="text-xl">TravelApp</span>
         </Link>
-        <div className="rounded-[1.75rem] bg-white p-6 shadow-lift ring-1 ring-ink-100 sm:p-8">
-          <h1 className="text-2xl font-bold tracking-tight">{t.auth.title}</h1>
-          <p className="mt-1.5 mb-6 text-ink-500">
+        <div className="rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8">
+          <h1 className="text-title-1 text-label">{t.auth.title}</h1>
+          <p className="mt-1 mb-6 text-body text-secondary-label">
             {methods.testPassword ? t.auth.subtitleTest : t.auth.subtitle}
           </p>
           <SignInForm

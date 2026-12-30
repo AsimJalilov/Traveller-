@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
+import { Text } from '@/themed-text';
 import {
   ApiError,
   errorMessageKey,
@@ -218,7 +219,7 @@ export default function ChecklistScreen() {
           <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>
             {t.visa.checklistTitle}
           </Text>
-          <Text style={{ color: requiredLeft ? colors.muted : '#11643a', fontWeight: '600' }}>
+          <Text style={{ color: requiredLeft ? colors.muted : colors.success, fontWeight: '600' }}>
             {requiredLeft ? plural(locale, t.visa.requiredLeft, requiredLeft) : t.visa.ready}
           </Text>
           {!session.me ? <Notice text={t.visa.signInToSave} /> : null}

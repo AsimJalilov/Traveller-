@@ -178,7 +178,7 @@ export function LiveRoutes({
             <button
               type="button"
               onClick={load}
-              className="min-h-11 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+              className="min-h-11 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
             >
               {t.retry}
             </button>
@@ -192,7 +192,7 @@ export function LiveRoutes({
               {view.options.map((o, i) => (
                 <li
                   key={i}
-                  className="rounded-xl bg-white p-3 ring-1 ring-ink-100"
+                  className="rounded-xl bg-surface p-3 ring-1 ring-ink-100"
                   data-testid="live-route-option"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">

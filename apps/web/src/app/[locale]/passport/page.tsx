@@ -47,7 +47,7 @@ export async function generateMetadata({
   });
 }
 
-const card = 'rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8';
+const card = 'rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8';
 
 function CountryRow({
   tp,
@@ -167,15 +167,17 @@ export default async function PassportPage({ params }: PageProps<'/[locale]/pass
   if (!user) {
     return shell(
       <>
-        <h1 className="text-3xl font-extrabold tracking-tight">{tp.title}</h1>
-        <div className="flex flex-col gap-3 rounded-[var(--radius-card)] bg-white px-5 py-4 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]">
+          {tp.title}
+        </h1>
+        <div className="flex flex-col gap-3 rounded-group bg-surface px-5 py-4 ring-1 ring-separator sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-3 font-medium text-ink-700">
             <IdCard aria-hidden className="size-6 shrink-0 text-brand-600" />
             {tp.signIn}
           </p>
           <Link
             href={`/${locale}/sign-in?${new URLSearchParams({ next: `/${locale}/passport` })}`}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700"
           >
             {t.nav.signIn} <ArrowRight aria-hidden className="size-4" />
           </Link>
@@ -194,14 +196,16 @@ export default async function PassportPage({ params }: PageProps<'/[locale]/pass
   if (!data.expiresOn) {
     return shell(
       <>
-        <h1 className="text-3xl font-extrabold tracking-tight">{tp.title}</h1>
+        <h1 className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]">
+          {tp.title}
+        </h1>
         <section className={`${card} text-center`}>
           <IdCard className="mx-auto size-10 text-brand-600" aria-hidden />
           <h2 className="mt-3 text-xl font-bold">{tp.emptyTitle}</h2>
           <p className="mx-auto mt-2 max-w-md text-ink-500">{tp.emptyBody}</p>
           <Link
             href={`/${locale}/profile#passport`}
-            className="mt-5 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+            className="mt-5 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700"
           >
             {tp.addDate} <ArrowRight aria-hidden className="size-4" />
           </Link>
@@ -234,7 +238,9 @@ export default async function PassportPage({ params }: PageProps<'/[locale]/pass
             {flagEmoji(data.countryCode)}
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-extrabold tracking-tight">{tp.title}</h1>
+            <h1 className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]">
+              {tp.title}
+            </h1>
             <p className="mt-1 text-ink-700">
               {format(tp.expiresOn, { country, date: passportDay(locale, data.expiresOn) })}
             </p>
@@ -285,7 +291,7 @@ export default async function PassportPage({ params }: PageProps<'/[locale]/pass
         </>
       )}
 
-      <section className="rounded-[1.75rem] bg-ink-50 p-6 text-sm text-ink-700 ring-1 ring-ink-100 sm:p-8">
+      <section className="rounded-group bg-ink-50 p-6 text-sm text-ink-700 ring-1 ring-ink-100 sm:p-8">
         <p>{format(tp.coverage, { r: data.ruleCount, k: data.noRuleCount })}</p>
         <p className="mt-2 text-xs text-ink-500">{tp.disclaimer}</p>
       </section>

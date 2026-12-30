@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './themed-text';
 import { useI18n } from './i18n';
 import { format, plural } from './i18n-core';
 import { useSession } from './session';

@@ -78,14 +78,106 @@
   --color-tint-pressed: var(--color-brand-700);
   --color-tint-soft: var(--color-brand-50);
   --color-destructive: #b42318;
+  --color-destructive-pressed: #912018;
+  /* Text and icons on a filled control (tint, ink-900, success, destructive): white in light,
+     near-black in dark, where the fills turn light. */
+  --color-on-fill: #ffffff;
+  /* Dimmed backdrop behind sheets and dialogs. */
+  --color-scrim: rgb(11 27 51 / 0.4);
 
   /* Shape: inset groups 12 px (16 px from sm), controls 10 px, pills for badges and chips. */
   --radius-group: 0.75rem;
   --radius-control: 0.625rem;
   --radius-pill: 999px;
-  --radius-card: 1.25rem;
   --shadow-soft: 0 1px 2px rgb(11 27 51 / 0.04), 0 8px 24px -8px rgb(11 27 51 / 0.12);
   --shadow-lift: 0 2px 4px rgb(11 27 51 / 0.05), 0 20px 40px -12px rgb(11 27 51 / 0.2);
+}
+
+/* Dark mode (HIG dark-mode): every token gets its own dark value, chosen by hand, not an
+   automatic inversion. Surfaces step up from the grouped background (#0b0f17) to the inset
+   group (#161b26); text roles keep >= 4.5:1 on both (on surface: label 15.8:1, secondary-label
+   7.7:1, tint text 7.6:1, brand-700 links 9.6:1; every 600-900 text shade >= 6.4:1, also on its
+   own 50 background). Fills turn light (tint #6cb0ff), so text on them is near-black
+   (`on-fill`, 8.3:1 on tint). Palette 50-200 shades become dark tinted
+   backgrounds and borders, 600-900 shades light text; the visa colours stay (dots and bars).
+   Checked by apps/web/e2e/smoke.mjs (dark-mode contrast). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-ink-50: #0b0f17;
+    --color-ink-100: #252c3a;
+    --color-ink-200: #343d4f;
+    --color-ink-400: #6f7b92;
+    --color-ink-500: #a3aec2;
+    --color-ink-700: #cdd4df;
+    --color-ink-900: #f2f5fa;
+
+    --color-brand-50: #10213a;
+    --color-brand-100: #163159;
+    --color-brand-200: #1f4277;
+    --color-brand-300: #2e5f9e;
+    --color-brand-400: #4a8fe0;
+    --color-brand-500: #5aa2f5;
+    --color-brand-600: #6cb0ff;
+    --color-brand-700: #92c5ff;
+    --color-brand-800: #aed3ff;
+    --color-brand-900: #c8e2ff;
+
+    --color-rose-50: #2b1318;
+    --color-rose-100: #3a171e;
+    --color-rose-200: #5c232c;
+    --color-rose-300: #80303c;
+    --color-rose-400: #c95767;
+    --color-rose-500: #e2717f;
+    --color-rose-600: #f28b97;
+    --color-rose-700: #f8a5ae;
+    --color-rose-800: #fbbdc4;
+    --color-rose-900: #fdd4d9;
+
+    --color-amber-50: #261d0b;
+    --color-amber-100: #33270e;
+    --color-amber-200: #4f3b15;
+    --color-amber-300: #70531c;
+    --color-amber-400: #b8862e;
+    --color-amber-500: #d49b37;
+    --color-amber-600: #e5b04f;
+    --color-amber-700: #efc26d;
+    --color-amber-800: #f5d48f;
+    --color-amber-900: #f9e3b0;
+
+    --color-emerald-50: #0c231a;
+    --color-emerald-100: #102e22;
+    --color-emerald-200: #184532;
+    --color-emerald-300: #206247;
+    --color-emerald-400: #2f9b6d;
+    --color-emerald-500: #3bb582;
+    --color-emerald-600: #4cc792;
+    --color-emerald-700: #70d6a9;
+    --color-emerald-800: #95e3c0;
+    --color-emerald-900: #b9eed6;
+
+    --color-sky-50: #0b202c;
+    --color-sky-200: #174b67;
+    --color-sky-700: #7ccbf2;
+    --color-sky-800: #a1daf6;
+    --color-sky-900: #c2e7f9;
+
+    --color-violet-50: #1d1631;
+    --color-violet-200: #3c2e67;
+    --color-violet-600: #a68ef5;
+    --color-violet-700: #b9a5f8;
+    --color-violet-800: #ccbcfa;
+
+    --color-teal-700: #5fd0c4;
+
+    --color-surface: #161b26;
+    --color-destructive: #ff8076;
+    --color-destructive-pressed: #ffa199;
+    --color-on-fill: #0b1220;
+    --color-scrim: rgb(0 0 0 / 0.6);
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+    --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 20px 40px -12px rgb(0 0 0 / 0.6);
+  }
 }
 
 @media (width >= 40rem) {
@@ -110,10 +202,13 @@
 /* Bars are the only translucent layer; solid when the person asks for less transparency. */
 @utility bar-material {
   background-color: rgb(255 255 255 / 0.9);
+  @media (prefers-color-scheme: dark) {
+    background-color: rgb(22 27 38 / 0.88);
+  }
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   @media (prefers-reduced-transparency: reduce) {
-    background-color: white;
+    background-color: var(--color-surface);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -146,11 +241,11 @@
     box-shadow 150ms,
     background-color 150ms;
   &:focus {
-    background-color: white;
+    background-color: var(--color-surface);
     box-shadow: inset 0 0 0 2px var(--color-brand-600);
   }
   &[aria-invalid='true'] {
-    box-shadow: inset 0 0 0 2px #e11d48;
+    box-shadow: inset 0 0 0 2px var(--color-rose-600);
   }
 }
 

@@ -30,7 +30,16 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
   };
 }
 
-export const viewport: Viewport = { themeColor: '#0866d4', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = {
+  // Bar colour of the browser UI: the brand blue in light mode, the grouped background in dark.
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#0866d4' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0f17' },
+  ],
+  colorScheme: 'light dark',
+  width: 'device-width',
+  initialScale: 1,
+};
 
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const { locale } = await params;
@@ -40,7 +49,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
       <body className="min-h-dvh font-sans max-md:has-[#mobile-nav]:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
         <a
           href="#main"
-          className="sr-only z-50 rounded-full bg-ink-900 px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          className="sr-only z-50 rounded-full bg-ink-900 px-4 py-2 text-sm font-semibold text-on-fill focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           {getMessages(locale).nav.skipToContent}
         </a>

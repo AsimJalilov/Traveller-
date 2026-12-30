@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert as NativeAlert, Pressable, Text, View } from 'react-native';
+import { Alert as NativeAlert, Pressable, View } from 'react-native';
+import { Text } from './themed-text';
 import { useI18n } from './i18n';
 import {
   format,

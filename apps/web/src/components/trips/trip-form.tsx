@@ -116,7 +116,7 @@ export function TripForm({
     <form
       ref={formRef}
       action={formAction}
-      className="space-y-5 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
+      className="space-y-5 rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8"
     >
       <input type="hidden" name="locale" value={locale} />
       {values.id && <input type="hidden" name="id" value={values.id} />}
@@ -257,8 +257,8 @@ export function TripForm({
               onClick={() => setStyle(s)}
               className={`min-h-11 min-w-0 truncate rounded-full px-2 text-sm font-semibold ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                 s === style
-                  ? 'bg-brand-600 text-white ring-brand-600'
-                  : 'bg-white text-ink-700 ring-ink-200 hover:bg-brand-50'
+                  ? 'bg-brand-600 text-on-fill ring-brand-600'
+                  : 'bg-surface text-ink-700 ring-ink-200 hover:bg-brand-50'
               }`}
             >
               {styleName[s]}
@@ -291,7 +291,7 @@ export function TripForm({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-70"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-70"
         >
           {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
           {submitLabel}

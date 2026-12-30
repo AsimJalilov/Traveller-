@@ -87,7 +87,7 @@ export default async function AdminAirportPage({
     <>
       <Link
         href={`/${locale}/admin/airports`}
-        className="-ml-3 mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-white"
+        className="-ml-3 mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-surface"
       >
         <ArrowLeft aria-hidden className="size-4" /> {t.back}
       </Link>
@@ -116,7 +116,7 @@ export default async function AdminAirportPage({
             <button
               name="op"
               value="confirm"
-              className={`${btn} bg-white text-emerald-800 ring-1 ring-emerald-200`}
+              className={`${btn} bg-surface text-emerald-800 ring-1 ring-emerald-200`}
             >
               <Check aria-hidden className="size-4" /> {t.confirmRoute}
             </button>
@@ -127,7 +127,7 @@ export default async function AdminAirportPage({
             <input type="hidden" name="op" value="delete" />
             <ConfirmButton
               message={format(t.deleteQ, { n: 1 })}
-              className={`${btn} bg-white text-rose-700 ring-1 ring-rose-200`}
+              className={`${btn} bg-surface text-rose-700 ring-1 ring-rose-200`}
             >
               <Trash2 aria-hidden className="size-4" /> {t.delete}
             </ConfirmButton>
@@ -147,7 +147,7 @@ export default async function AdminAirportPage({
 
       <section
         aria-labelledby="ap-transit"
-        className="mt-6 rounded-2xl bg-white p-6 shadow-soft ring-1 ring-ink-100"
+        className="mt-6 rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-ink-100"
       >
         <h2 id="ap-transit" className="mb-1 text-lg font-bold">
           {t.sections.transit}
@@ -241,7 +241,7 @@ export default async function AdminAirportPage({
           <input type="hidden" name="code" value={a.code} />
           <ConfirmButton
             message={t.unpublishQ}
-            className={`${btn} bg-white text-rose-700 ring-1 ring-rose-200`}
+            className={`${btn} bg-surface text-rose-700 ring-1 ring-rose-200`}
           >
             {t.unpublish}
           </ConfirmButton>

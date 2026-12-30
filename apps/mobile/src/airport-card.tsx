@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
+import { Text } from './themed-text';
 import type { AirportCard, AirportTransit, AirportTransportRow } from './api-core';
 import { format } from './i18n-core';
 import { LiveRoutesBlock } from './live-routes';
 import { airportDirectionsUrl } from './maps';
 import { useI18n } from './i18n';
-import { colors } from './theme';
+import { colors, themed } from './theme';
 import { styles } from './ui';
 
 const changedTrips = new Set<string>();
@@ -23,7 +24,7 @@ const TRANSIT: Record<
     color: string;
     bg: string;
   }
-> = {
+> = themed(() => ({
   airside_ok: {
     icon: 'checkmark-circle',
     key: 'airsideOk',
@@ -36,9 +37,14 @@ const TRANSIT: Record<
     color: colors.warnText,
     bg: colors.warnBg,
   },
-  visa_required: { icon: 'close-circle', key: 'visaRequired', color: '#9f1d1d', bg: '#fdecec' },
-  unknown: { icon: 'help-circle', key: 'unknown', color: colors.muted, bg: '#f1f5f9' },
-};
+  visa_required: {
+    icon: 'close-circle',
+    key: 'visaRequired',
+    color: colors.dangerText,
+    bg: colors.dangerBg,
+  },
+  unknown: { icon: 'help-circle', key: 'unknown', color: colors.muted, bg: colors.subtle },
+}));
 
 const KIND_ICON: Record<AirportTransportRow['kind'], Ion> = {
   metro: 'subway',
@@ -183,7 +189,7 @@ function TransportLine({ row, offline }: { row: AirportTransportRow; offline?: b
           accessibilityLabel={format(g.priceSr, { range: row.price.text })}
         >
           <Text style={{ fontWeight: '700', color: colors.text }}>{row.price.text}</Text>
-          <View style={{ backgroundColor: '#f1f5f9', borderRadius: 999, paddingHorizontal: 8 }}>
+          <View style={{ backgroundColor: colors.subtle, borderRadius: 999, paddingHorizontal: 8 }}>
             <Text style={{ fontSize: 12, color: colors.muted }}>{g.approx}</Text>
           </View>
           {row.price.userText ? (
@@ -245,7 +251,7 @@ export function AirportCardView({
             paddingVertical: 2,
           }}
         >
-          <Text style={{ color: '#0a4a96', fontWeight: '700', fontSize: 12 }}>
+          <Text style={{ color: colors.brandText, fontWeight: '700', fontSize: 12 }}>
             {g.role[card.role]}
           </Text>
         </View>

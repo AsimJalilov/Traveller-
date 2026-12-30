@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonClass } from '@/components/ui/button';
 import { BadgeCheck, CalendarDays, Plus, Users, Wallet, Star } from 'lucide-react';
 import { flagEmoji } from '@travelapp/core';
 import {
@@ -42,25 +43,19 @@ export function BuddyTabs({
   ] as const;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <nav
-        aria-label={t.title}
-        className="flex gap-1 rounded-full bg-ink-50 p-1 ring-1 ring-ink-100"
-      >
+      <nav aria-label={t.title} className="flex gap-1 rounded-control bg-ink-100 p-1">
         {tabs.map((tab) => (
           <Link
             key={tab.key}
             href={tab.href}
             aria-current={current === tab.key ? 'page' : undefined}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-medium ${current === tab.key ? 'bg-white text-ink-900 shadow-soft ring-1 ring-ink-100' : 'text-ink-600 hover:text-ink-900'}`}
+            className={`inline-flex min-h-11 items-center rounded-[0.5rem] px-3.5 text-subhead font-medium ${current === tab.key ? 'bg-surface text-label shadow-soft' : 'text-ink-700 hover:text-label'}`}
           >
             {tab.label}
           </Link>
         ))}
       </nav>
-      <Link
-        href={`/${locale}/buddy/plans/new`}
-        className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-      >
+      <Link href={`/${locale}/buddy/plans/new`} className={buttonClass({ variant: 'tinted' })}>
         <Plus className="size-4" aria-hidden /> {t.nav.new}
       </Link>
     </div>
@@ -99,7 +94,7 @@ export function PlanCard({
     <li>
       <Link
         href={`/${locale}/buddy/plans/${plan.id}`}
-        className="group flex h-full flex-col gap-3 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100 transition hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline-2 focus-visible:outline-brand-600"
+        className="group flex h-full flex-col gap-3 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100 transition hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline-2 focus-visible:outline-brand-600"
       >
         <div className="flex items-start justify-between gap-3">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
@@ -110,7 +105,7 @@ export function PlanCard({
             {plural(locale, t.plans.spotsLeft, left)}
           </span>
         </div>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-600">
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-700">
           <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="size-4 text-ink-500" aria-hidden />
             {tripDates(locale, plan.startDate, plan.endDate)}

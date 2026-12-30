@@ -140,7 +140,7 @@ export function AdvisorPanel({
   return (
     <section
       aria-labelledby={`${id}-h`}
-      className="rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:p-6"
+      className="rounded-group bg-surface p-5 ring-1 ring-separator sm:p-6"
     >
       <h2
         id={`${id}-h`}
@@ -177,7 +177,7 @@ export function AdvisorPanel({
                 setExplain(null);
                 setReload((n) => n + 1);
               }}
-              className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-white px-3.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
+              className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-surface px-3.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
             >
               {t.retry}
             </button>
@@ -205,7 +205,7 @@ export function AdvisorPanel({
                   <button
                     type="button"
                     onClick={() => send(x.q, undefined, x.id)}
-                    className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-white px-3.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
+                    className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-surface px-3.5 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
                   >
                     {t.retry}
                   </button>
@@ -236,7 +236,7 @@ export function AdvisorPanel({
                                     new CustomEvent(OPEN_MONTH_EVENT, { detail: m }),
                                   )
                                 }
-                                className="inline-flex min-h-11 items-center rounded-full bg-white px-3 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
+                                className="inline-flex min-h-11 items-center rounded-full bg-surface px-3 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
                               >
                                 {format(t.monthLink, { month: monthLabels[m] ?? m })}
                               </button>
@@ -293,7 +293,7 @@ export function AdvisorPanel({
                   type="button"
                   disabled={busy}
                   onClick={() => send(t.suggest[k], k)}
-                  className="inline-flex min-h-11 items-center rounded-full bg-white px-3.5 text-left text-sm font-medium text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center rounded-full bg-surface px-3.5 text-left text-sm font-medium text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-60"
                 >
                   {t.suggest[k]}
                 </button>
@@ -328,7 +328,7 @@ export function AdvisorPanel({
                 }
               }}
               aria-describedby={`${id}-hint`}
-              className="mt-1.5 block w-full resize-none rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              className="mt-1.5 block w-full resize-none rounded-xl border-0 bg-surface px-3.5 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none"
             />
             <div className="mt-2 flex items-start justify-between gap-3">
               <p id={`${id}-hint`} className="min-h-5 text-xs text-ink-700">
@@ -345,7 +345,7 @@ export function AdvisorPanel({
               <button
                 type="submit"
                 disabled={busy || tooShort}
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60"
               >
                 {busy ? (
                   <Loader2 aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />

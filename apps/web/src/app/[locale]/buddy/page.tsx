@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronLeft, ChevronRight, Compass, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Compass } from 'lucide-react';
 import { isBuddyVerified } from '@travelapp/core/buddy';
 import { buddyRepo, chatRepo, getPrisma, moderationRepo, planRepo } from '@travelapp/db';
 import {
@@ -19,6 +19,8 @@ import { BuddyTabs, PlanCard, SafetyNote } from '@/components/buddy/plan-ui';
 import { ReadinessBanner } from '@/components/buddy/readiness';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { buttonClass } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
 import { requireUser } from '@/lib/auth/session';
 import { pageMetadata } from '@/lib/seo';
 
@@ -99,15 +101,7 @@ export default async function BuddyBrowsePage({
     <>
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="flex items-start gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
-            <Users className="size-6" aria-hidden />
-          </span>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{b.plans.title}</h1>
-            <p className="mt-1 text-ink-500">{b.subtitle}</p>
-          </div>
-        </div>
+        <PageHeader title={b.plans.title} subtitle={b.subtitle} />
 
         <div className="mt-6 space-y-4">
           <Toast kind={typeof sp.toast === 'string' ? sp.toast : undefined} t={b.toastPlans} />
@@ -124,14 +118,14 @@ export default async function BuddyBrowsePage({
 
         <form
           method="get"
-          className="mt-6 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-end"
+          className="mt-6 flex flex-col gap-3 rounded-group bg-surface p-4 ring-1 ring-separator sm:flex-row sm:items-end"
         >
           <label className="block flex-1 text-sm font-medium text-ink-700">
             {b.plans.destination}
             <select
               name="destination"
               defaultValue={destination}
-              className="mt-1.5 w-full rounded-xl border-0 bg-ink-50 px-3 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500"
+              className="input mt-1.5 font-normal"
             >
               <option value="">{b.plans.anyDestination}</option>
               {destOptions.map((d) => (
@@ -143,11 +137,7 @@ export default async function BuddyBrowsePage({
           </label>
           <label className="block flex-1 text-sm font-medium text-ink-700">
             {b.plans.month}
-            <select
-              name="month"
-              defaultValue={month}
-              className="mt-1.5 w-full rounded-xl border-0 bg-ink-50 px-3 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500"
-            >
+            <select name="month" defaultValue={month} className="input mt-1.5 font-normal">
               <option value="">{b.plans.anyMonth}</option>
               {nextMonths().map((m) => (
                 <option key={m.value} value={m.value}>
@@ -156,14 +146,12 @@ export default async function BuddyBrowsePage({
               ))}
             </select>
           </label>
-          <button className="rounded-xl bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-700">
-            {b.plans.apply}
-          </button>
+          <button className={buttonClass({ variant: 'tinted' })}>{b.plans.apply}</button>
         </form>
 
         {list.items.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-ink-200 p-10 text-center">
-            <Compass className="mx-auto size-8 text-ink-300" aria-hidden />
+            <Compass className="mx-auto size-8 text-ink-400" aria-hidden />
             <p className="mt-3 text-ink-500">{b.plans.empty}</p>
           </div>
         ) : (
@@ -182,17 +170,17 @@ export default async function BuddyBrowsePage({
             {page > 1 && (
               <Link
                 href={pageHref(page - 1)}
-                className="grid size-10 place-items-center rounded-full ring-1 ring-ink-200 hover:bg-ink-50"
+                className="grid size-11 place-items-center rounded-full ring-1 ring-ink-200 hover:bg-ink-50"
                 aria-label={t.admin.table.prev}
               >
                 <ChevronLeft className="size-4" aria-hidden />
               </Link>
             )}
-            <span className="text-sm text-ink-600">{`${page} / ${list.pages}`}</span>
+            <span className="text-sm text-ink-700">{`${page} / ${list.pages}`}</span>
             {page < list.pages && (
               <Link
                 href={pageHref(page + 1)}
-                className="grid size-10 place-items-center rounded-full ring-1 ring-ink-200 hover:bg-ink-50"
+                className="grid size-11 place-items-center rounded-full ring-1 ring-ink-200 hover:bg-ink-50"
                 aria-label={t.admin.table.next}
               >
                 <ChevronRight className="size-4" aria-hidden />

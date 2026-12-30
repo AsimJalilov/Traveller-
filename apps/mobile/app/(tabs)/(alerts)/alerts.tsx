@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { ScrollView } from 'react-native';
+import { Text } from '@/themed-text';
 import { errorMessageKey, type Alert } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { useSession } from '@/session';

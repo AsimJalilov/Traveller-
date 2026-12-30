@@ -39,7 +39,7 @@ export default async function GuidesPage({
       <p className="mb-2 text-sm text-ink-500">{plural(locale, t.table.total, guides.length)}</p>
 
       {guides.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">
+        <p className="rounded-2xl border border-dashed border-ink-200 bg-surface p-10 text-center text-ink-500">
           {t.table.empty}
         </p>
       ) : (
@@ -49,7 +49,7 @@ export default async function GuidesPage({
             return (
               <li
                 key={g.id}
-                className={`rounded-2xl bg-white p-5 shadow-soft ring-1 ${stale ? 'ring-amber-200' : 'ring-ink-100'}`}
+                className={`rounded-2xl bg-surface p-5 shadow-soft ring-1 ${stale ? 'ring-amber-200' : 'ring-ink-100'}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">

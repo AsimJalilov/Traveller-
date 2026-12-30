@@ -150,7 +150,7 @@ export function MonthBars({
       role="radio"
       aria-checked={view === v}
       onClick={() => pick(v)}
-      className={`min-h-11 rounded-xl px-4 text-sm font-semibold ${view === v ? 'bg-white text-ink-900 shadow-soft ring-1 ring-ink-200' : 'text-ink-700 hover:text-ink-900'}`}
+      className={`min-h-11 rounded-xl px-4 text-sm font-semibold ${view === v ? 'bg-surface text-ink-900 shadow-soft ring-1 ring-ink-200' : 'text-ink-700 hover:text-ink-900'}`}
     >
       {text}
     </button>
@@ -175,7 +175,7 @@ export function MonthBars({
       {view === 'chart' ? (
         <ol
           aria-label={l.list}
-          className="mt-4 space-y-2 rounded-[var(--radius-card)] bg-white p-3 shadow-soft ring-1 ring-ink-100 sm:p-4"
+          className="mt-4 space-y-2 rounded-group bg-surface p-3 ring-1 ring-separator sm:p-4"
         >
           {months.map((m) => {
             const expanded = open === m.month;
@@ -259,7 +259,7 @@ export function MonthBars({
         </ol>
       ) : (
         <>
-          <table className="mt-4 hidden w-full overflow-hidden rounded-[var(--radius-card)] bg-white text-sm shadow-soft ring-1 ring-ink-100 md:table">
+          <table className="mt-4 hidden w-full overflow-hidden rounded-group bg-surface text-sm ring-1 ring-separator md:table">
             <caption className="sr-only">{l.caption}</caption>
             <thead className="bg-ink-50 text-left text-ink-700">
               <tr>
@@ -312,7 +312,7 @@ export function MonthBars({
               <li
                 key={m.month}
                 id={`bt-card-${m.month}`}
-                className="scroll-mt-28 space-y-2 rounded-[var(--radius-card)] bg-white p-4 shadow-soft ring-1 ring-ink-100"
+                className="scroll-mt-28 space-y-2 rounded-group bg-surface p-4 ring-1 ring-separator"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span className="flex items-center gap-1.5 font-semibold text-ink-900">

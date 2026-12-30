@@ -46,7 +46,7 @@ export default async function AirlinesPage({
       )}
 
       {contacts.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">
+        <p className="rounded-2xl border border-dashed border-ink-200 bg-surface p-10 text-center text-ink-500">
           {ta.empty}
         </p>
       ) : (
@@ -56,7 +56,7 @@ export default async function AirlinesPage({
             return (
               <li
                 key={c.carrier}
-                className={`rounded-2xl bg-white p-5 shadow-soft ring-1 ${stale ? 'ring-amber-200' : 'ring-ink-100'}`}
+                className={`rounded-2xl bg-surface p-5 shadow-soft ring-1 ${stale ? 'ring-amber-200' : 'ring-ink-100'}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">

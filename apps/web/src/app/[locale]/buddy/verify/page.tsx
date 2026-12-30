@@ -10,7 +10,6 @@ import {
   IdCard,
   Mail,
   Smartphone,
-  Users,
 } from 'lucide-react';
 import { isBuddyVerified, maskPhone } from '@travelapp/core/buddy';
 import { buddyRepo, getPrisma } from '@travelapp/db';
@@ -55,7 +54,7 @@ function Step({
 }) {
   return (
     <li
-      className={`rounded-2xl bg-white p-5 shadow-soft ring-1 ${done ? 'ring-emerald-200' : 'ring-ink-100'}`}
+      className={`rounded-2xl bg-surface p-5 shadow-soft ring-1 ${done ? 'ring-emerald-200' : 'ring-ink-100'}`}
     >
       <div className="flex items-start gap-3">
         <span
@@ -69,7 +68,7 @@ function Step({
             {done ? (
               <CheckCircle2 className="size-4 text-emerald-600" aria-hidden />
             ) : (
-              <Circle className="size-4 text-ink-300" aria-hidden />
+              <Circle className="size-4 text-ink-400" aria-hidden />
             )}
           </h2>
           {children}
@@ -110,11 +109,8 @@ export default async function BuddyPage({
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="flex items-start gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
-            <Users className="size-6" aria-hidden />
-          </span>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{b.title}</h1>
+            <h1 className="text-title-1 text-label">{b.title}</h1>
             <p className="mt-1 text-ink-500">{b.subtitle}</p>
           </div>
         </div>
@@ -135,7 +131,7 @@ export default async function BuddyPage({
           <p className="mb-5">
             <Link
               href={dcNext}
-              className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+              className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
             >
               {dcNext.includes('/tips/') ? t.tips.write : t.discountCodes.back}
             </Link>
@@ -205,7 +201,7 @@ export default async function BuddyPage({
               canStart && (
                 <form action={startIdentityAction} className="mt-4">
                   <input type="hidden" name="locale" value={locale} />
-                  <button className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+                  <button className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700">
                     {startLabel}
                   </button>
                 </form>
@@ -217,7 +213,7 @@ export default async function BuddyPage({
         {verified && (
           <Link
             href={`/${locale}/buddy`}
-            className="mt-8 flex items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3.5 font-semibold text-white hover:bg-brand-700"
+            className="mt-8 flex items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3.5 font-semibold text-on-fill hover:bg-brand-700"
           >
             {b.nav.browse} <ArrowRight className="size-4" aria-hidden />
           </Link>

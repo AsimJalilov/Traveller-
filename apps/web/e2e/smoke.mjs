@@ -5,7 +5,7 @@
 //
 // Needs the app running in dev sign-in mode (AUTH_PROVIDER=dev) and the `playwright`
 // package with a Chromium browser. Exits 1 if any check fails.
-/* global process, console, URL */
+/* global process, console, URL, document, getComputedStyle, NodeFilter */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -475,7 +475,125 @@ async function submit(page, button) {
 }
 
 const browser = await chromium.launch();
+
+// Dark mode (prefers-color-scheme): every visible text node against its effective background
+// must reach WCAG AA (4.5:1, large text 3:1). Hand-picked dark tokens, no automatic inversion.
+const textContrastScan = () => {
+  const parse = (c) => {
+    const m = c.match(/rgba?\(([^)]+)\)/);
+    if (!m) {
+      const k = c.match(/color\(srgb ([^)]+)\)/);
+      if (!k) return null;
+      const p = k[1]
+        .split(/[\s/]+/)
+        .filter(Boolean)
+        .map(Number);
+      return [p[0] * 255, p[1] * 255, p[2] * 255, p[3] ?? 1];
+    }
+    const p = m[1]
+      .split(/[\s,/]+/)
+      .filter(Boolean)
+      .map(Number);
+    return [p[0], p[1], p[2], p[3] ?? 1];
+  };
+  const lum = ([r, g, b]) => {
+    const f = (v) => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const blend = (top, bottom) => {
+    const a = top[3];
+    return [0, 1, 2].map((i) => top[i] * a + bottom[i] * (1 - a)).concat(1);
+  };
+  const bgOf = (el) => {
+    const stack = [];
+    for (let e = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.backgroundImage !== 'none' && !s.backgroundImage.startsWith('linear-gradient'))
+        return null;
+      const c = parse(s.backgroundColor);
+      if (c && c[3] > 0) {
+        stack.push(c);
+        if (c[3] >= 1) break;
+      }
+    }
+    let out = [255, 255, 255, 1];
+    const root = parse(getComputedStyle(document.body).backgroundColor);
+    if (root && root[3] >= 1) out = root;
+    for (let i = stack.length - 1; i >= 0; i--) out = blend(stack[i], out);
+    return out;
+  };
+  const bad = [];
+  let n = 0;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const seen = new Set();
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!node.textContent.trim()) continue;
+    const el = node.parentElement;
+    if (!el || seen.has(el)) continue;
+    seen.add(el);
+    if (el.closest('svg, [aria-hidden=true], .sr-only, nextjs-portal, script, style, noscript'))
+      continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    const s = getComputedStyle(el);
+    if (s.visibility === 'hidden') continue;
+    let op = 1;
+    for (let e = el; e; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
+    if (op < 0.9 || el.closest(':disabled, [aria-disabled=true]')) continue;
+    const fg = parse(s.color);
+    const bg = bgOf(el);
+    if (!fg || !bg) continue;
+    const f = blend(fg, bg);
+    const L1 = lum(f),
+      L2 = lum(bg);
+    const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    const size = parseFloat(s.fontSize);
+    const bold = Number(s.fontWeight) >= 700;
+    const need = size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
+    n++;
+    if (ratio < need)
+      bad.push(
+        `${node.textContent.trim().slice(0, 30)} ${ratio.toFixed(2)} (${s.color} on ${bg.slice(0, 3).map(Math.round).join(',')})`,
+      );
+  }
+  return { checked: n, bad: bad.slice(0, 15), badCount: bad.length };
+};
+async function darkContrastChecks() {
+  const ctx = await browser.newContext({
+    viewport: { width: 375, height: 812 },
+    colorScheme: 'dark',
+    reducedMotion: 'reduce',
+  });
+  const page = await ctx.newPage();
+  for (const path of [
+    '/az',
+    '/az/country/georgia',
+    '/az/visa/germany',
+    '/az/calendar?to=GE',
+    '/az/best-time?to=GE',
+    '/az/holidays',
+    '/az/tips',
+    '/az/discount-codes',
+    '/az/sign-in',
+    '/az/privacy',
+  ]) {
+    await page.goto(BASE + path, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+    const r = await page.evaluate(textContrastScan);
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    check(
+      r.checked > 5 && r.badCount === 0 && bg !== 'rgb(255, 255, 255)',
+      `dark mode ${path}: ${r.checked} texts reach AA on a dark page (${r.badCount} below${r.bad.length ? ': ' + r.bad.slice(0, 3).join('; ') : ''})`,
+    );
+  }
+  await ctx.close();
+}
 try {
+  await darkContrastChecks();
   for (const width of [375, 1440]) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 812 : 900 } });
     const page = await ctx.newPage();

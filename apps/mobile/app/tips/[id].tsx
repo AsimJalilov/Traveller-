@@ -1,17 +1,18 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { countryName, format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
-import { colors } from '@/theme';
+import { colors, themed } from '@/theme';
 import { Marked, TipCard } from '@/tip-card';
 import type { Tip, TipDetail } from '@/tips-api';
 import { TIP_REPORT_REASONS, tipCodeText, tipStatusText, type TipReportReason } from '@/tips-core';
 import { Button, Card, Chip, ErrorState, Loading, Notice, VisaBadge, styles } from '@/ui';
 
-const h2 = { fontSize: 18, fontWeight: '700' as const, color: colors.text };
+const h2 = themed(() => ({ fontSize: 18, fontWeight: '700' as const, color: colors.text }));
 
 export default function TipScreen() {
   const { t, locale } = useI18n();

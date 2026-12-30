@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Linking, Pressable, Text, View } from 'react-native';
+import { FlatList, Linking, Pressable, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { errorMessageKey, type ClaimSummary } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { format, formatDate } from '@/i18n-core';

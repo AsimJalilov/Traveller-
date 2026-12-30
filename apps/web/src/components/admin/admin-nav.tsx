@@ -58,7 +58,7 @@ export function AdminNav({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpenAt(open ? null : path)}
-        className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white px-3.5 text-left text-sm ring-1 ring-ink-200 transition hover:bg-ink-50 lg:hidden"
+        className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-surface px-3.5 text-left text-sm ring-1 ring-ink-200 transition hover:bg-ink-50 lg:hidden"
       >
         <span className="font-semibold text-ink-900">{sectionsLabel}</span>
         {currentLink && (
@@ -67,7 +67,7 @@ export function AdminNav({
         {!open && total > 0 && (
           <span
             aria-hidden
-            className="rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white tabular-nums"
+            className="rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-on-fill tabular-nums"
           >
             {total}
           </span>
@@ -99,7 +99,7 @@ export function AdminNav({
               {icon}
               <span className="min-w-0 flex-1 truncate">{label}</span>
               {count > 0 && (
-                <span className="rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white tabular-nums">
+                <span className="rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-on-fill tabular-nums">
                   <span aria-hidden>{count}</span>
                   {countA11y && <span className="sr-only">{countA11y}</span>}
                 </span>

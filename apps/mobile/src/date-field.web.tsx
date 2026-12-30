@@ -1,4 +1,5 @@
-import { Text, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
+import { Text } from './themed-text';
 import type { DateFieldProps } from './date-field';
 import { styles } from './ui';
 

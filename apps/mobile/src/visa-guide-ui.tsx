@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, View } from 'react-native';
+import { Text } from './themed-text';
 import {
   ApiError,
   type VisaApplicationItem,
@@ -53,8 +54,8 @@ export function SampleBlock({ label, value }: { label: string; value: string }) 
       style={{
         borderWidth: 2,
         borderStyle: 'dashed',
-        borderColor: '#b8c0cc',
-        backgroundColor: '#f5f7fa',
+        borderColor: colors.borderStrong,
+        backgroundColor: colors.subtle,
         borderRadius: 10,
         padding: 10,
         gap: 4,

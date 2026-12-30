@@ -39,11 +39,11 @@ export default async function OfferPage({ params }: PageProps<'/[locale]/book/[o
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
           href={`/${locale}/book`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 hover:text-ink-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-700 hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {b.title}
         </Link>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight">{b.checkout.title}</h1>
+        <h1 className="mt-4 text-title-1 text-label">{b.checkout.title}</h1>
         {!offer ? (
           <p
             role="alert"
@@ -56,7 +56,7 @@ export default async function OfferPage({ params }: PageProps<'/[locale]/book/[o
             {provider?.testMode && <TestModeBanner t={b} />}
             <section
               aria-labelledby="summary"
-              className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100"
+              className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100"
             >
               <div className="flex items-start justify-between gap-4">
                 <h2 id="summary" className="font-semibold">

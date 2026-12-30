@@ -64,7 +64,7 @@ export function DeleteTripDialog({
           // A click on the backdrop (the dialog element itself) cancels.
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[1.25rem] bg-surface p-0 text-label shadow-lift backdrop:bg-ink-900/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-group bg-surface p-0 text-label shadow-lift backdrop:bg-scrim"
       >
         <div className="p-6">
           <h2 id={titleId} className="text-lg font-bold">

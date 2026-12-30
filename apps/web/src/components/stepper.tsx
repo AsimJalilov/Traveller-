@@ -23,7 +23,7 @@ export function Stepper({
 }) {
   const id = useId();
   const btn =
-    'grid size-11 shrink-0 place-items-center rounded-xl bg-white text-brand-700 ring-1 ring-ink-200 transition hover:bg-brand-50 disabled:cursor-not-allowed disabled:text-ink-300 disabled:hover:bg-white';
+    'grid size-11 shrink-0 place-items-center rounded-xl bg-surface text-brand-700 ring-1 ring-ink-200 transition hover:bg-brand-50 disabled:cursor-not-allowed disabled:text-ink-400 disabled:hover:bg-surface';
   return (
     <div role="group" aria-labelledby={`${id}-label`}>
       <span id={`${id}-label`} className="block text-sm font-semibold text-ink-700">

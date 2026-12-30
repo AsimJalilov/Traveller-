@@ -104,7 +104,7 @@ export function CountryPassportBlock({
       ? 'bg-rose-50 ring-rose-200'
       : status === 'soon'
         ? 'bg-amber-50 ring-amber-200'
-        : 'bg-white ring-ink-100';
+        : 'bg-surface ring-ink-100';
   return (
     <section aria-label={tp.blockTitle} className={`rounded-2xl p-4 text-sm ring-1 ${tone}`}>
       <h3 className="flex items-center gap-2 font-semibold text-ink-900">
@@ -236,7 +236,7 @@ export function TripPassportCard({
     return (
       <Link
         href={`/${locale}/profile#passport`}
-        className="flex min-h-11 items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-brand-700 ring-1 ring-ink-100 hover:bg-ink-50"
+        className="flex min-h-11 items-center gap-2 rounded-2xl bg-surface px-4 py-3 text-sm font-semibold text-brand-700 ring-1 ring-ink-100 hover:bg-ink-50"
       >
         <IdCard className="size-4 shrink-0" aria-hidden /> {text}
       </Link>
@@ -257,7 +257,7 @@ export function TripPassportCard({
   return (
     <div
       role={problem ? 'alert' : undefined}
-      className={`rounded-2xl px-4 py-3 text-sm ring-1 ${problem ? 'bg-amber-50 text-amber-900 ring-amber-200' : 'bg-ink-50 text-ink-800 ring-ink-200'}`}
+      className={`rounded-2xl px-4 py-3 text-sm ring-1 ${problem ? 'bg-amber-50 text-amber-900 ring-amber-200' : 'bg-ink-50 text-ink-900 ring-ink-200'}`}
     >
       <p className="flex items-start gap-2 font-semibold">
         {problem ? (

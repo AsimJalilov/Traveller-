@@ -6,10 +6,10 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  Text,
   TextInput,
   View,
 } from 'react-native';
+import { Text } from '@/themed-text';
 import {
   ApiError,
   TRIP_NOTES_MAX,

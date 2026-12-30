@@ -29,9 +29,9 @@ type Row = Awaited<ReturnType<typeof Repo.adminQueue>>[number];
 
 const btn =
   'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition';
-const primary = `${btn} bg-brand-600 text-white hover:bg-brand-700`;
-const secondary = `${btn} bg-white text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50`;
-const danger = `${btn} bg-white text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50`;
+const primary = `${btn} bg-brand-600 text-on-fill hover:bg-brand-700`;
+const secondary = `${btn} bg-surface text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50`;
+const danger = `${btn} bg-surface text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50`;
 const selectCls = `${inputCls} min-h-11 mt-0`;
 
 export default async function AdminDiscountCodesPage({
@@ -65,7 +65,7 @@ export default async function AdminDiscountCodesPage({
   };
   const ret = href({});
   const tab = (active: boolean) =>
-    `inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold ring-1 transition ${active ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200 hover:ring-ink-400'}`;
+    `inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold ring-1 transition ${active ? 'bg-ink-900 text-on-fill ring-ink-900' : 'bg-surface text-ink-700 ring-ink-200 hover:ring-ink-400'}`;
   const hidden = (id: string) => (
     <>
       <input type="hidden" name="locale" value={locale} />
@@ -91,7 +91,7 @@ export default async function AdminDiscountCodesPage({
     <li
       key={r.id}
       data-code-id={r.id}
-      className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100"
+      className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100"
     >
       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-ink-500 uppercase">
         {tc.categories[r.category]}
@@ -369,7 +369,7 @@ export default async function AdminDiscountCodesPage({
         </p>
       )}
       {rows.length === 0 ? (
-        <p className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">
+        <p className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-ink-200 bg-surface p-10 text-center text-ink-500">
           <CheckCircle2 aria-hidden className="size-5" />
           {t.empty}
         </p>

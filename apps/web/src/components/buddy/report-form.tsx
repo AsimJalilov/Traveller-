@@ -35,7 +35,7 @@ export function ReportForm({
       action={action}
       onSubmit={submitKeepingValues(action)}
       noValidate
-      className="mt-6 space-y-5 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:p-6"
+      className="mt-6 space-y-5 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100 sm:p-6"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="userId" value={userId} />
@@ -89,7 +89,7 @@ export function ReportForm({
       </label>
       <button
         disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-700 px-5 py-3 font-semibold text-white hover:bg-rose-800 disabled:opacity-60 sm:w-auto"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-700 px-5 py-3 font-semibold text-on-fill hover:bg-rose-800 disabled:opacity-60 sm:w-auto"
       >
         {pending ? (
           <Loader2 className="size-4 animate-spin" aria-hidden />

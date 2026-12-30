@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { errorMessageKey, safeAppPath } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { format } from '@/i18n-core';

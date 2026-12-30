@@ -201,8 +201,8 @@ export function InsuranceComparison({
   const chip = (selected: boolean) =>
     `inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap ring-1 ring-inset ${
       selected
-        ? 'bg-ink-900 text-white ring-ink-900'
-        : 'bg-white text-ink-700 ring-ink-200 hover:bg-ink-50'
+        ? 'bg-ink-900 text-on-fill ring-ink-900'
+        : 'bg-surface text-ink-700 ring-ink-200 hover:bg-ink-50'
     }`;
   const headers = [
     l.insurer,
@@ -327,7 +327,7 @@ export function InsuranceComparison({
                     aria-pressed={sort === s}
                     onClick={() => setSort(s)}
                     className={`min-h-11 rounded-xl px-4 text-sm font-semibold ${
-                      sort === s ? 'bg-white text-ink-900 shadow-soft' : 'text-ink-700'
+                      sort === s ? 'bg-surface text-ink-900 shadow-soft' : 'text-ink-700'
                     }`}
                   >
                     {s === 'price' ? l.sortPrice : l.sortCover}

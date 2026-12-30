@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { ScrollView } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError, errorMessageKey, type AirportGuide } from '@/api-core';
 import { AirportCardView, TransitLineView } from '@/airport-card';
 import { useI18n } from '@/i18n';

@@ -22,14 +22,14 @@ export default async function MockKycPage({
   if (!s || s.userId !== user.id) notFound();
   const t = getMessages(locale).buddy.mock;
   const options = [
-    ['adult', t.approve, 'bg-emerald-600 hover:bg-emerald-700 text-white'],
-    ['minor', t.approveMinor, 'bg-amber-600 hover:bg-amber-700 text-white'],
-    ['resubmit', t.resubmit, 'bg-white ring-1 ring-ink-200 hover:bg-ink-50'],
-    ['decline', t.decline, 'bg-rose-600 hover:bg-rose-700 text-white'],
+    ['adult', t.approve, 'bg-emerald-600 hover:bg-emerald-700 text-on-fill'],
+    ['minor', t.approveMinor, 'bg-amber-600 hover:bg-amber-700 text-on-fill'],
+    ['resubmit', t.resubmit, 'bg-surface ring-1 ring-ink-200 hover:bg-ink-50'],
+    ['decline', t.decline, 'bg-rose-600 hover:bg-rose-700 text-on-fill'],
   ] as const;
   return (
     <main id="main" className="mx-auto grid min-h-dvh max-w-md content-center px-4 py-10">
-      <div className="rounded-2xl bg-white p-6 shadow-soft ring-1 ring-amber-200">
+      <div className="rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-amber-200">
         <h1 className="flex items-center gap-2 text-lg font-bold">
           <FlaskConical className="size-5 text-amber-600" aria-hidden /> {t.title}
         </h1>

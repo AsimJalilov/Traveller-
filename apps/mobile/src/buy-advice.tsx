@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from './themed-text';
 import type { BuyAdvice, BuyAdviceState } from './api-core';
 import { useI18n } from './i18n';
-import { colors, visaColors } from './theme';
+import { colors, visaColors, themed } from './theme';
 import { useRouter } from 'expo-router';
 import { Card, ErrorState, Notice, styles } from './ui';
 
@@ -11,7 +12,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 /** Icon + word + tone per state; the word is always shown (never colour only). */
 const STATE: Record<BuyAdviceState, { icon: IconName; bg: string; text: string; border?: string }> =
-  {
+  themed(() => ({
     buy: { icon: 'cart-outline', bg: visaColors.visa_free.bg, text: colors.success },
     wait: { icon: 'hourglass-outline', bg: colors.warnBg, text: colors.warnText },
     normal: { icon: 'remove-outline', bg: colors.brandSoft, text: colors.brand },
@@ -21,7 +22,7 @@ const STATE: Record<BuyAdviceState, { icon: IconName; bg: string; text: string; 
       text: colors.muted,
       border: colors.border,
     },
-  };
+  }));
 
 const REASON_ICON: Record<string, IconName> = {
   belowUsual: 'trending-down-outline',
@@ -62,7 +63,7 @@ export function BuyAdviceBadge({
         borderRadius: 999,
         paddingHorizontal: large ? 12 : 10,
         paddingVertical: large ? 6 : 3,
-        backgroundColor: chip ? '#fff' : s.bg,
+        backgroundColor: chip ? colors.card : s.bg,
         borderWidth: !chip && s.border ? 1 : 0,
         borderColor: s.border,
       }}

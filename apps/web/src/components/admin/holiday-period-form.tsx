@@ -142,7 +142,7 @@ export function HolidayPeriodForm({
     <form action={action} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <input type="hidden" name="locale" value={locale} />
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
-      <div className="space-y-6 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:p-6">
+      <div className="space-y-6 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100 sm:p-6">
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={a.kindLabel}>
             <select
@@ -197,8 +197,8 @@ export function HolidayPeriodForm({
                 onClick={() => setLang(l)}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold uppercase ring-1 ${
                   lang === l
-                    ? 'bg-brand-600 text-white ring-brand-600'
-                    : 'bg-white text-ink-700 ring-ink-200'
+                    ? 'bg-brand-600 text-on-fill ring-brand-600'
+                    : 'bg-surface text-ink-700 ring-ink-200'
                 }`}
               >
                 {l}
@@ -252,7 +252,7 @@ export function HolidayPeriodForm({
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-        <div className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+        <div className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
           <h2 className="font-semibold">{a.previewTitle}</h2>
           {issues.length > 0 && (
             <ul aria-live="polite" className="mt-3 space-y-1 text-sm text-rose-700">
@@ -295,7 +295,7 @@ export function HolidayPeriodForm({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60"
         >
           <Save aria-hidden className="size-4" /> {a.save}
         </button>

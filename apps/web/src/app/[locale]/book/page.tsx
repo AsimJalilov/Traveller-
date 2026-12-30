@@ -71,10 +71,10 @@ export default async function BookPage({ params, searchParams }: PageProps<'/[lo
     <>
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="flex items-center gap-2 text-title-1 text-label">
           <PlaneTakeoff className="size-7 text-brand-600" aria-hidden /> {b.title}
         </h1>
-        <p className="mt-2 text-ink-600">{b.lead}</p>
+        <p className="mt-2 text-ink-700">{b.lead}</p>
         {provider?.testMode && (
           <div className="mt-4">
             <TestModeBanner t={b} />
@@ -83,7 +83,7 @@ export default async function BookPage({ params, searchParams }: PageProps<'/[lo
 
         <form
           method="get"
-          className="mt-6 grid grid-cols-2 gap-4 rounded-[1.75rem] bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:grid-cols-6"
+          className="mt-6 grid grid-cols-2 gap-4 rounded-group bg-surface p-5 ring-1 ring-separator sm:grid-cols-6"
         >
           <Field label={b.form.origin} className="col-span-1 sm:col-span-1">
             <input
@@ -134,7 +134,7 @@ export default async function BookPage({ params, searchParams }: PageProps<'/[lo
             </select>
           </Field>
           <div className="col-span-1 flex items-end sm:col-span-1">
-            <button className="w-full rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-700">
+            <button className="w-full rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-on-fill hover:bg-brand-700">
               {b.form.search}
             </button>
           </div>
@@ -163,7 +163,7 @@ export default async function BookPage({ params, searchParams }: PageProps<'/[lo
                   {offers.map((o) => (
                     <li
                       key={o.id}
-                      className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-center"
+                      className="flex flex-col gap-4 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-center"
                     >
                       <div className="min-w-0 flex-1 space-y-3">
                         <OfferFacts t={b} offer={o} />
@@ -180,7 +180,7 @@ export default async function BookPage({ params, searchParams }: PageProps<'/[lo
                         </p>
                         <Link
                           href={`/${locale}/book/${encodeURIComponent(o.id)}`}
-                          className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+                          className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700"
                         >
                           {b.results.select}
                         </Link>

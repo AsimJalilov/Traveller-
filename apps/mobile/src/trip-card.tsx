@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Linking, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, View } from 'react-native';
+import { Text } from './themed-text';
 import type { WeekendTrip } from './api-core';
 import { useI18n } from './i18n';
 import { format, formatMoney, formatWeekdayDayMonth, plural } from './i18n-core';

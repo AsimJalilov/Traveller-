@@ -47,7 +47,7 @@ export const tipsSignInHref = (locale: Locale, next: string) =>
   `/${locale}/sign-in?next=${encodeURIComponent(next)}`;
 
 export const chipCls =
-  'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold whitespace-nowrap ring-1 ring-ink-200 bg-white text-ink-700 hover:bg-ink-50 aria-[current=page]:bg-brand-600 aria-[current=page]:text-white aria-[current=page]:ring-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
+  'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold whitespace-nowrap ring-1 ring-ink-200 bg-surface text-ink-700 hover:bg-ink-50 aria-[current=page]:bg-brand-600 aria-[current=page]:text-on-fill aria-[current=page]:ring-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
 
 /** The reason in words for a hidden tip (author view). */
 export function tipStatusText(t: TipsT, reason: string | null): string {

@@ -11,7 +11,7 @@ import { LOCALES, LOCALE_LABELS, format, type Locale, type Messages } from '@tra
 import { deleteAccount, saveProfile, type ProfileState } from '@/app/[locale]/profile/actions';
 
 const inputCls =
-  'mt-1.5 block min-h-11 w-full rounded-control border-0 bg-ink-50 px-4 py-2.5 text-callout ring-1 ring-ink-200 transition focus:bg-white focus:ring-2 focus:ring-brand-500 focus:outline-none aria-[invalid=true]:ring-rose-400';
+  'mt-1.5 block min-h-11 w-full rounded-control border-0 bg-ink-50 px-4 py-2.5 text-callout ring-1 ring-ink-200 transition focus:bg-surface focus:ring-2 focus:ring-brand-500 focus:outline-none aria-[invalid=true]:ring-rose-400';
 
 export function ProfileForm({
   t,

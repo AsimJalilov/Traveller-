@@ -5,10 +5,10 @@ import {
   Linking,
   Pressable,
   ScrollView,
-  Text,
   TextInput,
   View,
 } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError, errorMessageKey } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { DateField } from '@/date-field';
@@ -178,7 +178,7 @@ export default function Profile() {
               justifyContent: 'center',
             }}
           >
-            <Text style={[textStyle.title3, { color: '#fff' }]}>{initial}</Text>
+            <Text style={[textStyle.title3, { color: colors.onFill }]}>{initial}</Text>
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             {me.displayName ? (

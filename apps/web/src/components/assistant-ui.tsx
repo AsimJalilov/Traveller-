@@ -4,7 +4,7 @@ import { Sparkles } from 'lucide-react';
 export function QuestionBubble({ you, children }: { you: string; children: React.ReactNode }) {
   return (
     <div className="flex justify-end">
-      <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-600 px-4 py-2.5 text-sm break-words text-white">
+      <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-600 px-4 py-2.5 text-sm break-words text-on-fill">
         <span className="sr-only">{you}: </span>
         {children}
       </p>

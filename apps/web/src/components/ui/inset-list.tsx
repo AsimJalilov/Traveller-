@@ -38,6 +38,7 @@ export function InsetList({
 export function InsetRow({
   href,
   icon,
+  flag,
   title,
   subtitle,
   value,
@@ -48,6 +49,8 @@ export function InsetRow({
   external?: boolean;
   /** Decorative icon (aria-hidden); the title carries the meaning. */
   icon?: ReactNode;
+  /** Flag emoji shown large without the tinted box (countries); decorative. */
+  flag?: string;
   title: string;
   subtitle?: string;
   /** Short value on the right, e.g. "8,81 ₼-dan". */
@@ -63,6 +66,11 @@ export function InsetRow({
           className="grid size-8 shrink-0 place-items-center rounded-lg bg-tint-soft text-tint"
         >
           {icon}
+        </span>
+      ) : null}
+      {flag ? (
+        <span aria-hidden className="shrink-0 text-3xl leading-none">
+          {flag}
         </span>
       ) : null}
       <span className="min-w-0 flex-1">

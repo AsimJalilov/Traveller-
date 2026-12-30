@@ -49,7 +49,7 @@ export function PhoneForm({
               name="intent"
               value="send"
               disabled={pending}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60"
             >
               {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
               {t.phone.send}
@@ -81,7 +81,7 @@ export function PhoneForm({
               name="intent"
               value="check"
               disabled={pending}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60"
             >
               {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
               {t.phone.confirm}

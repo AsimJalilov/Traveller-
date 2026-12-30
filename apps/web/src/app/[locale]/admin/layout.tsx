@@ -97,7 +97,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
 
   return (
     <div className="admin-shell min-h-dvh bg-ink-50 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="border-b border-ink-100 bg-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0">
+      <aside className="border-b border-ink-100 bg-surface lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:px-5 lg:py-6">
           <Link
             href={`/${locale}/admin`}

@@ -109,7 +109,7 @@ export function AirportEditor({
     setRows(next);
   };
   const filled = (l: (typeof LOCALES)[number]) => !!texts.terminals[l] || !!texts.cityNote[l];
-  const box = 'rounded-2xl bg-white p-6 shadow-soft ring-1 ring-ink-100';
+  const box = 'rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-ink-100';
 
   return (
     <form action={formAction} className="space-y-6">
@@ -236,8 +236,8 @@ export function AirportEditor({
               onClick={() => setTab(l)}
               className={`min-h-11 rounded-full px-3.5 text-sm font-semibold ring-1 ${
                 tab === l
-                  ? 'bg-brand-600 text-white ring-brand-600'
-                  : 'bg-white text-ink-700 ring-ink-200'
+                  ? 'bg-brand-600 text-on-fill ring-brand-600'
+                  : 'bg-surface text-ink-700 ring-ink-200'
               }`}
             >
               {l.toUpperCase()}{' '}
@@ -457,7 +457,7 @@ export function AirportEditor({
               name="intent"
               value="publish"
               disabled={pending || publishDisabled}
-              className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-50"
             >
               {t.publish}
             </button>

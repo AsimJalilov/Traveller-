@@ -43,7 +43,7 @@ export default async function AdminClaimsPage({
     return `/${locale}/admin/claims${qs ? `?${qs}` : ''}`;
   };
   const tab = (active: boolean) =>
-    `shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition ${active ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200 hover:ring-ink-400'}`;
+    `shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition ${active ? 'bg-ink-900 text-on-fill ring-ink-900' : 'bg-surface text-ink-700 ring-ink-200 hover:ring-ink-400'}`;
 
   return (
     <>
@@ -65,11 +65,11 @@ export default async function AdminClaimsPage({
       </nav>
 
       {list.items.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">
+        <p className="rounded-2xl border border-dashed border-ink-200 bg-surface p-10 text-center text-ink-500">
           {t.empty}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-ink-100">
+        <div className="overflow-hidden rounded-2xl bg-surface shadow-soft ring-1 ring-ink-100">
           <table className="w-full text-left text-sm">
             <thead className="bg-ink-50 text-xs text-ink-500">
               <tr>

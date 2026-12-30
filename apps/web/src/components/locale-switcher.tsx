@@ -15,7 +15,7 @@ export function LocaleSwitcher({ current, label }: { current: Locale; label: str
         <span className="sr-only">{label}: </span>
         <span className="uppercase">{current}</span>
       </summary>
-      <ul className="absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-2xl bg-white p-1.5 shadow-lift ring-1 ring-ink-100">
+      <ul className="absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-2xl bg-surface p-1.5 shadow-lift ring-1 ring-ink-100">
         {LOCALES.map((l) => (
           <li key={l}>
             <Link

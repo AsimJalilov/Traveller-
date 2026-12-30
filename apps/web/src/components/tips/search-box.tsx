@@ -57,7 +57,7 @@ export function TipSearchBox({
             placeholder={placeholder ?? t.search.placeholder}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'tips-q-error' : undefined}
-            className={`block min-h-11 w-full rounded-xl border-0 bg-white pr-11 pl-9 text-base text-ink-900 ring-1 ring-ink-200 placeholder:text-ink-500 focus:ring-2 focus:ring-brand-600 focus:outline-none [&::-webkit-search-cancel-button]:hidden ${error ? 'ring-rose-600' : ''}`}
+            className={`block min-h-11 w-full rounded-xl border-0 bg-surface pr-11 pl-9 text-base text-ink-900 ring-1 ring-ink-200 placeholder:text-ink-500 focus:ring-2 focus:ring-brand-600 focus:outline-none [&::-webkit-search-cancel-button]:hidden ${error ? 'ring-rose-600' : ''}`}
           />
           {q && clearHref && (
             <Link
@@ -71,7 +71,7 @@ export function TipSearchBox({
         </div>
         <button
           type="submit"
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control bg-tint-soft px-4 text-sm font-semibold text-brand-700 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
         >
           <Search aria-hidden className="size-4 sm:hidden" />
           <span className="sr-only sm:not-sr-only">{t.search.submit}</span>

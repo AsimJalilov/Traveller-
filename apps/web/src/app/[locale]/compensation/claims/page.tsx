@@ -7,6 +7,8 @@ import { getMessages, isLocale } from '@travelapp/i18n';
 import { ClaimStatusBadge } from '@/components/claims/status-badge';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { ButtonLink } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
 import { requireUser } from '@/lib/auth/session';
 
 export const dynamic = 'force-dynamic';
@@ -32,26 +34,21 @@ export default async function ClaimsPage({ params }: PageProps<'/[locale]/compen
     <>
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-bold tracking-tight">{c.list.title}</h1>
-          <Link
-            href={`/${locale}/compensation`}
-            className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
-          >
-            {c.list.check}
-          </Link>
-        </div>
+        <PageHeader
+          title={c.list.title}
+          action={<ButtonLink href={`/${locale}/compensation`}>{c.list.check}</ButtonLink>}
+        />
         {claims.length === 0 ? (
-          <p className="mt-8 rounded-2xl border border-dashed border-ink-200 p-8 text-center text-ink-500">
+          <p className="mt-8 rounded-group bg-surface p-8 text-center ring-1 ring-separator text-ink-500">
             {c.list.empty}
           </p>
         ) : (
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-6 divide-y divide-separator overflow-hidden rounded-group bg-surface ring-1 ring-separator">
             {claims.map((cl) => (
               <li key={cl.id}>
                 <Link
                   href={`/${locale}/compensation/claims/${cl.id}`}
-                  className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-ink-100 transition hover:ring-brand-200"
+                  className="flex min-h-11 items-center gap-4 px-4 py-3 hover:bg-ink-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tint"
                 >
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
                     <FileText className="size-5" aria-hidden />

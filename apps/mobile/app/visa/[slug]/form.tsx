@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { errorMessageKey, filterGuideFields, type VisaGuideResult } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { format } from '@/i18n-core';

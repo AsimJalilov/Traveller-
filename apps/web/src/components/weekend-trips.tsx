@@ -88,7 +88,7 @@ function SeeMore({
       href={href}
       className={
         button
-          ? 'inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600'
+          ? 'inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600'
           : 'inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600'
       }
     >
@@ -100,7 +100,7 @@ function SeeMore({
 
 function EmptyCard({ text, children }: { text: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-[var(--radius-card)] border-2 border-dashed border-ink-100 px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-group border-2 border-dashed border-ink-100 px-6 py-10 text-center">
       <SearchX aria-hidden className="size-8 text-ink-500" />
       <p className="max-w-md text-ink-500">{text}</p>
       {children}
@@ -276,7 +276,7 @@ export function WeekendTripsSkeleton({ t, origin }: { t: Messages; origin: strin
           {Array.from({ length: 3 }, (_, i) => (
             <div
               key={i}
-              className="h-56 w-[85%] shrink-0 animate-pulse rounded-[var(--radius-card)] bg-ink-100 sm:w-[45%] lg:w-auto"
+              className="h-56 w-[85%] shrink-0 animate-pulse rounded-group bg-ink-100 sm:w-[45%] lg:w-auto"
             />
           ))}
         </div>

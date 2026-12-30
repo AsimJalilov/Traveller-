@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError, errorMessageKey, type MemberProfile } from '@/api-core';
 import { ratingLabel } from '@/buddy-ui';
 import { useI18n } from '@/i18n';

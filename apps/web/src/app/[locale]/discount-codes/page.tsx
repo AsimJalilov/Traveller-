@@ -10,6 +10,7 @@ import { CATEGORY_ICONS, Disclaimer, signInHref } from '@/components/discount-co
 import { RetryButton } from '@/components/retry-button';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { ButtonLink, buttonClass } from '@/components/ui/button';
 import { getCurrentUser } from '@/lib/auth/session';
 import { discountCodesEnabled, listHref, parseListParams, toCard } from '@/lib/discount-codes';
 import { pageMetadata } from '@/lib/seo';
@@ -66,32 +67,23 @@ export default async function DiscountCodesPage({
     <>
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto w-full max-w-6xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        {/* One primary ("Kod paylaş"); "Kodlarım" lives in Profil. */}
+        <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
-            <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight">
+            <h1
+              tabIndex={-1}
+              className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]"
+            >
               {tc.title}
             </h1>
-            <p className="mt-2 max-w-2xl text-ink-700">{tc.subtitle}</p>
-            {!user && <p className="mt-1 text-sm text-ink-500">{tc.signedOutHint}</p>}
+            <p className="mt-1 max-w-2xl text-body text-secondary-label">{tc.subtitle}</p>
+            {!user && <p className="mt-1 text-subhead text-secondary-label">{tc.signedOutHint}</p>}
           </div>
-          <div className="flex shrink-0 flex-col gap-2 sm:items-end">
-            <Link
-              href={shareHref}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50 sm:w-auto"
-            >
-              <Plus aria-hidden className="size-4" />
-              {tc.share}
-            </Link>
-            {user && (
-              <Link
-                href={`/${locale}/discount-codes/mine`}
-                className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-semibold text-brand-700 hover:underline"
-              >
-                {tc.mine}
-              </Link>
-            )}
-          </div>
-        </div>
+          <ButtonLink href={shareHref} className="max-sm:w-full">
+            <Plus aria-hidden className="size-4" />
+            {tc.share}
+          </ButtonLink>
+        </header>
 
         <Disclaimer text={tc.disclaimer} />
 
@@ -104,7 +96,7 @@ export default async function DiscountCodesPage({
         {!data ? (
           <div
             role="alert"
-            className="rounded-card bg-white p-6 text-center shadow-soft ring-1 ring-ink-100"
+            className="rounded-group bg-surface p-6 text-center ring-1 ring-separator"
           >
             <p className="font-semibold text-ink-900">{tc.errors.loadError}</p>
             <div className="mt-4">
@@ -112,7 +104,7 @@ export default async function DiscountCodesPage({
             </div>
           </div>
         ) : data.total === 0 ? (
-          <div className="rounded-card bg-white p-8 text-center shadow-soft ring-1 ring-ink-100">
+          <div className="rounded-group bg-surface p-8 text-center ring-1 ring-separator">
             {f.q ? (
               <>
                 <SearchX aria-hidden className="mx-auto size-8 text-ink-500" />
@@ -120,7 +112,7 @@ export default async function DiscountCodesPage({
                 <p className="mt-1 text-ink-700">{tc.empty.noResultsHint}</p>
                 <Link
                   href={listHref(locale, { ...f, q: null })}
-                  className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50"
+                  className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-surface px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50"
                 >
                   {tc.empty.clearSearch}
                 </Link>
@@ -133,7 +125,7 @@ export default async function DiscountCodesPage({
                 </p>
                 <Link
                   href={listHref(locale, { ...f, brand: null })}
-                  className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50"
+                  className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-surface px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50"
                 >
                   {tc.allBrands}
                 </Link>
@@ -143,10 +135,7 @@ export default async function DiscountCodesPage({
                 <CatIcon aria-hidden className="mx-auto size-8 text-ink-500" />
                 <p className="mt-3 text-lg font-semibold">{tc.empty.category}</p>
                 <p className="mt-1 text-ink-700">{tc.empty.hint}</p>
-                <Link
-                  href={shareHref}
-                  className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
-                >
+                <Link href={shareHref} className={`mt-4 ${buttonClass({ variant: 'tinted' })}`}>
                   <Plus aria-hidden className="size-4" />
                   {tc.share}
                 </Link>

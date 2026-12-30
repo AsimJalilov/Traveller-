@@ -96,7 +96,7 @@ export function ChecklistForm({
     <form
       action={action}
       onSubmit={submitKeepingValues(action)}
-      className="space-y-6 rounded-2xl bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
+      className="space-y-6 rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="items" value={payload} />
@@ -132,7 +132,7 @@ export function ChecklistForm({
               aria-selected={lang === l}
               onClick={() => setLang(l)}
               className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-                lang === l ? 'bg-ink-900 text-white' : 'bg-ink-50 text-ink-700 hover:bg-ink-100'
+                lang === l ? 'bg-ink-900 text-on-fill' : 'bg-ink-50 text-ink-700 hover:bg-ink-100'
               }`}
             >
               {LOCALE_LABELS[l]}
@@ -334,7 +334,7 @@ export function ChecklistForm({
         <button
           type="submit"
           disabled={pending}
-          className="flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+          className="flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60"
         >
           {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {t.form.save}
@@ -371,7 +371,7 @@ function IconBtn({
       onClick={onClick}
       disabled={disabled}
       className={`grid size-8 place-items-center rounded-lg transition disabled:opacity-30 ${
-        danger ? 'text-rose-600 hover:bg-rose-50' : 'text-ink-500 hover:bg-white'
+        danger ? 'text-rose-600 hover:bg-rose-50' : 'text-ink-500 hover:bg-surface'
       }`}
     >
       {children}

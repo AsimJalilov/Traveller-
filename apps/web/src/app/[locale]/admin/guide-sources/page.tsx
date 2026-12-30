@@ -39,7 +39,7 @@ export default async function GuideSourcesPage({
         {last ? format(s.lastRun, { date: date(last.startedAt) }) : s.never}
       </p>
 
-      <section className="mt-6 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+      <section className="mt-6 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
         <h2 className="font-semibold">{s.hostsTitle}</h2>
         <ul className="mt-3 divide-y divide-ink-100 text-sm">
           {BUILTIN_GUIDE_HOSTS.map((h) => (
@@ -84,7 +84,7 @@ export default async function GuideSourcesPage({
           </label>
           <button
             type="submit"
-            className="min-h-11 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+            className="min-h-11 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
           >
             {s.add}
           </button>
@@ -96,7 +96,7 @@ export default async function GuideSourcesPage({
         )}
       </section>
 
-      <section className="mt-6 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+      <section className="mt-6 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
         <h2 className="font-semibold">{s.urlsTitle}</h2>
         <ul className="mt-3 divide-y divide-ink-100 text-sm">
           {urls.map((u) => {

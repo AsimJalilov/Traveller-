@@ -10,7 +10,7 @@ const TONE: Record<string, string> = {
   paid: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
   payout_sent: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
   rejected: 'bg-rose-50 text-rose-700 ring-rose-200',
-  withdrawn: 'bg-ink-50 text-ink-600 ring-ink-200',
+  withdrawn: 'bg-ink-50 text-ink-700 ring-ink-200',
 };
 
 export function ClaimStatusBadge({

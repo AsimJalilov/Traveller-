@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, SectionList, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, SectionList, TextInput, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError, errorMessageKey, type PickableAirport, type TripDetail } from '@/api-core';
 import { markAirportsChanged } from '@/airport-card';
 import { useI18n } from '@/i18n';

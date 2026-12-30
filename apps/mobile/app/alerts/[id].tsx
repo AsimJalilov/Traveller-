@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert as NativeAlert, ScrollView, Text, View } from 'react-native';
+import { Alert as NativeAlert, ScrollView, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError, errorMessageKey, nearestCalendarNights, type AlertDetail } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { format, formatDate, formatDateTime, formatMoney, formatSignedMoney } from '@/i18n-core';
@@ -30,7 +31,7 @@ function PriceBars({ data, target }: { data: AlertDetail['history']; target: num
           bottom: (target / max) * h,
           borderTopWidth: 2,
           borderStyle: 'dashed',
-          borderColor: '#11643a',
+          borderColor: colors.success,
         }}
       />
       {points.map((p, i) => {
@@ -43,7 +44,7 @@ function PriceBars({ data, target }: { data: AlertDetail['history']; target: num
               height: Math.max(4, (v / max) * h),
               borderTopLeftRadius: 4,
               borderTopRightRadius: 4,
-              backgroundColor: v <= target ? '#2f9e62' : colors.brand,
+              backgroundColor: v <= target ? colors.successFill : colors.brand,
             }}
           />
         );

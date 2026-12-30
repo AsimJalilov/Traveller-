@@ -9,7 +9,6 @@ import {
   ExternalLink,
   Info,
   Plane,
-  Scale,
   XCircle,
 } from 'lucide-react';
 import { format, getMessages, isLocale, type Locale, type Messages } from '@travelapp/i18n';
@@ -76,12 +75,11 @@ export default async function CompensationPage({
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="flex items-start gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
-            <Scale className="size-6" aria-hidden />
-          </span>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-balance">{c.title}</h1>
-            <p className="mt-1.5 text-ink-500">{c.subtitle}</p>
+            <h1 className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem] text-balance">
+              {c.title}
+            </h1>
+            <p className="mt-1 text-body text-secondary-label">{c.subtitle}</p>
           </div>
         </div>
 
@@ -127,7 +125,7 @@ function CheckForm({
     <Form
       action={`/${locale}/compensation`}
       aria-label={t.title}
-      className="mt-8 grid grid-cols-2 gap-4 rounded-[1.75rem] bg-white p-5 shadow-lift ring-1 ring-ink-100 sm:grid-cols-4 sm:p-6"
+      className="mt-8 grid grid-cols-2 gap-4 rounded-group bg-surface p-5 ring-1 ring-separator sm:grid-cols-4 sm:p-6"
     >
       <Field id="flight" label={f.flight} hint={f.flightHint} error={err('flight')}>
         <input
@@ -233,7 +231,7 @@ function CheckForm({
         className="col-span-2 rounded-2xl bg-ink-50 px-4 py-3 sm:col-span-4"
         open={!!(values.notice || values.earlier || values.later || values.volunteered)}
       >
-        <summary className="cursor-pointer text-sm font-semibold text-ink-700">
+        <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-ink-700">
           {f.types.cancellation} · {f.types.denied_boarding}
         </summary>
         <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -245,7 +243,7 @@ function CheckForm({
               min={0}
               max={365}
               defaultValue={values.notice}
-              className="input bg-white"
+              className="input bg-surface"
               aria-invalid={!!errors.notice}
               aria-describedby="notice-error"
             />
@@ -258,7 +256,7 @@ function CheckForm({
               min={0}
               max={2880}
               defaultValue={values.earlier}
-              className="input bg-white"
+              className="input bg-surface"
               aria-describedby="reroute-note"
             />
           </Field>
@@ -270,7 +268,7 @@ function CheckForm({
               min={0}
               max={2880}
               defaultValue={values.later}
-              className="input bg-white"
+              className="input bg-surface"
               aria-describedby="reroute-note"
             />
           </Field>
@@ -292,7 +290,7 @@ function CheckForm({
 
       <button
         type="submit"
-        className="col-span-2 h-12 rounded-2xl bg-brand-600 font-semibold text-white transition hover:bg-brand-700 sm:col-span-4"
+        className="col-span-2 h-12 rounded-2xl bg-brand-600 font-semibold text-on-fill transition hover:bg-brand-700 sm:col-span-4"
       >
         {f.submit}
       </button>
@@ -372,7 +370,7 @@ function ResultCard({
     <section
       aria-live="polite"
       aria-labelledby="result-title"
-      className={`mt-8 overflow-hidden rounded-[1.75rem] ring-1 ${positive ? 'bg-emerald-50/60 ring-emerald-200' : 'bg-white ring-ink-100'}`}
+      className={`mt-8 overflow-hidden rounded-group ring-1 ${positive ? 'bg-emerald-50/60 ring-emerald-200' : 'bg-surface ring-ink-100'}`}
     >
       <div className="p-6 sm:p-8">
         <div className="flex items-start gap-3">
@@ -395,13 +393,13 @@ function ResultCard({
         </div>
 
         {result.status?.state === 'cancelled' && (
-          <p className="mt-4 flex items-start gap-2 rounded-xl bg-white px-3 py-2 text-sm text-ink-700 ring-1 ring-ink-100">
+          <p className="mt-4 flex items-start gap-2 rounded-xl bg-surface px-3 py-2 text-sm text-ink-700 ring-1 ring-ink-100">
             <Info className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />{' '}
             {r.statusCancelled}
           </p>
         )}
         {result.usedStatusDelay && result.status?.arrivalDelayMinutes != null && (
-          <p className="mt-4 flex items-start gap-2 rounded-xl bg-white px-3 py-2 text-sm text-ink-700 ring-1 ring-ink-100">
+          <p className="mt-4 flex items-start gap-2 rounded-xl bg-surface px-3 py-2 text-sm text-ink-700 ring-1 ring-ink-100">
             <Plane className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
             {format(r.fromStatus, { minutes: result.status.arrivalDelayMinutes })}
             {result.isMockStatus && ` (${r.demo})`}
@@ -410,11 +408,11 @@ function ResultCard({
 
         {a.regime && (
           <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-white p-3 ring-1 ring-ink-100">
+            <div className="rounded-xl bg-surface p-3 ring-1 ring-ink-100">
               <dt className="text-xs text-ink-500">{r.regime}</dt>
               <dd className="font-semibold">{r.regimes[a.regime]}</dd>
             </div>
-            <div className="rounded-xl bg-white p-3 ring-1 ring-ink-100">
+            <div className="rounded-xl bg-surface p-3 ring-1 ring-ink-100">
               <dt className="text-xs text-ink-500">{r.distance}</dt>
               <dd className="font-semibold">
                 {new Intl.NumberFormat(locale, { style: 'unit', unit: 'kilometer' }).format(
@@ -422,7 +420,7 @@ function ResultCard({
                 )}
               </dd>
             </div>
-            <div className="rounded-xl bg-white p-3 ring-1 ring-ink-100">
+            <div className="rounded-xl bg-surface p-3 ring-1 ring-ink-100">
               <dt className="text-xs text-ink-500">{r.carrier}</dt>
               <dd className="font-semibold">{result.carrier}</dd>
             </div>
@@ -444,14 +442,14 @@ function ResultCard({
         )}
 
         {positive && (
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink-100 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-ink-100 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-start gap-2 text-sm text-ink-700">
               <BadgeEuro className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden />
               {format(r.fee, { fee: SUCCESS_FEE_PERCENT })}
             </p>
             <Link
               href={`/${locale}/compensation/claim?${query}`}
-              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
+              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-on-fill hover:bg-emerald-800"
             >
               {r.startClaim}
             </Link>
@@ -459,7 +457,7 @@ function ResultCard({
         )}
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-ink-100 bg-white/70 px-6 py-4 text-xs text-ink-500 sm:px-8">
+      <div className="flex flex-col gap-2 border-t border-ink-100 bg-surface/70 px-6 py-4 text-xs text-ink-500 sm:px-8">
         <p className="flex items-start gap-2">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {r.disclaimer}
         </p>

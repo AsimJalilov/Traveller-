@@ -42,7 +42,7 @@ export function Itinerary({
               <ArrowRight className="size-3.5 text-ink-500" aria-hidden />
               {`${time(locale, last.arriveAt)} ${last.to}`}
             </span>
-            <span className="text-ink-600">
+            <span className="text-ink-700">
               {format(t.results.duration, {
                 h: Math.floor(s.durationMinutes / 60),
                 m: s.durationMinutes % 60,
@@ -73,8 +73,8 @@ export function OfferFacts({
   offer: Pick<Offer, 'airline' | 'checkedBag' | 'refundable'>;
 }) {
   return (
-    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-600">
-      <span className="inline-flex items-center gap-1 font-semibold text-ink-800">
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-700">
+      <span className="inline-flex items-center gap-1 font-semibold text-ink-900">
         <Plane className="size-3.5" aria-hidden /> {offer.airline}
       </span>
       <span className="inline-flex items-center gap-1">

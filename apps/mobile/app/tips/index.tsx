@@ -1,11 +1,20 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, RefreshControl, Text, TextInput, View } from 'react-native';
+import {
+  FlatList,
+  Modal,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  TextInput,
+  View,
+} from 'react-native';
+import { Text } from '@/themed-text';
 import type { Destination } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { countryName, format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
-import { colors } from '@/theme';
+import { colors, semantic, textStyle } from '@/theme';
 import { TipCard } from '@/tip-card';
 import type { Tip, TipList } from '@/tips-api';
 import { SEARCH_MAX_CHARS, TIP_CATEGORIES, TIP_LANGUAGES, type TipSort } from '@/tips-core';
@@ -33,6 +42,7 @@ export default function TipsScreen() {
   const [more, setMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [picker, setPicker] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [countries, setCountries] = useState<Destination[]>([]);
   const [filter, setFilter] = useState('');
 
@@ -107,6 +117,7 @@ export default function TipsScreen() {
     </View>
   );
   const filtered = !!(query || category || city || lang || country);
+  const activeFilters = [category, city, lang, country, sort].filter(Boolean).length;
 
   const header = (
     <View style={{ gap: 12, paddingBottom: 12 }}>
@@ -144,101 +155,19 @@ export default function TipsScreen() {
           </Pressable>
         ) : null}
       </View>
-      <Button label={tt.search.submit} kind="secondary" onPress={() => setQuery(q.trim())} />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${t.mobile.tips.country}: ${country ? countryName(locale, country) : tt.filters.allCountries}`}
-        onPress={() => setPicker(true)}
-        style={[styles.input, { justifyContent: 'center' }]}
-      >
-        <Text style={{ color: colors.text }}>
-          {`${t.mobile.tips.country}: ${country ? countryName(locale, country) : tt.filters.allCountries}`}
-        </Text>
-      </Pressable>
-      {row(
-        <>
-          <Chip
-            radio
-            label={tt.filters.allCategories}
-            selected={!category}
-            onPress={() => setCategory(null)}
+      <Button label={tt.search.submit} kind="tinted" onPress={() => setQuery(q.trim())} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <Button
+            label={activeFilters ? `${tt.filters.title} · ${activeFilters}` : tt.filters.title}
+            kind="tinted"
+            onPress={() => setFiltersOpen(true)}
           />
-          {TIP_CATEGORIES.map((c) => (
-            <Chip
-              radio
-              key={c}
-              label={tt.categories[c]}
-              selected={category === c}
-              onPress={() => setCategory(c)}
-            />
-          ))}
-        </>,
-        tt.categoriesLabel,
-      )}
-      {country && data?.cities && data.cities.length > 0
-        ? row(
-            <>
-              <Chip
-                radio
-                label={tt.filters.allCities}
-                selected={!city}
-                onPress={() => setCity(null)}
-              />
-              {data.cities.map((c) => (
-                <Chip
-                  radio
-                  key={c.key}
-                  label={`${c.label} · ${c.count}`}
-                  selected={city === c.key}
-                  onPress={() => setCity(c.key)}
-                />
-              ))}
-            </>,
-            tt.citiesLabel,
-          )
-        : null}
-      {row(
-        <>
-          <Chip
-            radio
-            label={tt.filters.allLanguages}
-            selected={!lang}
-            onPress={() => setLang(null)}
-          />
-          {TIP_LANGUAGES.map((l) => (
-            <Chip
-              radio
-              key={l}
-              label={tt.languages[l]}
-              selected={lang === l}
-              onPress={() => setLang(l)}
-            />
-          ))}
-        </>,
-        tt.languagesLabel,
-      )}
-      {row(
-        (query ? (['relevance', 'helpful', 'new'] as const) : (['helpful', 'new'] as const)).map(
-          (s) => (
-            <Chip
-              radio
-              key={s}
-              label={tt.sort[s]}
-              selected={effectiveSort === s}
-              onPress={() => setSort(s)}
-            />
-          ),
-        ),
-        t.mobile.tips.sort,
-      )}
-      <Button label={tt.write} onPress={newTip} />
-      {session.me ? (
-        <Button
-          label={t.mobile.tips.mine}
-          kind="secondary"
-          onPress={() => router.push('/tips/mine')}
-        />
-      ) : null}
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button label={tt.write} onPress={newTip} />
+        </View>
+      </View>
       {data ? (
         <Text accessibilityLiveRegion="polite" style={styles.muted}>
           {query
@@ -325,6 +254,135 @@ export default function TipsScreen() {
           </View>
         }
       />
+      <Modal
+        visible={filtersOpen}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setFiltersOpen(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: colors.bg }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: 16,
+            }}
+          >
+            <Text
+              style={[textStyle.headline, { color: semantic.label }]}
+              accessibilityRole="header"
+            >
+              {tt.filters.title}
+            </Text>
+            <Button label={tt.filters.apply} kind="plain" onPress={() => setFiltersOpen(false)} />
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 0, gap: 16 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${t.mobile.tips.country}: ${country ? countryName(locale, country) : tt.filters.allCountries}`}
+              onPress={() => {
+                setFiltersOpen(false);
+                setPicker(true);
+              }}
+              style={[styles.input, { justifyContent: 'center' }]}
+            >
+              <Text style={{ color: colors.text }}>
+                {`${t.mobile.tips.country}: ${country ? countryName(locale, country) : tt.filters.allCountries}`}
+              </Text>
+            </Pressable>
+            {row(
+              <>
+                <Chip
+                  radio
+                  label={tt.filters.allCategories}
+                  selected={!category}
+                  onPress={() => setCategory(null)}
+                />
+                {TIP_CATEGORIES.map((c) => (
+                  <Chip
+                    radio
+                    key={c}
+                    label={tt.categories[c]}
+                    selected={category === c}
+                    onPress={() => setCategory(c)}
+                  />
+                ))}
+              </>,
+              tt.categoriesLabel,
+            )}
+            {country && data?.cities && data.cities.length > 0
+              ? row(
+                  <>
+                    <Chip
+                      radio
+                      label={tt.filters.allCities}
+                      selected={!city}
+                      onPress={() => setCity(null)}
+                    />
+                    {data.cities.map((c) => (
+                      <Chip
+                        radio
+                        key={c.key}
+                        label={`${c.label} · ${c.count}`}
+                        selected={city === c.key}
+                        onPress={() => setCity(c.key)}
+                      />
+                    ))}
+                  </>,
+                  tt.citiesLabel,
+                )
+              : null}
+            {row(
+              <>
+                <Chip
+                  radio
+                  label={tt.filters.allLanguages}
+                  selected={!lang}
+                  onPress={() => setLang(null)}
+                />
+                {TIP_LANGUAGES.map((l) => (
+                  <Chip
+                    radio
+                    key={l}
+                    label={tt.languages[l]}
+                    selected={lang === l}
+                    onPress={() => setLang(l)}
+                  />
+                ))}
+              </>,
+              tt.languagesLabel,
+            )}
+            {row(
+              (query
+                ? (['relevance', 'helpful', 'new'] as const)
+                : (['helpful', 'new'] as const)
+              ).map((s) => (
+                <Chip
+                  radio
+                  key={s}
+                  label={tt.sort[s]}
+                  selected={effectiveSort === s}
+                  onPress={() => setSort(s)}
+                />
+              )),
+              t.mobile.tips.sort,
+            )}
+            {filtered ? (
+              <Button
+                label={tt.filters.clear}
+                kind="plain"
+                onPress={() => {
+                  setCategory(null);
+                  setCity(null);
+                  setLang(null);
+                  setCountry(null);
+                }}
+              />
+            ) : null}
+          </ScrollView>
+        </View>
+      </Modal>
       <Modal visible={picker} animationType="slide" onRequestClose={() => setPicker(false)}>
         <View style={{ flex: 1, padding: 16, gap: 12, backgroundColor: colors.bg }}>
           <Text style={styles.h1} accessibilityRole="header">

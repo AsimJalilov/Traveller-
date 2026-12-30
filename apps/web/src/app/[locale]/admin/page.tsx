@@ -133,7 +133,7 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
               <span className="mt-1 block text-sm text-ink-500">{c.label}</span>
             </>
           );
-          const cls = `block rounded-2xl bg-white p-5 shadow-soft ring-1 ${c.warn ? 'ring-amber-200' : 'ring-ink-100'}`;
+          const cls = `block rounded-2xl bg-surface p-5 shadow-soft ring-1 ${c.warn ? 'ring-amber-200' : 'ring-ink-100'}`;
           return (
             <li key={c.label}>
               {c.href ? (
@@ -157,7 +157,7 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
           </div>
           <Link
             href={`/${locale}/admin/visa-rules?stale=1`}
-            className="inline-flex min-h-11 items-center rounded-xl bg-amber-700 px-4 text-sm font-semibold text-white hover:bg-amber-800"
+            className="inline-flex min-h-11 items-center rounded-xl bg-amber-700 px-4 text-sm font-semibold text-on-fill hover:bg-amber-800"
           >
             {t.dashboard.reviewNow}
           </Link>

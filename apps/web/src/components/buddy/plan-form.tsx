@@ -34,7 +34,7 @@ export function PlanForm({
       action={action}
       onSubmit={submitKeepingValues(action)}
       noValidate
-      className="mt-6 space-y-5 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:p-6"
+      className="mt-6 space-y-5 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100 sm:p-6"
     >
       <input type="hidden" name="locale" value={locale} />
       {formError && (
@@ -122,7 +122,7 @@ export function PlanForm({
       </Field>
       <button
         disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60 sm:w-auto"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60 sm:w-auto"
       >
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {t.form.submit}

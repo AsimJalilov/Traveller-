@@ -121,7 +121,7 @@ export function Switch({
           className={`relative h-7 w-12 rounded-full transition ${checked ? 'bg-brand-600' : 'bg-ink-200'}`}
         >
           <span
-            className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition-all ${checked ? 'left-[1.375rem]' : 'left-0.5'}`}
+            className={`absolute top-0.5 size-6 rounded-full bg-surface shadow transition-all ${checked ? 'left-[1.375rem]' : 'left-0.5'}`}
           />
         </span>
       </button>
@@ -412,8 +412,8 @@ export function TripReminders({
                     onClick={() => update({ priceEveryDays: d })}
                     className={`min-h-11 rounded-full px-4 text-sm font-semibold ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                       settings.priceEveryDays === d
-                        ? 'bg-brand-600 text-white ring-brand-600'
-                        : 'bg-white text-ink-700 ring-ink-200 hover:bg-brand-50'
+                        ? 'bg-brand-600 text-on-fill ring-brand-600'
+                        : 'bg-surface text-ink-700 ring-ink-200 hover:bg-brand-50'
                     }`}
                   >
                     {plural(locale, r.everyDays, d)}

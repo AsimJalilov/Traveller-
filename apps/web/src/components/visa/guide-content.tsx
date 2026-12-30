@@ -124,7 +124,7 @@ export function GuideFormSummary({
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Link
           href={href}
-          className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+          className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
         >
           {t.formOpen}
         </Link>
@@ -250,7 +250,7 @@ export function GuideIndex({
             <li key={i.id} className="shrink-0">
               <a
                 href={`#${i.id}`}
-                className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold whitespace-nowrap text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
+                className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-semibold whitespace-nowrap text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
               >
                 {i.label}
               </a>
@@ -263,7 +263,7 @@ export function GuideIndex({
   return (
     <nav
       aria-label={t.onThisPage}
-      className="hidden rounded-[1.75rem] bg-white p-5 shadow-soft ring-1 ring-ink-100 lg:sticky lg:top-24 lg:block"
+      className="hidden rounded-group bg-surface p-5 ring-1 ring-separator lg:sticky lg:top-24 lg:block"
     >
       <h2 className="text-sm font-semibold text-ink-500">{t.onThisPage}</h2>
       <ul className="mt-2 space-y-0.5">
@@ -393,7 +393,7 @@ export function GuideDocuments({
                     <p className="font-semibold break-words text-ink-900">
                       {d.label}
                       {!practical && !d.required && (
-                        <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-xs font-medium text-ink-600 ring-1 ring-ink-200">
+                        <span className="ml-2 rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-ink-700 ring-1 ring-ink-200">
                           {optionalLabel}
                         </span>
                       )}

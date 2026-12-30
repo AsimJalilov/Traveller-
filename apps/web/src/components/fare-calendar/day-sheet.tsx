@@ -31,7 +31,7 @@ export function DayDetails({
         <p className="text-sm text-ink-500">{nightsText}</p>
       </div>
       {cell.holiday && (
-        <p className="flex flex-wrap items-center gap-x-2 rounded-xl bg-white px-3 py-2 text-sm ring-2 ring-sun-400">
+        <p className="flex flex-wrap items-center gap-x-2 rounded-xl bg-surface px-3 py-2 text-sm ring-2 ring-sun-400">
           <PartyPopper aria-hidden className="size-4 shrink-0" />
           <span className="font-semibold">{cell.holiday.line}</span>
           <Link
@@ -47,7 +47,7 @@ export function DayDetails({
       <div className="flex flex-col gap-2">
         <Link
           href={f.alertHref}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
         >
           <BellPlus aria-hidden className="size-4" />
           {labels.createAlert}
@@ -116,7 +116,7 @@ export function DaySheet({
         // A click on the backdrop (the dialog box itself, outside the panel) closes it.
         if (e.target === e.currentTarget) ref.current?.close();
       }}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-3xl bg-white p-0 shadow-lift backdrop:bg-ink-900/40"
+      className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-3xl bg-surface p-0 shadow-lift backdrop:bg-scrim"
     >
       <div className="relative px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <button

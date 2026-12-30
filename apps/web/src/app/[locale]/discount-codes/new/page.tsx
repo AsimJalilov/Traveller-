@@ -44,7 +44,7 @@ export default async function NewDiscountCodePage({
   let body: React.ReactNode;
   if (status.suspended) {
     body = (
-      <div role="alert" className="rounded-card bg-white p-6 shadow-soft ring-1 ring-ink-100">
+      <div role="alert" className="rounded-group bg-surface p-6 ring-1 ring-separator">
         <p className="flex items-start gap-2 font-semibold text-ink-900">
           <Ban aria-hidden className="mt-0.5 size-5 shrink-0 text-rose-700" />
           {tc.errors.suspended}
@@ -53,14 +53,14 @@ export default async function NewDiscountCodePage({
     );
   } else if (!status.phoneVerified) {
     body = (
-      <div className="rounded-card bg-white p-6 shadow-soft ring-1 ring-ink-100">
+      <div className="rounded-group bg-surface p-6 ring-1 ring-separator">
         <p className="flex items-start gap-2 font-semibold text-ink-900">
           <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
           {tc.errors.phoneRequired}
         </p>
         <Link
           href={`/${locale}/buddy/verify?next=${encodeURIComponent(here)}`}
-          className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+          className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
         >
           {tc.errors.verifyPhone}
         </Link>
@@ -117,7 +117,9 @@ export default async function NewDiscountCodePage({
           <ArrowLeft aria-hidden className="size-4" />
           {tc.title}
         </Link>
-        <h1 className="text-3xl font-bold tracking-tight">{tc.form.title}</h1>
+        <h1 className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]">
+          {tc.form.title}
+        </h1>
         {body}
       </main>
       <SiteFooter t={t} locale={locale} />

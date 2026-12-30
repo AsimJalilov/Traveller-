@@ -52,7 +52,9 @@ export default async function EditDiscountCodePage({
           <ArrowLeft aria-hidden className="size-4" />
           {code.brand}
         </Link>
-        <h1 className="text-3xl font-bold tracking-tight">{tc.form.editTitle}</h1>
+        <h1 className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]">
+          {tc.form.editTitle}
+        </h1>
         <DiscountCodeForm
           t={tc}
           locale={locale}

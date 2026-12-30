@@ -41,7 +41,7 @@ export default async function InsuranceRequirementsPage({
       <p className="mb-4 max-w-3xl text-sm text-ink-500">{ti.intro}</p>
 
       {rows.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">
+        <p className="rounded-2xl border border-dashed border-ink-200 bg-surface p-10 text-center text-ink-500">
           {ti.empty}
         </p>
       ) : (
@@ -52,7 +52,7 @@ export default async function InsuranceRequirementsPage({
             return (
               <li
                 key={r.destinationCode}
-                className={`rounded-2xl bg-white p-5 shadow-soft ring-1 ${stale || draft ? 'ring-amber-200' : 'ring-ink-100'}`}
+                className={`rounded-2xl bg-surface p-5 shadow-soft ring-1 ${stale || draft ? 'ring-amber-200' : 'ring-ink-100'}`}
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                   <div className="flex min-w-0 items-center gap-3">

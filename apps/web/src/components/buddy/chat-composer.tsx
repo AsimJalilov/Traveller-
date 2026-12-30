@@ -45,7 +45,7 @@ export function ChatComposer({
     <form
       ref={formRef}
       action={action}
-      className="sticky bottom-0 border-t border-ink-100 bg-white/95 p-3 backdrop-blur sm:rounded-b-2xl"
+      className="sticky bottom-0 border-t border-ink-100 bg-surface/95 p-3 backdrop-blur sm:rounded-b-2xl"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="requestId" value={requestId} />
@@ -77,7 +77,7 @@ export function ChatComposer({
         <button
           disabled={pending}
           aria-label={t.chat.send}
-          className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-60"
+          className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-on-fill hover:bg-brand-700 disabled:opacity-60"
         >
           {pending ? (
             <Loader2 className="size-5 animate-spin" aria-hidden />

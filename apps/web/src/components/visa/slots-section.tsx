@@ -22,6 +22,7 @@ export async function SlotsSection({
   destination,
   userId,
   status,
+  bare = false,
 }: {
   locale: Locale;
   t: Messages;
@@ -30,6 +31,8 @@ export async function SlotsSection({
   destination: string;
   userId: string | null;
   status?: string;
+  /** Inside a `DisclosureCard`: no own card chrome, the heading is for screen readers only. */
+  bare?: boolean;
 }) {
   const s = t.slots;
   const db = getPrisma();
@@ -68,14 +71,23 @@ export async function SlotsSection({
     <section
       id="slots"
       aria-labelledby="slots-title"
-      className="scroll-mt-24 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-7"
+      className={
+        bare
+          ? 'scroll-mt-24 p-4 sm:p-6'
+          : 'scroll-mt-24 rounded-group bg-surface p-6 ring-1 ring-separator sm:p-7'
+      }
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h2 id="slots-title" className="flex items-center gap-2 text-lg font-bold">
+          <h2
+            id="slots-title"
+            className={bare ? 'sr-only' : 'flex items-center gap-2 text-lg font-bold'}
+          >
             <Radar className="size-5 text-brand-600" aria-hidden /> {s.title}
           </h2>
-          <p className="mt-1.5 text-sm text-ink-500">{s.subtitle}</p>
+          <p className={bare ? 'text-sm text-ink-500' : 'mt-1.5 text-sm text-ink-500'}>
+            {s.subtitle}
+          </p>
         </div>
         {userId && (
           <form action={toggleSlotWatch}>
@@ -83,10 +95,10 @@ export async function SlotsSection({
             <input type="hidden" name="on" value={watch ? '0' : '1'} />
             <button
               aria-pressed={!!watch}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-control px-3.5 text-sm font-semibold whitespace-nowrap ${
                 watch
-                  ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-200'
-                  : 'bg-brand-600 text-white hover:bg-brand-700'
+                  ? 'text-tint hover:bg-tint-soft'
+                  : 'bg-tint-soft text-brand-700 hover:bg-brand-100'
               }`}
             >
               {watch ? (

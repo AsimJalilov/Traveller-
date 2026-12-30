@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Linking, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, ScrollView, View } from 'react-native';
+import { Text } from '@/themed-text';
 import type { MyDiscountCodes } from '@/discount-codes-api';
 import { useI18n } from '@/i18n';
 import { format, formatDate, plural } from '@/i18n-core';

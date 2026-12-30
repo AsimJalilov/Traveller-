@@ -1,4 +1,5 @@
-import { Linking, Text, View } from 'react-native';
+import { Linking, View } from 'react-native';
+import { Text } from './themed-text';
 import type { Contact, PlanCard } from './api-core';
 import { useI18n } from './i18n';
 import { countryName, format, formatDate, plural, type Locale } from './i18n-core';

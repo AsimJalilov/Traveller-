@@ -49,14 +49,14 @@ export default async function BookingPage({
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
           href={`/${locale}/bookings`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 hover:text-ink-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-700 hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {b.mine.back}
         </Link>
         <div className="mt-4">
           <Toast kind={typeof sp.toast === 'string' ? sp.toast : undefined} t={b.toast} />
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">{`${booking.origin} → ${booking.destination}`}</h1>
+        <h1 className="text-title-1 text-label">{`${booking.origin} → ${booking.destination}`}</h1>
         <p className="mt-1 text-sm text-ink-500">
           {format(b.mine.booked, {
             date: formatDate(locale, booking.createdAt, {
@@ -71,7 +71,7 @@ export default async function BookingPage({
             <TestModeBanner t={b} />
           </div>
         )}
-        <section className="mt-6 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+        <section className="mt-6 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
           <dl className="grid gap-4 sm:grid-cols-3">
             <div>
               <dt className="text-xs text-ink-500">{b.mine.reference}</dt>
@@ -95,7 +95,7 @@ export default async function BookingPage({
           </div>
         </section>
         <section className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+          <div className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
             <h2 className="font-semibold">{b.mine.passengers}</h2>
             <ul className="mt-2 space-y-1 text-sm">
               {booking.passengers.map((p, i) => (
@@ -105,7 +105,7 @@ export default async function BookingPage({
               ))}
             </ul>
           </div>
-          <div className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+          <div className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
             <h2 className="font-semibold">{b.mine.contact}</h2>
             <p className="mt-2 text-sm">{booking.contactEmail}</p>
             <p className="text-sm">{booking.contactPhone}</p>

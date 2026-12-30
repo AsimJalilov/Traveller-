@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { errorMessageKey, type PassportListRow, type PassportOverview } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { countryName, format, formatDate, plural } from '@/i18n-core';
@@ -62,14 +63,14 @@ export default function PassportScreen() {
 
   const expired = data.status === 'expired';
   const pill = expired
-    ? { text: tp.expiredPill, bg: '#fdecec', fg: '#9f1239' }
+    ? { text: tp.expiredPill, bg: colors.dangerBg, fg: colors.dangerText }
     : data.blocked.length > 0
       ? {
           text: plural(locale, tp.blockedPill, data.blocked.length),
           bg: colors.warnBg,
           fg: colors.warnText,
         }
-      : { text: format(tp.timeLeft, { n: data.monthsLeft }), bg: '#f1f5f9', fg: colors.text };
+      : { text: format(tp.timeLeft, { n: data.monthsLeft }), bg: colors.subtle, fg: colors.text };
 
   const row = (r: PassportListRow, soon: boolean) => (
     <Pressable
@@ -174,8 +175,8 @@ export default function PassportScreen() {
       </Card>
 
       {expired ? (
-        <Card style={{ backgroundColor: '#fdecec' }}>
-          <Text style={{ color: '#9f1239', fontWeight: '600' }}>{tp.expiredBody}</Text>
+        <Card style={{ backgroundColor: colors.dangerBg }}>
+          <Text style={{ color: colors.dangerText, fontWeight: '600' }}>{tp.expiredBody}</Text>
         </Card>
       ) : data.blocked.length === 0 && data.soon.length === 0 ? (
         <Card>
@@ -202,7 +203,7 @@ export default function PassportScreen() {
         </>
       )}
 
-      <Card style={{ gap: 6, backgroundColor: '#f1f5f9' }}>
+      <Card style={{ gap: 6, backgroundColor: colors.subtle }}>
         <Text style={{ color: colors.text }}>
           {format(tp.coverage, { r: data.ruleCount, k: data.noRuleCount })}
         </Text>

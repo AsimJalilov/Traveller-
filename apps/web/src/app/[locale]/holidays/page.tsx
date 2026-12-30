@@ -66,7 +66,7 @@ function PeriodSection({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:p-6"
+      className="rounded-group bg-surface p-5 ring-1 ring-separator sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <h3 id={headingId} className="text-xl font-bold tracking-tight text-balance">
@@ -162,7 +162,7 @@ export default async function HolidaysPage({ params }: PageProps<'/[locale]/holi
       />
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-20 sm:px-6 sm:pt-10">
-        <h1 className="flex items-start gap-3 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
+        <h1 className="flex items-start gap-3 text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem] text-balance sm:text-4xl">
           <CalendarHeart aria-hidden className="mt-1 size-8 shrink-0 text-brand-600" />
           {h.title}
         </h1>
@@ -180,7 +180,7 @@ export default async function HolidaysPage({ params }: PageProps<'/[locale]/holi
         </div>
 
         {periods.length === 0 ? (
-          <div className="mt-8 flex flex-col items-center gap-3 rounded-[var(--radius-card)] border-2 border-dashed border-ink-100 px-6 py-12 text-center">
+          <div className="mt-8 flex flex-col items-center gap-3 rounded-group border-2 border-dashed border-ink-100 px-6 py-12 text-center">
             <CalendarHeart aria-hidden className="size-8 text-ink-500" />
             <p className="max-w-md text-ink-700">{h.empty}</p>
             <Link

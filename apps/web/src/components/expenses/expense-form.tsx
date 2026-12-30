@@ -127,7 +127,7 @@ export function ExpenseForm({
 
   const label = 'block text-sm font-semibold text-ink-700';
   const chip = (on: boolean) =>
-    `inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 transition ${on ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink-700 ring-ink-200 hover:bg-ink-50'}`;
+    `inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 transition ${on ? 'bg-brand-600 text-on-fill ring-brand-600' : 'bg-surface text-ink-700 ring-ink-200 hover:bg-ink-50'}`;
 
   return (
     <form
@@ -349,7 +349,7 @@ export function ExpenseForm({
 
       {/* Field errors are shown next to their field; the general error only when there is none. */}
       <ErrorText text={Object.keys(fieldErrors).length ? null : error} />
-      <div className="sticky -bottom-5 -mx-5 flex flex-col gap-2 border-t border-ink-100 bg-white px-5 py-3 sm:static sm:mx-0 sm:flex-row-reverse sm:border-0 sm:p-0">
+      <div className="sticky -bottom-5 -mx-5 flex flex-col gap-2 border-t border-ink-100 bg-surface px-5 py-3 sm:static sm:mx-0 sm:flex-row-reverse sm:border-0 sm:p-0">
         <button type="submit" className={btn.primary} disabled={pending}>
           <Spinner on={pending} />
           {expense ? t.form.saveEdit : t.form.save}

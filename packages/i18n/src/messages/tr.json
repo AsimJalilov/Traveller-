@@ -38,6 +38,7 @@
   },
   "common": {
     "options": "Seçenekler",
+    "change": "Değiştir",
     "moreActionsFor": "{name}: diğer işlemler",
     "close": "Kapat"
   },
@@ -1344,7 +1345,7 @@
     "indexTitle": "Vize asistanı",
     "indexSubtitle": "{passport} pasaportu için belge listeleri. Hazır olanları işaretleyin — hiçbir şey yüklemenize gerek yok.",
     "indexEmpty": "Pasaportunuz için henüz belge listesi yok.",
-    "open": "Listeyi aç",
+    "listsTitle": "Belge listeleri",
     "items": {
       "one": "{count} belge",
       "other": "{count} belge"
@@ -1399,6 +1400,7 @@
     "resume": "Devam et",
     "delete": "Sil",
     "confirmDelete": "Hatırlatıcı silinsin mi?",
+    "confirmDeleteText": "{country} için hatırlatma silinecek. Bu geri alınamaz.",
     "noChecklists": "Hatırlatıcı, belge listesi olan ülkeler için kurulabilir.",
     "honest": "TravelApp resmi siteyi kendisi kontrol etmez — yalnızca seçtiğiniz saatte hatırlatır ve resmi bağlantıyı gönderir.",
     "watchesTitle": "Takip ettiğiniz boş randevu bildirimleri",
@@ -2300,7 +2302,6 @@
       "pickDate": "Tarih seçin"
     },
     "tips": {
-      "mine": "İpuçlarım",
       "searchLabel": "İpuçlarında ara",
       "verifyOnWeb": "Telefonu doğrula (web’de)",
       "country": "Ülke",

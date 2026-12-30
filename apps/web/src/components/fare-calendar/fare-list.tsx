@@ -47,7 +47,7 @@ export function FareList({
   );
   const holidayTag = (c: CalendarCellView) =>
     c.holiday ? (
-      <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-ink-900 ring-2 ring-sun-400">
+      <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-ink-900 ring-2 ring-sun-400">
         <PartyPopper aria-hidden className="size-3" />
         {c.holiday.name}
       </span>
@@ -57,7 +57,7 @@ export function FareList({
       type="button"
       onClick={() => setSort(s)}
       aria-pressed={sort === s}
-      className={`min-h-11 rounded-full px-3 text-sm font-semibold ring-1 ring-ink-200 ${sort === s ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 hover:bg-ink-50'}`}
+      className={`min-h-11 rounded-full px-3 text-sm font-semibold ring-1 ring-ink-200 ${sort === s ? 'bg-ink-900 text-on-fill ring-ink-900' : 'bg-surface text-ink-700 hover:bg-ink-50'}`}
     >
       {text}
     </button>
@@ -70,7 +70,7 @@ export function FareList({
         {sortButton('date', labels.sortDate)}
       </div>
 
-      <ul className="divide-y divide-ink-100 rounded-2xl bg-white ring-1 ring-ink-100 lg:hidden">
+      <ul className="divide-y divide-ink-100 rounded-2xl bg-surface ring-1 ring-ink-100 lg:hidden">
         {rows.map((c) => (
           <li key={c.date}>
             <button

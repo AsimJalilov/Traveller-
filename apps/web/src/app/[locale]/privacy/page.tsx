@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ShieldCheck } from 'lucide-react';
 import { format, formatDate, getMessages, isLocale, type Locale } from '@travelapp/i18n';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { DisclosureCard } from '@/components/ui/disclosure';
 import { getCurrentUser } from '@/lib/auth/session';
 import { PRIVACY_UPDATED, legalInfo } from '@/lib/legal';
 import { pageMetadata } from '@/lib/seo';
@@ -37,41 +37,36 @@ export default async function PrivacyPage({ params }: PageProps<'/[locale]/priva
   return (
     <>
       <SiteHeader locale={locale} t={t} user={user} />
-      <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">
-          <ShieldCheck className="size-6" aria-hidden />
-        </span>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">{p.title}</h1>
-        <p className="mt-2 text-sm text-ink-500">
+      <main id="main" className="mx-auto max-w-[68ch] px-4 py-8 sm:px-6 sm:py-12">
+        <h1 className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]">
+          {p.title}
+        </h1>
+        <p className="mt-1 text-subhead text-secondary-label">
           {format(p.updated, { date: formatDate(locale, new Date(PRIVACY_UPDATED)) })}
         </p>
-        <p className="mt-6 text-lg leading-relaxed text-ink-700">{p.intro}</p>
+        <p className="mt-6 text-body leading-relaxed text-ink-700">{p.intro}</p>
 
-        <nav
-          aria-labelledby="privacy-toc"
-          className="mt-8 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100"
-        >
-          <h2
-            id="privacy-toc"
-            className="text-sm font-semibold uppercase tracking-wide text-ink-500"
-          >
-            {p.contents}
-          </h2>
-          <ol className="mt-3 grid gap-1.5 sm:grid-cols-2">
-            {sections.map(([id, s]) => (
-              <li key={id}>
-                <a href={`#${id}`} className="text-brand-700 hover:underline">
-                  {s.h}
-                </a>
-              </li>
-            ))}
-          </ol>
+        <nav aria-label={p.contents} className="mt-8">
+          <DisclosureCard title={p.contents}>
+            <ol className="divide-y divide-separator px-4">
+              {sections.map(([id, s]) => (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    className="flex min-h-11 items-center text-body text-tint hover:underline"
+                  >
+                    {s.h}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </DisclosureCard>
         </nav>
 
         <div className="mt-10 space-y-10">
           {sections.map(([id, s]) => (
             <section key={id} id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24">
-              <h2 id={`${id}-h`} className="text-xl font-bold tracking-tight">
+              <h2 id={`${id}-h`} className="text-title-3 text-label">
                 {s.h}
               </h2>
               {Object.values(s.p ?? {}).map((text, i) => (

@@ -18,17 +18,17 @@ export type ExpenseT = Messages['expenses'];
 
 export const btn = {
   primary:
-    'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60',
+    'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60',
   secondary:
-    'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60',
+    'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-surface px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60',
   danger:
-    'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-60',
+    'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-on-fill hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-60',
   ghost:
     'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60',
 };
 
 export const input =
-  'mt-1.5 block min-h-11 w-full rounded-xl border-0 bg-white px-3 text-base text-ink-900 ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none';
+  'mt-1.5 block min-h-11 w-full rounded-xl border-0 bg-surface px-3 text-base text-ink-900 ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none';
 
 /** Runs a server action, shows its error, refreshes the page on success. */
 export function useExpenseAction() {
@@ -77,7 +77,7 @@ export function ToastText({ text }: { text: string | null }) {
   return (
     <div aria-live="polite" className="contents">
       {text && (
-        <p className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center gap-2 rounded-xl bg-ink-900 px-4 py-3 text-sm font-medium text-white shadow-lift sm:bottom-8">
+        <p className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center gap-2 rounded-xl bg-ink-900 px-4 py-3 text-sm font-medium text-on-fill shadow-lift sm:bottom-8">
           <CheckCircle2 aria-hidden className="size-4 shrink-0 text-emerald-300" />
           {text}
         </p>
@@ -127,7 +127,7 @@ export function Sheet({
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close();
       }}
-      className={`mx-auto mb-0 mt-auto max-h-[92dvh] w-full rounded-t-[1.75rem] bg-white p-0 text-ink-900 shadow-lift backdrop:bg-ink-900/40 sm:m-auto sm:rounded-[1.75rem] ${wide ? 'sm:max-w-xl' : 'sm:max-w-md'}`}
+      className={`mx-auto mb-0 mt-auto max-h-[92dvh] w-full rounded-t-[1.75rem] bg-surface p-0 text-ink-900 shadow-lift backdrop:bg-scrim sm:m-auto sm:rounded-group ${wide ? 'sm:max-w-xl' : 'sm:max-w-md'}`}
     >
       {open && (
         <div className="p-5 sm:p-6">

@@ -29,7 +29,7 @@ export function TipCard({
   return (
     <article
       data-tip-id={tip.id}
-      className="relative flex h-full flex-col rounded-card bg-white p-5 shadow-soft ring-1 ring-ink-100 focus-within:ring-2 focus-within:ring-brand-600"
+      className="relative flex h-full flex-col rounded-group bg-surface p-5 ring-1 ring-separator focus-within:ring-2 focus-within:ring-brand-600"
     >
       <div className="flex items-center justify-between gap-3 text-sm font-semibold text-ink-700">
         <span className="inline-flex min-w-0 items-center gap-1.5">
@@ -54,7 +54,7 @@ export function TipCard({
       >
         <Link
           href={href}
-          className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none"
+          className="after:absolute after:inset-0 after:rounded-group focus-visible:outline-none"
         >
           <Highlight text={tip.title} ranges={tip.titleRanges} />
         </Link>

@@ -200,10 +200,10 @@ export function TipCityChips({
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={t.filters.otherCitiesPlaceholder}
-            className="block min-h-11 w-full rounded-xl border-0 bg-white px-3 text-base ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none"
+            className="block min-h-11 w-full rounded-xl border-0 bg-surface px-3 text-base ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none"
           />
           {matches.length > 0 && (
-            <ul className="mt-1 rounded-xl bg-white p-1 shadow-soft ring-1 ring-ink-100">
+            <ul className="mt-1 rounded-xl bg-surface p-1 shadow-soft ring-1 ring-ink-100">
               {matches.map((c) => (
                 <li key={c.key}>
                   <button
@@ -259,7 +259,7 @@ export function TipSelect({
             const o = options.find((x) => x.value === e.target.value);
             if (o) router.push(o.href);
           }}
-          className={`block min-h-11 w-full rounded-xl border-0 bg-white pr-8 text-base text-ink-900 ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none ${icon ? 'pl-9' : 'pl-3'}`}
+          className={`block min-h-11 w-full rounded-xl border-0 bg-surface pr-8 text-base text-ink-900 ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none ${icon ? 'pl-9' : 'pl-3'}`}
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>

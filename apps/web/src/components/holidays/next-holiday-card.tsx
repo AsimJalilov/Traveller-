@@ -62,7 +62,7 @@ export async function NextHolidayCard({
       <Link
         href={`/${locale}/holidays/${p.id}`}
         aria-label={format(h.cardA11y, { name, range, left })}
-        className="group flex items-center gap-4 rounded-[var(--radius-card)] bg-white px-5 py-4 shadow-soft ring-1 ring-ink-100 transition hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        className="group flex items-center gap-4 rounded-group bg-surface px-5 py-4 ring-1 ring-separator transition hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
       >
         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
           <CalendarHeart aria-hidden className="size-6" />

@@ -54,19 +54,19 @@ export default async function VisaFormGuidePage({
       <main id="main" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
           href={`/${locale}/visa/${country.slug}#form`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-white hover:text-ink-900"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-surface hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {g.form.back}
         </Link>
-        <header className="mt-4 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8">
+        <header className="mt-4 rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8">
           <p className="text-sm font-semibold text-ink-500">
             {country.flag} {regionName(locale, country.code)} · {g.kindTourist}
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h1 className="mt-1 text-title-1 text-label">
             {format(g.form.title, { form: form.name })}
           </h1>
           {form.intro && <p className="mt-3 text-sm leading-relaxed text-ink-700">{form.intro}</p>}
-          <p className="mt-4 flex items-start gap-2 rounded-xl border-2 border-dashed border-ink-300 bg-ink-50 p-3 text-sm text-ink-700">
+          <p className="mt-4 flex items-start gap-2 rounded-xl border-2 border-dashed border-ink-200 bg-ink-50 p-3 text-sm text-ink-700">
             <UserRound className="mt-0.5 size-4 shrink-0" aria-hidden />
             {g.samplePerson}
           </p>

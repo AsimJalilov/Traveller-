@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, TextInput, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError, errorMessageKey, type Destination, type NewPlan } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { isoDayFromToday } from '@/i18n-core';

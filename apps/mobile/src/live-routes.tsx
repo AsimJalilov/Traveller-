@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
+import { Text } from './themed-text';
 import { ApiError, type LiveRoutes, type LiveTransitLine } from './api-core';
 import { useI18n } from './i18n';
 import { format } from './i18n-core';
@@ -123,7 +124,7 @@ export function LiveRoutesBlock({
 
   return (
     <View
-      style={{ gap: 8, backgroundColor: '#f8fafc', borderRadius: 12, padding: 12 }}
+      style={{ gap: 8, backgroundColor: colors.subtle, borderRadius: 12, padding: 12 }}
       testID="live-routes"
     >
       {header}
@@ -152,7 +153,7 @@ export function LiveRoutesBlock({
             <View
               key={i}
               style={{
-                backgroundColor: '#fff',
+                backgroundColor: colors.card,
                 borderRadius: 10,
                 padding: 10,
                 borderWidth: 1,

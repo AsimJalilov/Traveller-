@@ -9,7 +9,7 @@ import { acceptInviteAction, previewInviteCodeAction } from '@/app/[locale]/expe
 import type { InvitePreview } from '@/lib/expenses';
 import { ErrorText, Spinner, btn, input, type ExpenseT } from './expense-ui';
 
-const card = 'rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8';
+const card = 'rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8';
 
 /** Preview → "Qoşul" / "İmtina"; shows exactly which name the members will see. */
 export function JoinCard({
@@ -41,7 +41,7 @@ export function JoinCard({
   const shownName = preview.linkName ?? preview.myName;
   return (
     <section className={card} aria-labelledby="join-title" data-testid="join-card">
-      <h1 id="join-title" className="text-2xl font-extrabold tracking-tight text-balance">
+      <h1 id="join-title" className="text-title-1 text-label text-balance">
         {format(t.join.title, { owner: preview.ownerName })}
       </h1>
       <p className="mt-3 text-lg font-semibold">{preview.title}</p>
@@ -126,7 +126,7 @@ export function JoinByCode({
     );
   return (
     <section className={card} aria-labelledby="code-title">
-      <h1 id="code-title" className="text-2xl font-extrabold tracking-tight">
+      <h1 id="code-title" className="text-title-1 text-label">
         {t.join.codeTitle}
       </h1>
       <form

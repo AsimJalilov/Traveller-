@@ -295,7 +295,7 @@ export function TipForm({
               return (
                 <label
                   key={c}
-                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 has-checked:bg-brand-50 has-checked:text-brand-800 has-checked:ring-2 has-checked:ring-brand-600 has-focus-visible:outline-2 has-focus-visible:outline-brand-600"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 has-checked:bg-brand-50 has-checked:text-brand-800 has-checked:ring-2 has-checked:ring-brand-600 has-focus-visible:outline-2 has-focus-visible:outline-brand-600"
                 >
                   <input
                     id={`tip-category-${c}`}
@@ -489,7 +489,7 @@ export function TipForm({
 
         {!edit && !termsAccepted && (
           <div>
-            <details className="group rounded-xl bg-white px-4 py-2 ring-1 ring-ink-200">
+            <details className="group rounded-xl bg-surface px-4 py-2 ring-1 ring-ink-200">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-semibold text-ink-900">
                 {t.form.termsToggle}
                 <ChevronDown aria-hidden className="size-4 transition group-open:rotate-180" />

@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
+import { Text } from './themed-text';
 import { ApiError } from './api-core';
 import { DISCOUNT_REASONS, type DiscountCode, type DiscountReason } from './discount-codes-api';
 import { useI18n } from './i18n';

@@ -50,11 +50,11 @@ export default async function TestCheckoutPage({
     <>
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto max-w-md px-4 py-10 sm:py-16">
-        <div className="rounded-2xl bg-white p-6 shadow-soft ring-1 ring-ink-100">
+        <div className="rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-ink-100">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
             <FlaskConical className="size-3.5" aria-hidden /> {p.test.title}
           </p>
-          <p className="mt-3 text-sm text-ink-600">{p.test.lead}</p>
+          <p className="mt-3 text-sm text-ink-700">{p.test.lead}</p>
           {valid ? (
             <>
               <dl className="mt-5 rounded-xl bg-ink-50 p-4 text-sm">
@@ -69,7 +69,7 @@ export default async function TestCheckoutPage({
               <form action={completeTestCheckoutAction} className="mt-5 flex gap-3">
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="t" value={token} />
-                <button className="flex-1 rounded-xl bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700">
+                <button className="flex-1 rounded-xl bg-brand-600 px-4 py-3 font-semibold text-on-fill hover:bg-brand-700">
                   {p.test.pay}
                 </button>
                 <Link

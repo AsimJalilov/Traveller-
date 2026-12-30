@@ -59,7 +59,7 @@ export default async function VisaReviewPage({
       <Toast kind={typeof toast === 'string' ? toast : undefined} t={{ resolved: t.resolved }} />
       <p className="max-w-3xl text-sm text-ink-500">{format(t.subtitle, { days: REFRESH_DAYS })}</p>
 
-      <section className="mt-6 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+      <section className="mt-6 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
         <h2 className="font-semibold">{t.lastRun}</h2>
         {last ? (
           <div className="mt-2 space-y-1 text-sm">
@@ -126,7 +126,7 @@ export default async function VisaReviewPage({
             return (
               <li
                 key={item.id}
-                className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-start"
+                className="flex flex-col gap-3 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-start"
               >
                 <Icon
                   aria-hidden
@@ -160,14 +160,14 @@ export default async function VisaReviewPage({
                     (ruleId ? (
                       <Link
                         href={`/${locale}/admin/visa-rules/${ruleId}`}
-                        className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-3.5 text-sm font-semibold text-white hover:bg-brand-700"
+                        className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-3.5 text-sm font-semibold text-on-fill hover:bg-brand-700"
                       >
                         {t.edit}
                       </Link>
                     ) : (
                       <Link
                         href={`/${locale}/admin/visa-rules/new?destination=${item.destinationCode}`}
-                        className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-3.5 text-sm font-semibold text-white hover:bg-brand-700"
+                        className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-3.5 text-sm font-semibold text-on-fill hover:bg-brand-700"
                       >
                         {t.enter}
                       </Link>

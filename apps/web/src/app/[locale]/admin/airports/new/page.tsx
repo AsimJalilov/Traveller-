@@ -19,7 +19,7 @@ export default async function NewAirportPage({
     <>
       <Link
         href={`/${locale}/admin/airports`}
-        className="-ml-3 mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-white"
+        className="-ml-3 mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-surface"
       >
         <ArrowLeft aria-hidden className="size-4" /> {t.back}
       </Link>

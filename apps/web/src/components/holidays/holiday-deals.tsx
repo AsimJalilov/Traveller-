@@ -131,7 +131,7 @@ export function HolidayVisaNote({
       {guide && (
         <Link
           href={guide}
-          className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-3.5 font-semibold text-rose-900 ring-1 ring-rose-300 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+          className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-surface px-3.5 font-semibold text-rose-900 ring-1 ring-rose-300 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
         >
           <FileText aria-hidden className="size-4" />
           {t.visaGuideLink}
@@ -364,7 +364,7 @@ async function HolidayDealsView({
           <p className="text-ink-500">{h.dealsEmpty}</p>
           <Link
             href={holidaySearchHref(locale, trips.origin, period, 'all')}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
           >
             {h.seeMore}
             <ArrowRight aria-hidden className="size-4" />
@@ -431,7 +431,7 @@ export function HolidayDealsSkeleton({ count = 3 }: { count?: number }) {
       <div className="h-5 w-64 max-w-full animate-pulse rounded bg-ink-100" />
       <div className="grid gap-4 lg:grid-cols-3">
         {Array.from({ length: count }, (_, i) => (
-          <div key={i} className="h-96 animate-pulse rounded-[var(--radius-card)] bg-ink-100" />
+          <div key={i} className="h-96 animate-pulse rounded-group bg-ink-100" />
         ))}
       </div>
     </div>

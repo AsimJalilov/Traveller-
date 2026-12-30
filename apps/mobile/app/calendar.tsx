@@ -8,10 +8,10 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
+import { Text } from '@/themed-text';
 import {
   ApiError,
   FARE_CALENDAR_DEFAULT_NIGHTS,
@@ -27,7 +27,7 @@ import { useI18n } from '@/i18n';
 import { format, plural } from '@/i18n-core';
 import { SaveTripButton } from '@/save-trip';
 import { useSession } from '@/session';
-import { colors, radius } from '@/theme';
+import { colors, radius, themed } from '@/theme';
 import { Button, Card, Chip, ErrorState, Loading, Notice, VisaBadge, styles } from '@/ui';
 
 type BandKey = 'cheapest' | 'cheap' | 'mid' | 'high' | 'none';
@@ -36,13 +36,13 @@ type BandKey = 'cheapest' | 'cheap' | 'mid' | 'high' | 'none';
 const BANDS: Record<
   BandKey,
   { bg: string; text: string; icon: 'star' | 'trending-down' | 'trending-up' | null }
-> = {
-  cheapest: { bg: colors.brand, text: '#ffffff', icon: 'star' },
+> = themed(() => ({
+  cheapest: { bg: colors.brand, text: colors.onFill, icon: 'star' },
   cheap: { bg: colors.brandSoft, text: colors.brand, icon: 'trending-down' },
   mid: { bg: colors.bg, text: colors.text, icon: null },
   high: { bg: colors.warnBg, text: colors.warnText, icon: 'trending-up' },
   none: { bg: colors.card, text: colors.muted, icon: null },
-};
+}));
 
 const bandOf = (c: FareCalendarCell): BandKey =>
   c.fare && c.band ? (c.cheapest ? 'cheapest' : c.band) : 'none';

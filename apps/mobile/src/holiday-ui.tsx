@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { Text } from './themed-text';
 import {
   ApiError,
   HOLIDAY_KINDS,
@@ -14,18 +15,18 @@ import {
 import { useI18n } from './i18n';
 import { format, formatDayRange, formatWeekdayDayMonth, plural, type Messages } from './i18n-core';
 import { useSession } from './session';
-import { colors } from './theme';
+import { colors, themed } from './theme';
 import { TripOptionCard } from './trip-card';
 import { Button, Card, Chip, Notice, Toggle, styles } from './ui';
 
 type Th = Messages['holidays'];
 type DayType = HolidayPeriod['days'][number]['type'];
 
-const DAY_STYLE: Record<DayType, { bg: string; text: string; border: string }> = {
-  holiday: { bg: colors.brand, text: '#ffffff', border: colors.brand },
-  transferred: { bg: colors.brandSoft, text: '#0a3d7a', border: colors.brandSoft },
+const DAY_STYLE: Record<DayType, { bg: string; text: string; border: string }> = themed(() => ({
+  holiday: { bg: colors.brand, text: colors.onFill, border: colors.brand },
+  transferred: { bg: colors.brandSoft, text: colors.brandText, border: colors.brandSoft },
   weekend: { bg: colors.bg, text: colors.text, border: colors.border },
-};
+}));
 const DAY_ICON: Record<DayType, 'sparkles' | 'swap-horizontal' | 'bed-outline'> = {
   holiday: 'sparkles',
   transferred: 'swap-horizontal',
@@ -316,11 +317,13 @@ function VisaNote({ trip }: { trip: HolidayTripsResult['trips'][number] }) {
   return (
     <View
       accessibilityRole="summary"
-      style={{ backgroundColor: '#fdecec', borderRadius: 12, padding: 10, gap: 6 }}
+      style={{ backgroundColor: colors.dangerBg, borderRadius: 12, padding: 10, gap: 6 }}
     >
       <View style={{ flexDirection: 'row', gap: 6 }}>
         <Ionicons name="warning-outline" size={16} color="#9f1d1d" />
-        <Text style={{ color: '#7f1d1d', fontWeight: '700', flex: 1 }}>{h.requiredWarning}</Text>
+        <Text style={{ color: colors.dangerText, fontWeight: '700', flex: 1 }}>
+          {h.requiredWarning}
+        </Text>
       </View>
       {leadText ? (
         <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -329,7 +332,7 @@ function VisaNote({ trip }: { trip: HolidayTripsResult['trips'][number] }) {
             size={16}
             color="#7f1d1d"
           />
-          <Text style={{ color: '#7f1d1d', flex: 1, fontWeight: lead?.ok ? '400' : '700' }}>
+          <Text style={{ color: colors.dangerText, flex: 1, fontWeight: lead?.ok ? '400' : '700' }}>
             {leadText}
           </Text>
         </View>

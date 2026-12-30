@@ -130,7 +130,7 @@ function LangTabs({
               tabIndex={lang === l ? 0 : -1}
               onClick={() => setLang(l)}
               className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition ${
-                lang === l ? 'bg-ink-900 text-white' : 'bg-ink-50 text-ink-700 hover:bg-ink-100'
+                lang === l ? 'bg-ink-900 text-on-fill' : 'bg-ink-50 text-ink-700 hover:bg-ink-100'
               }`}
             >
               {LOCALE_LABELS[l]}
@@ -218,7 +218,7 @@ function RowTools({
           title={t.editor.moveUp}
           disabled={index === 0}
           onClick={() => onMove(-1)}
-          className={`${btn} text-ink-500 hover:bg-white`}
+          className={`${btn} text-ink-500 hover:bg-surface`}
         >
           <ArrowUp className="size-4" />
         </button>
@@ -228,7 +228,7 @@ function RowTools({
           title={t.editor.moveDown}
           disabled={index === count - 1}
           onClick={() => onMove(1)}
-          className={`${btn} text-ink-500 hover:bg-white`}
+          className={`${btn} text-ink-500 hover:bg-surface`}
         >
           <ArrowDown className="size-4" />
         </button>
@@ -376,7 +376,7 @@ function Footer({
         {t.editor.confirm}
       </label>
       {shown.length > 0 && (
-        <div role="status" className="rounded-xl bg-white p-4 text-sm ring-1 ring-amber-200">
+        <div role="status" className="rounded-xl bg-surface p-4 text-sm ring-1 ring-amber-200">
           <p className="font-semibold text-amber-900">{t.editor.cannotPublish}</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-700">
             {shown.slice(0, 25).map((p, i) => (
@@ -402,7 +402,7 @@ function Footer({
           name="intent"
           value="draft"
           disabled={pending}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-60"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-surface px-5 text-sm font-semibold text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50 disabled:opacity-60"
         >
           {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {t.editor.saveDraft}
@@ -413,7 +413,7 @@ function Footer({
           value="publish"
           disabled={pending || problems.length > 0}
           aria-describedby={problems.length ? 'publish-blocked' : undefined}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-50"
         >
           {hasPublished ? t.editor.reverify : t.editor.publish}
         </button>
@@ -424,7 +424,7 @@ function Footer({
         )}
         <Link
           href={backHref}
-          className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-medium text-ink-500 hover:bg-white lg:min-h-10"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-medium text-ink-500 hover:bg-surface lg:min-h-10"
         >
           {t.editor.back}
         </Link>
@@ -544,7 +544,7 @@ export function VisaGuideEditor({
   return (
     <form
       action={action}
-      className="space-y-6 rounded-2xl bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
+      className="space-y-6 rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />
@@ -1024,7 +1024,7 @@ export function FormGuideEditor({
   return (
     <form
       action={action}
-      className="space-y-6 rounded-2xl bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
+      className="space-y-6 rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />

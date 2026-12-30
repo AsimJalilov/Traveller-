@@ -3,11 +3,11 @@ import type { CalendarLabels } from './types';
 
 /** Band styles: never colour alone (icon + word in the legend, icon + name in each cell). */
 export const BAND_CLS = {
-  cheapest: 'bg-brand-700 text-white font-bold ring-2 ring-brand-900',
+  cheapest: 'bg-brand-700 text-on-fill font-bold ring-2 ring-brand-900',
   cheap: 'bg-brand-100 text-brand-900',
   mid: 'bg-ink-50 text-ink-700',
   high: 'bg-amber-50 text-amber-900',
-  none: 'bg-white text-ink-500',
+  none: 'bg-surface text-ink-500',
 } as const;
 
 export type BandKey = keyof typeof BAND_CLS;
@@ -47,7 +47,7 @@ export function Legend({
           <li className="flex items-center gap-1.5">
             <span
               aria-hidden
-              className="grid size-6 place-items-center rounded-md bg-white ring-2 ring-sun-400"
+              className="grid size-6 place-items-center rounded-md bg-surface ring-2 ring-sun-400"
             >
               <PartyPopper className="size-3.5" />
             </span>

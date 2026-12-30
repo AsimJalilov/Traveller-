@@ -6,16 +6,16 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
   TextInput,
   View,
 } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError, FARE_CALENDAR_NIGHTS, errorMessageKey } from '@/api-core';
 import type { BestTimeQuery, BestTimeResult, Confidence } from '@/best-time-api';
 import { useI18n } from '@/i18n';
 import { format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
-import { colors } from '@/theme';
+import { colors, themed } from '@/theme';
 import { Button, Card, Chip, ErrorState, Loading, Notice, styles } from '@/ui';
 
 const STYLES = ['budget', 'standard', 'comfort'] as const;
@@ -509,7 +509,7 @@ export default function BestTimeScreen() {
                     style={{
                       alignSelf: 'flex-end',
                       backgroundColor: colors.brand,
-                      color: '#fff',
+                      color: colors.onFill,
                       padding: 10,
                       borderRadius: 12,
                       maxWidth: '85%',
@@ -607,7 +607,7 @@ export default function BestTimeScreen() {
   );
 }
 
-const stepper = {
+const stepper = themed(() => ({
   minWidth: 44,
   minHeight: 44,
   borderRadius: 22,
@@ -615,6 +615,6 @@ const stepper = {
   borderColor: colors.border,
   alignItems: 'center' as const,
   justifyContent: 'center' as const,
-};
+}));
 
-const h2 = { fontSize: 18, fontWeight: '700' as const, color: colors.text };
+const h2 = themed(() => ({ fontSize: 18, fontWeight: '700' as const, color: colors.text }));

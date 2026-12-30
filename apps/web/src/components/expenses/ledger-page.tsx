@@ -19,7 +19,7 @@ import {
 import { Ledger } from './ledger';
 import { btn, input } from './expense-ui';
 
-const card = 'rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8';
+const card = 'rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8';
 
 /**
  * `/trips/:id/expenses` and `/buddy/plans/:id/expenses`. Members see the ledger; the trip or
@@ -193,13 +193,15 @@ export async function LedgerPage({
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 pb-28 sm:px-6 sm:py-12">
         <Link
           href={back.href}
-          className="-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-white hover:text-ink-900"
+          className="-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-surface hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {back.label}
         </Link>
         <header className="mt-4 mb-6">
           <p className="text-sm font-semibold text-brand-700">{t.title}</p>
-          <h1 className="text-3xl font-extrabold tracking-tight text-balance">{title}</h1>
+          <h1 className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem] text-balance">
+            {title}
+          </h1>
           {dates && <p className="mt-1 text-ink-500">{dates}</p>}
         </header>
         {error && ctx && (

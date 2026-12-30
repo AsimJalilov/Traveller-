@@ -148,8 +148,8 @@ export function TripAirportFields({
                   onClick={() => setArrival(code)}
                   className={`min-h-11 rounded-full px-3 text-sm font-semibold ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                     arrivalValue === code
-                      ? 'bg-brand-600 text-white ring-brand-600'
-                      : 'bg-white text-ink-700 ring-ink-200 hover:bg-brand-50'
+                      ? 'bg-brand-600 text-on-fill ring-brand-600'
+                      : 'bg-surface text-ink-700 ring-ink-200 hover:bg-brand-50'
                   }`}
                 >
                   {label}

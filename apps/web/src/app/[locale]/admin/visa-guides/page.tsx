@@ -40,7 +40,7 @@ export default async function VisaGuidesPage({
   const guideCard = (r: (typeof rows)[number]) => (
     <li
       key={r.id}
-      className={`rounded-2xl bg-white p-5 shadow-soft ring-1 ${r.review ? 'ring-amber-200' : 'ring-ink-100'}`}
+      className={`rounded-2xl bg-surface p-5 shadow-soft ring-1 ${r.review ? 'ring-amber-200' : 'ring-ink-100'}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -91,8 +91,8 @@ export default async function VisaGuidesPage({
             aria-current={tab === x ? 'page' : undefined}
             className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 ${
               tab === x
-                ? 'bg-ink-900 text-white ring-ink-900'
-                : 'bg-white text-ink-700 ring-ink-200'
+                ? 'bg-ink-900 text-on-fill ring-ink-900'
+                : 'bg-surface text-ink-700 ring-ink-200'
             }`}
           >
             {t.tabs[x]}
@@ -101,7 +101,7 @@ export default async function VisaGuidesPage({
       </nav>
       <ul className="mt-5 grid gap-3 md:grid-cols-2">{main.map(guideCard)}</ul>
       {extras.length > 0 && (
-        <details className="mt-6 rounded-2xl bg-white p-5 ring-1 ring-ink-100">
+        <details className="mt-6 rounded-2xl bg-surface p-5 ring-1 ring-ink-100">
           <summary className="min-h-11 cursor-pointer py-2 font-semibold">
             {`${t.optionalTitle} (${extras.length})`}
           </summary>

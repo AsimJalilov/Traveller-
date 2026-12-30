@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonClass } from '@/components/ui/button';
 import { BadgeCheck, ShieldOff, UserRound } from 'lucide-react';
 import type { Locale, Messages } from '@travelapp/i18n';
 
@@ -34,10 +35,7 @@ export function ReadinessBanner({
     <div className="flex flex-col gap-3 rounded-2xl bg-brand-50 p-4 text-brand-900 ring-1 ring-brand-100 sm:flex-row sm:items-center">
       <Icon className="size-6 shrink-0" aria-hidden />
       <p className="flex-1 text-sm">{text}</p>
-      <Link
-        href={href}
-        className="rounded-xl bg-brand-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-brand-700"
-      >
+      <Link href={href} className={buttonClass()}>
         {cta}
       </Link>
     </div>

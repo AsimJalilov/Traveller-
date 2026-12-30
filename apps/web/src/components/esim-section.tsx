@@ -61,7 +61,7 @@ export function EsimSection({
                 className={p.bestValue ? 'bg-violet-50/50 ring-violet-200' : 'ring-ink-100'}
               >
                 {p.bestValue && (
-                  <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 rounded-full bg-violet-600 px-2 py-0.5 text-xs font-semibold text-white">
+                  <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 rounded-full bg-violet-600 px-2 py-0.5 text-xs font-semibold text-on-fill">
                     <Sparkles className="size-3" aria-hidden /> {e.bestValue}
                   </span>
                 )}

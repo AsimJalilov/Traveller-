@@ -18,7 +18,7 @@ export function AdminReveal({ id, label }: { id: string; label: string }) {
         type="button"
         disabled={pending}
         onClick={() => start(async () => setCode(await adminRevealAction(id)))}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-3 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-surface px-3 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
       >
         <Eye aria-hidden className="size-4" />
         {label}

@@ -67,11 +67,11 @@ export default async function MemberPage({ params }: PageProps<'/[locale]/buddy/
       <main id="main" className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
           href={`/${locale}/buddy`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 hover:text-ink-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-700 hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {b.member.back}
         </Link>
-        <section className="mt-4 flex items-center gap-4 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+        <section className="mt-4 flex items-center gap-4 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
           <span className="grid size-16 shrink-0 place-items-center rounded-full bg-brand-50 text-2xl font-bold text-brand-700">
             {(p.displayName ?? '?').slice(0, 1).toUpperCase()}
           </span>
@@ -113,14 +113,14 @@ export default async function MemberPage({ params }: PageProps<'/[locale]/buddy/
         ) : (
           <ul className="mt-3 space-y-3">
             {p.ratingsReceived.map((r, i) => (
-              <li key={i} className="rounded-2xl bg-white p-4 shadow-soft ring-1 ring-ink-100">
+              <li key={i} className="rounded-2xl bg-surface p-4 shadow-soft ring-1 ring-ink-100">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Stars n={r.stars} label={plural(locale, b.rating.star, r.stars)} />
                   <span className="text-xs text-ink-500">
                     {`${format(b.member.trip, { destination: regionName(locale, r.plan.destinationCode) })} · ${formatDate(locale, r.createdAt, { month: 'short', year: 'numeric' })}`}
                   </span>
                 </div>
-                {r.comment && <p className="mt-2 text-sm break-words text-ink-800">{r.comment}</p>}
+                {r.comment && <p className="mt-2 text-sm break-words text-ink-900">{r.comment}</p>}
                 <p className="mt-1 text-xs text-ink-500">{r.rater.displayName}</p>
               </li>
             ))}

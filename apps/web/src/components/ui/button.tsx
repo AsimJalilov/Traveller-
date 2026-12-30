@@ -1,8 +1,7 @@
 import Link, { type LinkProps } from 'next/link';
 import type { AnchorHTMLAttributes } from 'react';
 
-type AnchorLinkProps = LinkProps &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps>;
+type AnchorLinkProps = LinkProps & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps>;
 import type { ButtonHTMLAttributes } from 'react';
 
 /**
@@ -13,10 +12,10 @@ export type ButtonVariant = 'filled' | 'tinted' | 'plain' | 'destructive';
 export type ButtonSize = 'md' | 'lg';
 
 const VARIANT: Record<ButtonVariant, string> = {
-  filled: 'bg-tint text-white hover:bg-tint-pressed',
+  filled: 'bg-tint text-on-fill hover:bg-tint-pressed',
   tinted: 'bg-tint-soft text-brand-700 hover:bg-brand-100',
   plain: 'text-tint hover:bg-tint-soft',
-  destructive: 'bg-destructive text-white hover:bg-[#912018]',
+  destructive: 'bg-destructive text-on-fill hover:bg-destructive-pressed',
 };
 
 const SIZE: Record<ButtonSize, string> = {

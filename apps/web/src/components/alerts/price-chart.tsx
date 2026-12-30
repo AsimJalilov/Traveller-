@@ -217,7 +217,7 @@ export function PriceChart({
               cy={s[0]?.y}
               r={4}
               fill={LINE}
-              stroke="white"
+              stroke="var(--color-surface)"
               strokeWidth={2}
             />
           ))}
@@ -229,7 +229,7 @@ export function PriceChart({
               cy={y(last.priceCents)}
               r={4.5}
               fill={LINE}
-              stroke="white"
+              stroke="var(--color-surface)"
               strokeWidth={2}
             />
             {Math.abs(y(last.priceCents) - y(targetCents)) > 14 && (
@@ -261,7 +261,7 @@ export function PriceChart({
                 cy={y(a.priceCents)}
                 r={5}
                 fill={LINE}
-                stroke="white"
+                stroke="var(--color-surface)"
                 strokeWidth={2}
               />
             )}
@@ -271,7 +271,7 @@ export function PriceChart({
       {a && (
         <div
           role="status"
-          className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-xl bg-ink-900 px-3 py-2 text-xs text-white shadow-lift"
+          className="pointer-events-none absolute top-0 -translate-x-1/2 rounded-xl bg-ink-900 px-3 py-2 text-xs text-on-fill shadow-lift"
           style={{ left: `clamp(4.5rem, ${tipLeft}%, calc(100% - 4.5rem))` }}
         >
           <div className="text-ink-200">{a.dateLabel}</div>

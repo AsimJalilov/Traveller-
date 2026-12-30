@@ -36,7 +36,7 @@ export function RatingForm({
       action={action}
       onSubmit={submitKeepingValues(action)}
       noValidate
-      className="space-y-3 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100"
+      className="space-y-3 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="planId" value={planId} />
@@ -63,7 +63,7 @@ export function RatingForm({
                 onChange={() => setStars(n)}
               />
               <Star
-                className={`size-8 ${n <= stars ? 'fill-amber-400 text-amber-500' : 'text-ink-300'}`}
+                className={`size-8 ${n <= stars ? 'fill-amber-400 text-amber-500' : 'text-ink-400'}`}
                 aria-hidden
               />
               <span className="sr-only">{starLabels[n - 1]}</span>
@@ -81,7 +81,7 @@ export function RatingForm({
       </Field>
       <button
         disabled={pending}
-        className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+        className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60"
       >
         {t.rating.submit}
       </button>
@@ -91,7 +91,7 @@ export function RatingForm({
 
 export function RatingBadge({ text }: { text: string }) {
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-600">
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-700">
       <Star className="size-3.5 fill-amber-400 text-amber-500" aria-hidden />
       {text}
     </span>

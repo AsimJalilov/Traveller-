@@ -15,7 +15,7 @@ import type { ApplicationView } from '@/lib/visa-guide';
 
 type T = Messages['visaGuide'];
 
-const card = 'rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-7';
+const card = 'rounded-group bg-surface p-6 ring-1 ring-separator sm:p-7';
 
 /**
  * "Mənim müraciətim": the user's own progress (step status and dates only; the appointment
@@ -62,7 +62,7 @@ export function TrackerCard({
         <p className="mt-2 text-sm text-ink-500">{tt.signIn}</p>
         <Link
           href={signInHref}
-          className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+          className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
         >
           {tt.signInCta}
         </Link>
@@ -97,7 +97,7 @@ export function TrackerCard({
                 else setError(errorText(r && !r.ok ? r.error : 'error'));
               })
             }
-            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60"
           >
             {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
             {tt.start}
@@ -182,10 +182,10 @@ export function TrackerCard({
                   aria-hidden
                   className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full ${
                     done
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-emerald-600 text-on-fill'
                       : current
-                        ? 'bg-white ring-2 ring-brand-600'
-                        : 'bg-white ring-1 ring-ink-300'
+                        ? 'bg-surface ring-2 ring-brand-600'
+                        : 'bg-surface ring-1 ring-ink-200'
                   }`}
                 >
                   {done ? (
@@ -193,7 +193,7 @@ export function TrackerCard({
                   ) : current ? (
                     <span className="size-2 rounded-full bg-brand-600" />
                   ) : (
-                    <Circle className="size-3 text-ink-300" />
+                    <Circle className="size-3 text-ink-400" />
                   )}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -217,7 +217,7 @@ export function TrackerCard({
                             return next;
                           })
                         }
-                        className="-my-2 min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-white sm:hidden"
+                        className="-my-2 min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-surface sm:hidden"
                       >
                         {tt.change}
                       </button>
@@ -246,7 +246,7 @@ export function TrackerCard({
                             const decision = e.target.value as ApplicationView['decision'];
                             save({ decision }, withPosition({ ...app, decision }));
                           }}
-                          className="mt-1 block min-h-11 w-full rounded-xl bg-white px-3 text-sm ring-1 ring-ink-200"
+                          className="mt-1 block min-h-11 w-full rounded-xl bg-surface px-3 text-sm ring-1 ring-ink-200"
                         >
                           {VISA_DECISIONS.map((d) => (
                             <option key={d} value={d}>
@@ -285,7 +285,7 @@ export function TrackerCard({
                                 const appointmentDate = e.target.value || null;
                                 save({ appointmentDate }, { ...app, appointmentDate });
                               }}
-                              className="mt-1 block min-h-11 w-full max-w-56 rounded-xl bg-white px-3 text-sm ring-1 ring-ink-200"
+                              className="mt-1 block min-h-11 w-full max-w-56 rounded-xl bg-surface px-3 text-sm ring-1 ring-ink-200"
                             />
                             <span className="mt-1 block text-xs text-ink-500">
                               {tt.appointmentHint}

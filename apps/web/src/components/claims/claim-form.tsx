@@ -101,7 +101,7 @@ export function ClaimForm({
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand-600 font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
+        className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand-600 font-semibold text-on-fill transition hover:bg-brand-700 disabled:opacity-60"
       >
         <Lock className="size-4" aria-hidden /> {t.form.submit}
       </button>

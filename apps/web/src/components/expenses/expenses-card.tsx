@@ -21,7 +21,7 @@ export function ExpensesCard({
   return (
     <section
       aria-labelledby="expenses-card-title"
-      className={`rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 ${className}`}
+      className={`rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8 ${className}`}
     >
       <h2 id="expenses-card-title" className="flex items-center gap-2 text-lg font-bold">
         <ReceiptText aria-hidden className="size-5 text-brand-600" /> {t.card.title}
@@ -40,7 +40,7 @@ export function ExpensesCard({
       )}
       <Link
         href={href}
-        className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+        className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
       >
         {card ? t.card.open : mode === 'join' ? t.joinButton : t.card.start}
         <ArrowRight aria-hidden className="size-4" />

@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, Text, TextInput, View } from 'react-native';
+import { FlatList, TextInput, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { DiscountCodeCard } from '@/discount-code-card';
 import {
   DISCOUNT_CATEGORIES,

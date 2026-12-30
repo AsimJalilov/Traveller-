@@ -1,14 +1,7 @@
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError, errorMessageKey, type Conversation } from '@/api-core';
 import { placeLabel } from '@/buddy-ui';
 import { useI18n } from '@/i18n';
@@ -138,7 +131,7 @@ export default function ChatScreen() {
                 borderColor: colors.border,
               }}
             >
-              <Text style={{ color: item.mine ? colors.card : colors.text, fontSize: 16 }}>
+              <Text style={{ color: item.mine ? colors.onFill : colors.text, fontSize: 16 }}>
                 {item.body}
               </Text>
             </View>

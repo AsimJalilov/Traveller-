@@ -9,7 +9,8 @@ import {
   type ReactNode,
 } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarDays, ChevronLeft, ChevronRight, List } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, List } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button';
 import { RetryButton } from '@/components/retry-button';
 import { DayDetails, DaySheet } from './day-sheet';
 import { FareList } from './fare-list';
@@ -169,7 +170,7 @@ export function FareCalendar({
         }
       }}
       data-view={v}
-      className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold ${view === v ? 'bg-white text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-900'}`}
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold ${view === v ? 'bg-surface text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-900'}`}
     >
       {icon}
       {text}
@@ -178,69 +179,83 @@ export function FareCalendar({
 
   return (
     <div className="mt-6">
-      {/* Controls: origin → nights → currency note */}
-      <div className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-white p-4 shadow-soft ring-1 ring-ink-100 sm:p-5">
-        <form
-          className="flex flex-wrap items-end gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const code = origin.trim().toUpperCase();
-            go(`${nav.originBase}&${new URLSearchParams({ from: code })}`);
-          }}
-        >
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${ids}-origin`} className="text-sm font-medium text-ink-700">
-              {labels.origin}
-            </label>
-            <input
-              id={`${ids}-origin`}
-              name="from"
-              value={origin}
-              onChange={(e) => setOrigin(e.target.value.toUpperCase())}
-              maxLength={3}
-              autoComplete="off"
-              aria-invalid={!!nav.originError}
-              aria-describedby={nav.originError ? `${ids}-origin-error` : undefined}
-              className="input w-28 font-semibold uppercase"
-            />
-          </div>
-          <button
-            type="submit"
-            className="min-h-11 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-700"
+      {/* Summary line first ("GYD · 7 gecə — Dəyiş"); origin and nights open under it. */}
+      <details
+        open={!!nav.originError}
+        className="group/disclosure overflow-hidden rounded-group bg-surface ring-1 ring-separator"
+      >
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-2.5 hover:bg-ink-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tint [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0 flex-1">
+            <span className="block text-body text-label">
+              {nav.origin} · {nightsText}
+            </span>
+            <span className="block text-footnote text-secondary-label">{currencyNote}</span>
+          </span>
+          <span className="shrink-0 text-body font-semibold text-tint">{labels.change}</span>
+          <ChevronDown
+            aria-hidden
+            className="size-5 shrink-0 text-ink-500 transition-transform group-open/disclosure:rotate-180"
+          />
+        </summary>
+        <div className="flex flex-col gap-4 border-t border-separator p-4 sm:p-5">
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const code = origin.trim().toUpperCase();
+              go(`${nav.originBase}&${new URLSearchParams({ from: code })}`);
+            }}
           >
-            {labels.originApply}
-          </button>
-          {nav.originError && (
-            <p
-              id={`${ids}-origin-error`}
-              role="alert"
-              className="w-full text-sm font-medium text-rose-600"
-            >
-              {nav.originError}
-            </p>
-          )}
-        </form>
-
-        <div role="group" aria-labelledby={`${ids}-nights`}>
-          <p id={`${ids}-nights`} className="text-sm font-medium text-ink-700">
-            {labels.nightsLabel}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {nav.nightsOptions.map((o) => (
-              <button
-                key={o.n}
-                type="button"
-                aria-pressed={o.n === nav.nights}
-                onClick={() => o.n !== nav.nights && go(o.href)}
-                className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 transition ${o.n === nav.nights ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink-700 ring-ink-200 hover:ring-ink-400'}`}
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={`${ids}-origin`} className="text-sm font-medium text-ink-700">
+                {labels.origin}
+              </label>
+              <input
+                id={`${ids}-origin`}
+                name="from"
+                value={origin}
+                onChange={(e) => setOrigin(e.target.value.toUpperCase())}
+                maxLength={3}
+                autoComplete="off"
+                aria-invalid={!!nav.originError}
+                aria-describedby={nav.originError ? `${ids}-origin-error` : undefined}
+                className="input w-28 font-semibold uppercase"
+              />
+            </div>
+            <button type="submit" className={buttonClass({ variant: 'tinted' })}>
+              {labels.originApply}
+            </button>
+            {nav.originError && (
+              <p
+                id={`${ids}-origin-error`}
+                role="alert"
+                className="w-full text-sm font-medium text-rose-600"
               >
-                {o.label}
-              </button>
-            ))}
+                {nav.originError}
+              </p>
+            )}
+          </form>
+
+          <div role="group" aria-labelledby={`${ids}-nights`}>
+            <p id={`${ids}-nights`} className="text-sm font-medium text-ink-700">
+              {labels.nightsLabel}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {nav.nightsOptions.map((o) => (
+                <button
+                  key={o.n}
+                  type="button"
+                  aria-pressed={o.n === nav.nights}
+                  onClick={() => o.n !== nav.nights && go(o.href)}
+                  className={`inline-flex min-h-11 items-center rounded-pill px-4 text-subhead font-semibold ring-1 transition ${o.n === nav.nights ? 'bg-tint-soft text-brand-700 ring-brand-200' : 'bg-surface text-ink-700 ring-ink-200 hover:ring-ink-400'}`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-        <p className="text-sm text-ink-500">{currencyNote}</p>
-      </div>
+      </details>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,720px)_minmax(0,1fr)]">
         <section aria-labelledby={monthId} className="min-w-0">
@@ -252,7 +267,7 @@ export function FareCalendar({
                 onClick={() => go(nav.prevHref)}
                 disabled={!nav.prevHref}
                 aria-label={labels.prevMonth}
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-ink-200 hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-surface ring-1 ring-ink-200 hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft aria-hidden className="size-5" />
               </button>
@@ -268,7 +283,7 @@ export function FareCalendar({
                 onClick={() => go(nav.nextHref)}
                 disabled={!nav.nextHref}
                 aria-label={labels.nextMonth}
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-ink-200 hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-surface ring-1 ring-ink-200 hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronRight aria-hidden className="size-5" />
               </button>
@@ -285,7 +300,7 @@ export function FareCalendar({
 
           <div className="mt-4" aria-busy={pending}>
             {status.kind === 'message' ? (
-              <div className="flex flex-col items-start gap-3 rounded-2xl bg-white p-5 ring-1 ring-ink-100">
+              <div className="flex flex-col items-start gap-3 rounded-2xl bg-surface p-5 ring-1 ring-ink-100">
                 <p role="alert" className="text-ink-700">
                   {status.text}
                 </p>
@@ -343,7 +358,7 @@ export function FareCalendar({
           <aside
             aria-labelledby={cell ? sheetHeading : undefined}
             aria-label={cell ? undefined : labels.pickDay}
-            className="h-fit rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 lg:sticky lg:top-24"
+            className="h-fit rounded-group bg-surface p-5 ring-1 ring-separator lg:sticky lg:top-24"
           >
             {details ?? <p className="text-sm text-ink-500">{labels.pickDay}</p>}
           </aside>

@@ -58,7 +58,7 @@ export function JoinForm({
       </Field>
       <button
         disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60 sm:w-auto"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60 sm:w-auto"
       >
         {pending ? (
           <Loader2 className="size-4 animate-spin" aria-hidden />

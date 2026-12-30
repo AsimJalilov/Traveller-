@@ -223,7 +223,7 @@ function ReportSheet({
         onChange={(e) => setDetails(e.target.value)}
         aria-invalid={fieldError ? true : undefined}
         aria-describedby={fieldError ? `${detailsId}-err` : undefined}
-        className="mt-1.5 block w-full rounded-xl border-0 bg-white px-3 py-2 text-base ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none aria-[invalid=true]:ring-rose-400"
+        className="mt-1.5 block w-full rounded-xl border-0 bg-surface px-3 py-2 text-base ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none aria-[invalid=true]:ring-rose-400"
       />
       {fieldError && (
         <p
@@ -432,7 +432,7 @@ export function DiscountCodeCard({
       data-testid="dc-card"
       data-code-id={card.id}
       tabIndex={-1}
-      className={`flex h-full flex-col rounded-card bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:p-6 ${detail ? '' : ''}`}
+      className={`flex h-full flex-col rounded-group bg-surface p-5 ring-1 ring-separator sm:p-6 ${detail ? '' : ''}`}
     >
       <div className="flex items-start justify-between gap-3">
         <CategoryLine t={t} category={card.category} />

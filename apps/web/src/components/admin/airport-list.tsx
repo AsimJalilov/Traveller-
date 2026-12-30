@@ -232,7 +232,7 @@ export function AirportAdminList({
             key={f}
             type="button"
             onClick={() => setFilter(f)}
-            className={`${btn} bg-white text-ink-700 ring-ink-200 hover:bg-ink-50`}
+            className={`${btn} bg-surface text-ink-700 ring-ink-200 hover:bg-ink-50`}
           >
             {label}
           </button>
@@ -250,7 +250,7 @@ export function AirportAdminList({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={`${t.searchPlaceholder} (/)`}
-              className="mt-1.5 block min-h-11 w-full rounded-xl border-0 bg-white px-3.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              className="mt-1.5 block min-h-11 w-full rounded-xl border-0 bg-surface px-3.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none"
             />
           </label>
           <label className="block text-sm font-medium text-ink-700">
@@ -258,7 +258,7 @@ export function AirportAdminList({
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
-              className="mt-1.5 block min-h-11 rounded-xl border-0 bg-white px-3 text-sm ring-1 ring-ink-200"
+              className="mt-1.5 block min-h-11 rounded-xl border-0 bg-surface px-3 text-sm ring-1 ring-ink-200"
             >
               {SORTS.map((s) => (
                 <option key={s} value={s}>
@@ -277,8 +277,8 @@ export function AirportAdminList({
               onClick={() => setFilter(f)}
               className={`min-h-11 rounded-full px-3.5 text-sm font-semibold ring-1 ${
                 filter === f
-                  ? 'bg-brand-600 text-white ring-brand-600'
-                  : 'bg-white text-ink-700 ring-ink-200 hover:bg-brand-50'
+                  ? 'bg-brand-600 text-on-fill ring-brand-600'
+                  : 'bg-surface text-ink-700 ring-ink-200 hover:bg-brand-50'
               }`}
             >
               {t.filter[f]} <span className="tabular-nums">{`(${counts[f]})`}</span>
@@ -291,7 +291,7 @@ export function AirportAdminList({
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">
+        <div className="rounded-2xl border border-dashed border-ink-200 bg-surface p-10 text-center text-ink-500">
           <p>{t.empty}</p>
           <Link
             href={`/${locale}/admin/airports/new`}
@@ -301,7 +301,7 @@ export function AirportAdminList({
           </Link>
         </div>
       ) : shown.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">
+        <div className="rounded-2xl border border-dashed border-ink-200 bg-surface p-10 text-center text-ink-500">
           {filter === 'routeCheck' && !q ? (
             <>
               <p className="flex items-center justify-center gap-2">
@@ -344,7 +344,7 @@ export function AirportAdminList({
             <div
               role="region"
               aria-label={t.selectedRegion}
-              className="z-20 flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-lift ring-1 ring-ink-200 max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-lg:mx-auto max-lg:max-w-xl lg:sticky lg:top-40 lg:mb-3 lg:shadow-soft"
+              className="z-20 flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-3 shadow-lift ring-1 ring-ink-200 max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-lg:mx-auto max-lg:max-w-xl lg:sticky lg:top-40 lg:mb-3 lg:shadow-soft"
             >
               <p aria-live="polite" className="mr-auto px-1 text-sm font-semibold">
                 {format(t.selected, { n: selected.size })}
@@ -352,21 +352,21 @@ export function AirportAdminList({
               <button
                 type="button"
                 onClick={(e) => open('confirm', [...selected], e.currentTarget)}
-                className={`${btn} bg-white text-emerald-800 ring-emerald-200 hover:bg-emerald-50`}
+                className={`${btn} bg-surface text-emerald-800 ring-emerald-200 hover:bg-emerald-50`}
               >
                 <Check aria-hidden className="size-4" /> {t.confirmRoute}
               </button>
               <button
                 type="button"
                 onClick={(e) => open('delete', [...selected], e.currentTarget)}
-                className={`${btn} bg-white text-rose-700 ring-rose-200 hover:bg-rose-50`}
+                className={`${btn} bg-surface text-rose-700 ring-rose-200 hover:bg-rose-50`}
               >
                 <Trash2 aria-hidden className="size-4" /> {t.delete}
               </button>
               <button
                 type="button"
                 onClick={() => setSelected(new Set())}
-                className={`${btn} bg-white text-ink-700 ring-ink-200 hover:bg-ink-50`}
+                className={`${btn} bg-surface text-ink-700 ring-ink-200 hover:bg-ink-50`}
               >
                 {t.clear}
               </button>
@@ -382,7 +382,7 @@ export function AirportAdminList({
               </button>
             </div>
           </noscript>
-          <div className="overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-ink-100">
+          <div className="overflow-hidden rounded-2xl bg-surface shadow-soft ring-1 ring-ink-100">
             <table className="w-full text-left text-sm max-md:block">
               <caption className="sr-only">{t.tableCaption}</caption>
               <thead className="border-b border-ink-100 text-xs text-ink-500 max-md:block">
@@ -532,7 +532,7 @@ export function AirportAdminList({
         ref={dialogRef}
         onClose={closeDialog}
         aria-labelledby="airport-dialog-title"
-        className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl p-6 shadow-xl backdrop:bg-ink-900/40"
+        className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl p-6 shadow-xl backdrop:bg-scrim"
       >
         {pending && (
           <form action={action} onSubmit={() => setSelected(new Set())}>
@@ -550,14 +550,14 @@ export function AirportAdminList({
               <button
                 type="button"
                 onClick={closeDialog}
-                className={`${btn} justify-center bg-white text-ink-700 ring-ink-200 hover:bg-ink-50`}
+                className={`${btn} justify-center bg-surface text-ink-700 ring-ink-200 hover:bg-ink-50`}
               >
                 {t.cancel}
               </button>
               <button
                 name="op"
                 value={pending.op}
-                className={`${btn} justify-center text-white ${
+                className={`${btn} justify-center text-on-fill ${
                   pending.op === 'confirm'
                     ? 'bg-emerald-700 ring-emerald-700 hover:bg-emerald-800'
                     : 'bg-rose-700 ring-rose-700 hover:bg-rose-800'

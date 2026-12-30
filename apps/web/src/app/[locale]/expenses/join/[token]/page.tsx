@@ -36,13 +36,13 @@ export default async function JoinInvitePage({
   const t = getMessages(locale);
   const e = t.expenses;
   const user = await getCurrentUser();
-  const card = 'rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8';
+  const card = 'rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8';
   let body: React.ReactNode;
   if (!user) {
     const next = encodeURIComponent(`/${locale}/expenses/join/${token}`);
     body = (
       <section className={card}>
-        <h1 className="text-2xl font-extrabold tracking-tight">{e.join.signIn}</h1>
+        <h1 className="text-title-1 text-label">{e.join.signIn}</h1>
         <Link href={`/${locale}/sign-in?next=${next}`} className={`${btn.primary} mt-5`}>
           {e.join.signInButton}
         </Link>
@@ -65,7 +65,7 @@ export default async function JoinInvitePage({
       />
     ) : (
       <section className={card} data-testid="invite-invalid">
-        <h1 className="text-2xl font-extrabold tracking-tight">{preview.message}</h1>
+        <h1 className="text-title-1 text-label">{preview.message}</h1>
         <Link href={`/${locale}/trips`} className={`${btn.secondary} mt-5`}>
           {e.toTrips}
         </Link>

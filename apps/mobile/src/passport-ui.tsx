@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
+import { Text } from './themed-text';
 import type { CountryDetail, PassportRule, TripPassportCheck } from './api-core';
 import { useI18n } from './i18n';
 import { format, formatDate, plural, type Locale, type Messages } from './i18n-core';
-import { colors } from './theme';
+import { colors, themed } from './theme';
 import { Card, styles } from './ui';
 
 type Tp = Messages['passportValidity'];
@@ -50,12 +51,12 @@ function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-const TONE = {
-  bad: { bg: '#fdecec', fg: '#9f1239', icon: 'warning-outline' as const },
+const TONE = themed(() => ({
+  bad: { bg: colors.dangerBg, fg: colors.dangerText, icon: 'warning-outline' as const },
   warn: { bg: colors.warnBg, fg: colors.warnText, icon: 'time-outline' as const },
-  ok: { bg: colors.card, fg: '#065f46', icon: 'checkmark-circle-outline' as const },
-  neutral: { bg: '#f1f5f9', fg: colors.text, icon: 'information-circle-outline' as const },
-};
+  ok: { bg: colors.card, fg: colors.success, icon: 'checkmark-circle-outline' as const },
+  neutral: { bg: colors.subtle, fg: colors.text, icon: 'information-circle-outline' as const },
+}));
 
 function StatusLine({ tone, text }: { tone: keyof typeof TONE; text: string }) {
   const c = TONE[tone];
@@ -162,7 +163,7 @@ export function TripPassportChip({ check }: { check: TripPassportCheck | undefin
           flexDirection: 'row',
           gap: 4,
           alignItems: 'center',
-          backgroundColor: problem ? colors.warnBg : '#f1f5f9',
+          backgroundColor: problem ? colors.warnBg : colors.subtle,
         },
       ]}
     >
@@ -199,7 +200,7 @@ export function TripPassportCard({ check }: { check: TripPassportCheck | undefin
     <View
       accessibilityRole={problem ? 'alert' : undefined}
       style={{
-        backgroundColor: problem ? colors.warnBg : '#f1f5f9',
+        backgroundColor: problem ? colors.warnBg : colors.subtle,
         borderRadius: 12,
         padding: 12,
         gap: 4,

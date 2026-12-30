@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect } from 'react';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, View } from 'react-native';
+import { Text } from './themed-text';
 import { useI18n } from './i18n';
 import { useSession } from './session';
 import { colors } from './theme';
@@ -29,7 +30,7 @@ export function OfflineBanner() {
         gap: 10,
         paddingHorizontal: 16,
         paddingVertical: 6,
-        backgroundColor: '#eef0f3',
+        backgroundColor: colors.subtle,
       }}
     >
       <Ionicons name="cloud-offline-outline" size={20} color={colors.text} />

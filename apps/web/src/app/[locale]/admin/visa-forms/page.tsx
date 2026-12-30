@@ -28,7 +28,7 @@ export default async function VisaFormsPage({
           return (
             <li
               key={r.id}
-              className={`rounded-2xl bg-white p-5 shadow-soft ring-1 ${r.review ? 'ring-amber-200' : 'ring-ink-100'}`}
+              className={`rounded-2xl bg-surface p-5 shadow-soft ring-1 ${r.review ? 'ring-amber-200' : 'ring-ink-100'}`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">

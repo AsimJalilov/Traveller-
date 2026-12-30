@@ -83,7 +83,7 @@ export default async function ProfilePage({
         <div className="mt-4 flex items-center gap-3 rounded-group bg-surface px-4 py-3 ring-1 ring-separator">
           <span
             aria-hidden
-            className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-600 text-title-3 text-white"
+            className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-600 text-title-3 text-on-fill"
           >
             {(user.displayName ?? user.email ?? '?').charAt(0).toUpperCase()}
           </span>

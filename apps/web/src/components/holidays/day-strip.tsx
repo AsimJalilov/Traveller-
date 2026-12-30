@@ -10,7 +10,7 @@ import {
 } from '@travelapp/i18n';
 
 const STYLE: Record<HolidayDayType, string> = {
-  holiday: 'bg-brand-600 text-white',
+  holiday: 'bg-brand-600 text-on-fill',
   transferred: 'bg-brand-100 text-brand-900',
   weekend: 'bg-ink-50 text-ink-700 ring-1 ring-inset ring-ink-100',
 };

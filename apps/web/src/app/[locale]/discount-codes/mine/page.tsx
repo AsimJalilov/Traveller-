@@ -58,7 +58,9 @@ export default async function MyDiscountCodesPage({
         </Link>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">{tc.mine}</h1>
+            <h1 className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]">
+              {tc.mine}
+            </h1>
             <p className="mt-2 text-sm text-ink-700">
               {format(tc.mineView.activeUsage, { n: data.activeCount })}
             </p>
@@ -68,7 +70,7 @@ export default async function MyDiscountCodesPage({
           </div>
           <Link
             href={`/${locale}/discount-codes/new`}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
           >
             <Plus aria-hidden className="size-4" />
             {tc.share}
@@ -84,7 +86,7 @@ export default async function MyDiscountCodesPage({
           </p>
         )}
         {data.items.length === 0 ? (
-          <div className="rounded-card bg-white p-8 text-center shadow-soft ring-1 ring-ink-100">
+          <div className="rounded-group bg-surface p-8 text-center ring-1 ring-separator">
             <p className="text-lg font-semibold">{tc.empty.mine}</p>
             <p className="mt-1 text-ink-700">{tc.empty.hint}</p>
           </div>
@@ -96,7 +98,7 @@ export default async function MyDiscountCodesPage({
                 <li
                   key={c.id}
                   id={`code-${c.id}`}
-                  className={`rounded-card bg-white p-5 shadow-soft ring-1 ${highlight === c.id ? 'ring-2 ring-brand-600' : 'ring-ink-100'}`}
+                  className={`rounded-group bg-surface p-5 ring-1 ${highlight === c.id ? 'ring-2 ring-brand-600' : 'ring-separator'}`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <CategoryLine t={tc} category={c.category} />
@@ -132,7 +134,7 @@ export default async function MyDiscountCodesPage({
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Link
                         href={`/${locale}/discount-codes/${c.id}/edit`}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-surface px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
                       >
                         <Pencil aria-hidden className="size-4" />
                         {tc.edit}

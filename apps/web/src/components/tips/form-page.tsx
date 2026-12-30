@@ -22,7 +22,7 @@ function Gate({
   tone?: 'brand' | 'rose';
 }) {
   return (
-    <div role="alert" className="rounded-card bg-white p-6 shadow-soft ring-1 ring-ink-100">
+    <div role="alert" className="rounded-group bg-surface p-6 ring-1 ring-separator">
       <p className="flex items-start gap-2 font-semibold text-ink-900">
         <Icon
           aria-hidden
@@ -33,7 +33,7 @@ function Gate({
       {cta && (
         <Link
           href={cta.href}
-          className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+          className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
         >
           {cta.label}
         </Link>
@@ -123,7 +123,7 @@ export async function TipFormPage({
       body = (
         <>
           <p className="text-sm text-ink-700">{t.form.autoCheck}</p>
-          <details className="rounded-xl bg-white px-4 py-2 ring-1 ring-ink-200">
+          <details className="rounded-xl bg-surface px-4 py-2 ring-1 ring-ink-200">
             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-900">
               {t.form.whatNot}
             </summary>
@@ -159,7 +159,10 @@ export async function TipFormPage({
           <ArrowLeft aria-hidden className="size-4" />
           {edit ? initial.title : t.title}
         </Link>
-        <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight">
+        <h1
+          tabIndex={-1}
+          className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]"
+        >
           {edit ? t.form.editTitle : t.form.title}
         </h1>
         {body}

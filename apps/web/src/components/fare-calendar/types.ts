@@ -67,6 +67,8 @@ export interface CalendarLabels {
   nightsLabel: string;
   origin: string;
   originApply: string;
+  /** \"Dəyiş\": opens the origin and trip-length controls under the summary line. */
+  change: string;
   empty: string;
   listCaption: string;
   colDepart: string;

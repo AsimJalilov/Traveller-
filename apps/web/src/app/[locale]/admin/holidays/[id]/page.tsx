@@ -65,7 +65,7 @@ export default async function EditHolidayPage({
         }}
       />
 
-      <section className="mt-6 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+      <section className="mt-6 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
         {issues.length > 0 && (
           <div className="mb-4 text-sm text-rose-800">
             <p className="font-semibold">{a.publishBlocked}</p>
@@ -81,13 +81,13 @@ export default async function EditHolidayPage({
             <input type="hidden" name="id" value={p.id} />
             <input type="hidden" name="locale" value={locale} />
             {issues.length > 0 ? (
-              <button type="button" disabled className={`${btn} bg-emerald-600 text-white`}>
+              <button type="button" disabled className={`${btn} bg-emerald-600 text-on-fill`}>
                 <CheckCheck aria-hidden className="size-4" /> {a.publish}
               </button>
             ) : (
               <ConfirmButton
                 message={a.publishConfirm}
-                className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}
+                className={`${btn} bg-emerald-600 text-on-fill hover:bg-emerald-700`}
               >
                 <CheckCheck aria-hidden className="size-4" /> {a.publish}
               </ConfirmButton>
@@ -99,7 +99,7 @@ export default async function EditHolidayPage({
               <input type="hidden" name="locale" value={locale} />
               <ConfirmButton
                 message={a.unpublishConfirm}
-                className={`${btn} bg-white text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50`}
+                className={`${btn} bg-surface text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50`}
               >
                 <EyeOff aria-hidden className="size-4" /> {a.unpublish}
               </ConfirmButton>

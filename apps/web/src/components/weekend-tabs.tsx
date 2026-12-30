@@ -60,8 +60,8 @@ export function WeekendTabs({
               onKeyDown={(e) => onKeyDown(e, i)}
               className={`min-h-11 min-w-0 rounded-full px-1 text-xs font-semibold whitespace-nowrap ring-1 sm:shrink-0 sm:px-4 sm:text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 ${
                 active
-                  ? 'bg-brand-600 text-white ring-brand-600'
-                  : 'bg-white text-ink-700 ring-ink-100 hover:bg-ink-50'
+                  ? 'bg-brand-600 text-on-fill ring-brand-600'
+                  : 'bg-surface text-ink-700 ring-ink-100 hover:bg-ink-50'
               }`}
             >
               <span className="flex flex-col leading-tight sm:hidden">

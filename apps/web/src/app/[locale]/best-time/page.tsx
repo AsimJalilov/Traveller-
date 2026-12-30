@@ -24,6 +24,7 @@ import { MonthBars } from '@/components/best-time/month-bars';
 import { RetryButton } from '@/components/retry-button';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { buttonClass } from '@/components/ui/button';
 import { VisaBadge } from '@/components/visa-badge';
 import { getCurrentUser } from '@/lib/auth/session';
 import { bestTimeEnabled } from '@/lib/best-time/loader';
@@ -64,13 +65,10 @@ function Headline({ v, t }: { v: OutlookView; t: Messages }) {
   return (
     <section
       aria-labelledby="bt-headline"
-      className="relative overflow-hidden rounded-[var(--radius-card)] bg-white p-5 pl-6 shadow-soft ring-1 ring-ink-100 sm:p-6 sm:pl-7"
+      className="relative overflow-hidden rounded-group bg-surface p-5 pl-6 ring-1 ring-separator sm:p-6 sm:pl-7"
     >
       <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-brand-100" />
-      <h2
-        id="bt-headline"
-        className="text-2xl font-extrabold tracking-tight text-balance text-ink-900"
-      >
+      <h2 id="bt-headline" className="text-title-2 text-balance text-label">
         {h.title}
       </h2>
       {h.kind === 'ok' && (
@@ -87,24 +85,18 @@ function Headline({ v, t }: { v: OutlookView; t: Messages }) {
               >
                 <CircleHelp aria-hidden className="size-4" />
               </summary>
-              <p className="absolute top-11 left-0 z-10 w-72 max-w-[calc(100vw-3rem)] rounded-xl bg-white p-3 text-xs leading-relaxed text-ink-700 shadow-soft ring-1 ring-ink-200">
+              <p className="absolute top-11 left-0 z-10 w-72 max-w-[calc(100vw-3rem)] rounded-xl bg-surface p-3 text-xs leading-relaxed text-ink-700 shadow-soft ring-1 ring-ink-200">
                 {b.confidence.helpBody}
               </p>
             </details>
           </div>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link
-              href={h.openHref}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-            >
+            <Link href={h.openHref} className={buttonClass()}>
               {h.openText}
               <ArrowRight aria-hidden className="size-4" />
             </Link>
             {h.alertHref && (
-              <Link
-                href={h.alertHref}
-                className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
-              >
+              <Link href={h.alertHref} className={buttonClass({ variant: 'tinted' })}>
                 {b.actions.alert}
               </Link>
             )}
@@ -127,7 +119,7 @@ function Headline({ v, t }: { v: OutlookView; t: Messages }) {
 
 function SeasonTiles({ v, t }: { v: OutlookView; t: Messages }) {
   return (
-    <section aria-labelledby="bt-seasons" className="mt-8">
+    <section aria-labelledby="bt-seasons">
       <h2 id="bt-seasons" className="text-xl font-bold text-ink-900">
         {t.bestTime.seasonsTitle}
       </h2>
@@ -135,7 +127,7 @@ function SeasonTiles({ v, t }: { v: OutlookView; t: Messages }) {
         {v.seasons.map((s) => (
           <li
             key={s.season}
-            className="flex min-w-0 flex-col gap-1 rounded-[var(--radius-card)] bg-white p-4 shadow-soft ring-1 ring-ink-100"
+            className="flex min-w-0 flex-col gap-1 rounded-group bg-surface p-4 ring-1 ring-separator"
           >
             <h3 className="font-bold text-ink-900">{s.name}</h3>
             <p className="text-xs break-words text-ink-500">{s.monthsText}</p>
@@ -189,7 +181,9 @@ export default async function BestTimePage({
             <span aria-current="page">{b.title}</span>
           </nav>
         )}
-        <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{title}</h1>
+        <h1 className="text-large-title text-label text-balance lg:text-[2.5rem] lg:leading-[3rem]">
+          {title}
+        </h1>
         {children}
       </main>
       <SiteFooter t={t} locale={locale} />
@@ -205,14 +199,14 @@ export default async function BestTimePage({
     }
     return shell(
       b.title,
-      <div className="mt-6 flex flex-col gap-3 rounded-[var(--radius-card)] bg-white px-5 py-4 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-3 rounded-group bg-surface px-5 py-4 ring-1 ring-separator sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-3 font-medium text-ink-700">
           <Sparkles aria-hidden className="size-6 shrink-0 text-brand-600" />
           {b.signIn.body}
         </p>
         <Link
           href={`/${locale}/sign-in?${new URLSearchParams({ next: `/${locale}/best-time?${qs}` })}`}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+          className={`shrink-0 ${buttonClass()}`}
         >
           {b.signIn.cta}
           <ArrowRight aria-hidden className="size-4" />
@@ -254,7 +248,7 @@ export default async function BestTimePage({
         <p className="text-ink-700">{b.noAirport}</p>
         <Link
           href={dest ? `/${locale}/country/${dest.slug}#calculator` : `/${locale}/search`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+          className={buttonClass()}
         >
           {b.noAirportCta}
         </Link>
@@ -266,10 +260,7 @@ export default async function BestTimePage({
       b.title,
       <Message>
         <p className="text-ink-700">{b.error.invalid}</p>
-        <Link
-          href={`/${locale}/search`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
-        >
+        <Link href={`/${locale}/search`} className={buttonClass()}>
           <Search aria-hidden className="size-4" />
           {t.calendar.goSearch}
         </Link>
@@ -302,6 +293,7 @@ export default async function BestTimePage({
       apply: b.originApply,
       updating: b.updating,
       originError,
+      change: t.common.change,
     },
     state: {
       basePath: `/${locale}/best-time`,
@@ -323,7 +315,10 @@ export default async function BestTimePage({
   if (load.kind === 'provider_failed')
     return shell(
       title,
-      <BestTimeShell {...controls}>
+      <BestTimeShell
+        {...controls}
+        summary={`${query.origin} → ${query.destination} · ${plural(locale, t.calendar.nightsCount, query.nights)}`}
+      >
         <Message>
           <p className="text-ink-700">{b.error.provider}</p>
           <RetryButton label={b.retry} />
@@ -343,7 +338,6 @@ export default async function BestTimePage({
   return shell(
     title,
     <>
-      <p className="mt-2 text-ink-500">{v.subtitle}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {dest && <VisaBadge type={dest.type} label={t.visaType[dest.type]} />}
         {v.isMock && (
@@ -352,10 +346,9 @@ export default async function BestTimePage({
           </span>
         )}
       </div>
-      <BestTimeShell {...controls}>
+      <BestTimeShell {...controls} summary={v.subtitle} lead={<Headline v={v} t={t} />}>
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
           <div className="min-w-0 lg:col-span-3">
-            <Headline v={v} t={t} />
             <SeasonTiles v={v} t={t} />
             <MonthBars
               months={v.months}
@@ -386,7 +379,7 @@ export default async function BestTimePage({
             <div className="mt-6 space-y-3 text-sm text-ink-700">
               {v.alertHistory && <p>{v.alertHistory}</p>}
               {v.visa && (
-                <div className="flex flex-col gap-2 rounded-xl bg-white p-4 ring-1 ring-ink-100">
+                <div className="flex flex-col gap-2 rounded-xl bg-surface p-4 ring-1 ring-ink-100">
                   <VisaBadge type={v.visa.type} label={t.visaType[v.visa.type]} />
                   <p>{v.visa.block}</p>
                   <Link

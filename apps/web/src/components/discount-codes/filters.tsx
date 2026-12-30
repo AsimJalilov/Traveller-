@@ -10,7 +10,7 @@ import type { DcT } from './code-card';
 import { CATEGORY_ICONS } from './ui';
 
 const chip =
-  'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold whitespace-nowrap ring-1 ring-ink-200 bg-white text-ink-700 hover:bg-ink-50 aria-[current=page]:bg-brand-600 aria-[current=page]:text-white aria-[current=page]:ring-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
+  'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold whitespace-nowrap ring-1 ring-ink-200 bg-surface text-ink-700 hover:bg-ink-50 aria-[current=page]:bg-brand-600 aria-[current=page]:text-on-fill aria-[current=page]:ring-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
 
 interface Filters {
   category: string | null;
@@ -181,7 +181,7 @@ export function SearchSort({ t, locale, f }: { t: DcT; locale: Locale; f: Filter
             placeholder={t.searchPlaceholder}
             maxLength={80}
             autoComplete="off"
-            className="block min-h-11 w-full rounded-xl border-0 bg-white pr-3 pl-9 text-base text-ink-900 ring-1 ring-ink-200 placeholder:text-ink-500 focus:ring-2 focus:ring-brand-600 focus:outline-none"
+            className="block min-h-11 w-full rounded-xl border-0 bg-surface pr-3 pl-9 text-base text-ink-900 ring-1 ring-ink-200 placeholder:text-ink-500 focus:ring-2 focus:ring-brand-600 focus:outline-none"
           />
         </div>
       </div>
@@ -196,7 +196,7 @@ export function SearchSort({ t, locale, f }: { t: DcT; locale: Locale; f: Filter
           onChange={(e) =>
             router.replace(href(locale, { ...f, sort: e.target.value }), { scroll: false })
           }
-          className="mt-1.5 block min-h-11 w-full rounded-xl border-0 bg-white px-3 text-base text-ink-900 ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none sm:w-56"
+          className="mt-1.5 block min-h-11 w-full rounded-xl border-0 bg-surface px-3 text-base text-ink-900 ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none sm:w-56"
         >
           {DISCOUNT_SORTS.map((s) => (
             <option key={s} value={s}>
@@ -208,7 +208,7 @@ export function SearchSort({ t, locale, f }: { t: DcT; locale: Locale; f: Filter
       <noscript>
         <button
           type="submit"
-          className="min-h-11 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white"
+          className="min-h-11 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill"
         >
           {t.searchSubmit}
         </button>

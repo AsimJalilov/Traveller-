@@ -73,7 +73,7 @@ export function BuyAdviceBadge({
       data-advice={state}
       className={`inline-flex w-fit items-center gap-1.5 rounded-full font-semibold whitespace-nowrap ring-1 ring-inset ${
         large ? 'px-3 py-1.5 text-base' : 'px-2.5 py-1 text-xs'
-      } ${chip ? 'bg-white text-ink-900 ring-white' : TONE[state]}`}
+      } ${chip ? 'bg-surface text-ink-900 ring-surface' : TONE[state]}`}
     >
       <Icon
         aria-hidden
@@ -110,7 +110,7 @@ export function BuyAdvicePanel({
     <section
       aria-labelledby="buy-advice-title"
       data-testid="buy-advice-panel"
-      className={`rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 ${className}`}
+      className={`rounded-group bg-surface p-5 ring-1 ring-separator ${className}`}
     >
       <Heading
         id="buy-advice-title"
@@ -171,7 +171,7 @@ export function BuyAdviceError({
   return (
     <section
       aria-labelledby="buy-advice-title"
-      className={`rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 ${className}`}
+      className={`rounded-group bg-surface p-5 ring-1 ring-separator ${className}`}
     >
       <Heading
         id="buy-advice-title"
@@ -195,7 +195,7 @@ export function BuyAdviceSkeleton({ className = '' }: { className?: string }) {
   return (
     <div
       aria-busy="true"
-      className={`animate-pulse rounded-[var(--radius-card)] bg-white p-5 shadow-soft ring-1 ring-ink-100 ${className}`}
+      className={`animate-pulse rounded-group bg-surface p-5 ring-1 ring-separator ${className}`}
     >
       <div className="h-3 w-28 rounded bg-ink-100" />
       <div className="mt-3 h-8 w-32 rounded-full bg-ink-100" />

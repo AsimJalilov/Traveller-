@@ -1,7 +1,8 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { AppIcon, type IonName, type SfName } from '@/app-icon';
 import { errorMessageKey, type TripList, type TripSummary } from '@/api-core';
 import { useI18n } from '@/i18n';
@@ -46,7 +47,7 @@ function TripRow({
       onPress={onPress}
       style={({ pressed }) => [
         { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, padding: 12 },
-        pressed && { backgroundColor: '#eef1f6' },
+        pressed && { backgroundColor: colors.pressed },
       ]}
     >
       <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">

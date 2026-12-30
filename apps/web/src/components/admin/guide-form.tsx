@@ -45,7 +45,7 @@ export function GuideForm({
     <form
       action={action}
       onSubmit={submitKeepingValues(action)}
-      className="space-y-6 rounded-2xl bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
+      className="space-y-6 rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="isNew" value={initial.isNew ? '1' : '0'} />
@@ -189,7 +189,7 @@ export function GuideForm({
         <button
           type="submit"
           disabled={pending}
-          className="flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+          className="flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60"
         >
           {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {t.form.save}

@@ -1,12 +1,15 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { ScrollView } from 'react-native';
+import { Text } from '@/themed-text';
 import { errorMessageKey, type ChecklistSummary } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { countryName, format, plural } from '@/i18n-core';
 import { useSession } from '@/session';
-import { colors } from '@/theme';
-import { Button, Card, ErrorState, Loading, styles } from '@/ui';
+import { flagEmoji } from '@/deal-card';
+import { semantic, textStyle } from '@/theme';
+import { ErrorState, ListRow, ListSection, Loading, styles } from '@/ui';
 
 export default function VisaTab() {
   const { t, locale } = useI18n();
@@ -34,53 +37,52 @@ export default function VisaTab() {
   if (error && !items) return <ErrorState message={error} onRetry={() => void load()} />;
   if (!items) return <Loading />;
 
+  // Large title "Viza" is the tab header; rows instead of stacked buttons and cards (S8).
   return (
-    <FlatList
+    <ScrollView
       contentInsetAdjustmentBehavior="automatic"
-      data={items}
-      keyExtractor={(c) => c.destinationCode}
-      contentContainerStyle={{ padding: 16, gap: 10 }}
-      ListHeaderComponent={
-        <View style={{ gap: 10, paddingBottom: 6 }}>
-          <Text style={styles.h1} accessibilityRole="header">
-            {t.visa.indexTitle}
-          </Text>
-          <Text style={styles.muted}>
-            {format(t.visa.indexSubtitle, { passport: countryName(locale, session.passport) })}
-          </Text>
-          {session.me ? (
-            <Button
-              label={t.mobile.reminders.myReminders}
-              kind="secondary"
-              onPress={() => router.push('/reminders')}
+      contentContainerStyle={{ padding: 16, gap: 24, paddingBottom: 32 }}
+    >
+      <Text style={[textStyle.subhead, { color: semantic.secondaryLabel }]}>
+        {format(t.visa.indexSubtitle, { passport: countryName(locale, session.passport) })}
+      </Text>
+      {session.me ? (
+        <ListSection>
+          <ListRow
+            title={t.visaGuide.applications.title}
+            icon={<Ionicons name="document-text-outline" size={17} color={semantic.tint} />}
+            onPress={() => router.push('/visa/applications')}
+          />
+          <ListRow
+            title={t.mobile.reminders.myReminders}
+            icon={<Ionicons name="alarm-outline" size={17} color={semantic.tint} />}
+            onPress={() => router.push('/reminders')}
+          />
+        </ListSection>
+      ) : null}
+      {items.length === 0 ? (
+        <Text style={styles.muted}>{t.visa.indexEmpty}</Text>
+      ) : (
+        <ListSection title={t.visa.listsTitle}>
+          {items.map((item) => (
+            <ListRow
+              key={item.destinationCode}
+              title={item.name}
+              icon={<Text style={{ fontSize: 18 }}>{flagEmoji(item.destinationCode)}</Text>}
+              subtitle={plural(locale, t.visa.items, item.itemCount)}
+              value={
+                item.progress && item.progress.done > 0
+                  ? format(t.visa.progress, {
+                      done: item.progress.done,
+                      total: item.progress.total,
+                    })
+                  : undefined
+              }
+              onPress={() => router.push({ pathname: '/visa/[slug]', params: { slug: item.slug } })}
             />
-          ) : null}
-          {session.me ? (
-            <Button
-              label={t.visaGuide.applications.title}
-              kind="secondary"
-              onPress={() => router.push('/visa/applications')}
-            />
-          ) : null}
-        </View>
-      }
-      ListEmptyComponent={<Text style={styles.muted}>{t.visa.indexEmpty}</Text>}
-      renderItem={({ item }) => (
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => router.push({ pathname: '/visa/[slug]', params: { slug: item.slug } })}
-          style={({ pressed }) => [pressed && { opacity: 0.8 }]}
-        >
-          <Card style={{ gap: 6 }}>
-            <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>{item.name}</Text>
-            <Text style={styles.muted}>
-              {item.progress
-                ? format(t.visa.progress, { done: item.progress.done, total: item.progress.total })
-                : plural(locale, t.visa.items, item.itemCount)}
-            </Text>
-          </Card>
-        </Pressable>
+          ))}
+        </ListSection>
       )}
-    />
+    </ScrollView>
   );
 }

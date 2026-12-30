@@ -7,10 +7,10 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
   TextInput,
   View,
 } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError, type Destination } from '@/api-core';
 import { useI18n } from '@/i18n';
 import { countryName, format } from '@/i18n-core';

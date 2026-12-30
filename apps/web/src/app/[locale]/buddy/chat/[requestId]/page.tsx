@@ -57,7 +57,7 @@ export default async function ChatPage({ params }: PageProps<'/[locale]/buddy/ch
     <>
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto flex max-w-2xl flex-col px-0 py-0 sm:px-6 sm:py-8">
-        <div className="flex flex-1 flex-col bg-white sm:rounded-2xl sm:shadow-soft sm:ring-1 sm:ring-ink-100">
+        <div className="flex flex-1 flex-col bg-surface sm:rounded-2xl sm:shadow-soft sm:ring-1 sm:ring-ink-100">
           <header className="flex items-center gap-3 border-b border-ink-100 p-4">
             <Link
               href={`/${locale}/buddy/plans/${c.plan.id}`}
@@ -97,7 +97,7 @@ export default async function ChatPage({ params }: PageProps<'/[locale]/buddy/ch
               return (
                 <li key={m.id} className={`flex flex-col ${m.mine ? 'items-end' : 'items-start'}`}>
                   <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm break-words whitespace-pre-line ${m.mine ? 'rounded-br-md bg-brand-600 text-white' : 'rounded-bl-md bg-ink-100 text-ink-900'}`}
+                    className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm break-words whitespace-pre-line ${m.mine ? 'rounded-br-md bg-brand-600 text-on-fill' : 'rounded-bl-md bg-ink-100 text-ink-900'}`}
                   >
                     <span className="sr-only">{`${m.mine ? b.chat.you : (c.other.displayName ?? '')}: `}</span>
                     {m.body}

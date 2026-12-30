@@ -67,7 +67,7 @@ export function AirportMap({
             data-testid="airport-map-show"
           >
             <MapIcon aria-hidden className="size-7 text-brand-600" />
-            <span className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-brand-700 shadow-soft ring-1 ring-ink-100">
+            <span className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-semibold text-brand-700 shadow-soft ring-1 ring-ink-100">
               {g.map.show}
             </span>
             <span id={hintId} className="max-w-xs text-xs text-ink-700">

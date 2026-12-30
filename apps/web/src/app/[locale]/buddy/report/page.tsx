@@ -65,7 +65,7 @@ export default async function ReportPage({
       <main id="main" className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
           href={`/${locale}/buddy/plans/${plan.id}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 hover:text-ink-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-700 hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {b.detail.back}
         </Link>
@@ -74,8 +74,8 @@ export default async function ReportPage({
             <ShieldAlert className="size-6" aria-hidden />
           </span>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">{b.report.title}</h1>
-            <p className="mt-1 text-ink-600">
+            <h1 className="text-title-1 text-label">{b.report.title}</h1>
+            <p className="mt-1 text-ink-700">
               {format(b.report.about, { name: target.displayName ?? '' })}
             </p>
           </div>

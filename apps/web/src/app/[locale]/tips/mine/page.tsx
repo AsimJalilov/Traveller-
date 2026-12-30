@@ -42,7 +42,10 @@ export default async function MyTipsPage({
       <main id="main" className="mx-auto w-full max-w-4xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight">
+            <h1
+              tabIndex={-1}
+              className="text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]"
+            >
               {t.mine.title}
             </h1>
             <p className="mt-2 text-sm text-ink-700">
@@ -54,7 +57,7 @@ export default async function MyTipsPage({
           </div>
           <Link
             href={`/${locale}/tips/new`}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
           >
             <Plus aria-hidden className="size-4" />
             {t.write}
@@ -69,11 +72,11 @@ export default async function MyTipsPage({
           </p>
         )}
         {data.items.length === 0 ? (
-          <div className="rounded-card bg-white p-8 text-center shadow-soft ring-1 ring-ink-100">
+          <div className="rounded-group bg-surface p-8 text-center ring-1 ring-separator">
             <p className="text-lg font-semibold">{t.empty.mine}</p>
             <Link
               href={`/${locale}/tips/new`}
-              className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+              className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
             >
               <Plus aria-hidden className="size-4" />
               {t.empty.mineCta}

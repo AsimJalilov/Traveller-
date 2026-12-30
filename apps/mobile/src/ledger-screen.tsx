@@ -10,10 +10,10 @@ import {
   RefreshControl,
   ScrollView,
   Share,
-  Text,
   TextInput,
   View,
 } from 'react-native';
+import { Text } from './themed-text';
 import { ApiError, errorMessageKey } from './api-core';
 import { DateField } from './date-field';
 import {

@@ -49,7 +49,7 @@ const ORDER: FieldName[] = [
 ];
 
 const inputCls =
-  'mt-1.5 block min-h-11 w-full rounded-xl border-0 bg-white px-3 text-base text-ink-900 ring-1 ring-ink-200 placeholder:text-ink-500 focus:ring-2 focus:ring-brand-600 focus:outline-none aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-rose-500';
+  'mt-1.5 block min-h-11 w-full rounded-xl border-0 bg-surface px-3 text-base text-ink-900 ring-1 ring-ink-200 placeholder:text-ink-500 focus:ring-2 focus:ring-brand-600 focus:outline-none aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-rose-500';
 
 export interface FormInitial {
   id?: string;
@@ -301,7 +301,7 @@ export function DiscountCodeForm({
       )}
 
       {mode === 'new' && (
-        <details className="group rounded-xl bg-white ring-1 ring-ink-200">
+        <details className="group rounded-xl bg-surface ring-1 ring-ink-200">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
             {t.whatNot.title}
             <ChevronDown
@@ -331,7 +331,7 @@ export function DiscountCodeForm({
               return (
                 <label
                   key={c}
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 has-[:checked]:bg-brand-600 has-[:checked]:text-white has-[:checked]:ring-brand-600 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600"
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-surface px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 has-[:checked]:bg-brand-600 has-[:checked]:text-on-fill has-[:checked]:ring-brand-600 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600"
                 >
                   <input
                     type="radio"
@@ -536,7 +536,7 @@ export function DiscountCodeForm({
               return (
                 <label
                   key={k}
-                  className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-white px-3 py-3 text-sm ring-1 ring-ink-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-600"
+                  className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl bg-surface px-3 py-3 text-sm ring-1 ring-ink-200 has-[:checked]:bg-brand-50 has-[:checked]:ring-2 has-[:checked]:ring-brand-600"
                 >
                   <input
                     type="radio"
@@ -638,7 +638,7 @@ export function DiscountCodeForm({
 
       <Disclaimer text={t.disclaimer} />
 
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 border-t border-ink-100 bg-white/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 md:bottom-0">
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 border-t border-ink-100 bg-surface/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 md:bottom-0">
         <button type="submit" disabled={pending} className={`${btn.primary} w-full sm:w-auto`}>
           <Spinner on={pending} />
           {mode === 'new' ? t.form.submit : t.form.save}

@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from './themed-text';
 import { useI18n } from './i18n';
 import { format, plural } from './i18n-core';
 import type { Tip } from './tips-api';

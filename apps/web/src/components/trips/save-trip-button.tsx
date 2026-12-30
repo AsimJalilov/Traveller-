@@ -81,14 +81,14 @@ export function SaveTripNotice({
             {!state.premium && (
               <Link
                 href={`/${locale}/premium`}
-                className="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-3 font-semibold text-white hover:bg-brand-700"
+                className="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-3 font-semibold text-on-fill hover:bg-brand-700"
               >
                 {labels.seePremium}
               </Link>
             )}
             <Link
               href={`/${locale}/trips`}
-              className="inline-flex min-h-11 items-center rounded-lg bg-white px-3 font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
+              className="inline-flex min-h-11 items-center rounded-lg bg-surface px-3 font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
             >
               {labels.seeTrips}
             </Link>
@@ -135,7 +135,7 @@ export function SaveTripButton({
     return (
       <Link
         href={`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}${returnPath}`)}`}
-        className={`${base} bg-white text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50 ${className}`}
+        className={`${base} bg-surface text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50 ${className}`}
       >
         <BookmarkPlus aria-hidden className="size-4" />
         {labels.signInToSave}
@@ -160,7 +160,7 @@ export function SaveTripButton({
         onClick={save}
         disabled={pending}
         aria-busy={pending}
-        className={`${base} bg-white text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50 disabled:opacity-70`}
+        className={`${base} bg-surface text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50 disabled:opacity-70`}
       >
         {pending ? (
           <Loader2 aria-hidden className="size-4 animate-spin" />

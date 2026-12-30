@@ -26,6 +26,7 @@ import { Toast } from '@/components/admin/ui';
 import { ConfirmButton } from '@/components/admin/confirm-button';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { buttonClass } from '@/components/ui/button';
 import { getCurrentUser } from '@/lib/auth/session';
 import { userMoney } from '@/lib/currency';
 import { pageMetadata } from '@/lib/seo';
@@ -75,10 +76,10 @@ function FeatureRows({ locale, t }: { locale: Locale; t: P }) {
       <tbody className="divide-y divide-ink-100">
         {keys.map((k) => (
           <tr key={k}>
-            <th scope="row" className="py-3 pr-3 text-left font-medium text-ink-800">
+            <th scope="row" className="py-3 pr-3 text-left font-medium text-ink-900">
               {t.features[k]}
             </th>
-            <td className="py-3 pr-3 text-ink-600">{value(FREE, k)}</td>
+            <td className="py-3 pr-3 text-ink-700">{value(FREE, k)}</td>
             <td className="py-3 font-semibold text-ink-900">
               <span className="inline-flex items-center gap-1.5">
                 <Check className="size-4 text-emerald-600" aria-hidden />
@@ -145,13 +146,16 @@ export default async function PremiumPage({
     <>
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-700 p-6 text-white shadow-lift sm:p-8">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+        {/* Plain header on the grouped background (no gradient behind text, HIG colour). */}
+        <header>
+          <p className="inline-flex items-center gap-1.5 rounded-pill bg-tint-soft px-3 py-1 text-caption text-brand-700">
             <Crown className="size-3.5" aria-hidden /> {p.badge}
           </p>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{p.title}</h1>
-          <p className="mt-2 max-w-xl text-white/90">{p.lead}</p>
-        </div>
+          <h1 className="mt-3 text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]">
+            {p.title}
+          </h1>
+          <p className="mt-1 max-w-xl text-body text-secondary-label">{p.lead}</p>
+        </header>
 
         <div className="mt-6">
           <Toast kind={typeof sp.toast === 'string' ? sp.toast : undefined} t={p.toast} />
@@ -169,13 +173,13 @@ export default async function PremiumPage({
         {user && (
           <section
             aria-labelledby="current"
-            className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100"
+            className="rounded-group bg-surface p-5 ring-1 ring-separator"
           >
             <h2 id="current" className="flex items-center gap-2 font-semibold">
               {active && <Sparkles className="size-4 text-amber-500" aria-hidden />}
               {p.current.title}: {active ? p.premium : p.free}
             </h2>
-            <p className="mt-1 text-sm text-ink-600">{status ?? p.current.free}</p>
+            <p className="mt-1 text-sm text-ink-700">{status ?? p.current.free}</p>
             {sub && active && (
               <p className="mt-1 text-xs text-ink-500">
                 {format(p.current.provider, {
@@ -188,16 +192,14 @@ export default async function PremiumPage({
                 {sub.cancelAtPeriodEnd || sub.status === 'canceled' ? (
                   <form action={resumeRenewalAction}>
                     <input type="hidden" name="locale" value={locale} />
-                    <button className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
-                      {p.resume}
-                    </button>
+                    <button className={buttonClass({ variant: 'tinted' })}>{p.resume}</button>
                   </form>
                 ) : (
                   <form action={cancelRenewalAction}>
                     <input type="hidden" name="locale" value={locale} />
                     <ConfirmButton
                       message={p.cancelConfirm}
-                      className="rounded-xl px-4 py-2 text-sm font-medium text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
+                      className={buttonClass({ variant: 'plain' })}
                     >
                       {p.cancel}
                     </ConfirmButton>
@@ -208,7 +210,7 @@ export default async function PremiumPage({
           </section>
         )}
 
-        <section className="mt-6 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+        <section className="mt-6 rounded-group bg-surface p-5 ring-1 ring-separator">
           <FeatureRows locale={locale} t={p} />
         </section>
 
@@ -224,7 +226,7 @@ export default async function PremiumPage({
                 {(['yearly', 'monthly'] as const).map((period) => (
                   <label
                     key={period}
-                    className="relative flex cursor-pointer flex-col gap-1 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-200 has-[:checked]:ring-2 has-[:checked]:ring-brand-600 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-600"
+                    className="relative flex cursor-pointer flex-col gap-1 rounded-group bg-surface p-5 ring-1 ring-ink-200 has-[:checked]:ring-2 has-[:checked]:ring-brand-600 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-600"
                   >
                     <input
                       type="radio"
@@ -253,7 +255,7 @@ export default async function PremiumPage({
                     {prices.map(({ name }, i) => (
                       <label
                         key={name}
-                        className="cursor-pointer rounded-xl bg-white px-4 py-2.5 text-sm font-medium ring-1 ring-ink-200 has-[:checked]:ring-2 has-[:checked]:ring-brand-600"
+                        className="inline-flex min-h-11 cursor-pointer items-center rounded-control bg-surface px-4 text-sm font-medium ring-1 ring-ink-200 has-[:checked]:ring-2 has-[:checked]:ring-brand-600"
                       >
                         <input
                           type="radio"
@@ -272,13 +274,13 @@ export default async function PremiumPage({
               )}
 
               {user ? (
-                <button className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3.5 font-semibold text-white hover:bg-brand-700 sm:w-auto">
+                <button className={`w-full sm:w-auto ${buttonClass({ size: 'lg' })}`}>
                   <Crown className="size-4" aria-hidden /> {p.subscribe}
                 </button>
               ) : (
                 <Link
                   href={`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/premium`)}`}
-                  className="flex w-full items-center justify-center rounded-2xl bg-brand-600 px-5 py-3.5 font-semibold text-white hover:bg-brand-700 sm:w-auto sm:inline-flex"
+                  className={`w-full sm:w-auto ${buttonClass({ size: 'lg' })}`}
                 >
                   {p.signIn}
                 </Link>

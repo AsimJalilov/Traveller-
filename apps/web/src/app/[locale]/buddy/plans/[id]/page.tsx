@@ -69,11 +69,11 @@ export async function generateMetadata({
 const statusTone: Record<string, string> = {
   pending: 'bg-amber-50 text-amber-800 ring-amber-200',
   accepted: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-  declined: 'bg-ink-50 text-ink-600 ring-ink-200',
-  cancelled: 'bg-ink-50 text-ink-600 ring-ink-200',
+  declined: 'bg-ink-50 text-ink-700 ring-ink-200',
+  cancelled: 'bg-ink-50 text-ink-700 ring-ink-200',
   open: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
   full: 'bg-brand-50 text-brand-800 ring-brand-100',
-  closed: 'bg-ink-50 text-ink-600 ring-ink-200',
+  closed: 'bg-ink-50 text-ink-700 ring-ink-200',
 };
 
 function Pill({ tone, children }: { tone: string; children: React.ReactNode }) {
@@ -133,7 +133,7 @@ function ContactCard({
       <p className="mt-2 text-xs text-emerald-800">{t.detail.contactsHint}</p>
       <Link
         href={chatHref}
-        className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+        className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-on-fill hover:bg-emerald-800"
       >
         <MessageCircle className="size-4" aria-hidden /> {t.chat.open}
       </Link>
@@ -266,7 +266,7 @@ export default async function PlanPage({
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
           href={`/${locale}/buddy`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 hover:text-ink-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-700 hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {b.detail.back}
         </Link>
@@ -291,15 +291,15 @@ export default async function PlanPage({
             <EyeOff className="mt-0.5 size-4 shrink-0" aria-hidden /> {b.detail.hidden}
           </p>
         )}
-        <article className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:p-6">
+        <article className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <h1 className="flex items-center gap-2 text-title-1 text-label">
               <span aria-hidden>{flagEmoji(plan.destinationCode)}</span>
               <span className="min-w-0 break-words">{place}</span>
             </h1>
             <Pill tone={plan.status}>{b.detail.status[plan.status]}</Pill>
           </div>
-          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-600">
+          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-700">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-4 text-ink-500" aria-hidden />
               {tripDates(locale, plan.startDate, plan.endDate)}
@@ -319,7 +319,7 @@ export default async function PlanPage({
               </span>
             )}
           </p>
-          <p className="mt-4 whitespace-pre-line text-ink-800">{plan.description}</p>
+          <p className="mt-4 whitespace-pre-line text-ink-900">{plan.description}</p>
           <div className="mt-5 flex items-center gap-3 border-t border-ink-100 pt-4">
             <Avatar name={plan.owner.displayName} />
             <div className="text-sm">
@@ -431,7 +431,7 @@ export default async function PlanPage({
                   return (
                     <li
                       key={r.id}
-                      className="rounded-2xl bg-white p-4 shadow-soft ring-1 ring-ink-100"
+                      className="rounded-2xl bg-surface p-4 shadow-soft ring-1 ring-ink-100"
                     >
                       <div className="flex items-start gap-3">
                         <Avatar name={r.requester.displayName} />
@@ -485,7 +485,7 @@ export default async function PlanPage({
                                 <button
                                   name="decision"
                                   value="accept"
-                                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-on-fill hover:bg-emerald-800"
                                 >
                                   <Check className="size-4" aria-hidden /> {b.detail.accept}
                                 </button>
@@ -508,7 +508,7 @@ export default async function PlanPage({
             )}
           </section>
         ) : mine ? (
-          <section className="mt-8 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+          <section className="mt-8 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">{b.detail.yourRequest}</h2>
               <Pill tone={mine.status}>{b.detail.requestStatus[mine.status]}</Pill>
@@ -531,7 +531,7 @@ export default async function PlanPage({
             )}
           </section>
         ) : joinVerdict === 'ok' ? (
-          <section className="mt-8 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:p-6">
+          <section className="mt-8 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100 sm:p-6">
             <h2 className="text-lg font-semibold">{b.detail.requestTitle}</h2>
             {verified && hasName ? (
               <JoinForm locale={locale} planId={plan.id} t={b} />

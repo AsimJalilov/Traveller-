@@ -361,7 +361,7 @@ export function BudgetCalculator({
       className={
         embedded
           ? ''
-          : 'scroll-mt-24 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 lg:col-span-5'
+          : 'scroll-mt-24 rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8 lg:col-span-5'
       }
     >
       {!embedded && title}
@@ -415,7 +415,7 @@ function SaveToTripButton({
             window.dispatchEvent(new Event(TRIP_BUDGET_SAVED));
           } else setState(r && r.reason === 'limit' ? 'limit' : 'error');
         }}
-        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-70"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-70"
       >
         {state === 'saving' && <Loader2 aria-hidden className="size-4 animate-spin" />}
         {labels.save}
@@ -477,8 +477,8 @@ function StylePicker({
               onKeyDown={(e) => onKeyDown(e, i)}
               className={`min-h-11 min-w-0 truncate rounded-full px-2 text-sm font-semibold ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                 active
-                  ? 'bg-brand-600 text-white ring-brand-600'
-                  : 'bg-white text-ink-700 ring-ink-200 hover:bg-brand-50'
+                  ? 'bg-brand-600 text-on-fill ring-brand-600'
+                  : 'bg-surface text-ink-700 ring-ink-200 hover:bg-brand-50'
               }`}
             >
               {names[s]}
@@ -606,7 +606,7 @@ function ResultBlock({
       <div className="mt-5 grid gap-2 sm:grid-cols-2">
         <Link
           href={result.searchHref}
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:col-span-2"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-on-fill transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:col-span-2"
         >
           <Search aria-hidden className="size-4" />
           {c.search}
@@ -639,7 +639,7 @@ function Row({
     <div className="flex items-start gap-3 py-3">
       <span
         aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-brand-600"
+        className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface text-brand-600"
       >
         {icon}
       </span>
@@ -669,7 +669,7 @@ function ErrorLine({ text, retry, onRetry }: { text: string; retry: string; onRe
       <button
         type="button"
         onClick={onRetry}
-        className="min-h-11 rounded-xl bg-white px-4 font-semibold text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100"
+        className="min-h-11 rounded-xl bg-surface px-4 font-semibold text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100"
       >
         {retry}
       </button>

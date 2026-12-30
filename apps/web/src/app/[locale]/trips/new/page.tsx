@@ -50,11 +50,11 @@ export default async function NewTripPage({
       <main id="main" className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
           href={`/${locale}/trips`}
-          className="-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-white hover:text-ink-900"
+          className="-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-surface hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {t.trips.backToList}
         </Link>
-        <h1 className="mt-4 mb-6 text-3xl font-extrabold tracking-tight">
+        <h1 className="mt-4 mb-6 text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]">
           {t.trips.form.newTitle}
         </h1>
         {full ? (

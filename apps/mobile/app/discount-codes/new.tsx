@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, ScrollView, Text, TextInput, View } from 'react-native';
+import { Linking, ScrollView, TextInput, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError } from '@/api-core';
 import { DateField } from '@/date-field';
 import { discountErrorKey } from '@/discount-code-card';

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
+import { Text } from './themed-text';
 import { ApiError, errorMessageKey } from './api-core';
 import { useI18n } from './i18n';
 import { format, plural } from './i18n-core';
@@ -70,7 +71,7 @@ export function RatingForm({
             hitSlop={6}
             style={{ padding: 4 }}
           >
-            <Text style={{ fontSize: 30, color: n <= stars ? '#b26b00' : colors.border }}>
+            <Text style={{ fontSize: 30, color: n <= stars ? colors.star : colors.border }}>
               {n <= stars ? '★' : '☆'}
             </Text>
           </Pressable>

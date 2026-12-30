@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import type { ReactNode } from 'react';
+import { useColorScheme } from 'react-native';
 import { colors, semantic } from './theme';
 
 /**
@@ -16,6 +17,7 @@ export function TabStack({
   title: string;
   headerRight?: () => ReactNode;
 }) {
+  useColorScheme(); // re-render the header colours when the appearance changes
   return (
     <Stack
       screenOptions={{

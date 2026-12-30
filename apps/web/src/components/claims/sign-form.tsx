@@ -56,7 +56,7 @@ export function SignForm({ t, locale, id }: { t: Messages['claim']; locale: stri
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-emerald-700 font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60"
+        className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-emerald-700 font-semibold text-on-fill transition hover:bg-emerald-800 disabled:opacity-60"
       >
         <PenLine className="size-4" aria-hidden /> {t.detail.sign}
       </button>

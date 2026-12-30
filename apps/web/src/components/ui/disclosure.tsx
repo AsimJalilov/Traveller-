@@ -82,3 +82,23 @@ export function DisclosureRow({
     </li>
   );
 }
+
+/**
+ * A whole card behind one closed row (progressive disclosure for secondary tools such as the
+ * assistant or slot reports). The card inside renders `bare` (no own chrome, heading sr-only).
+ */
+export function DisclosureCard({
+  open = false,
+  children,
+  ...summary
+}: Parameters<typeof DisclosureSummary>[0] & { open?: boolean; children: ReactNode }) {
+  return (
+    <details
+      open={open}
+      className="group/disclosure overflow-hidden rounded-group bg-surface ring-1 ring-separator"
+    >
+      <DisclosureSummary {...summary} />
+      <div className="border-t border-separator">{children}</div>
+    </details>
+  );
+}

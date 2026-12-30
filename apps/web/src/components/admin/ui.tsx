@@ -3,12 +3,12 @@ import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { Messages } from '@travelapp/i18n';
 
 export const inputCls =
-  'mt-1.5 block w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm ring-1 ring-ink-200 transition placeholder:text-ink-500 focus:ring-2 focus:ring-brand-500 focus:outline-none aria-[invalid=true]:ring-rose-400';
+  'mt-1.5 block w-full rounded-xl border-0 bg-surface px-3.5 py-2.5 text-sm ring-1 ring-ink-200 transition placeholder:text-ink-500 focus:ring-2 focus:ring-brand-500 focus:outline-none aria-[invalid=true]:ring-rose-400';
 
 export function PageTitle({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+      <h1 className="text-title-1 text-label">{title}</h1>
       {action}
     </div>
   );
@@ -18,7 +18,7 @@ export function PrimaryLink({ href, children }: { href: string; children: React.
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700"
+      className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-on-fill transition hover:bg-brand-700"
     >
       {children}
     </Link>

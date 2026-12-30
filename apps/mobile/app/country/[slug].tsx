@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { errorMessageKey, type CountryDetail } from '@/api-core';
 import { BudgetCalculator } from '@/budget-calculator';
 import { CountryTips } from '@/country-tips';

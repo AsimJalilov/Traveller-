@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Text } from './themed-text';
 import { ApiError, type WeekendTripsResult } from './api-core';
 import { useI18n } from './i18n';
 import { format, formatDayRange } from './i18n-core';

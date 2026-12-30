@@ -23,7 +23,7 @@ import { pageMetadata, siteUrl } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-const card = 'rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8';
+const card = 'rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8';
 
 async function load(l: string, iata: string) {
   if (!isLocale(l)) notFound();
@@ -109,14 +109,14 @@ export default async function AirportPage({
         {tripId && (
           <Link
             href={`/${locale}/trips/${tripId}`}
-            className="-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-white hover:text-ink-900"
+            className="-ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-500 hover:bg-surface hover:text-ink-900"
           >
             <ArrowLeft className="size-4" aria-hidden /> {t.backToTrip}
           </Link>
         )}
 
         <header className={`${card} mt-2`}>
-          <h1 className="flex items-start gap-3 text-3xl font-extrabold tracking-tight text-balance">
+          <h1 className="flex items-start gap-3 text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem] text-balance">
             <Plane aria-hidden className="mt-1.5 size-7 shrink-0 text-brand-600" />
             {format(t.pageTitle, { name: a.name, code: a.code })}
           </h1>

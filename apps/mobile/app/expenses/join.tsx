@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, TextInput, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { ApiError, errorMessageKey } from '@/api-core';
 import { ledgerAppRoute, type InvitePreview } from '@/expenses-api';
 import { useI18n } from '@/i18n';

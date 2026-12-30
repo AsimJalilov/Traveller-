@@ -104,14 +104,14 @@ export function TripLimitCard({
         {!premium && (
           <Link
             href={`/${locale}/premium`}
-            className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 font-semibold text-white hover:bg-brand-700"
+            className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 font-semibold text-on-fill hover:bg-brand-700"
           >
             {t.seePremium}
           </Link>
         )}
         <Link
           href={`/${locale}/trips`}
-          className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
+          className="inline-flex min-h-11 items-center rounded-xl bg-surface px-4 font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
         >
           {t.seeTrips}
         </Link>

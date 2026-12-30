@@ -7,14 +7,14 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   View,
   type ViewStyle,
 } from 'react-native';
+import { Text } from './themed-text';
 import { AppIcon } from './app-icon';
 import type { VisaType } from './api-core';
 import { useI18n } from './i18n';
-import { colors, radii, radius, semantic, textStyle, visaColors } from './theme';
+import { colors, radii, radius, semantic, textStyle, themed, visaColors } from './theme';
 
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return <View style={[styles.card, style]}>{children}</View>;
@@ -38,15 +38,15 @@ export function VisaBadge({ type }: { type: VisaType }) {
 export type ButtonKind =
   'filled' | 'tinted' | 'plain' | 'destructive' | 'primary' | 'secondary' | 'danger';
 
-const KIND: Record<ButtonKind, { bg: string; fg: string }> = {
-  filled: { bg: semantic.tint, fg: '#fff' },
-  primary: { bg: semantic.tint, fg: '#fff' },
+const KIND: Record<ButtonKind, { bg: string; fg: string }> = themed(() => ({
+  filled: { bg: semantic.tint, fg: colors.onFill },
+  primary: { bg: semantic.tint, fg: colors.onFill },
   tinted: { bg: semantic.tintSoft, fg: semantic.tint },
   secondary: { bg: semantic.tintSoft, fg: semantic.tint },
   plain: { bg: 'transparent', fg: semantic.tint },
-  destructive: { bg: semantic.destructive, fg: '#fff' },
-  danger: { bg: semantic.destructive, fg: '#fff' },
-};
+  destructive: { bg: semantic.destructive, fg: colors.onFill },
+  danger: { bg: semantic.destructive, fg: colors.onFill },
+}));
 
 export function Button({
   label,
@@ -201,7 +201,7 @@ export function ListRow({
       accessibilityRole="button"
       accessibilityLabel={[title, subtitle, value].filter(Boolean).join(', ')}
       onPress={onPress}
-      style={({ pressed }) => [rowStyles.row, pressed && { backgroundColor: '#eef1f6' }]}
+      style={({ pressed }) => [rowStyles.row, pressed && { backgroundColor: colors.pressed }]}
     >
       {body}
     </Pressable>
@@ -270,7 +270,7 @@ export function Disclosure({
         accessibilityState={{ expanded: open }}
         accessibilityLabel={[title, subtitle, value].filter(Boolean).join(', ')}
         onPress={() => setOpen((v) => !v)}
-        style={({ pressed }) => [rowStyles.row, pressed && { backgroundColor: '#eef1f6' }]}
+        style={({ pressed }) => [rowStyles.row, pressed && { backgroundColor: colors.pressed }]}
       >
         {icon ? <RowIcon>{icon}</RowIcon> : null}
         <View style={{ flex: 1, gap: 2 }}>
@@ -378,7 +378,7 @@ export function MoreButton({ label, actions }: { label: string; actions: MoreAct
                 onPress={() => pick(a)}
                 style={({ pressed }) => [
                   { minHeight: 52, justifyContent: 'center', paddingHorizontal: 20 },
-                  pressed && { backgroundColor: '#eef1f6' },
+                  pressed && { backgroundColor: colors.pressed },
                 ]}
               >
                 <Text
@@ -396,7 +396,7 @@ export function MoreButton({ label, actions }: { label: string; actions: MoreAct
               onPress={() => setOpen(false)}
               style={({ pressed }) => [
                 { minHeight: 52, justifyContent: 'center', paddingHorizontal: 20 },
-                pressed && { backgroundColor: '#eef1f6' },
+                pressed && { backgroundColor: colors.pressed },
               ]}
             >
               <Text style={[textStyle.headline, { color: semantic.label }]}>{cancel}</Text>
@@ -448,7 +448,7 @@ export function Notice({ text, tone = 'warn' }: { text: string; tone?: 'warn' | 
   return (
     <View
       accessibilityRole="alert"
-      style={[styles.notice, tone === 'error' && { backgroundColor: '#fdecec' }]}
+      style={[styles.notice, tone === 'error' && { backgroundColor: colors.dangerBg }]}
     >
       <Text style={{ color: tone === 'error' ? colors.danger : colors.warnText, lineHeight: 20 }}>
         {text}
@@ -476,53 +476,60 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
   );
 }
 
-export const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius,
-    padding: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  badgeText: { fontSize: 13, fontWeight: '600' },
-  button: {
-    minHeight: 48,
-    borderRadius: radii.control,
-    borderCurve: 'continuous',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-  },
-  buttonText: { fontSize: 16, fontWeight: '600' },
-  chip: {
-    minHeight: 44,
-    justifyContent: 'center',
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-  },
-  chipSelected: { backgroundColor: colors.brand, borderColor: colors.brand },
-  chipText: { color: colors.text, fontWeight: '500' },
-  chipTextSelected: { color: '#fff' },
-  notice: { backgroundColor: colors.warnBg, borderRadius: 12, padding: 12 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  input: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    fontSize: 16,
-    color: colors.text,
-    backgroundColor: colors.card,
-  },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: 6 },
-  h1: { fontSize: 24, fontWeight: '700', color: colors.text },
-  muted: { color: colors.muted, lineHeight: 20 },
-});
+export const styles = themed(() =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: radius,
+      padding: 16,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+    },
+    badge: {
+      alignSelf: 'flex-start',
+      borderRadius: 999,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+    },
+    badgeText: { fontSize: 13, fontWeight: '600' },
+    button: {
+      minHeight: 48,
+      borderRadius: radii.control,
+      borderCurve: 'continuous',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 20,
+    },
+    buttonText: { fontSize: 16, fontWeight: '600' },
+    chip: {
+      minHeight: 44,
+      justifyContent: 'center',
+      borderRadius: 999,
+      paddingHorizontal: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.card,
+    },
+    chipSelected: { backgroundColor: colors.brand, borderColor: colors.brand },
+    chipText: { color: colors.text, fontWeight: '500' },
+    chipTextSelected: { color: colors.onFill },
+    notice: { backgroundColor: colors.warnBg, borderRadius: 12, padding: 12 },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+    input: {
+      minHeight: 48,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      fontSize: 16,
+      color: colors.text,
+      backgroundColor: colors.card,
+    },
+    label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: 6 },
+    h1: { fontSize: 24, fontWeight: '700', color: colors.text },
+    muted: { color: colors.muted, lineHeight: 20 },
+  }),
+);
 
 /** Shown on screens that need an account. */
 export function SignInPrompt() {
@@ -583,7 +590,7 @@ export function Toggle({
             justifyContent: 'center',
           }}
         >
-          {value ? <Text style={{ color: '#fff', fontWeight: '700' }}>{'✓'}</Text> : null}
+          {value ? <Text style={{ color: colors.onFill, fontWeight: '700' }}>{'✓'}</Text> : null}
         </View>
       )}
       <View style={{ flex: 1, gap: 2 }}>
@@ -660,32 +667,34 @@ export function Stepper({
   );
 }
 
-const stepperStyles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 2,
-    backgroundColor: colors.card,
-  },
-  button: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.brandSoft,
-  },
-  buttonText: { fontSize: 22, fontWeight: '600', color: colors.brand },
-  value: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.text,
-    fontVariant: ['tabular-nums'],
-  },
-});
+const stepperStyles = themed(() =>
+  StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 2,
+      backgroundColor: colors.card,
+    },
+    button: {
+      width: 44,
+      height: 44,
+      borderRadius: 10,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.brandSoft,
+    },
+    buttonText: { fontSize: 22, fontWeight: '600', color: colors.brand },
+    value: {
+      flex: 1,
+      textAlign: 'center',
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.text,
+      fontVariant: ['tabular-nums'],
+    },
+  }),
+);

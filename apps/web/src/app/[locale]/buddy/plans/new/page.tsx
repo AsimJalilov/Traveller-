@@ -42,11 +42,11 @@ export default async function NewPlanPage({ params }: PageProps<'/[locale]/buddy
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
           href={`/${locale}/buddy`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 hover:text-ink-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-700 hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {b.detail.back}
         </Link>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">{b.form.title}</h1>
+        <h1 className="mt-4 text-title-1 text-label">{b.form.title}</h1>
         <div className="mt-5 space-y-4">
           <ReadinessBanner
             locale={locale}

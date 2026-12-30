@@ -60,7 +60,7 @@ export function OfferSection({
       id={id}
       aria-labelledby={`${id}-title`}
       aria-busy={busy || undefined}
-      className={`min-w-0 scroll-mt-20 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8 ${className}`}
+      className={`min-w-0 scroll-mt-20 rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8 ${className}`}
     >
       <div className="flex items-start gap-3">
         <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${iconClassName}`}>
@@ -118,8 +118,8 @@ export function OfferLink({
       aria-label={ariaLabel}
       className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-4 text-sm font-semibold ${
         kind === 'primary'
-          ? 'bg-ink-900 text-white hover:bg-ink-700'
-          : 'bg-white text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50'
+          ? 'bg-ink-900 text-on-fill hover:bg-ink-700'
+          : 'bg-surface text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50'
       } ${className}`}
     >
       {children}

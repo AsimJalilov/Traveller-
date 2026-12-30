@@ -52,11 +52,13 @@ export default async function StartClaimPage({
       <main id="main" className="mx-auto max-w-xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
           href={`/${locale}/compensation?${query}`}
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-ink-500 hover:bg-white hover:text-ink-900"
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-ink-500 hover:bg-surface hover:text-ink-900"
         >
           <ArrowLeft className="size-4" aria-hidden /> {t.compensation.title}
         </Link>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight">{c.title}</h1>
+        <h1 className="mt-3 text-large-title text-label lg:text-[2.5rem] lg:leading-[3rem]">
+          {c.title}
+        </h1>
         <p className="mt-1.5 text-ink-500">{c.subtitle}</p>
 
         {!eligible ? (
@@ -64,7 +66,7 @@ export default async function StartClaimPage({
             {c.errors.notEligible}
           </p>
         ) : (
-          <section className="mt-6 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8">
+          <section className="mt-6 rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8">
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 px-4 py-3">
               <p className="flex items-center gap-2 text-sm font-medium text-ink-700">
                 <Plane className="size-4 text-emerald-700" aria-hidden />

@@ -94,7 +94,7 @@ export function Checklist({
           aria-valuemax={100}
           aria-valuenow={p.percent}
           aria-label={format(t.progress, { done: p.done, total: p.total })}
-          className="mt-3 h-2.5 overflow-hidden rounded-full bg-white ring-1 ring-ink-100"
+          className="mt-3 h-2.5 overflow-hidden rounded-full bg-surface ring-1 ring-ink-100"
         >
           <div
             className={`h-full rounded-full transition-[width] duration-300 ${p.ready ? 'bg-emerald-500' : 'bg-brand-600'}`}
@@ -126,7 +126,7 @@ export function Checklist({
                 className={`flex cursor-pointer gap-3.5 rounded-2xl p-4 ring-1 transition ${
                   on
                     ? 'bg-emerald-50/70 ring-emerald-200'
-                    : 'bg-white ring-ink-100 hover:ring-ink-200'
+                    : 'bg-surface ring-ink-100 hover:ring-ink-200'
                 }`}
               >
                 <input
@@ -138,7 +138,7 @@ export function Checklist({
                 <span
                   aria-hidden
                   className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg ring-2 transition peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-500 ${
-                    on ? 'bg-emerald-500 text-white ring-emerald-500' : 'bg-white ring-ink-300'
+                    on ? 'bg-emerald-500 text-on-fill ring-emerald-500' : 'bg-surface ring-ink-200'
                   }`}
                 >
                   {on && <Check className="size-4" strokeWidth={3} />}

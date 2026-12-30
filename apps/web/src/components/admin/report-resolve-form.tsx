@@ -74,7 +74,7 @@ export function ReportResolveForm({
       </Field>
       <button
         disabled={pending}
-        className="rounded-xl bg-ink-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink-700 disabled:opacity-60"
+        className="rounded-xl bg-ink-900 px-5 py-2.5 text-sm font-semibold text-on-fill hover:bg-ink-700 disabled:opacity-60"
       >
         {t.resolve.submit}
       </button>

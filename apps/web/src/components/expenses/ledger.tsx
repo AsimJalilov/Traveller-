@@ -47,7 +47,7 @@ import {
   type ExpenseT,
 } from './expense-ui';
 
-const card = 'rounded-[1.75rem] bg-white p-5 shadow-soft ring-1 ring-ink-100 sm:p-6';
+const card = 'rounded-group bg-surface p-5 ring-1 ring-separator sm:p-6';
 
 type Expense = LedgerView['expenses'][number];
 
@@ -114,7 +114,7 @@ export function Ledger({
   /** Pending payment: Clock pill "Təsdiq gözləyir"; the receiver (or owner) gets Aldım / Almamışam. */
   const pendingControls = (p: LedgerView['pending'][number]) => (
     <span className="flex w-full flex-wrap items-center gap-2" data-testid="pending">
-      <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-amber-900 ring-1 ring-amber-200">
+      <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-amber-900 ring-1 ring-amber-200">
         <Clock aria-hidden className="size-3.5" /> {p.stale ? t.pendingStale : t.pending}
       </span>
       {p.canDecide && (
@@ -195,7 +195,7 @@ export function Ledger({
                 {view.transfers.map((x) => (
                   <li
                     key={`${x.fromId}-${x.toId}`}
-                    className={`flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 ring-1 ${x.pending ? 'bg-amber-50 ring-amber-200' : x.involvesMe ? 'bg-brand-50 ring-brand-200' : 'bg-white ring-ink-100'}`}
+                    className={`flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 ring-1 ${x.pending ? 'bg-amber-50 ring-amber-200' : x.involvesMe ? 'bg-brand-50 ring-brand-200' : 'bg-surface ring-ink-100'}`}
                   >
                     <span
                       className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 font-semibold"

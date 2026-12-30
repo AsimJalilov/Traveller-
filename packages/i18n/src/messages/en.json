@@ -38,6 +38,7 @@
   },
   "common": {
     "options": "Options",
+    "change": "Change",
     "moreActionsFor": "More actions for {name}",
     "close": "Close"
   },
@@ -1344,7 +1345,7 @@
     "indexTitle": "Visa helper",
     "indexSubtitle": "Document checklists for {passport} passport holders. Tick what you have ready — no uploads needed.",
     "indexEmpty": "There are no checklists for your passport yet.",
-    "open": "Open checklist",
+    "listsTitle": "Document checklists",
     "items": {
       "one": "{count} document",
       "other": "{count} documents"
@@ -1399,6 +1400,7 @@
     "resume": "Resume",
     "delete": "Delete",
     "confirmDelete": "Delete this reminder?",
+    "confirmDeleteText": "The reminder for {country} will be deleted. This can't be undone.",
     "noChecklists": "Reminders can be set for countries that have a document checklist.",
     "honest": "TravelApp does not check the official site itself — it only reminds you at the time you chose and sends the official link.",
     "watchesTitle": "Slot reports you follow",
@@ -2300,7 +2302,6 @@
       "pickDate": "Pick a date"
     },
     "tips": {
-      "mine": "My tips",
       "searchLabel": "Search tips",
       "verifyOnWeb": "Verify phone (on the web)",
       "country": "Country",

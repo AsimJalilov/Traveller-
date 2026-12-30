@@ -48,7 +48,7 @@ export default async function AdminHolidaysPage({
           <select
             name="year"
             defaultValue={year ?? ''}
-            className="mt-1 block min-h-11 rounded-xl bg-white px-3 ring-1 ring-ink-200"
+            className="mt-1 block min-h-11 rounded-xl bg-surface px-3 ring-1 ring-ink-200"
           >
             <option value="">{a.allYears}</option>
             {years.map((y) => (
@@ -58,13 +58,13 @@ export default async function AdminHolidaysPage({
             ))}
           </select>
         </label>
-        <button className="min-h-11 rounded-xl bg-white px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50">
+        <button className="min-h-11 rounded-xl bg-surface px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50">
           {m.admin.filters.apply}
         </button>
       </form>
 
       {rows.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">
+        <p className="rounded-2xl border border-dashed border-ink-200 bg-surface p-10 text-center text-ink-500">
           {a.empty}
         </p>
       ) : (
@@ -81,7 +81,7 @@ export default async function AdminHolidaysPage({
             return (
               <li
                 key={r.id}
-                className={`rounded-2xl bg-white p-5 shadow-soft ring-1 ${r.needsReviewAt ? 'ring-amber-200' : 'ring-ink-100'}`}
+                className={`rounded-2xl bg-surface p-5 shadow-soft ring-1 ${r.needsReviewAt ? 'ring-amber-200' : 'ring-ink-100'}`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -97,7 +97,7 @@ export default async function AdminHolidaysPage({
                       {r.status === 'published' ? a.statusPublished : a.statusDraft}
                     </span>
                     {r.lunar && (
-                      <span className={`${pill} bg-white text-ink-700 ring-ink-200`}>
+                      <span className={`${pill} bg-surface text-ink-700 ring-ink-200`}>
                         <Moon aria-hidden className="size-3" /> {h.lunarTag}
                       </span>
                     )}

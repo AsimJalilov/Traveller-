@@ -85,8 +85,8 @@ export function FormGuide({
               onClick={() => jump(i)}
               className={`min-h-11 rounded-full px-4 text-sm font-semibold whitespace-nowrap ring-1 transition lg:w-full lg:rounded-lg lg:px-3 lg:text-left lg:whitespace-normal ${
                 current === i
-                  ? 'bg-ink-900 text-white ring-ink-900'
-                  : 'bg-white text-ink-700 ring-ink-200 hover:bg-ink-50'
+                  ? 'bg-ink-900 text-on-fill ring-ink-900'
+                  : 'bg-surface text-ink-700 ring-ink-200 hover:bg-ink-50'
               }`}
             >
               {`${i + 1}. ${s.title}`}
@@ -117,7 +117,7 @@ export function FormGuide({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={f.searchPlaceholder}
-                className="block min-h-11 w-full rounded-xl bg-white py-2.5 pr-3 pl-9 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="block min-h-11 w-full rounded-xl bg-surface py-2.5 pr-3 pl-9 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none"
               />
             </span>
           </label>
@@ -131,7 +131,7 @@ export function FormGuide({
         </div>
 
         {visible.length === 0 ? (
-          <p role="status" className="mt-6 rounded-2xl bg-white p-6 text-center text-ink-500">
+          <p role="status" className="mt-6 rounded-2xl bg-surface p-6 text-center text-ink-500">
             {f.noField}
           </p>
         ) : (
@@ -152,7 +152,7 @@ export function FormGuide({
                       {`${sectionHead + 1}. ${sections[sectionHead]?.title ?? ''}`}
                     </h2>
                   )}
-                  <div className="rounded-2xl bg-white shadow-soft ring-1 ring-ink-100">
+                  <div className="rounded-2xl bg-surface shadow-soft ring-1 ring-ink-100">
                     <button
                       type="button"
                       aria-expanded={isOpen}
@@ -193,8 +193,8 @@ export function FormGuide({
                         </p>
                       </div>
                       {x.sampleValue && (
-                        <div className="rounded-xl border-2 border-dashed border-ink-300 bg-ink-50 p-3">
-                          <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-ink-700 ring-1 ring-ink-200">
+                        <div className="rounded-xl border-2 border-dashed border-ink-200 bg-ink-50 p-3">
+                          <p className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold text-ink-700 ring-1 ring-ink-200">
                             <UserRound className="size-3.5" aria-hidden />
                             {t.sampleLabel}
                           </p>
@@ -222,7 +222,7 @@ export function FormGuide({
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed right-4 bottom-24 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink-900 px-4 text-sm font-semibold text-white shadow-soft lg:bottom-8"
+          className="fixed right-4 bottom-24 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink-900 px-4 text-sm font-semibold text-on-fill shadow-soft lg:bottom-8"
         >
           <ArrowUp className="size-4" aria-hidden /> {f.backToTop}
         </button>

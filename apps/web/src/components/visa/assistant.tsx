@@ -14,6 +14,7 @@ export function VisaAssistantCard({
   signedIn,
   signInHref,
   dailyLimit,
+  bare = false,
 }: {
   locale: string;
   t: Messages['assistant'];
@@ -21,6 +22,8 @@ export function VisaAssistantCard({
   signedIn: boolean;
   signInHref: string;
   dailyLimit: number;
+  /** Inside a `DisclosureCard`: no own card chrome, the heading is for screen readers only. */
+  bare?: boolean;
 }) {
   const [state, action, pending] = useActionState<AssistantState, FormData>(askAssistant, null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -37,12 +40,19 @@ export function VisaAssistantCard({
     <section
       id="assistant"
       aria-labelledby="assistant-title"
-      className="scroll-mt-24 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
+      className={
+        bare
+          ? 'scroll-mt-24 p-4 sm:p-6'
+          : 'scroll-mt-24 rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8'
+      }
     >
-      <h2 id="assistant-title" className="flex items-center gap-2 text-lg font-bold">
+      <h2
+        id="assistant-title"
+        className={bare ? 'sr-only' : 'flex items-center gap-2 text-lg font-bold'}
+      >
         <Sparkles className="size-5 text-brand-600" aria-hidden /> {t.title}
       </h2>
-      <p className="mt-1.5 text-sm text-ink-500">{t.subtitle}</p>
+      {!bare && <p className="mt-1.5 text-sm text-ink-500">{t.subtitle}</p>}
 
       {!signedIn ? (
         <Link
@@ -109,7 +119,7 @@ export function VisaAssistantCard({
                     input.current.focus();
                   }
                 }}
-                className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
+                className="inline-flex min-h-11 items-center rounded-full bg-surface px-3.5 text-footnote font-medium text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
               >
                 {e}
               </button>
@@ -137,13 +147,13 @@ export function VisaAssistantCard({
                   e.currentTarget.form?.requestSubmit();
                 }
               }}
-              className="block w-full resize-none rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              className="block w-full resize-none rounded-xl border-0 bg-surface px-3.5 py-2.5 text-sm ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-500 focus:outline-none"
             />
             <div className="mt-3 flex items-center justify-between gap-3">
               <p className="text-xs text-ink-500">{format(t.limitHint, { count: dailyLimit })}</p>
               <button
                 disabled={pending}
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control bg-tint-soft px-4 text-sm font-semibold text-tint hover:bg-brand-100 disabled:opacity-60"
               >
                 {pending ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden />

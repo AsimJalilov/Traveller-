@@ -41,7 +41,7 @@ function PersonCard({
   t: Messages['admin']['reports'];
 }) {
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+    <section className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
       <h2 className="text-xs font-semibold text-ink-500 uppercase">{title}</h2>
       <p className="mt-1 flex items-center gap-2 font-semibold">
         {p.displayName}
@@ -51,7 +51,7 @@ function PersonCard({
           </span>
         )}
       </p>
-      <p className="text-sm break-all text-ink-600">{p.email}</p>
+      <p className="text-sm break-all text-ink-700">{p.email}</p>
       <p className="mt-1 text-xs text-ink-500">
         {format(t.detail.memberSince, { date: formatDate(locale, p.createdAt) })}
       </p>
@@ -92,7 +92,7 @@ export default async function AdminReportPage({
     <>
       <Link
         href={`/${locale}/admin/reports`}
-        className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 hover:text-ink-900"
+        className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-ink-700 hover:text-ink-900"
       >
         <ArrowLeft className="size-4" aria-hidden /> {t.detail.back}
       </Link>
@@ -121,13 +121,13 @@ export default async function AdminReportPage({
         />
       </div>
 
-      <section className="mt-4 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+      <section className="mt-4 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
         <h2 className="text-xs font-semibold text-ink-500 uppercase">{t.detail.details}</h2>
         <p className="mt-1 text-sm whitespace-pre-line">{r.details ?? t.detail.noDetails}</p>
       </section>
 
       {r.plan && (
-        <section className="mt-4 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+        <section className="mt-4 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
           <h2 className="text-xs font-semibold text-ink-500 uppercase">{t.detail.plan}</h2>
           <p className="mt-1 flex flex-wrap items-center gap-2 font-semibold">
             {r.plan.city
@@ -154,7 +154,7 @@ export default async function AdminReportPage({
         </section>
       )}
 
-      <section className="mt-4 rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+      <section className="mt-4 rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
         <h2 className="mb-3 font-semibold">
           {r.status === 'open' ? t.resolve.title : t.detail.resolution}
         </h2>
@@ -163,7 +163,7 @@ export default async function AdminReportPage({
         ) : (
           <p className="text-sm">
             {`${t.tabs[r.status]} · ${r.resolvedAt ? formatDate(locale, r.resolvedAt) : ''}`}
-            <span className="mt-1 block whitespace-pre-line text-ink-600">{r.resolutionNote}</span>
+            <span className="mt-1 block whitespace-pre-line text-ink-700">{r.resolutionNote}</span>
           </p>
         )}
       </section>

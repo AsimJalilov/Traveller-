@@ -109,7 +109,7 @@ export default async function AdminClaimPage({
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
-          <section className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+          <section className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
             <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               {rows.map(([k, v]) => (
                 <div key={k}>
@@ -144,7 +144,7 @@ export default async function AdminClaimPage({
             )}
           </section>
 
-          <section className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+          <section className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
             <h2 className="font-semibold">{t.detail.letter}</h2>
             <pre className="mt-3 max-h-96 overflow-auto rounded-xl bg-ink-50 p-4 text-xs leading-relaxed whitespace-pre-wrap">
               {claim.letter}
@@ -166,11 +166,11 @@ export default async function AdminClaimPage({
               statusLabels={m.claim.status}
             />
           ) : (
-            <p className="rounded-2xl bg-white p-5 text-sm text-ink-500 ring-1 ring-ink-100">
+            <p className="rounded-2xl bg-surface p-5 text-sm text-ink-500 ring-1 ring-ink-100">
               {t.update.none}
             </p>
           )}
-          <section className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+          <section className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
             <h2 className="font-semibold">{t.detail.timeline}</h2>
             <ol className="mt-3 space-y-3">
               {claim.events.map((e) => (

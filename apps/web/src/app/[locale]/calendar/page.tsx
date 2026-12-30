@@ -21,6 +21,7 @@ import { FareCalendarSignIn } from '@/components/fare-calendar/sign-in-card';
 import type { CalendarLabels } from '@/components/fare-calendar/types';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { buttonClass } from '@/components/ui/button';
 import { TripLimitCard, TripVisaWarning } from '@/components/trips/trip-ui';
 import { VisaBadge } from '@/components/visa-badge';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -69,7 +70,9 @@ export default async function CalendarPage({
   const user = await getCurrentUser().catch(() => null);
 
   const title = (
-    <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{c.title}</h1>
+    <h1 className="text-large-title text-label text-balance lg:text-[2.5rem] lg:leading-[3rem]">
+      {c.title}
+    </h1>
   );
   const shell = (children: React.ReactNode) => (
     <>
@@ -117,10 +120,7 @@ export default async function CalendarPage({
         <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl border border-dashed border-ink-200 p-6">
           <p className="text-ink-700">{c.invalidRoute}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href={`/${locale}/search`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
-            >
+            <Link href={`/${locale}/search`} className={buttonClass()}>
               <Search aria-hidden className="size-4" />
               {c.goSearch}
             </Link>
@@ -186,6 +186,7 @@ export default async function CalendarPage({
     nightsLabel: c.nightsLabel,
     origin: c.origin,
     originApply: c.originApply,
+    change: t.common.change,
     empty: c.empty,
     listCaption: c.listCaption,
     colDepart: c.colDepart,
@@ -233,7 +234,7 @@ export default async function CalendarPage({
     <>
       <header>
         {title}
-        <p className="mt-2 text-ink-500">
+        <p className="mt-1 text-body text-secondary-label">
           {format(c.subtitle, {
             origin: q.origin,
             destination: `${countryName} (${q.destination})`,

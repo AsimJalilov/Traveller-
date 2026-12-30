@@ -40,18 +40,18 @@ export function GuideStatusPills({
           {t.review[review]}
         </span>
       ) : (
-        <span className={`${pill} bg-white text-ink-500 ring-ink-200`}>
+        <span className={`${pill} bg-surface text-ink-500 ring-ink-200`}>
           <CheckCircle2 className="size-3.5" aria-hidden />
           {t.review.none}
         </span>
       )}
       {neverVerified && (
-        <span className={`${pill} bg-white text-ink-700 ring-ink-300`}>
+        <span className={`${pill} bg-surface text-ink-700 ring-ink-200`}>
           <Clock className="size-3.5" aria-hidden />
           {t.neverVerified}
         </span>
       )}
-      <span className={`${pill} bg-white text-ink-500 ring-ink-200`}>
+      <span className={`${pill} bg-surface text-ink-500 ring-ink-200`}>
         {hasPublished ? t.site.live : t.site.hidden}
       </span>
     </span>

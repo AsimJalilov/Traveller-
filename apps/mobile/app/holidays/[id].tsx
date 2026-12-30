@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Text } from '@/themed-text';
 import { errorMessageKey, type HolidayPeriod } from '@/api-core';
 import {
   HolidayDayStrip,

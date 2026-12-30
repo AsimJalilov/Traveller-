@@ -6,6 +6,8 @@ import { bookingRepo, getPrisma } from '@travelapp/db';
 import { formatDate, formatMoney, getMessages, isLocale, type Locale } from '@travelapp/i18n';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { ButtonLink } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
 import { requireUser } from '@/lib/auth/session';
 import { pageMetadata } from '@/lib/seo';
 
@@ -33,27 +35,22 @@ export default async function BookingsPage({ params }: PageProps<'/[locale]/book
     <>
       <SiteHeader locale={locale} t={t} user={user} />
       <main id="main" className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{b.mine.title}</h1>
-          <Link
-            href={`/${locale}/book`}
-            className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-          >
-            {b.cta}
-          </Link>
-        </div>
+        <PageHeader
+          title={b.mine.title}
+          action={<ButtonLink href={`/${locale}/book`}>{b.cta}</ButtonLink>}
+        />
         {list.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-ink-200 p-10 text-center">
-            <Ticket className="mx-auto size-8 text-ink-300" aria-hidden />
+          <div className="mt-8 rounded-group bg-surface p-8 text-center ring-1 ring-separator">
+            <Ticket className="mx-auto size-8 text-ink-400" aria-hidden />
             <p className="mt-3 text-ink-500">{b.mine.empty}</p>
           </div>
         ) : (
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-6 divide-y divide-separator overflow-hidden rounded-group bg-surface ring-1 ring-separator">
             {list.map((x) => (
               <li key={x.id}>
                 <Link
                   href={`/${locale}/bookings/${x.id}`}
-                  className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-ink-100 hover:bg-ink-50/50"
+                  className="flex min-h-11 items-center gap-4 px-4 py-3 hover:bg-ink-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tint"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2 font-semibold">

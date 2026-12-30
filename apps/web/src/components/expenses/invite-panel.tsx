@@ -50,7 +50,7 @@ export function InvitePanel({
   const [revoking, setRevoking] = useState<string | null>(null);
   const revoke = useExpenseAction();
   const chip = (on: boolean) =>
-    `inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 ${on ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink-700 ring-ink-200 hover:bg-ink-50'}`;
+    `inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 ${on ? 'bg-brand-600 text-on-fill ring-brand-600' : 'bg-surface text-ink-700 ring-ink-200 hover:bg-ink-50'}`;
 
   const create = () =>
     start(async () => {

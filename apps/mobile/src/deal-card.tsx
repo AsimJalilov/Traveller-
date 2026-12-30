@@ -1,9 +1,10 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from './themed-text';
 import { AppIcon } from './app-icon';
 import type { Alert } from './api-core';
 import { useI18n } from './i18n';
 import { countryName, format, formatDayMonth, formatMoney, plural } from './i18n-core';
-import { semantic, textStyle } from './theme';
+import { colors, semantic, textStyle, themed } from './theme';
 import { BuyAdviceBadge } from './buy-advice';
 
 export function flagEmoji(code: string): string {
@@ -13,7 +14,11 @@ export function flagEmoji(code: string): string {
 }
 
 /** Rise red with "+", drop green with "−" (the owner's alert styling); text, never colour alone. */
-const MOVE = { down: '#047857', up: '#be123c', flat: semantic.secondaryLabel } as const;
+const MOVE = themed(() => ({
+  down: colors.success,
+  up: colors.dangerText,
+  flat: semantic.secondaryLabel,
+}));
 
 /** Change vs the usual price: "−45 ₼ · −24%" with an arrow. */
 export function PriceMove({ alert: a }: { alert: Alert }) {
@@ -107,7 +112,7 @@ export function DealCard({ alert: a, onPress }: { alert: Alert; onPress: () => v
       onPress={onPress}
       style={({ pressed }) => [
         { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, padding: 12 },
-        pressed && { backgroundColor: '#eef1f6' },
+        pressed && { backgroundColor: colors.pressed },
       ]}
     >
       <Text style={{ fontSize: 28 }} importantForAccessibility="no" accessibilityElementsHidden>

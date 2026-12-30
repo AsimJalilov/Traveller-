@@ -62,7 +62,7 @@ export default async function VisaRulesPage({
       />
       <Toast kind={str(sp.toast)} t={t.toast} />
 
-      <form className="mb-4 grid gap-2 rounded-2xl bg-white p-3 ring-1 ring-ink-100 sm:grid-cols-2 lg:grid-cols-[minmax(12rem,1fr)_auto_auto_auto_auto]">
+      <form className="mb-4 grid gap-2 rounded-2xl bg-surface p-3 ring-1 ring-ink-100 sm:grid-cols-2 lg:grid-cols-[minmax(12rem,1fr)_auto_auto_auto_auto]">
         <input
           name="q"
           defaultValue={filter.q}
@@ -107,7 +107,7 @@ export default async function VisaRulesPage({
           {t.filters.staleOnly}
         </label>
         <div className="flex gap-2">
-          <button className="min-h-11 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-700 lg:min-h-10">
+          <button className="min-h-11 rounded-xl bg-ink-900 px-4 text-sm font-semibold text-on-fill hover:bg-ink-700 lg:min-h-10">
             {t.filters.apply}
           </button>
           <Link
@@ -122,16 +122,16 @@ export default async function VisaRulesPage({
       <p className="mb-2 text-sm text-ink-500">{plural(locale, t.table.total, total)}</p>
 
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">
+        <p className="rounded-2xl border border-dashed border-ink-200 bg-surface p-10 text-center text-ink-500">
           {t.table.empty}
         </p>
       ) : (
-        <div className="rounded-2xl bg-white shadow-soft ring-1 ring-ink-100 md:overflow-x-auto">
+        <div className="rounded-2xl bg-surface shadow-soft ring-1 ring-ink-100 md:overflow-x-auto">
           {/* Phones: one card per rule (header row hidden); md+: table, first column sticky. */}
           <table className="w-full text-left text-sm max-md:block md:min-w-[56rem]">
             <thead className="border-b border-ink-100 text-xs tracking-wide text-ink-500 uppercase max-md:sr-only">
               <tr>
-                <th className="bg-white px-4 py-3 font-semibold md:sticky md:left-0 md:z-10 md:shadow-[inset_-1px_0_0_var(--color-ink-100)]">
+                <th className="bg-surface px-4 py-3 font-semibold md:sticky md:left-0 md:z-10 md:shadow-[inset_-1px_0_0_var(--color-ink-100)]">
                   {t.table.destination}
                 </th>
                 <th className="px-4 py-3 font-semibold">{t.table.passport}</th>
@@ -147,10 +147,10 @@ export default async function VisaRulesPage({
                 return (
                   <tr
                     key={r.id}
-                    className={`max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-4 ${stale ? 'bg-amber-50' : 'bg-white'}`}
+                    className={`max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-4 ${stale ? 'bg-amber-50' : 'bg-surface'}`}
                   >
                     <td
-                      className={`px-4 py-3 font-medium max-md:w-full max-md:p-0 max-md:text-base md:sticky md:left-0 md:z-10 md:shadow-[inset_-1px_0_0_var(--color-ink-100)] ${stale ? 'bg-amber-50' : 'bg-white'}`}
+                      className={`px-4 py-3 font-medium max-md:w-full max-md:p-0 max-md:text-base md:sticky md:left-0 md:z-10 md:shadow-[inset_-1px_0_0_var(--color-ink-100)] ${stale ? 'bg-amber-50' : 'bg-surface'}`}
                     >
                       <span className="mr-2" aria-hidden>
                         {flagEmoji(r.destinationCode)}
@@ -232,7 +232,7 @@ export default async function VisaRulesPage({
           {page > 1 ? (
             <Link
               href={pageHref(page - 1)}
-              className="inline-flex min-h-11 items-center rounded-lg px-3 hover:bg-white"
+              className="inline-flex min-h-11 items-center rounded-lg px-3 hover:bg-surface"
             >
               {t.table.prev}
             </Link>
@@ -243,7 +243,7 @@ export default async function VisaRulesPage({
           {page < pageCount ? (
             <Link
               href={pageHref(page + 1)}
-              className="inline-flex min-h-11 items-center rounded-lg px-3 hover:bg-white"
+              className="inline-flex min-h-11 items-center rounded-lg px-3 hover:bg-surface"
             >
               {t.table.next}
             </Link>

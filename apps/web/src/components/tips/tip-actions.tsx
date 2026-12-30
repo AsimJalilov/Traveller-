@@ -72,7 +72,7 @@ export function VoteButton({
         aria-label={format(t.voteA11y, { count })}
         title={signInHref ? t.voteSignIn : undefined}
         disabled={pending}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${voted ? 'bg-brand-50 text-brand-800 ring-brand-600' : 'bg-white text-ink-900 ring-ink-200 hover:bg-ink-50'}`}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold ring-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${voted ? 'bg-brand-50 text-brand-800 ring-brand-600' : 'bg-surface text-ink-900 ring-ink-200 hover:bg-ink-50'}`}
       >
         <ThumbsUp
           aria-hidden
@@ -162,7 +162,7 @@ export function ReportTip({
         {t.report}
       </button>
       {open && (
-        <form onSubmit={submit} className="mt-3 rounded-2xl bg-white p-4 ring-1 ring-ink-200">
+        <form onSubmit={submit} className="mt-3 rounded-2xl bg-surface p-4 ring-1 ring-ink-200">
           <fieldset>
             <legend className="font-semibold text-ink-900">{t.reportTitle}</legend>
             <div className="mt-2 space-y-1">
@@ -198,7 +198,7 @@ export function ReportTip({
             rows={3}
             aria-describedby={`report-${tipId}-hint`}
             aria-invalid={err('details') ? true : undefined}
-            className="mt-1.5 block w-full rounded-xl border-0 bg-white px-3 py-2 text-base ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none"
+            className="mt-1.5 block w-full rounded-xl border-0 bg-surface px-3 py-2 text-base ring-1 ring-ink-200 focus:ring-2 focus:ring-brand-600 focus:outline-none"
           />
           {err('details') && (
             <p className="mt-1 text-sm font-semibold text-rose-700">{err('details')}</p>

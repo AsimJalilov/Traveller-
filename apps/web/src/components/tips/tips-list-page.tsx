@@ -3,6 +3,8 @@ import { ArrowLeft, ChevronRight, Plus, SearchX } from 'lucide-react';
 import { getPrisma, travelTipRepo } from '@travelapp/db';
 import { format, plural, regionName, type Locale, type Messages } from '@travelapp/i18n';
 import { RetryButton } from '@/components/retry-button';
+import { ButtonLink } from '@/components/ui/button';
+import { FilterSheet } from '@/components/ui/filter-sheet';
 import { countryOptions } from '@/lib/admin';
 import type { AppUser } from '@/lib/auth/session';
 import { tipsHref, toTipCard, visaFor, hasFilters, type TipParams } from '@/lib/travel-tips';
@@ -83,6 +85,9 @@ export async function TipsListPage({
   if (p.sortParam) plain.sort = p.sortParam;
 
   const filtered = hasFilters(p, withCountry);
+  const activeFilters = [withCountry && p.country, p.category, p.lang, p.sortParam].filter(
+    Boolean,
+  ).length;
   const sorts = p.terms.length
     ? (['relevance', 'helpful', 'new'] as const)
     : (['helpful', 'new'] as const);
@@ -163,31 +168,22 @@ export async function TipsListPage({
           </ol>
         </nav>
       )}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      {/* One primary ("Məsləhət yaz"); "Mənim məsləhətlərim" lives in Profil. */}
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight break-words">
+          <h1
+            tabIndex={-1}
+            className="text-large-title break-words text-label lg:text-[2.5rem] lg:leading-[3rem]"
+          >
             {name ? format(t.countryTitle, { country: name }) : t.title}
           </h1>
-          <p className="mt-2 max-w-2xl text-ink-700">{t.intro}</p>
+          <p className="mt-1 max-w-2xl text-body text-secondary-label">{t.intro}</p>
         </div>
-        <div className="flex shrink-0 flex-col gap-2 sm:items-end">
-          <Link
-            href={writeHref}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50 sm:w-auto lg:bg-brand-600 lg:text-white lg:ring-brand-600 lg:hover:bg-brand-700"
-          >
-            <Plus aria-hidden className="size-4" />
-            {t.write}
-          </Link>
-          {user && (
-            <Link
-              href={`/${locale}/tips/mine`}
-              className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-semibold text-brand-700 hover:underline"
-            >
-              {t.mineLink}
-            </Link>
-          )}
-        </div>
-      </div>
+        <ButtonLink href={writeHref} className="max-sm:w-full">
+          <Plus aria-hidden className="size-4" />
+          {t.write}
+        </ButtonLink>
+      </header>
 
       <div className="mt-6 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
         <aside aria-label={t.filters.title} className="hidden space-y-5 lg:block">
@@ -218,10 +214,19 @@ export async function TipsListPage({
             placeholder={name ? format(t.search.placeholderCountry, { country: name }) : undefined}
             error={p.queryTooLong ? t.search.tooLong : null}
           />
-          <div className="space-y-3 lg:hidden">
-            {countrySelect('main')}
-            <TipCategoryChips t={t} f={f} list={list} />
-            <TipLanguageChips t={t} f={f} list={list} />
+          <div className="flex flex-wrap items-center justify-between gap-2 lg:hidden">
+            <FilterSheet label={t.filters.title} count={activeFilters} closeLabel={m.common.close}>
+              {countrySelect('main')}
+              <div>
+                <p className="mb-1.5 text-sm font-semibold text-ink-700">{t.filters.category}</p>
+                <TipCategoryChips t={t} f={f} list={list} vertical />
+              </div>
+              <div>
+                <p className="mb-1.5 text-sm font-semibold text-ink-700">{t.filters.language}</p>
+                <TipLanguageChips t={t} f={f} list={list} />
+              </div>
+              {sortSelect('main')}
+            </FilterSheet>
           </div>
           {p.country && (
             <TipCityChips
@@ -233,7 +238,6 @@ export async function TipsListPage({
               all={cities}
             />
           )}
-          <div className="lg:hidden">{sortSelect('main')}</div>
 
           {data && p.q && (
             <TrackTipEvent
@@ -244,7 +248,7 @@ export async function TipsListPage({
           {!data ? (
             <div
               role="alert"
-              className="rounded-card bg-white p-6 text-center shadow-soft ring-1 ring-ink-100"
+              className="rounded-group bg-surface p-6 text-center ring-1 ring-separator"
             >
               <p className="font-semibold text-ink-900">{t.errors.loadError}</p>
               <div className="mt-4">
@@ -254,7 +258,7 @@ export async function TipsListPage({
           ) : data.total === 0 ? (
             <>
               {countLine}
-              <div className="rounded-card bg-white p-8 text-center shadow-soft ring-1 ring-ink-100">
+              <div className="rounded-group bg-surface p-8 text-center ring-1 ring-separator">
                 {filtered ? (
                   <>
                     <SearchX aria-hidden className="mx-auto size-8 text-ink-500" />
@@ -272,14 +276,14 @@ export async function TipsListPage({
                           q: null,
                           sortParam: null,
                         })}
-                        className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50"
+                        className="inline-flex min-h-11 items-center rounded-xl bg-surface px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50"
                       >
                         {t.filters.clear}
                       </Link>
                       {country && p.q && (
                         <Link
                           href={tipsHref(`/${locale}/tips`, { q: p.q })}
-                          className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50"
+                          className="inline-flex min-h-11 items-center rounded-xl bg-surface px-4 text-sm font-semibold ring-1 ring-ink-200 hover:bg-ink-50"
                         >
                           {t.empty.searchEverywhere}
                         </Link>
@@ -293,7 +297,7 @@ export async function TipsListPage({
                     </p>
                     <Link
                       href={writeHref}
-                      className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+                      className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
                     >
                       <Plus aria-hidden className="size-4" />
                       {t.empty.first}

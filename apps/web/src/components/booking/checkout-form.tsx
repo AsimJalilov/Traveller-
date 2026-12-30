@@ -55,7 +55,7 @@ export function CheckoutForm({
       )}
 
       {Array.from({ length: passengers }, (_, n) => (
-        <fieldset key={n} className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+        <fieldset key={n} className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
           <legend className="px-1 font-semibold">{format(c.passenger, { n: n + 1 })}</legend>
           <div className="mt-2 grid gap-4 sm:grid-cols-2">
             <Field label={c.titleLabel} error={msg(e[`p${n}.title`])}>
@@ -124,7 +124,7 @@ export function CheckoutForm({
         </fieldset>
       ))}
 
-      <fieldset className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-ink-100">
+      <fieldset className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100">
         <legend className="px-1 font-semibold">{c.contact}</legend>
         <div className="mt-2 grid gap-4 sm:grid-cols-2">
           <Field label={c.email} error={msg(e.email)}>
@@ -165,7 +165,7 @@ export function CheckoutForm({
 
       <button
         disabled={pending}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 py-3.5 font-semibold text-on-fill hover:bg-brand-700 disabled:opacity-60"
       >
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {`${c.confirm} · ${formatMoney(locale, seen, state?.newPrice?.currency ?? currency)}`}

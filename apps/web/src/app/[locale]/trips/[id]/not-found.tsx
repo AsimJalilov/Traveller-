@@ -15,11 +15,11 @@ export default function TripNotFound() {
         <span className="mx-auto grid size-16 place-items-center rounded-3xl bg-brand-50 text-brand-600">
           <Luggage className="size-8" aria-hidden />
         </span>
-        <h1 className="mt-5 text-2xl font-extrabold tracking-tight">{t.notFound}</h1>
+        <h1 className="mt-5 text-title-1 text-label">{t.notFound}</h1>
         <p className="mt-2 text-ink-500">{t.notFoundText}</p>
         <Link
           href={`/${locale}/trips`}
-          className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+          className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-on-fill hover:bg-brand-700"
         >
           {t.backToList}
         </Link>

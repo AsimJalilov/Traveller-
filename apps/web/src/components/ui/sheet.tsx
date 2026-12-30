@@ -37,7 +37,7 @@ export function Sheet({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="fixed inset-x-0 bottom-0 mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[1.25rem] bg-surface p-0 text-label shadow-lift backdrop:bg-ink-900/40 sm:inset-0 sm:m-auto sm:rounded-[1.25rem]"
+      className="fixed inset-x-0 bottom-0 mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[1.25rem] bg-surface p-0 text-label shadow-lift backdrop:bg-scrim sm:inset-0 sm:m-auto sm:rounded-group"
     >
       <div className="sticky top-0 z-10 bg-surface px-4 pt-2 pb-3">
         <div aria-hidden className="mx-auto mb-2 h-1.5 w-9 rounded-full bg-ink-200 sm:hidden" />

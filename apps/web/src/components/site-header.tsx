@@ -51,7 +51,7 @@ export function SiteHeader({
               <OverflowMenu
                 label={t.nav.profile}
                 trigger={initial}
-                triggerClassName="grid size-11 cursor-pointer place-items-center rounded-full bg-tint text-subhead font-bold text-white ring-2 ring-white hover:bg-tint-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tint"
+                triggerClassName="grid size-11 cursor-pointer place-items-center rounded-full bg-tint text-subhead font-bold text-on-fill ring-2 ring-surface hover:bg-tint-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tint"
                 header={user.email ?? user.phone}
               >
                 <MenuLink href={`${base}/profile`}>

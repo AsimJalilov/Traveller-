@@ -1,11 +1,21 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BellRing, CalendarClock, ExternalLink, Info } from 'lucide-react';
+import {
+  ArrowLeft,
+  BellRing,
+  CalendarClock,
+  ExternalLink,
+  Info,
+  Radar,
+  Sparkles,
+} from 'lucide-react';
 import { MAX_ACTIVE_VISA_APPLICATIONS, flagEmoji } from '@travelapp/core';
 import { format, getMessages, isLocale, regionName, type Locale } from '@travelapp/i18n';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { buttonClass } from '@/components/ui/button';
+import { DisclosureCard } from '@/components/ui/disclosure';
 import { VisaBadge } from '@/components/visa-badge';
 import { Checklist } from '@/components/visa/checklist';
 import { SlotsSection } from '@/components/visa/slots-section';
@@ -124,20 +134,17 @@ export default async function VisaChecklistPage({
       <main id="main" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <Link
           href={`/${locale}/visa`}
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-ink-500 hover:bg-white hover:text-ink-900"
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-subhead font-medium text-tint hover:bg-tint-soft"
         >
           <ArrowLeft className="size-4" aria-hidden /> {v.backToList}
         </Link>
 
-        <header className="mt-4 flex flex-col gap-5 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:flex-row sm:items-center sm:p-8">
-          <span
-            className="grid size-20 shrink-0 place-items-center rounded-3xl bg-ink-50 text-5xl"
-            aria-hidden
-          >
+        <header className="mt-2 flex items-start gap-4">
+          <span className="shrink-0 pt-1 text-5xl leading-none" aria-hidden>
             {country.flag || flagEmoji(country.code)}
           </span>
-          <div className="flex-1">
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-title-1 text-label text-balance sm:text-large-title">
               {merged
                 ? format(g.title, { country: name })
                 : format(noVisa ? v.entryTitle : v.metaTitle, { country: name })}
@@ -154,7 +161,7 @@ export default async function VisaChecklistPage({
               </span>
               <Link
                 href={`/${locale}/country/${country.slug}`}
-                className="text-sm font-medium text-brand-600 hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-tint hover:underline"
               >
                 {t.country.details}
               </Link>
@@ -180,7 +187,7 @@ export default async function VisaChecklistPage({
         {merged && <GuideIndex t={g} items={index} variant="chips" />}
 
         {!checklist && !shared && !merged && !planned && !tracker?.application ? (
-          <p className="mt-6 rounded-[1.75rem] border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">
+          <p className="mt-6 rounded-group border border-dashed border-ink-200 bg-surface p-10 text-center text-ink-500">
             {v.indexEmpty}
           </p>
         ) : (
@@ -204,7 +211,7 @@ export default async function VisaChecklistPage({
                 <section
                   aria-labelledby="documents-title"
                   id="documents"
-                  className="scroll-mt-24 rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-8"
+                  className="scroll-mt-24 rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8"
                 >
                   <h2 id="documents-title" className="text-lg font-bold">
                     {g.sections.documents}
@@ -304,14 +311,21 @@ export default async function VisaChecklistPage({
                 </GuideSection>
               )}
 
-              <VisaAssistantCard
-                locale={locale}
-                t={t.assistant}
-                destination={country.code}
-                signedIn={!!user}
-                signInHref={signInHref('#assistant')}
-                dailyLimit={plan.assistantPerDay}
-              />
+              <DisclosureCard
+                icon={<Sparkles className="size-4" />}
+                title={t.assistant.title}
+                subtitle={t.assistant.subtitle}
+              >
+                <VisaAssistantCard
+                  bare
+                  locale={locale}
+                  t={t.assistant}
+                  destination={country.code}
+                  signedIn={!!user}
+                  signInHref={signInHref('#assistant')}
+                  dailyLimit={plan.assistantPerDay}
+                />
+              </DisclosureCard>
             </div>
 
             <div className="space-y-6 lg:col-span-2">
@@ -319,7 +333,7 @@ export default async function VisaChecklistPage({
               {!noVisa && checklist && (
                 <section
                   aria-labelledby="appt-title"
-                  className="rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-7"
+                  className="rounded-group bg-surface p-6 ring-1 ring-separator sm:p-7"
                 >
                   <h2 id="appt-title" className="flex items-center gap-2 text-lg font-bold">
                     <CalendarClock className="size-5 text-brand-600" aria-hidden />
@@ -331,7 +345,7 @@ export default async function VisaChecklistPage({
                       href={checklist.appointmentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-700"
+                      className={`mt-4 ${buttonClass({ variant: 'tinted', full: true })}`}
                     >
                       {checklist.appointmentProvider
                         ? format(v.appointmentButton, { provider: checklist.appointmentProvider })
@@ -360,7 +374,7 @@ export default async function VisaChecklistPage({
                       <p className="mt-1 text-sm text-ink-500">{v.remindText}</p>
                       <Link
                         href={`/${locale}/reminders?destination=${country.code}#new`}
-                        className="mt-3 inline-flex items-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
+                        className={`mt-2 -ml-4 ${buttonClass({ variant: 'plain' })}`}
                       >
                         {v.remindCta}
                       </Link>
@@ -369,8 +383,8 @@ export default async function VisaChecklistPage({
                 </section>
               )}
 
-              <section className="rounded-[1.75rem] bg-white p-6 shadow-soft ring-1 ring-ink-100 sm:p-7">
-                <ul className="flex flex-wrap gap-2">
+              <section className="px-1">
+                <ul className="flex flex-wrap gap-x-4">
                   {[...new Set([checklist?.sourceUrl, ...(merged?.sources ?? [])])]
                     .filter((u): u is string => !!u)
                     .map((u) => (
@@ -379,28 +393,35 @@ export default async function VisaChecklistPage({
                           href={u}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
+                          className="inline-flex min-h-11 items-center gap-2 text-subhead font-semibold text-tint hover:underline"
                         >
                           {v.source} <ExternalLink className="size-4" aria-hidden />
                         </a>
                       </li>
                     ))}
                 </ul>
-                <p className="mt-4 flex gap-2 text-xs leading-relaxed text-ink-500">
+                <p className="mt-1 flex gap-2 text-footnote text-secondary-label">
                   <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
                   {v.disclaimer}
                 </p>
               </section>
               {!noVisa && checklist && (
-                <SlotsSection
-                  locale={locale}
-                  t={t}
-                  slug={country.slug}
-                  passport={passport}
-                  destination={country.code}
-                  userId={user?.id ?? null}
-                  status={typeof sp.slots === 'string' ? sp.slots : undefined}
-                />
+                <DisclosureCard
+                  icon={<Radar className="size-4" />}
+                  title={t.slots.title}
+                  open={typeof sp.slots === 'string'}
+                >
+                  <SlotsSection
+                    bare
+                    locale={locale}
+                    t={t}
+                    slug={country.slug}
+                    passport={passport}
+                    destination={country.code}
+                    userId={user?.id ?? null}
+                    status={typeof sp.slots === 'string' ? sp.slots : undefined}
+                  />
+                </DisclosureCard>
               )}
             </div>
           </div>
