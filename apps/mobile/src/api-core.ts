@@ -996,6 +996,8 @@ export interface TripDetail extends TripSummary, TripSwitches {
   arrivalChoice: boolean;
   arrivalOptions: string[];
   airportsError: boolean;
+  /** Canlı uçuş bildirişləri summary for the "Uçuş statusu" row (absent on older servers). */
+  flightAlerts?: { enabled: boolean; count: number; headline: string; attention: boolean };
 }
 
 // ---------- airport guide ----------

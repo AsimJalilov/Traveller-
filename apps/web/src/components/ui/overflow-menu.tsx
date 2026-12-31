@@ -50,7 +50,9 @@ export function OverflowMenu({
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
-  const items = () => [...(panel.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])];
+  const items = () => [
+    ...(panel.current?.querySelectorAll<HTMLElement>('[role=menuitem],[role=menuitemradio]') ?? []),
+  ];
 
   useEffect(() => {
     if (!open) return;
@@ -104,7 +106,8 @@ export function OverflowMenu({
         aria-label={label}
         hidden={!open}
         onClick={(e) => {
-          if ((e.target as HTMLElement).closest('[role=menuitem]')) setOpen(false);
+          if ((e.target as HTMLElement).closest('[role=menuitem],[role=menuitemradio]'))
+            setOpen(false);
         }}
         className={`absolute z-40 w-60 rounded-[0.875rem] bg-surface p-1.5 shadow-lift ring-1 ring-separator ${
           align === 'end' ? 'right-0' : 'left-0'

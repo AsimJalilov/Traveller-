@@ -2348,7 +2348,8 @@
           "12": "Bayram xatırlatmaları: açarın vəziyyəti, seçdiyiniz bayram növləri və hansı xatırlatmanın nə vaxt göndərildiyi.",
           "13": "\"Ən ucuz vaxt\": yazdığınız sual cavab üçün Anthropic-ə (Claude) göndərilir. Sualın mətnini saxlamırıq; yalnız sual sayını (tarix, istiqamət, nəticə) qeyd edirik. Qiymətlərin aylıq anonim xülasəsi (istifadəçisiz) 400 gün saxlanır.",
           "14": "Səyyah məsləhətləri: yazdığınız məsləhət (ölkə, şəhər, kateqoriya, başlıq, mətn, səfər ayı, dil) açıq mətn kimi hamıya görünür, altında profilinizdəki ad göstərilir. Göndərəndə mətn (başlıq, mətn, şəhər, ölkə adı, kateqoriya və dil — adınız, e-poçtunuz və telefonunuz yox) avtomatik mövzu yoxlaması üçün Anthropic-ə (Claude) göndərilir; rədd edilən mətni saxlamırıq. \"Faydalı\" səsləriniz və şikayətləriniz də saxlanılır.",
-          "15": "Səyahət xəritəm: qeyd etdiyiniz ölkələr və istəyə görə hər birində təxmini gün sayı (şifrələnmiş), haradan əlavə olunduğu (əl ilə, səfər, ölkə səhifəsi), xəritənin görünməsi (defolt olaraq gizli) və kartda nəyin göstərildiyi. Xəritəni \"Açıq\" etsəniz, linki olan hər kəs yalnız seçdiyiniz sahələri görür; \"Gizli\"yə qaytaranda link dərhal işləmir. Paylaşma kartı sorğu zamanı yaradılır və saxlanılmır."
+          "15": "Səyahət xəritəm: qeyd etdiyiniz ölkələr və istəyə görə hər birində təxmini gün sayı (şifrələnmiş), haradan əlavə olunduğu (əl ilə, səfər, ölkə səhifəsi), xəritənin görünməsi (defolt olaraq gizli) və kartda nəyin göstərildiyi. Xəritəni \"Açıq\" etsəniz, linki olan hər kəs yalnız seçdiyiniz sahələri görür; \"Gizli\"yə qaytaranda link dərhal işləmir. Paylaşma kartı sorğu zamanı yaradılır və saxlanılmır.",
+          "16": "Canlı uçuş bildirişləri: səfərə və ya brona əlavə etdiyiniz uçuş nömrəsi və uçuş tarixi, son status (vaxtlar, terminal, çıxış) və hansı bildirişin nə vaxt göndərildiyi (dəyər yox, yalnız növ) — hamısı şifrələnmiş. Duffel ilə alınmış bronlarda aviaşirkətin etdiyi dəyişikliklər (köhnə və yeni uçuşlar) şifrələnmiş saxlanılır. Səfəri, bronu və ya hesabı silərkən silinir."
         }
       },
       "s3": {
@@ -2374,7 +2375,8 @@
           "6": "Partnyor saytlar: bilet, otel və ya eSIM linkinə kliklədikdə partnyorun saytına keçirsiniz və orada onların siyasəti tətbiq olunur.",
           "7": "Digər üzvlər: səyahət yoldaşı funksiyasında adınız, reytinqiniz və planlarınız görünür; telefon və e-poçt yalnız sorğu qəbul olunduqdan sonra açılır.",
           "8": "Qanunun tələb etdiyi hallarda səlahiyyətli dövlət orqanları.",
-          "9": "Xəritə: hava limanı səhifəsində və ya səfər kartında \"Xəritəni göstər\" düyməsinə basdıqda xəritə Google Maps-dən (Google) yüklənir; bu zaman brauzeriniz Google-a IP ünvanınızı, saytımızın ünvanını və marşrutun nöqtələrini (hava limanı və şəhər mərkəzi) göndərir və Google-un məxfilik siyasəti tətbiq olunur. Düyməyə basmasanız, Google ilə əlaqə yaranmır."
+          "9": "Xəritə: hava limanı səhifəsində və ya səfər kartında \"Xəritəni göstər\" düyməsinə basdıqda xəritə Google Maps-dən (Google) yüklənir; bu zaman brauzeriniz Google-a IP ünvanınızı, saytımızın ünvanını və marşrutun nöqtələrini (hava limanı və şəhər mərkəzi) göndərir və Google-un məxfilik siyasəti tətbiq olunur. Düyməyə basmasanız, Google ilə əlaqə yaranmır.",
+          "10": "Uçuş statusu: uçuş nömrəsi və tarixi (adınız, e-poçtunuz və bron kodunuz olmadan) uçuş məlumatı provayderinə (AeroDataBox) göndərilir; Duffel bizə öz vasitəsilə alınmış bronlardakı aviaşirkət dəyişikliklərini bildirir."
         }
       },
       "s5": {
@@ -4734,6 +4736,134 @@
       "rate_limited": "Çox sorğu göndərildi. Bir neçə dəqiqə sonra yenidən cəhd edin.",
       "generic": "Yadda saxlanmadı. Yenidən cəhd edin.",
       "load": "Xəritə yüklənmədi."
+    }
+  },
+  "flightAlerts": {
+    "rowTitle": "Uçuş statusu",
+    "rowAdd": "Əlavə et",
+    "rowCount": {
+      "one": "{count} uçuş",
+      "other": "{count} uçuş"
+    },
+    "bookingChangeRow": "Dəyişiklik var",
+    "intro": "Bilet aldınızsa, uçuş nömrəsini əlavə edin — gecikmə, ləğv və çıxış dəyişikliyini bildirək.",
+    "add": "Uçuş əlavə et",
+    "addAnother": "Yeni uçuş əlavə et",
+    "form": {
+      "title": "Uçuş əlavə et",
+      "number": "Uçuş nömrəsi",
+      "numberPlaceholder": "J2 8023",
+      "numberHint": "Biletdə yazıldığı kimi: aviaşirkət kodu və rəqəmlər",
+      "date": "Uçuş tarixi",
+      "dateHint": "Biletdəki yerli uçuş tarixi",
+      "threshold": "Gecikmə bildirişi",
+      "thresholdOption": "{minutes} dəq-dən",
+      "submit": "Əlavə et",
+      "cancel": "Ləğv et",
+      "saving": "Əlavə edilir…"
+    },
+    "errors": {
+      "flight_invalid": "Uçuş nömrəsini yoxlayın, məsələn J2 8023.",
+      "date_invalid": "Tarix səfər günlərinə uyğun deyil (bir gün əvvəl və ya sonra da olar).",
+      "threshold_invalid": "15, 30 və ya 60 dəqiqə seçin.",
+      "duplicate": "Bu uçuş artıq əlavə edilib.",
+      "flight_limit": "Ən çox {limit} uçuş izləmək olar.",
+      "not_found": "Uçuş tapılmadı.",
+      "rate_limited": "Çox tez-tez. Bir azdan yenidən cəhd edin.",
+      "generic": "Alınmadı. Yenidən cəhd edin.",
+      "load": "Uçuşlar yüklənmədi."
+    },
+    "retry": "Yenidən cəhd et",
+    "state": {
+      "pending": "Gözlənilir",
+      "scheduled": "Vaxtında",
+      "delayed": "{minutes} dəq gecikir",
+      "departed": "Uçuşdadır",
+      "landed": "Endi",
+      "cancelled": "Ləğv edildi",
+      "diverted": "Yönləndirildi",
+      "unknown": "Məlumat yoxdur"
+    },
+    "localTime": "yerli vaxt",
+    "nextDay": "+{days} gün",
+    "newTime": "Yeni vaxt {time}",
+    "before": "əvvəl",
+    "terminal": "Terminal {value}",
+    "gate": "Çıxış {value}",
+    "divertedTo": "{airport} hava limanına yönləndirildi",
+    "codeshare": "Kodşer uçuşdur: uçuşu başqa aviaşirkət həyata keçirir.",
+    "operatedBy": "Uçuşu {airline} həyata keçirir",
+    "legs": "Bu nömrə ilə {count} hissə var, birincisi göstərilir.",
+    "pendingText": "Status uçuşdan təxminən 24 saat əvvəl görünəcək.",
+    "unknownText": "Məlumat tapılmadı — nömrəni və tarixi yoxlayın.",
+    "cancelledText": "Aviaşirkətlə əlaqə saxlayın: pulun qaytarılması və ya başqa uçuş hüququnuz ola bilər. Yeni uçuşunuz varsa, onu da əlavə edin.",
+    "updated": "Yeniləndi {time}",
+    "notUpdated": "Status hələ yenilənməyib",
+    "mock": "Test məlumatı",
+    "compensation": "Kompensasiyanı yoxla",
+    "compensationHint": "Kompensasiya hüququnuz ola bilər.",
+    "fromBooking": "Brondan",
+    "menu": "Uçuş seçimləri",
+    "thresholdMenu": "Gecikmə həddi",
+    "remove": "Sil",
+    "removeConfirmTitle": "Bu uçuşu izləməyi dayandıraq?",
+    "removeConfirm": "Bu uçuş üçün bildiriş gəlməyəcək.",
+    "disclaimer": "Məlumat aviaşirkət və hava limanı mənbələrindən gəlir və gecikə bilər. Hava limanında lövhəyə baxın.",
+    "noChannel": "Bildirişlər üçün kanal seçin",
+    "channels": "Bildirişlər profil kanallarınıza gəlir (Telegram, push, e-poçt).",
+    "limitText": "Bu səfərə ən çox {limit} uçuş əlavə etmək olar.",
+    "airportUnknown": "Hava limanı bilinmir",
+    "booking": {
+      "track": "Canlı statusu izlə",
+      "trackHint": "Bu bronun uçuşları üçün gecikmə, ləğv və çıxış dəyişikliyini bildirək.",
+      "tracked": "Uçuşlar izlənir",
+      "trackedToast": "Uçuşlar izlənməyə əlavə edildi",
+      "changesTitle": "Aviaşirkət dəyişiklikləri",
+      "changeTitle": "Aviaşirkət uçuşu dəyişdi",
+      "cancelTitle": "Aviaşirkət uçuşu ləğv etdi",
+      "open": "Açıq",
+      "resolved": {
+        "accepted": "Həll edildi: qəbul edildi",
+        "cancelled": "Həll edildi: ləğv edildi",
+        "changed": "Həll edildi: dəyişdirildi"
+      },
+      "was": "Əvvəl",
+      "now": "İndi",
+      "cancelledText": "Aviaşirkət bu uçuşu ləğv etdi.",
+      "whatToDo": "Nə etməli?",
+      "guidance": "Biz dəyişikliyi sizin adınıza qəbul etmirik. Yeni vaxt uyğun deyilsə, bron kodunuzla bizə yazın — aviaşirkətin qaydalarına görə pulsuz dəyişmə və ya pulun qaytarılması mümkün ola bilər.",
+      "support": "Dəstəyə yaz",
+      "supportSubject": "Bron {ref}: aviaşirkət dəyişikliyi",
+      "seeBooking": "Brona bax",
+      "trackNew": "Yeni uçuşu izlə",
+      "detected": "Aşkarlandı {date}"
+    },
+    "msg": {
+      "delaySubject": "{flight} gecikir · {minutes} dəq",
+      "delayText": "{route}, {date}. Yeni uçuş vaxtı {time} (yerli vaxt).",
+      "gateLine": "Çıxış: {gate}",
+      "reducedSubject": "{flight}: gecikmə azaldı",
+      "reducedText": "{route}, {date}. Yeni uçuş vaxtı {time} (yerli vaxt).",
+      "cancelledSubject": "{flight} ləğv edildi",
+      "cancelledText": "{route}, {date}. Aviaşirkətlə əlaqə saxlayın: pulun qaytarılması və ya başqa uçuş hüququnuz ola bilər.",
+      "gateSubject": "{flight}: çıxış dəyişdi · {from} → {to}",
+      "gateText": "{route}, {date}. Yeni çıxış {to}.",
+      "terminalSubject": "{flight}: terminal dəyişdi · {from} → {to}",
+      "terminalText": "{route}, {date}. Yeni terminal {to}.",
+      "divertedSubject": "{flight} yönləndirildi",
+      "divertedText": "{route}, {date}. Təyyarə {airport} hava limanına yönləndirildi.",
+      "divertedUnknown": "{route}, {date}. Təyyarə başqa hava limanına yönləndirildi.",
+      "compensation": "Kompensasiya hüququnuz ola bilər — yoxlayın: {url}",
+      "mock": "(Test məlumatı)",
+      "cta": "Uçuşa bax",
+      "changeSubject": "Aviaşirkət uçuşu dəyişdi · {route}",
+      "changeText": "Bron {ref}: {summary}. Biz dəyişikliyi sizin adınıza qəbul etmirik — bron səhifəsində nə etmək lazım olduğuna baxın.",
+      "changeSummary": "{flight} indi {date} {time}",
+      "cancelSubject": "Aviaşirkət uçuşu ləğv etdi · {route}",
+      "cancelText": "Bron {ref}: aviaşirkət uçuşu ləğv etdi. Bron səhifəsində nə etmək lazım olduğuna baxın.",
+      "resolvedSubject": "Aviaşirkət dəyişikliyi həll edildi · {route}",
+      "resolvedText": "Bron {ref}: {action}.",
+      "bookingCta": "Brona bax"
     }
   }
 }

@@ -66,6 +66,7 @@ can delete the account in the app and export their data on the website.
 | Compensation claim data (name, booking reference, IBAN; encrypted)                | claims, payouts                                                   | yes            |
 | Passport country and home airport (no passport number)                            | visa rules, search                                                | yes            |
 | Passport expiry date (optional, encrypted; no passport number)                    | passport validity check, expiry reminders                         | yes            |
+| Tracked flights (flight number + date, last status; encrypted)                    | live flight alerts                                                | yes            |
 | Push token                                                                        | notifications                                                     | yes            |
 | Crash/diagnostic data (only if Sentry is configured; PII scrubbed)                | app stability                                                     | no             |
 

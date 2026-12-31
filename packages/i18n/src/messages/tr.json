@@ -2348,7 +2348,8 @@
           "12": "Bayram hatırlatmaları: anahtarın açık olup olmadığı, seçtiğiniz bayram türleri ve hangi hatırlatmanın ne zaman gönderildiği.",
           "13": "\"En ucuz zaman\": yazdığınız soru cevap için Anthropic'e (Claude) gönderilir. Metni saklamayız; yalnızca soru sayısını (tarih, yön, sonuç) kaydederiz. Fiyatların anonim aylık özeti (kullanıcısız) 400 gün saklanır.",
           "14": "Gezgin ipuçları: yazdığınız ipucu (ülke, şehir, kategori, başlık, metin, seyahat ayı, dil) herkese açık metindir ve profilinizdeki adla gösterilir. Gönderdiğinizde metin (başlık, metin, şehir, ülke adı, kategori ve dil — adınız, e-postanız ve telefonunuz değil) otomatik konu kontrolü için Anthropic’e (Claude) gönderilir; reddedilen metin saklanmaz. \"Faydalı\" oylarınız ve şikâyetleriniz de saklanır.",
-          "15": "Seyahat haritam: işaretlediğiniz ülkeler ve isterseniz her birinde yaklaşık gün sayısı (şifreli), nasıl eklendiği (elle, seyahatten, ülke sayfasından), haritanın görünürlüğü (varsayılan olarak gizli) ve kartta neyin gösterildiği. Haritayı açık yaparsanız bağlantısı olan herkes yalnızca seçtiğiniz alanları görür; gizliye döndüğünüzde bağlantı hemen çalışmaz. Paylaşım kartları istek üzerine oluşturulur ve saklanmaz."
+          "15": "Seyahat haritam: işaretlediğiniz ülkeler ve isterseniz her birinde yaklaşık gün sayısı (şifreli), nasıl eklendiği (elle, seyahatten, ülke sayfasından), haritanın görünürlüğü (varsayılan olarak gizli) ve kartta neyin gösterildiği. Haritayı açık yaparsanız bağlantısı olan herkes yalnızca seçtiğiniz alanları görür; gizliye döndüğünüzde bağlantı hemen çalışmaz. Paylaşım kartları istek üzerine oluşturulur ve saklanmaz.",
+          "16": "Canlı uçuş bildirimleri: seyahate veya rezervasyona eklediğiniz uçuş numarası ve tarihi, son durum (saatler, terminal, kapı) ve hangi bildirimin ne zaman gönderildiği (değer değil, yalnızca tür) — hepsi şifreli. Duffel üzerinden yapılan rezervasyonlarda havayolunun yaptığı değişiklikler (eski ve yeni uçuşlar) şifreli saklanır. Seyahat, rezervasyon veya hesap silinince silinir."
         }
       },
       "s3": {
@@ -2374,7 +2375,8 @@
           "6": "İş ortağı siteler: bilet, otel veya eSIM bağlantısına tıkladığınızda iş ortağının sitesine geçersiniz ve orada onların politikası geçerlidir.",
           "7": "Diğer üyeler: seyahat arkadaşında adınız, puanınız ve planlarınız görünür; telefon ve e-posta yalnızca istek kabul edildikten sonra açılır.",
           "8": "Kanunun gerektirdiği hâllerde yetkili makamlar.",
-          "9": "Haritalar: havalimanı sayfasında veya seyahat kartında \"Haritayı göster\"e dokunduğunuzda harita Google Maps'ten (Google) yüklenir; bu sırada tarayıcınız Google'a IP adresinizi, sitemizin adresini ve rota noktalarını (havalimanı ve şehir merkezi) gönderir ve Google'ın gizlilik politikası geçerlidir. Dokunmadığınız sürece Google ile bağlantı kurulmaz."
+          "9": "Haritalar: havalimanı sayfasında veya seyahat kartında \"Haritayı göster\"e dokunduğunuzda harita Google Maps'ten (Google) yüklenir; bu sırada tarayıcınız Google'a IP adresinizi, sitemizin adresini ve rota noktalarını (havalimanı ve şehir merkezi) gönderir ve Google'ın gizlilik politikası geçerlidir. Dokunmadığınız sürece Google ile bağlantı kurulmaz.",
+          "10": "Uçuş durumu: uçuş numarası ve tarihi (adınız, e-postanız ve rezervasyon kodunuz olmadan) uçuş verisi sağlayıcısına (AeroDataBox) gönderilir; Duffel, kendisi üzerinden yapılan rezervasyonlardaki havayolu değişikliklerini bize bildirir."
         }
       },
       "s5": {
@@ -4734,6 +4736,134 @@
       "rate_limited": "Çok fazla istek. Birkaç dakika sonra tekrar deneyin.",
       "generic": "Kaydedilmedi. Lütfen tekrar deneyin.",
       "load": "Harita yüklenemedi."
+    }
+  },
+  "flightAlerts": {
+    "rowTitle": "Uçuş durumu",
+    "rowAdd": "Ekle",
+    "rowCount": {
+      "one": "{count} uçuş",
+      "other": "{count} uçuş"
+    },
+    "bookingChangeRow": "Değişiklik var",
+    "intro": "Biletinizi aldıysanız uçuş numarasını ekleyin; gecikme, iptal ve kapı değişikliğini bildirelim.",
+    "add": "Uçuş ekle",
+    "addAnother": "Yeni uçuş ekle",
+    "form": {
+      "title": "Uçuş ekle",
+      "number": "Uçuş numarası",
+      "numberPlaceholder": "J2 8023",
+      "numberHint": "Bilette yazdığı gibi: havayolu kodu ve rakamlar",
+      "date": "Uçuş tarihi",
+      "dateHint": "Biletteki yerel kalkış tarihi",
+      "threshold": "Gecikme bildirimi",
+      "thresholdOption": "{minutes} dk'dan itibaren",
+      "submit": "Ekle",
+      "cancel": "Vazgeç",
+      "saving": "Ekleniyor…"
+    },
+    "errors": {
+      "flight_invalid": "Uçuş numarasını kontrol edin, örneğin J2 8023.",
+      "date_invalid": "Tarih seyahat günlerine uymuyor (bir gün önce veya sonra olabilir).",
+      "threshold_invalid": "15, 30 veya 60 dakika seçin.",
+      "duplicate": "Bu uçuş zaten eklendi.",
+      "flight_limit": "En fazla {limit} uçuş takip edilebilir.",
+      "not_found": "Uçuş bulunamadı.",
+      "rate_limited": "Çok sık. Biraz sonra tekrar deneyin.",
+      "generic": "Olmadı. Tekrar deneyin.",
+      "load": "Uçuşlar yüklenemedi."
+    },
+    "retry": "Tekrar dene",
+    "state": {
+      "pending": "Bekleniyor",
+      "scheduled": "Zamanında",
+      "delayed": "{minutes} dk rötarlı",
+      "departed": "Havada",
+      "landed": "İndi",
+      "cancelled": "İptal edildi",
+      "diverted": "Yönlendirildi",
+      "unknown": "Bilgi yok"
+    },
+    "localTime": "yerel saat",
+    "nextDay": "+{days} gün",
+    "newTime": "Yeni saat {time}",
+    "before": "önceki",
+    "terminal": "Terminal {value}",
+    "gate": "Kapı {value}",
+    "divertedTo": "{airport} havalimanına yönlendirildi",
+    "codeshare": "Ortak uçuş: uçuşu başka bir havayolu gerçekleştiriyor.",
+    "operatedBy": "Uçuşu {airline} gerçekleştiriyor",
+    "legs": "Bu numarada {count} bacak var, ilki gösteriliyor.",
+    "pendingText": "Durum uçuştan yaklaşık 24 saat önce görünecek.",
+    "unknownText": "Bilgi bulunamadı — numarayı ve tarihi kontrol edin.",
+    "cancelledText": "Havayolu ile iletişime geçin: iade veya başka uçuş hakkınız olabilir. Yeni uçuşunuz varsa onu da ekleyin.",
+    "updated": "Güncellendi {time}",
+    "notUpdated": "Durum henüz güncellenmedi",
+    "mock": "Test verisi",
+    "compensation": "Tazminatı kontrol et",
+    "compensationHint": "Tazminat hakkınız olabilir.",
+    "fromBooking": "Rezervasyondan",
+    "menu": "Uçuş seçenekleri",
+    "thresholdMenu": "Gecikme eşiği",
+    "remove": "Sil",
+    "removeConfirmTitle": "Bu uçuşun takibi durdurulsun mu?",
+    "removeConfirm": "Bu uçuş için bildirim gelmeyecek.",
+    "disclaimer": "Bilgiler havayolu ve havalimanı kaynaklarından gelir ve gecikebilir. Havalimanında ekrana bakın.",
+    "noChannel": "Bildirimler için kanal seçin",
+    "channels": "Bildirimler profil kanallarınıza gelir (Telegram, push, e-posta).",
+    "limitText": "Bir seyahate en fazla {limit} uçuş eklenebilir.",
+    "airportUnknown": "Havalimanı bilinmiyor",
+    "booking": {
+      "track": "Canlı durumu takip et",
+      "trackHint": "Bu rezervasyonun uçuşları için gecikme, iptal ve kapı değişikliğini bildirelim.",
+      "tracked": "Uçuşlar takip ediliyor",
+      "trackedToast": "Uçuşlar takibe eklendi",
+      "changesTitle": "Havayolu değişiklikleri",
+      "changeTitle": "Havayolu uçuşu değiştirdi",
+      "cancelTitle": "Havayolu uçuşu iptal etti",
+      "open": "Açık",
+      "resolved": {
+        "accepted": "Çözüldü: kabul edildi",
+        "cancelled": "Çözüldü: iptal edildi",
+        "changed": "Çözüldü: değiştirildi"
+      },
+      "was": "Önce",
+      "now": "Şimdi",
+      "cancelledText": "Havayolu bu uçuşu iptal etti.",
+      "whatToDo": "Ne yapmalı?",
+      "guidance": "Değişikliği sizin adınıza kabul etmiyoruz. Yeni saat uymuyorsa rezervasyon kodunuzla bize yazın — havayolunun kurallarına göre ücretsiz değişiklik veya iade mümkün olabilir.",
+      "support": "Destek ekibine yaz",
+      "supportSubject": "Rezervasyon {ref}: havayolu değişikliği",
+      "seeBooking": "Rezervasyonu gör",
+      "trackNew": "Yeni uçuşu takip et",
+      "detected": "Tespit edildi {date}"
+    },
+    "msg": {
+      "delaySubject": "{flight} rötarlı · {minutes} dk",
+      "delayText": "{route}, {date}. Yeni kalkış saati {time} (yerel saat).",
+      "gateLine": "Kapı: {gate}",
+      "reducedSubject": "{flight}: rötar azaldı",
+      "reducedText": "{route}, {date}. Yeni kalkış saati {time} (yerel saat).",
+      "cancelledSubject": "{flight} iptal edildi",
+      "cancelledText": "{route}, {date}. Havayolu ile iletişime geçin: iade veya başka uçuş hakkınız olabilir.",
+      "gateSubject": "{flight}: kapı değişti · {from} → {to}",
+      "gateText": "{route}, {date}. Yeni kapı {to}.",
+      "terminalSubject": "{flight}: terminal değişti · {from} → {to}",
+      "terminalText": "{route}, {date}. Yeni terminal {to}.",
+      "divertedSubject": "{flight} yönlendirildi",
+      "divertedText": "{route}, {date}. Uçak {airport} havalimanına yönlendirildi.",
+      "divertedUnknown": "{route}, {date}. Uçak başka bir havalimanına yönlendirildi.",
+      "compensation": "Tazminat hakkınız olabilir — kontrol edin: {url}",
+      "mock": "(Test verisi)",
+      "cta": "Uçuşu gör",
+      "changeSubject": "Havayolu uçuşu değiştirdi · {route}",
+      "changeText": "Rezervasyon {ref}: {summary}. Değişikliği sizin adınıza kabul etmiyoruz — ne yapmanız gerektiğini rezervasyon sayfasında görün.",
+      "changeSummary": "{flight} artık {date} {time}",
+      "cancelSubject": "Havayolu uçuşu iptal etti · {route}",
+      "cancelText": "Rezervasyon {ref}: havayolu uçuşu iptal etti. Ne yapmanız gerektiğini rezervasyon sayfasında görün.",
+      "resolvedSubject": "Havayolu değişikliği çözüldü · {route}",
+      "resolvedText": "Rezervasyon {ref}: {action}.",
+      "bookingCta": "Rezervasyonu gör"
     }
   }
 }

@@ -12,6 +12,9 @@ import {
   createGuideSourceFetcher,
   parseGuideCheckDays,
   parseTtl,
+  bookingChangePollHours,
+  flightAlertsEnabled,
+  flightStatusDailyCap,
 } from '@travelapp/core';
 import { TelegramClient, createNotifiers } from '@travelapp/core/notify';
 import { PrismaTelegramLinkStore, getPrisma, notificationRepo } from '@travelapp/db';
@@ -22,7 +25,14 @@ import { runDueReminders, runOfficialAvailability, runSlotFanout } from './visa'
 import { runBuddyNotifications } from './buddy';
 import { runExpenseNotices } from './expenses';
 import { runClaimNotifications, runClaimSubmissions } from './claims';
-import { createClaimMailer } from '@travelapp/core/compensation';
+import { createClaimMailer, createFlightStatusProvider } from '@travelapp/core/compensation';
+import { createBookingChangeProvider } from '@travelapp/core/booking';
+import {
+  RedisDailyCounter,
+  runBookingChangeNotices,
+  runBookingChangePoll,
+  runFlightStatusChecks,
+} from './flight-alerts';
 import { QUEUES, parseRedisUrl } from './queues';
 import { parseRefreshDays, runVisaRefreshIfDue } from './visa-refresh';
 import { flushMonitoring, initMonitoring, reportError } from './monitoring';
@@ -71,6 +81,29 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').re
 // respected; a change flags records for admins and never publishes anything.
 const guideFetcher = createGuideSourceFetcher(process.env);
 const guideCheckDays = parseGuideCheckDays(process.env.GUIDE_SOURCE_CHECK_DAYS);
+// Canlı uçuş bildirişləri: FlightStatusProvider (mock | aerodatabox) and Duffel airline changes.
+const flightStatus = (() => {
+  try {
+    return createFlightStatusProvider(process.env);
+  } catch (e) {
+    console.warn('[flight-status] off:', e instanceof Error ? e.message : e);
+    return null;
+  }
+})();
+const flightAlertsOn = flightAlertsEnabled(process.env) && flightStatus !== null;
+const flightCounter = new RedisDailyCounter(cacheRedis);
+const flightLimiter = new RateLimiter(
+  1,
+  Math.max(0, Number(process.env.FLIGHT_STATUS_MIN_INTERVAL_MS ?? 1000) || 0),
+);
+const bookingChanges = (() => {
+  try {
+    return createBookingChangeProvider(process.env);
+  } catch (e) {
+    console.warn('[booking-changes] off:', e instanceof Error ? e.message : e);
+    return null;
+  }
+})();
 
 const systemWorker = new Worker(
   QUEUES.system,
@@ -154,6 +187,35 @@ const systemWorker = new Worker(
       // Every 10 min: approved / rejected / hidden / expiring; claimed merged, once a day.
       const result = await runDiscountCodeNotices({ db: getPrisma(), notifiers, siteUrl });
       if (result.notified || result.failed) console.log('[discount-codes]', JSON.stringify(result));
+      return result;
+    }
+    if (job.name === 'flight-status') {
+      // Every 5 min: due tracked flights (cadence by departure), then booking-change notices.
+      const changes = await runBookingChangeNotices({ db: getPrisma(), notifiers, siteUrl });
+      if (!flightAlertsOn || !flightStatus) return { skipped: true, changes };
+      const result = await runFlightStatusChecks({
+        db: getPrisma(),
+        notifiers,
+        siteUrl,
+        provider: flightStatus,
+        cache,
+        counter: flightCounter,
+        dailyCap: flightStatusDailyCap(process.env),
+        limiter: flightLimiter,
+      });
+      if (result.due || changes.notified)
+        console.log('[flight-status]', JSON.stringify({ ...result, changes }));
+      return { ...result, changes };
+    }
+    if (job.name === 'booking-changes') {
+      // Hourly: re-read airline-initiated changes of upcoming bookings (webhook fallback).
+      if (!bookingChanges) return { skipped: true };
+      const result = await runBookingChangePoll({
+        db: getPrisma(),
+        provider: bookingChanges,
+        everyHours: bookingChangePollHours(process.env),
+      });
+      if (result.checked || result.failed) console.log('[booking-changes]', JSON.stringify(result));
       return result;
     }
     if (job.name === 'travel-tips-purge') {
@@ -249,7 +311,7 @@ systemWorker.on('ready', () =>
   console.log(
     `[worker] connected to Redis, listening on ${Object.values(QUEUES).join(', ')}; ` +
       `flights=${flights.name}, notifiers=${notifiers.map((n) => n.name).join('+')}, ` +
-      `appointments=${availability?.name ?? 'none (user reports only)'}, claims=${claimMailer.name}, sentry=${monitoring ? 'on' : 'off'}`,
+      `appointments=${availability?.name ?? 'none (user reports only)'}, claims=${claimMailer.name}, flightStatus=${flightAlertsOn ? (flightStatus?.name ?? 'off') : 'off'}, bookingChanges=${bookingChanges?.name ?? 'off'}, sentry=${monitoring ? 'on' : 'off'}`,
   ),
 );
 
@@ -315,6 +377,17 @@ await systemQueue.upsertJobScheduler(
   'travel-tip-notices',
   { every: 10 * 60_000 },
   { name: 'travel-tip-notices', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+);
+// Canlı uçuş bildirişləri: tracked flights every 5 min, Duffel change fallback hourly.
+await systemQueue.upsertJobScheduler(
+  'flight-status',
+  { every: 5 * 60_000 },
+  { name: 'flight-status', opts: { removeOnComplete: 50, removeOnFail: 50 } },
+);
+await systemQueue.upsertJobScheduler(
+  'booking-changes',
+  { every: 60 * 60_000 },
+  { name: 'booking-changes', opts: { removeOnComplete: 50, removeOnFail: 50 } },
 );
 // The tick is frequent; each alert is still checked only every ALERT_CHECK_INTERVAL_HOURS.
 const tickMinutes = Math.max(1, Number(process.env.ALERT_TICK_MINUTES) || 15);

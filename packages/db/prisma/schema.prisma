@@ -127,6 +127,9 @@ model User {
   /// Səyahət xəritəm: visited countries (encrypted) and the map's visibility / card options.
   visitedCountries  VisitedCountry[]
   travelMapSettings TravelMapSettings?
+
+  /// Canlı uçuş bildirişləri: tracked flights (number + date encrypted).
+  trackedFlights TrackedFlight[]
 }
 
 model Passport {
@@ -540,6 +543,7 @@ model Trip {
   priceAlert   PriceAlert?
   reminderLogs TripReminderLog[]
   ledger       ExpenseLedger?
+  flights      TrackedFlight[]
 
   @@index([userId, endDate])
   @@index([startDate])
@@ -949,26 +953,30 @@ model BillingEventLog {
 /// A flight order made through a BookingProvider. Passenger names, birth dates, contact details
 /// and the airline booking reference are encrypted at field level.
 model Booking {
-  id           String    @id @default(cuid())
-  userId       String
-  provider     String
-  orderId      String
-  testMode     Boolean
-  bookingRef   String
-  totalCents   Int
-  currency     String    @db.VarChar(3)
-  airline      String
-  origin       String    @db.VarChar(3)
-  destination  String    @db.VarChar(3)
-  departAt     DateTime
-  returnAt     DateTime?
+  id               String          @id @default(cuid())
+  userId           String
+  provider         String
+  orderId          String
+  testMode         Boolean
+  bookingRef       String
+  totalCents       Int
+  currency         String          @db.VarChar(3)
+  airline          String
+  origin           String          @db.VarChar(3)
+  destination      String          @db.VarChar(3)
+  departAt         DateTime
+  returnAt         DateTime?
   /// Flights only (no personal data): slices with segments.
-  itinerary    Json
-  passengers   String
-  contactEmail String
-  contactPhone String
-  createdAt    DateTime  @default(now())
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itinerary        Json
+  passengers       String
+  contactEmail     String
+  contactPhone     String
+  createdAt        DateTime        @default(now())
+  /// Canlı uçuş bildirişləri: last time airline-initiated changes were re-read (worker fallback).
+  changesCheckedAt DateTime?
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  changes          BookingChange[]
+  flights          TrackedFlight[]
 
   @@unique([provider, orderId])
   @@index([userId, createdAt])
@@ -1996,4 +2004,71 @@ model TravelMapSettings {
   updatedAt  DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Canlı uçuş bildirişləri (spec docs/specs/2026-12-31-flight-alerts.md): one flight a user
+/// tracks, on a trip and/or from a booking. Flight number, local departure date and the last
+/// status are AES-GCM (FIELD_ENCRYPTION_KEY); `flightKey` is a per-user blind index (dedupe).
+/// Plaintext columns are for scheduling only.
+model TrackedFlight {
+  id             String    @id @default(cuid())
+  userId         String
+  tripId         String?
+  bookingId      String?
+  flightNumber   String
+  flightDate     String
+  flightKey      String    @db.VarChar(64)
+  delayThreshold Int       @default(15)
+  /// pending | scheduled | delayed | departed | landed | cancelled | diverted | unknown
+  state          String    @default("pending") @db.VarChar(12)
+  /// Encrypted JSON: { status: LiveFlightStatus, notifiedDelay: number | null }
+  statusData     String?
+  checkedAt      DateTime?
+  nextCheckAt    DateTime?
+  doneAt         DateTime?
+  failures       Int       @default(0)
+  createdAt      DateTime  @default(now())
+
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip    Trip?            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  booking Booking?         @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  alerts  FlightAlertLog[]
+
+  @@unique([userId, flightKey])
+  @@index([tripId])
+  @@index([bookingId])
+  @@index([nextCheckAt])
+}
+
+/// One sent flight notice (dedupe): kind + SHA-256 of the value (gate, minutes…), never the value.
+model FlightAlertLog {
+  flightId  String
+  kind      String   @db.VarChar(16)
+  valueHash String   @db.VarChar(64)
+  delivered Boolean  @default(false)
+  sentAt    DateTime @default(now())
+
+  flight TrackedFlight @relation(fields: [flightId], references: [id], onDelete: Cascade)
+
+  @@id([flightId, kind, valueHash])
+}
+
+/// An airline-initiated change on a Duffel order (schedule change or cancellation). Shown and
+/// notified only; we never accept it for the user. `data` is encrypted JSON (removed / added slices).
+model BookingChange {
+  id                 String    @id @default(cuid())
+  bookingId          String
+  changeId           String    @unique
+  kind               String    @db.VarChar(16)
+  data               String
+  actionTaken        String?   @db.VarChar(10)
+  actionTakenAt      DateTime?
+  source             String    @default("poll") @db.VarChar(8)
+  detectedAt         DateTime  @default(now())
+  notifiedAt         DateTime?
+  resolvedNotifiedAt DateTime?
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId])
 }

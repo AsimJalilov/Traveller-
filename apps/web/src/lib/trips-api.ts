@@ -116,6 +116,13 @@ export function tripDetailJson(d: TripDetail, locale: Locale, passport?: Passpor
     arrivalChoice: d.airports.arrivalChoice,
     arrivalOptions: d.airports.arrivalOptions,
     airportsError: d.airports.error,
+    // Canlı uçuş bildirişləri: the row's summary; the list is GET /api/v1/trips/:id/flights.
+    flightAlerts: {
+      enabled: d.flights.enabled,
+      count: d.flights.count,
+      headline: d.flights.headline,
+      attention: d.flights.attention,
+    },
   };
 }
 

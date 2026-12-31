@@ -24,6 +24,7 @@ import { InsuranceSection, ToursSection } from '@/insurance-section';
 import { format, isoDayFromToday, plural } from '@/i18n-core';
 import { AppIcon, type IonName, type SfName } from '@/app-icon';
 import { ExpensesRow } from '@/ledger-screen';
+import { takeFlightsChanged } from '@/flights-api';
 import { OfflinePackCard } from '@/offline-ui';
 import { TripPassportCard } from '@/passport-ui';
 import { useSession } from '@/session';
@@ -36,6 +37,7 @@ import {
   Chip,
   Disclosure,
   ErrorState,
+  ListRow,
   ListSection,
   Loading,
   MoreButton,
@@ -89,6 +91,7 @@ export default function TripScreen() {
   // Back from the airports screen after a save: reload the cards (and the offline pack).
   useFocusEffect(
     useCallback(() => {
+      if (takeFlightsChanged(id)) void load();
       if (takeAirportsChanged(id)) {
         void load();
         if (packSaved) void refreshPack(id, 'edit');
@@ -384,6 +387,16 @@ export default function TripScreen() {
             {`${t.search.results.sponsored} · ${t.mobile.search.openPartner}`}
           </Text>
         </Disclosure>
+        {trip.flightAlerts?.enabled ? (
+          <ListRow
+            title={t.flightAlerts.rowTitle}
+            icon={icon('airplane.departure', 'time-outline')}
+            value={trip.flightAlerts.headline}
+            onPress={() =>
+              router.push({ pathname: '/trips/[id]/flights', params: { id: trip.id } })
+            }
+          />
+        ) : null}
         <Disclosure
           title={tr.hotel}
           icon={icon('bed.double', 'bed-outline')}

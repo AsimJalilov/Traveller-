@@ -1016,7 +1016,8 @@ try {
       tpInfo.switches.length >= 2 && !tpInfo.switches[0].on && !tpInfo.switches[1].on,
       `flight / hotel switches start off (${tpInfo.switches.length} switches)`,
     );
-    // Hazırlıq: four rows (flight, hotel, visa documents, passport) and one filled button.
+    // Hazırlıq: five rows (flight, flight status, hotel, visa documents, passport) and one
+    // filled button.
     const prep = await page.evaluate(() => ({
       rows: document.querySelectorAll('#prep > ul > li').length,
       filled: [...document.querySelectorAll('main a, main button')].filter(
@@ -1025,7 +1026,7 @@ try {
           getComputedStyle(el).backgroundColor === 'rgb(8, 102, 212)',
       ).length,
     }));
-    check(prep.rows === 4, `trip page "Hazırlıq" has 4 rows (${prep.rows})`);
+    check(prep.rows === 5, `trip page "Hazırlıq" has 5 rows (${prep.rows})`);
     check(prep.filled <= 1, `trip page has at most one filled button (${prep.filled})`);
     await page.goto(`${BASE}/az/trips`, { waitUntil: 'networkidle' });
     check(
@@ -4202,6 +4203,206 @@ try {
       (row ?? '').includes(String(marked.length)),
       `Hesabım row shows the country count (${row})`,
     );
+  }
+
+  // ---------- Canlı uçuş bildirişləri: flights API, trip page row, Duffel webhook signature ----------
+  {
+    const cfg = await (await fetch(`${BASE}/api/v1/config`)).json();
+    check(cfg.flightAlertsEnabled === true, 'config reports flightAlertsEnabled');
+    const anon = await fetch(`${BASE}/api/v1/trips/x/flights`);
+    check(
+      anon.status === 401,
+      `/api/v1/trips/:id/flights without token answers 401 (${anon.status})`,
+    );
+    const flEmail = `flight-smoke-${Date.now()}@travelapp.test`;
+    const flTok = (await devLogin(flEmail)).token;
+    const fh = { authorization: `Bearer ${flTok}`, 'content-type': 'application/json' };
+    const day = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+    const tripRes = await fetch(`${BASE}/api/v1/trips`, {
+      method: 'POST',
+      headers: fh,
+      body: JSON.stringify({
+        destinationCode: 'TR',
+        startDate: day(2),
+        endDate: day(6),
+        travelers: 1,
+        style: 'standard',
+      }),
+    });
+    const flTrip = tripRes.status === 201 ? await tripRes.json() : {};
+    check(!!flTrip.id, `flight test trip is created (${tripRes.status})`);
+    const flUrl = `${BASE}/api/v1/trips/${flTrip.id}/flights?locale=az`;
+    const nf = await fetch(`${BASE}/api/v1/trips/nope/flights`, { headers: fh });
+    check(nf.status === 404, `flights of an unknown trip answer 404 (${nf.status})`);
+    const bad = await fetch(flUrl, {
+      method: 'POST',
+      headers: fh,
+      body: JSON.stringify({ flightNumber: '12', date: day(30) }),
+    });
+    const badBody = await bad.json().catch(() => ({}));
+    check(
+      bad.status === 400 &&
+        badBody.errors?.flightNumber === 'flight_invalid' &&
+        badBody.errors?.date === 'date_invalid',
+      `a bad flight number and a date outside the trip are refused (${bad.status})`,
+    );
+    const add = await fetch(flUrl, {
+      method: 'POST',
+      headers: fh,
+      body: JSON.stringify({ flightNumber: 'zz 2', date: day(2), delayThreshold: 15 }),
+    });
+    const added = add.status === 201 ? (await add.json()).flight : {};
+    check(
+      add.status === 201 && added.number === 'ZZ 2' && added.state === 'pending',
+      `POST adds ZZ 2 as "Gözlənilir" (${add.status}, ${added.number}, ${added.state})`,
+    );
+    const dup = await fetch(flUrl, {
+      method: 'POST',
+      headers: fh,
+      body: JSON.stringify({ flightNumber: 'ZZ2', date: day(2) }),
+    });
+    check(dup.status === 409, `the same flight twice answers 409 (${dup.status})`);
+    const list = await (await fetch(flUrl, { headers: fh })).json();
+    check(
+      list.count === 1 && list.limit === 6 && list.headline === 'ZZ 2 · Gözlənilir',
+      `GET lists 1 flight of 6 with the row headline (${list.count}, ${list.headline})`,
+    );
+    const detail = await (
+      await fetch(`${BASE}/api/v1/trips/${flTrip.id}?locale=az`, { headers: fh })
+    ).json();
+    check(
+      detail.flightAlerts?.enabled === true && detail.flightAlerts.count === 1,
+      `trip detail carries the "Uçuş statusu" summary (${JSON.stringify(detail.flightAlerts)})`,
+    );
+    const thr = await fetch(`${BASE}/api/v1/flights/${added.id}?locale=az`, {
+      method: 'PATCH',
+      headers: fh,
+      body: JSON.stringify({ delayThreshold: 30 }),
+    });
+    check(thr.status === 200, `delay threshold can be set to 30 (${thr.status})`);
+    const thrBad = await fetch(`${BASE}/api/v1/flights/${added.id}`, {
+      method: 'PATCH',
+      headers: fh,
+      body: JSON.stringify({ delayThreshold: 5 }),
+    });
+    check(thrBad.status === 400, `delay threshold 5 is refused (${thrBad.status})`);
+    if (hasDb) {
+      const plain = sql(
+        `SELECT count(*) FROM "TrackedFlight" WHERE id = :'f' AND ("flightNumber" NOT LIKE 'v1.%' OR "flightDate" NOT LIKE 'v1.%')`,
+        { f: added.id },
+      );
+      check(plain === '0', `flight number and date are stored encrypted (${plain} plain rows)`);
+    }
+
+    // Web: the row on the trip page at 375 and 1440, add a second flight through the form.
+    const flCtx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+    const fp = await flCtx.newPage();
+    await fp.goto(`${BASE}/az/sign-in?next=%2Faz%2Ftrips`, { waitUntil: 'networkidle' });
+    await fp.fill('input[type=email]', flEmail);
+    if (await fp.locator('input[name=password]').count())
+      await fp.fill('input[name=password]', PASSWORD);
+    await fp.locator('form:has(input[type=email]) button[type=submit]').first().click();
+    await fp.waitForURL((u) => !u.pathname.includes('sign-in'), { timeout: 15000 }).catch(() => {});
+    for (const width of [375, 1440]) {
+      await fp.setViewportSize({ width, height: width < 768 ? 812 : 900 });
+      await fp.goto(`${BASE}/az/trips/${flTrip.id}#flight-status`, { waitUntil: 'networkidle' });
+      const info = await fp.evaluate(() => ({
+        row: !!document.getElementById('flight-status'),
+        value: document.querySelector('[data-testid=flight-row-value]')?.textContent ?? '',
+        cards: document.querySelectorAll('[data-testid=flight-card]').length,
+        scroll: document.documentElement.scrollWidth,
+      }));
+      check(
+        info.row && info.value === 'ZZ 2 · Gözlənilir' && info.cards === 1,
+        `/az/trips/:id @${width} shows "Uçuş statusu" with one card (${info.value}, ${info.cards})`,
+      );
+      check(
+        info.scroll <= width,
+        `/az/trips/:id @${width} no sideways scroll with flights (${info.scroll})`,
+      );
+    }
+    await fp.setViewportSize({ width: 375, height: 812 });
+    await fp.goto(`${BASE}/az/trips/${flTrip.id}#flight-status`, { waitUntil: 'networkidle' });
+    const summary = fp
+      .locator('#flight-status summary, #flight-status button[aria-expanded]')
+      .first();
+    if (
+      (await fp
+        .locator('[data-testid=flight-add-open]')
+        .isVisible()
+        .catch(() => false)) === false
+    )
+      await summary.click().catch(() => {});
+    await fp.locator('[data-testid=flight-add-open]').click();
+    await fp.fill('[data-testid=flight-add-form] input[name=flightNumber]', 'ZZ5');
+    await fp.locator('[data-testid=flight-add-form] button[type=submit]').click();
+    await fp
+      .waitForFunction(
+        () => document.querySelectorAll('[data-testid=flight-card]').length === 2,
+        null,
+        {
+          timeout: 15000,
+        },
+      )
+      .catch(() => {});
+    const cards = await fp.locator('[data-testid=flight-card]').count();
+    check(cards === 2, `the web form adds a second flight (${cards} cards)`);
+    await flCtx.close();
+
+    // Duffel webhook: unsigned → 401, signed but unknown order → 204.
+    const { createHmac } = await import('node:crypto');
+    const secret = process.env.DUFFEL_WEBHOOK_SECRET || 'local-test-duffel-webhook';
+    const hook = JSON.stringify({
+      data: {
+        id: `wev_smoke_${Date.now()}`,
+        type: 'order.airline_initiated_change_detected',
+        object: { id: 'aic_smoke', order_id: 'ord_smoke_unknown' },
+      },
+    });
+    const ts = Math.floor(Date.now() / 1000);
+    const sig = `t=${ts},v1=${createHmac('sha256', secret).update(`${ts}.${hook}`).digest('hex')}`;
+    const unsigned = await fetch(`${BASE}/api/webhooks/duffel`, { method: 'POST', body: hook });
+    check(
+      unsigned.status === 401,
+      `Duffel webhook without signature answers 401 (${unsigned.status})`,
+    );
+    const wrong = await fetch(`${BASE}/api/webhooks/duffel`, {
+      method: 'POST',
+      headers: { 'x-duffel-signature': `t=${ts},v1=${'0'.repeat(64)}` },
+      body: hook,
+    });
+    check(
+      wrong.status === 401,
+      `Duffel webhook with a wrong signature answers 401 (${wrong.status})`,
+    );
+    const signed = await fetch(`${BASE}/api/webhooks/duffel`, {
+      method: 'POST',
+      headers: { 'x-duffel-signature': sig },
+      body: hook,
+    });
+    check(
+      signed.status === 204,
+      `signed webhook for an unknown order answers 204 (${signed.status})`,
+    );
+
+    const del = await fetch(`${BASE}/api/v1/flights/${added.id}`, {
+      method: 'DELETE',
+      headers: fh,
+    });
+    check(del.status === 204, `DELETE stops tracking a flight (${del.status})`);
+    const gone = await fetch(`${BASE}/api/v1/me`, {
+      method: 'DELETE',
+      headers: fh,
+      body: JSON.stringify({ confirm: 'DELETE' }),
+    });
+    check(gone.status === 204, `flight test account is deleted (${gone.status})`);
+    if (hasDb) {
+      const left = sql(`SELECT count(*) FROM "TrackedFlight" WHERE "tripId" = :'t' OR id = :'f'`, {
+        t: flTrip.id,
+        f: added.id,
+      });
+      check(left === '0', `account deletion removes tracked flights (${left})`);
+    }
   }
 
   // ---------- Admin panel on phones: every admin page fits 375 / 768 / 1440 px ----------

@@ -2348,7 +2348,8 @@
           "12": "Holiday reminders: whether the switch is on, the holiday kinds you chose and which reminder was sent when.",
           "13": "\"Cheapest time\": the question you type is sent to Anthropic (Claude) to answer it. We do not store the text; we only record the question count (date, destination, outcome). An anonymous monthly price summary (no user data) is kept for 400 days.",
           "14": "Traveller tips: the tip you write (country, city, category, title, text, trip month, language) is public text, shown with the name from your profile. When you send it, the text (title, text, city, country name, category and language — not your name, e-mail or phone) goes to Anthropic (Claude) for an automatic topic check; refused text is not stored. Your \"Helpful\" votes and reports are stored too.",
-          "15": "My travel map: the countries you mark and, if you add it, an approximate number of days in each (encrypted), how each was added (by hand, from a trip, from a country page), the map's visibility (private by default) and what the card shows. If you make the map public, anyone with the link sees only the fields you chose; switching back to private stops the link at once. Share cards are generated on request and never stored."
+          "15": "My travel map: the countries you mark and, if you add it, an approximate number of days in each (encrypted), how each was added (by hand, from a trip, from a country page), the map's visibility (private by default) and what the card shows. If you make the map public, anyone with the link sees only the fields you chose; switching back to private stops the link at once. Share cards are generated on request and never stored.",
+          "16": "Live flight alerts: the flight number and date you add to a trip or booking, the last status (times, terminal, gate) and which notice was sent when (the kind only, not the value) — all encrypted. For bookings made through Duffel, changes the airline makes (old and new flights) are stored encrypted. Deleted when you delete the trip, the booking or your account."
         }
       },
       "s3": {
@@ -2374,7 +2375,8 @@
           "6": "Partner sites: when you click a flight, hotel or eSIM link you go to the partner's site, where their policy applies.",
           "7": "Other members: in travel buddy your name, rating and plans are visible; phone and email are shown only after a request is accepted.",
           "8": "Competent authorities where the law requires it.",
-          "9": "Maps: when you tap \"Show the map\" on an airport page or trip card, the map loads from Google Maps (Google); your browser then sends Google your IP address, our site address and the route points (airport and city centre), and Google's privacy policy applies. Until you tap, Google is not contacted."
+          "9": "Maps: when you tap \"Show the map\" on an airport page or trip card, the map loads from Google Maps (Google); your browser then sends Google your IP address, our site address and the route points (airport and city centre), and Google's privacy policy applies. Until you tap, Google is not contacted.",
+          "10": "Flight status: the flight number and date (without your name, e-mail or booking reference) are sent to the flight-data provider (AeroDataBox); Duffel tells us about airline changes to bookings made through it."
         }
       },
       "s5": {
@@ -4734,6 +4736,134 @@
       "rate_limited": "Too many requests. Try again in a few minutes.",
       "generic": "Not saved. Please try again.",
       "load": "The map didn't load."
+    }
+  },
+  "flightAlerts": {
+    "rowTitle": "Flight status",
+    "rowAdd": "Add",
+    "rowCount": {
+      "one": "{count} flight",
+      "other": "{count} flights"
+    },
+    "bookingChangeRow": "Changed",
+    "intro": "Bought your ticket? Add the flight number and we'll tell you about delays, cancellations and gate changes.",
+    "add": "Add flight",
+    "addAnother": "Add a new flight",
+    "form": {
+      "title": "Add flight",
+      "number": "Flight number",
+      "numberPlaceholder": "J2 8023",
+      "numberHint": "As on the ticket: airline code and digits",
+      "date": "Flight date",
+      "dateHint": "Local departure date on the ticket",
+      "threshold": "Delay alert",
+      "thresholdOption": "From {minutes} min",
+      "submit": "Add",
+      "cancel": "Cancel",
+      "saving": "Adding…"
+    },
+    "errors": {
+      "flight_invalid": "Check the flight number, e.g. J2 8023.",
+      "date_invalid": "The date doesn't match the trip days (one day before or after is fine).",
+      "threshold_invalid": "Choose 15, 30 or 60 minutes.",
+      "duplicate": "This flight is already added.",
+      "flight_limit": "You can track up to {limit} flights.",
+      "not_found": "Flight not found.",
+      "rate_limited": "Too many tries. Try again in a moment.",
+      "generic": "Something went wrong. Try again.",
+      "load": "Couldn't load flights."
+    },
+    "retry": "Try again",
+    "state": {
+      "pending": "Waiting",
+      "scheduled": "On time",
+      "delayed": "{minutes} min late",
+      "departed": "In the air",
+      "landed": "Landed",
+      "cancelled": "Cancelled",
+      "diverted": "Diverted",
+      "unknown": "No data"
+    },
+    "localTime": "local time",
+    "nextDay": "+{days} day",
+    "newTime": "New time {time}",
+    "before": "before",
+    "terminal": "Terminal {value}",
+    "gate": "Gate {value}",
+    "divertedTo": "Diverted to {airport}",
+    "codeshare": "Codeshare: another airline operates this flight.",
+    "operatedBy": "Operated by {airline}",
+    "legs": "This number has {count} legs; the first is shown.",
+    "pendingText": "Status shows up about 24 hours before the flight.",
+    "unknownText": "No data found — check the number and date.",
+    "cancelledText": "Contact the airline: you may be entitled to a refund or another flight. If you have a new flight, add it too.",
+    "updated": "Updated {time}",
+    "notUpdated": "Status not updated yet",
+    "mock": "Test data",
+    "compensation": "Check compensation",
+    "compensationHint": "You may be entitled to compensation.",
+    "fromBooking": "From booking",
+    "menu": "Flight options",
+    "thresholdMenu": "Delay threshold",
+    "remove": "Remove",
+    "removeConfirmTitle": "Stop tracking this flight?",
+    "removeConfirm": "You won't get alerts for this flight.",
+    "disclaimer": "Data comes from airline and airport sources and can lag. Check the departure board at the airport.",
+    "noChannel": "Choose a channel for alerts",
+    "channels": "Alerts go to your profile channels (Telegram, push, e-mail).",
+    "limitText": "You can add up to {limit} flights to a trip.",
+    "airportUnknown": "Airport unknown",
+    "booking": {
+      "track": "Track live status",
+      "trackHint": "We'll tell you about delays, cancellations and gate changes for this booking's flights.",
+      "tracked": "Flights tracked",
+      "trackedToast": "Flights added to tracking",
+      "changesTitle": "Airline changes",
+      "changeTitle": "The airline changed your flight",
+      "cancelTitle": "The airline cancelled your flight",
+      "open": "Open",
+      "resolved": {
+        "accepted": "Resolved: accepted",
+        "cancelled": "Resolved: cancelled",
+        "changed": "Resolved: changed"
+      },
+      "was": "Before",
+      "now": "Now",
+      "cancelledText": "The airline cancelled this flight.",
+      "whatToDo": "What to do?",
+      "guidance": "We don't accept the change on your behalf. If the new time doesn't work for you, write to us with your booking reference — under the airline's rules a free change or a refund may be possible.",
+      "support": "Contact support",
+      "supportSubject": "Booking {ref}: airline change",
+      "seeBooking": "View booking",
+      "trackNew": "Track the new flight",
+      "detected": "Detected {date}"
+    },
+    "msg": {
+      "delaySubject": "{flight} delayed · {minutes} min",
+      "delayText": "{route}, {date}. New departure {time} (local time).",
+      "gateLine": "Gate: {gate}",
+      "reducedSubject": "{flight}: delay reduced",
+      "reducedText": "{route}, {date}. New departure {time} (local time).",
+      "cancelledSubject": "{flight} cancelled",
+      "cancelledText": "{route}, {date}. Contact the airline: you may be entitled to a refund or another flight.",
+      "gateSubject": "{flight}: gate changed · {from} → {to}",
+      "gateText": "{route}, {date}. New gate {to}.",
+      "terminalSubject": "{flight}: terminal changed · {from} → {to}",
+      "terminalText": "{route}, {date}. New terminal {to}.",
+      "divertedSubject": "{flight} diverted",
+      "divertedText": "{route}, {date}. The aircraft was diverted to {airport}.",
+      "divertedUnknown": "{route}, {date}. The aircraft was diverted to another airport.",
+      "compensation": "You may be entitled to compensation — check: {url}",
+      "mock": "(Test data)",
+      "cta": "View flight",
+      "changeSubject": "The airline changed your flight · {route}",
+      "changeText": "Booking {ref}: {summary}. We don't accept the change on your behalf — see what to do on the booking page.",
+      "changeSummary": "{flight} now {date} {time}",
+      "cancelSubject": "The airline cancelled your flight · {route}",
+      "cancelText": "Booking {ref}: the airline cancelled the flight. See what to do on the booking page.",
+      "resolvedSubject": "Airline change resolved · {route}",
+      "resolvedText": "Booking {ref}: {action}.",
+      "bookingCta": "View booking"
     }
   }
 }

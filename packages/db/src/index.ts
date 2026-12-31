@@ -74,3 +74,10 @@ export type {
   TripAnswer,
   TripAnswerResult,
 } from './repositories/travel-map';
+export * as flightRepo from './repositories/flights';
+export { FlightAlertError } from './repositories/flights';
+export type {
+  BookingChangeRecord,
+  FlightAlertErrorCode,
+  FlightRecord,
+} from './repositories/flights';

@@ -1,4 +1,5 @@
 import 'server-only';
+import { loadTripFlights, type TripFlightsView } from '@/lib/flight-alerts';
 import {
   ESTIMATE_MAX_DAYS,
   countdown,
@@ -178,6 +179,8 @@ export interface TripDetail extends TripSummary {
   arrivalAirport: string | null;
   transitAirports: string[];
   airports: TripAirportsView;
+  /** Canlı uçuş bildirişləri: tracked flights + changes on the trip's bookings. */
+  flights: TripFlightsView;
 }
 
 /** Everything the trip page and `GET /api/v1/trips/:id` show; null for another user's id. */
@@ -199,7 +202,7 @@ export async function loadTripDetail(
   const { days } = tripLength(summary.startDate, summary.endDate);
   // Prices are only meaningful before departure.
   const budgetSkipped = summary.startDate < today;
-  const [checklist, esim, estimate, reach, watch, airports] = await Promise.all([
+  const [checklist, esim, estimate, reach, watch, airports, flights] = await Promise.all([
     getChecklistView(passport, t.destinationCode, locale, user.id),
     getEsimOffers(t.destinationCode, days, user.currency),
     budgetSkipped
@@ -223,6 +226,17 @@ export async function loadTripDetail(
     reachableChannels(user.id).catch(() => ({ telegram: false, push: false, email: false })),
     alertRepo.getTripWatch(getPrisma(), t.id).catch(() => null),
     tripAirportCards(t, { locale, passportCountry: passport, userCurrency: user.currency }),
+    loadTripFlights(
+      user.id,
+      {
+        id: t.id,
+        startDate: summary.startDate,
+        endDate: summary.endDate,
+        originAirport: t.originAirport,
+        destinationCode: t.destinationCode,
+      },
+      locale,
+    ),
   ]);
   // Advice only while the ticket is still to buy (the hidden watch is checked every 3–4 days).
   const buyAdvice: AdviceResult =
@@ -267,6 +281,7 @@ export async function loadTripDetail(
     arrivalAirport: t.arrivalAirport,
     transitAirports: t.transitAirports,
     airports,
+    flights,
   };
 }
 

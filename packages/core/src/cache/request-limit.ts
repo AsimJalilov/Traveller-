@@ -31,6 +31,8 @@ export const REQUEST_LIMITS = {
   bookingCreate: { name: 'booking-create', max: 5, windowSeconds: 3600 },
   /** Trip create / edit / switches / notes (web + API). */
   trips: { name: 'trips', max: 60, windowSeconds: 600 },
+  flightTrack: { name: 'flight-track', max: 30, windowSeconds: 600 },
+  duffelWebhook: { name: 'duffel-webhook', max: 600, windowSeconds: 60 },
   /** Trip expense split: writes (expenses, settle-ups, participants, invites). */
   expenses: { name: 'expenses', max: 60, windowSeconds: 600 },
   /** Invite preview + accept, per user and per IP. */

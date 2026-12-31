@@ -10,6 +10,7 @@ import {
   IdCard,
   NotebookPen,
   Plane,
+  PlaneTakeoff,
   ReceiptText,
   Sparkles,
   TrendingDown,
@@ -70,6 +71,7 @@ import { deleteTripAction } from '../actions';
 import { TripAirportsSection } from '@/components/airports/trip-airports';
 import { liveRoutesEnabled } from '@/lib/live-routes';
 import { mapsEmbedKey } from '@/lib/maps-embed';
+import { TripFlightsPanel } from '@/components/flights/flights-panel';
 
 export const dynamic = 'force-dynamic';
 
@@ -308,6 +310,36 @@ export default async function TripPage({
                   }
                 />
               </DisclosureRow>
+              {trip.flights.enabled && (
+                <DisclosureRow
+                  id="flight-status"
+                  open={trip.flights.attention}
+                  icon={<PlaneTakeoff className="size-[1.125rem]" />}
+                  title={t.flightAlerts.rowTitle}
+                  value={
+                    <span
+                      className={trip.flights.attention ? 'font-semibold text-amber-800' : ''}
+                      data-testid="flight-row-value"
+                    >
+                      {trip.flights.headline}
+                    </span>
+                  }
+                >
+                  <TripFlightsPanel
+                    v={trip.flights}
+                    t={t.flightAlerts}
+                    locale={locale}
+                    tripId={trip.id}
+                    defaultDate={
+                      trip.startDate >= trip.flights.window.min
+                        ? trip.startDate
+                        : trip.flights.window.min
+                    }
+                    hasChannel={trip.hasChannel}
+                    channelsHref={`/${locale}/profile#notifications`}
+                  />
+                </DisclosureRow>
+              )}
               <DisclosureRow
                 id="hotel"
                 icon={<BedDouble className="size-[1.125rem]" />}
