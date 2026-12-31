@@ -47,6 +47,8 @@ export interface TripPlan {
   limits: { perDay: number; perTrip: number };
   categories: { value: PlanCategory; label: string }[];
   dayOptions: { value: string; label: string }[];
+  /** Tranzit lines per day number (owner only; first / last day). */
+  travelNotes?: Record<string, string[]>;
 }
 
 export interface PlanItemBody {

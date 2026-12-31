@@ -257,6 +257,18 @@ export default function TripPlanScreen() {
               routeUrl={d.routeUrl}
               routeLabel={dp.route}
             />
+            {plan.travelNotes?.[String(d.day)]?.map((line) => (
+              <Text
+                key={line}
+                testID="plan-transit"
+                style={[
+                  textStyle.footnote,
+                  { color: semantic.secondaryLabel, paddingHorizontal: 4 },
+                ]}
+              >
+                {line}
+              </Text>
+            ))}
             <PlanGroup>
               {[
                 ...d.items.map(row),

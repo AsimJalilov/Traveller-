@@ -148,6 +148,8 @@ describe.skipIf(!hasDb)('Gün-gün plan API (integration)', () => {
     ]);
     expect(p.days.every((d) => d.items.length === 0)).toBe(true);
     expect(p.unplanned).toEqual([]);
+    // No connections on this trip → no tranzit lines (owner-only field, always present).
+    expect((p as { travelNotes?: unknown }).travelNotes).toEqual({});
   });
 
   it('validates input', async () => {

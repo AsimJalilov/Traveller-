@@ -1,7 +1,7 @@
 import 'server-only';
 import type { HeldVisas, TransitVerdict } from '@travelapp/core';
 import { getPrisma, tripRepo } from '@travelapp/db';
-import type { Locale } from '@travelapp/i18n';
+import { format, getMessages, type Locale } from '@travelapp/i18n';
 import type { AppUser } from '@/lib/auth/session';
 import { checkTripTransit, transitEnabled, tripTransitSource } from '@/lib/transit';
 import { transitView, type TransitView } from '@/lib/transit-view';
@@ -58,4 +58,30 @@ export async function tripTransitVerdicts(
     }),
   );
   return out;
+}
+
+/**
+ * Gün-gün plan travel-day lines ("IST aktarması · 2 saat 10 dəq · …") keyed by day number: the
+ * outbound slice on the first day, the return on the last. Owner only (their passport decides).
+ */
+export async function planTravelNotes(
+  user: AppUser,
+  tripId: string,
+  locale: Locale,
+  days: readonly { day: number }[],
+  isOwner: boolean,
+): Promise<Record<string, string[]>> {
+  const notes: Record<string, string[]> = {};
+  if (!isOwner || !days.length) return notes;
+  const transit = await loadTripTransit(user, tripId, locale);
+  if (!transit) return notes;
+  const line = getMessages(locale).transit.plan.line;
+  const dayOf = (slice: number) =>
+    String((slice === 0 ? days[0] : days[days.length - 1])?.day ?? '');
+  for (const r of transit.view.rows)
+    if (!r.skipped && r.layoverText && r.layoverMinutes !== null)
+      (notes[dayOf(r.slice)] ??= []).push(
+        format(line, { airport: r.airport, layover: r.layoverText, verdict: r.verdictText }),
+      );
+  return notes;
 }
