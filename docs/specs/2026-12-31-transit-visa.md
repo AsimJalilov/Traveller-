@@ -800,3 +800,8 @@ Screens checked light + dark at 375 and 1440: checker with ok / visa needed / un
 - Must (fixed): `/transit` and the trip page answered 500 — a client-module helper (`heldLabelsOf`) was called from server pages; moved to `components/transit/held-labels.ts`.
 - Should (fixed): the "Haraya" field hint said "e.g. GYD" (same as "Haradan"); now "3-letter airport code". Admin review badge repeated "Mənbə: Mənbə dəyişib"; now the reason only.
 - Could (left): in full-page screenshots the sticky header / tab bar sit over content (screenshot artefact only); the summary counts connections across both directions ("2 aktarma" for one per direction).
+
+## Owner follow-up (31 Dec 2026)
+
+- A published visa-free `VisaRule` for the transit country counts as "ok" without a TransitRule (e.g. AZ at IST). Kept as built.
+- An unanswered held-visa question with a helpful exemption needs the Duffel "Öyrəndim" tick and the 14-day reminder ("may be needed" title).
