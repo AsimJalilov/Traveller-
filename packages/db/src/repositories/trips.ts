@@ -1,5 +1,6 @@
 import {
   DESTINATION_AIRPORTS,
+  tripLength,
   SEARCH_CURRENCY,
   type TripInput,
   type TripReminderKind,
@@ -7,6 +8,7 @@ import {
 } from '@travelapp/core';
 import { fieldCipher } from '../crypto';
 import type { Prisma, PrismaClient, Trip } from '../generated/prisma/client';
+import { moveOutOfRange } from './day-plan';
 
 type Db = PrismaClient;
 type Tx = Prisma.TransactionClient;
@@ -148,6 +150,8 @@ export async function updateTrip(
     );
     const trip = await tx.trip.update({ where: { id }, data: { ...tripData(input), ...picks } });
     await syncTripPriceAlert(tx, trip, opts.today);
+    // Gün-gün plan: a shorter trip moves items of the lost days to Plansız (never deleted).
+    await moveOutOfRange(tx, id, tripLength(input.startDate, input.endDate).days);
     return trip;
   });
   return updated ? decrypt(updated) : null;

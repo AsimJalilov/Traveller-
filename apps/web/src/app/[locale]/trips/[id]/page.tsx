@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import {
   ArrowLeft,
   BedDouble,
+  CalendarDays,
   ExternalLink,
   FileCheck2,
   IdCard,
@@ -437,6 +438,12 @@ export default async function TripPage({
 
             {/* Planlama: budget, shared expenses, notes. */}
             <InsetList title={pp.planning} id="planning">
+              <InsetRow
+                href={`/${locale}/trips/${trip.id}/plan`}
+                icon={<CalendarDays className="size-[1.125rem]" />}
+                title={t.dayPlan.row}
+                subtitle={trip.plan.text}
+              />
               <DisclosureRow
                 id="budget"
                 icon={<Wallet className="size-[1.125rem]" />}

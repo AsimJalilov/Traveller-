@@ -7,6 +7,7 @@ import { exportRows as exportAdvisorRows } from './advisor';
 import { exportHolidayReminders } from './holidays';
 import { exportTravelMap } from './travel-map';
 import { exportFlights } from './flights';
+import { exportPlans } from './day-plan';
 
 /**
  * Everything we hold about one user, as plain JSON (right of access / portability).
@@ -85,6 +86,7 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
   const travelTips = await exportTravelTips(db, userId);
   const travelMap = await exportTravelMap(db, userId);
   const flights = await exportFlights(db, userId);
+  const dayPlan = await exportPlans(db, userId);
   const holidayReminders = await exportHolidayReminders(db, userId);
   const bestTimeQuestions = await exportAdvisorRows(db, userId);
   const strip = <T extends { userId?: string }>(rows: T[]) => rows.map(({ userId: _u, ...r }) => r);
@@ -154,6 +156,9 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
     // airline-initiated changes on your bookings.
     trackedFlights: flights.trackedFlights,
     bookingChanges: flights.bookingChanges,
+    // Gün-gün plan: items of your trips' plans and those you added on companions' trips
+    // (title, place and note decrypted).
+    dayPlanItems: dayPlan,
     // Bayram təqvimi: the reminder switch, chosen kinds and the messages sent.
     holidayReminders,
     // Ən ucuz vaxt: date, destination, kind and outcome of each AI call; never the question text.

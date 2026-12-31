@@ -1,7 +1,8 @@
 import 'server-only';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Wallet } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Wallet } from 'lucide-react';
+import { InsetList, InsetRow } from '@/components/ui/inset-list';
 import { EXPENSE_CURRENCIES } from '@travelapp/core';
 import { expenseRepo, getPrisma } from '@travelapp/db';
 import { format, getMessages, type Locale } from '@travelapp/i18n';
@@ -209,6 +210,16 @@ export async function LedgerPage({
             {expenseErrorText(locale, error)}
           </p>
         )}
+        {ctx && subject.kind === 'trip' ? (
+          <InsetList className="mb-6">
+            <InsetRow
+              href={`/${locale}/trips/${subject.id}/plan`}
+              icon={<CalendarDays className="size-[1.125rem]" />}
+              title={all.dayPlan.row}
+              subtitle={all.dayPlan.shared}
+            />
+          </InsetList>
+        ) : null}
         {body}
       </main>
       <SiteFooter locale={locale} t={all} />

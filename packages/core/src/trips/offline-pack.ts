@@ -11,6 +11,7 @@ import {
   type AirportCardView,
 } from '../airports/guide';
 import type { RateTable } from '../travel/currency';
+import { PLAN_CATEGORIES } from './day-plan';
 import type { VisaType } from '../visa/types';
 
 /**
@@ -18,9 +19,12 @@ import type { VisaType } from '../visa/types';
  * without internet. Built on request in the UI language; the server stores nothing.
  * It never holds visa verification dates, offers, buy advice, bookings or expense rows.
  */
-export const OFFLINE_PACK_VERSION = 2;
-/** Versions the server can build: v1 for installed apps that do not ask for `?version=2`. */
-export const OFFLINE_PACK_VERSIONS = [1, 2] as const;
+export const OFFLINE_PACK_VERSION = 3;
+/**
+ * Versions the server can build: v1 for installed apps that do not ask for `?version=2`,
+ * v2 adds airport cards, v3 adds the day-by-day plan (Gün-gün plan).
+ */
+export const OFFLINE_PACK_VERSIONS = [1, 2, 3] as const;
 export type OfflinePackVersion = (typeof OFFLINE_PACK_VERSIONS)[number];
 /**
  * Hard cap on the serialized pack (UTF-8 bytes). In v2 airport cards are dropped first
@@ -89,6 +93,51 @@ const packAirportSchema = z
     ]),
   })
   .strict();
+
+const packPlanItemSchema = z
+  .object({
+    id: z.string().max(64),
+    startTime: z
+      .string()
+      .regex(/^\d{2}:\d{2}$/)
+      .nullable(),
+    endTime: z
+      .string()
+      .regex(/^\d{2}:\d{2}$/)
+      .nullable(),
+    category: z.enum(PLAN_CATEGORIES),
+    categoryText: z.string(),
+    title: z.string(),
+    place: z.string().nullable(),
+    note: z.string().nullable(),
+    /** Google Maps search link (opens only online). */
+    mapsUrl: url,
+  })
+  .strict();
+
+/** Gün-gün plan in a v3 pack: read-only days with texts in the pack's language. */
+const packPlanSchema = z
+  .object({
+    days: z.array(
+      z
+        .object({
+          day: z.number().int().min(1),
+          date: day,
+          title: z.string(),
+          dateText: z.string(),
+          routeUrl: url.nullable(),
+          items: z.array(packPlanItemSchema),
+        })
+        .strict(),
+    ),
+    unplanned: z.array(packPlanItemSchema),
+    /** Notes were left out to stay under 64 KB. */
+    notesOmitted: z.boolean(),
+    /** Items left out (from the last day back) to stay under 64 KB. */
+    itemsOmitted: z.number().int().min(0),
+  })
+  .strict();
+export type OfflinePackPlan = z.infer<typeof packPlanSchema>;
 
 const packBaseSchema = z.object({
   tripId: z.string().min(1).max(64),
@@ -252,9 +301,15 @@ export const offlinePackSchema = packBaseSchema
   })
   .strict();
 
+/** Version 3: v2 + the day-by-day plan. */
+export const offlinePackV3Schema = offlinePackSchema
+  .extend({ version: z.literal(3), plan: packPlanSchema })
+  .strict();
+
 export type OfflinePackV1 = z.infer<typeof offlinePackV1Schema>;
 export type OfflinePackV2 = z.infer<typeof offlinePackSchema>;
-export type OfflinePack = OfflinePackV1 | OfflinePackV2;
+export type OfflinePackV3 = z.infer<typeof offlinePackV3Schema>;
+export type OfflinePack = OfflinePackV1 | OfflinePackV2 | OfflinePackV3;
 
 /** Rate line in a pack: 1 `from` in `to`, with source and date; null when not meaningful. */
 export function packRate(
@@ -272,8 +327,10 @@ export function packRate(
 
 /** Everything the builder needs, already loaded and in the UI language (no I/O here). */
 export interface OfflinePackInput {
-  /** 1 (default, what installed apps get) or 2 (with airport cards). */
+  /** 1 (default, what installed apps get), 2 (with airport cards) or 3 (+ day plan). */
   version?: OfflinePackVersion;
+  /** The day plan (v3 only), texts already in the pack language; notes / items are trimmed here. */
+  plan?: Omit<OfflinePackPlan, 'notesOmitted' | 'itemsOmitted'>;
   /** Published airport cards in journey order (v2 only; extra ones are dropped). */
   airports?: AirportCardView[];
   userKey: string;
@@ -378,6 +435,7 @@ function progressOf(items: { id: string; required: boolean }[], checked: Set<str
  * Builds the pack from loaded data. Copies only the fields listed in `offlinePackSchema`
  * (anything else in the input is dropped), refuses ended trips and packs over 64 KB.
  */
+export function buildOfflinePack(input: OfflinePackInput & { version: 3 }): OfflinePackV3;
 export function buildOfflinePack(input: OfflinePackInput & { version: 2 }): OfflinePackV2;
 export function buildOfflinePack(input: OfflinePackInput): OfflinePack;
 export function buildOfflinePack(input: OfflinePackInput): OfflinePack {
@@ -526,9 +584,71 @@ export function buildOfflinePack(input: OfflinePackInput): OfflinePack {
     kept.delete(i);
     pack = make();
   }
+  if (input.version === 3) return finishV3(pack, input.plan ?? { days: [], unplanned: [] });
   const bytes = packBytes(pack);
   if (bytes > OFFLINE_PACK_MAX_BYTES) throw new OfflinePackError('pack_too_large', bytes);
   return offlinePackSchema.parse(pack);
+}
+
+/**
+ * v3: adds the plan to a v2 pack (airport cards already trimmed). Still over 64 KB: item notes
+ * go first, then items from the last day back (Plansız first); a pack is never refused for the
+ * plan alone.
+ */
+function finishV3(
+  v2: OfflinePackV2,
+  plan: Omit<OfflinePackPlan, 'notesOmitted' | 'itemsOmitted'>,
+): OfflinePackV3 {
+  const copyItem = (i: OfflinePackPlan['unplanned'][number], withNote: boolean) => ({
+    id: i.id,
+    startTime: i.startTime,
+    endTime: i.endTime,
+    category: i.category,
+    categoryText: i.categoryText,
+    title: i.title,
+    place: i.place,
+    note: withNote ? i.note : null,
+    mapsUrl: i.mapsUrl,
+  });
+  const total = plan.days.reduce((n, d) => n + d.items.length, 0) + plan.unplanned.length;
+  const make = (withNotes: boolean, keep: number): OfflinePackV3 => {
+    let left = keep;
+    const take = <T>(list: readonly T[]) => {
+      const n = Math.max(0, Math.min(list.length, left));
+      left -= n;
+      return list.slice(0, n);
+    };
+    const days = plan.days.map((d) => ({
+      day: d.day,
+      date: d.date,
+      title: d.title,
+      dateText: d.dateText,
+      routeUrl: d.routeUrl,
+      items: take(d.items).map((i) => copyItem(i, withNotes)),
+    }));
+    const unplanned = take(plan.unplanned).map((i) => copyItem(i, withNotes));
+    const hadNotes = [...plan.days.flatMap((d) => d.items), ...plan.unplanned].some((i) => i.note);
+    return {
+      ...v2,
+      version: 3,
+      plan: {
+        days,
+        unplanned,
+        notesOmitted: !withNotes && hadNotes,
+        itemsOmitted: total - Math.min(total, keep),
+      },
+    };
+  };
+  let pack = make(true, total);
+  if (packBytes(pack) > OFFLINE_PACK_MAX_BYTES) pack = make(false, total);
+  let keep = total;
+  while (packBytes(pack) > OFFLINE_PACK_MAX_BYTES && keep > 0) {
+    keep = Math.max(0, keep - 10);
+    pack = make(false, keep);
+  }
+  const bytes = packBytes(pack);
+  if (bytes > OFFLINE_PACK_MAX_BYTES) throw new OfflinePackError('pack_too_large', bytes);
+  return offlinePackV3Schema.parse(pack);
 }
 
 /**

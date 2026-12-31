@@ -194,6 +194,45 @@ describe('offline pack storage', () => {
         ],
       }),
     ).toBe(true);
+    // v3 adds the day plan; v1 / v2 must not carry one.
+    const plan = {
+      days: [
+        {
+          day: 1,
+          date: '2027-01-05',
+          title: 'Gün 1',
+          dateText: '5 yanvar, çərşənbə',
+          routeUrl: null,
+          items: [
+            {
+              id: 'i1',
+              startTime: '10:00',
+              endTime: null,
+              category: 'sight',
+              categoryText: 'Görməli yer',
+              title: 'Narikala',
+              place: null,
+              note: null,
+              mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Narikala',
+            },
+          ],
+        },
+      ],
+      unplanned: [],
+      notesOmitted: false,
+      itemsOmitted: 0,
+    };
+    const v3 = { ...pack(), version: 3, airports: [], airportsOmitted: false, plan };
+    expect(isValidPack(v3)).toBe(true);
+    expect(isValidPack({ ...v3, plan: undefined })).toBe(false);
+    expect(isValidPack({ ...v3, version: 2 })).toBe(false);
+    const badTime = { ...plan.days[0], items: [{ ...plan.days[0]?.items[0], startTime: '9am' }] };
+    expect(isValidPack({ ...v3, plan: { ...plan, days: [badTime] } })).toBe(false);
+    const badUrl = {
+      ...plan.days[0],
+      items: [{ ...plan.days[0]?.items[0], mapsUrl: 'javascript:x' }],
+    };
+    expect(isValidPack({ ...v3, plan: { ...plan, days: [badUrl] } })).toBe(false);
     expect(isValidPack({ ...pack(), tripId: '../x' })).toBe(false);
     expect(isValidPack({ ...pack(), userKey: 'user-123' })).toBe(false);
     expect(isValidPack({ ...pack(), trip: { ...pack().trip, startDate: 'soon' } })).toBe(false);

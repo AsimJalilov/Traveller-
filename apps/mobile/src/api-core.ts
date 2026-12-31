@@ -998,6 +998,8 @@ export interface TripDetail extends TripSummary, TripSwitches {
   airportsError: boolean;
   /** Canlı uçuş bildirişləri summary for the "Uçuş statusu" row (absent on older servers). */
   flightAlerts?: { enabled: boolean; count: number; headline: string; attention: boolean };
+  /** Gün-gün plan row (older servers send none). */
+  plan?: { count: number; text: string };
 }
 
 // ---------- airport guide ----------
@@ -1480,7 +1482,7 @@ export function createMoreApi(base: Api['raw']) {
     /** Read-only offline copy of the trip (validated by `isValidPack` before it is stored). */
     tripPack: (tripId: string, locale: string) =>
       base<unknown>(
-        `/trips/${id(tripId)}/offline-pack?${new URLSearchParams({ locale, version: '2' })}`,
+        `/trips/${id(tripId)}/offline-pack?${new URLSearchParams({ locale, version: '3' })}`,
         {
           auth: true,
         },

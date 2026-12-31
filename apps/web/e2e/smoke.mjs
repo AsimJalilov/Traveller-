@@ -4405,6 +4405,290 @@ try {
     }
   }
 
+  // ---------- Gün-gün plan: API (owner + companion), web page 375 / 1440, offline pack v3 ----------
+  {
+    const anon = await fetch(`${BASE}/api/v1/trips/x/plan`);
+    check(anon.status === 401, `/api/v1/trips/:id/plan without token answers 401 (${anon.status})`);
+    const stamp = Date.now();
+    const oEmail = `dayplan-smoke-o-${stamp}@travelapp.test`;
+    const mEmail = `dayplan-smoke-m-${stamp}@travelapp.test`;
+    const oh = {
+      authorization: `Bearer ${(await devLogin(oEmail)).token}`,
+      'content-type': 'application/json',
+    };
+    const mh = {
+      authorization: `Bearer ${(await devLogin(mEmail)).token}`,
+      'content-type': 'application/json',
+    };
+    const day = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+    const tripRes = await fetch(`${BASE}/api/v1/trips`, {
+      method: 'POST',
+      headers: oh,
+      body: JSON.stringify({
+        destinationCode: 'GE',
+        startDate: day(3),
+        endDate: day(6),
+        travelers: 2,
+        style: 'budget',
+      }),
+    });
+    const trip = tripRes.status === 201 ? await tripRes.json() : {};
+    check(!!trip.id, `day-plan test trip is created (${tripRes.status})`);
+    const planUrl = `${BASE}/api/v1/trips/${trip.id}/plan`;
+    const getPlan = async (h) => fetch(`${planUrl}?locale=az`, { headers: h });
+    const empty = await (await getPlan(oh)).json();
+    check(
+      empty.days?.length === 4 &&
+        empty.days[0].title === 'Gün 1' &&
+        empty.days[0].date === day(3) &&
+        empty.days.every((d) => d.items.length === 0),
+      `GET plan derives 4 empty days from the dates (${empty.days?.length})`,
+    );
+    const outsider = await getPlan(mh);
+    check(outsider.status === 404, `a non-member gets 404 for the plan (${outsider.status})`);
+    const addItem = (h, body) =>
+      fetch(`${planUrl}/items?locale=az`, {
+        method: 'POST',
+        headers: h,
+        body: JSON.stringify(body),
+      });
+    const bad = await addItem(oh, { title: '', startTime: '25:00', day: 9 });
+    const badBody = await bad.json();
+    check(
+      bad.status === 400 &&
+        badBody.errors?.title === 'required' &&
+        badBody.errors?.startTime === 'time_invalid' &&
+        badBody.errors?.day === 'day_invalid',
+      `invalid plan items are refused with field errors (${bad.status})`,
+    );
+    const a1 = await addItem(oh, {
+      title: 'Narikala',
+      startTime: '10:00',
+      endTime: '12:00',
+      category: 'sight',
+      place: 'Narikala Fortress, Tbilisi',
+      note: 'Kanat yolu ilə',
+      day: 1,
+    });
+    const item1 = a1.status === 201 ? (await a1.json()).item : {};
+    check(
+      item1.mapsUrl ===
+        'https://www.google.com/maps/search/?api=1&query=Narikala%20Fortress%2C%20Tbilisi',
+      `an item gets a Google Maps search link (${a1.status})`,
+    );
+    const a2 = await addItem(oh, {
+      title: 'Səhər yeməyi',
+      startTime: '08:30',
+      category: 'food',
+      day: 1,
+    });
+    const item2 = a2.status === 201 ? (await a2.json()).item : {};
+    const p1 = await (await getPlan(oh)).json();
+    check(
+      p1.days[0].items.map((i) => i.title).join('|') === 'Səhər yeməyi|Narikala' &&
+        /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&origin=/.test(p1.days[0].routeUrl ?? ''),
+      `day 1 is time-ordered with a route link (${p1.days[0].items.map((i) => i.title).join(', ')})`,
+    );
+    const mv = await fetch(`${planUrl}/items/${item2.id}/move`, {
+      method: 'POST',
+      headers: oh,
+      body: JSON.stringify({ day: 3 }),
+    });
+    const p2 = await (await getPlan(oh)).json();
+    check(
+      mv.status === 200 && p2.days[2].items[0]?.id === item2.id,
+      `an item moves to another day (${mv.status})`,
+    );
+    if (hasDb) {
+      const plain = sql(
+        `SELECT count(*) FROM "TripPlanItem" WHERE id = :'i' AND (title LIKE '%Narikala%' OR place LIKE '%Tbilisi%' OR note LIKE '%Kanat%')`,
+        { i: item1.id },
+      );
+      check(plain === '0', `plan title, place and note are stored encrypted (${plain} plain rows)`);
+    }
+
+    // Companion: joins the trip's shared expense list by invite, then edits the plan.
+    const ledgerRes = await fetch(`${BASE}/api/v1/ledgers`, {
+      method: 'POST',
+      headers: oh,
+      body: JSON.stringify({ tripId: trip.id, currency: 'AZN', displayName: 'Nigar' }),
+    });
+    const ledgerId = (await ledgerRes.json()).ledger?.id ?? '';
+    const invRes = await fetch(`${BASE}/api/v1/ledgers/${ledgerId}/invites`, {
+      method: 'POST',
+      headers: oh,
+      body: JSON.stringify({ ttlDays: 1, maxUses: 1 }),
+    });
+    const invite = (await invRes.json()).invite ?? {};
+    const acc = await fetch(`${BASE}/api/v1/expense-invites/accept`, {
+      method: 'POST',
+      headers: mh,
+      body: JSON.stringify({ token: invite.token, displayName: 'Aysel' }),
+    });
+    check(acc.status === 201, `the companion joins the trip's expense list (${acc.status})`);
+    const mp = await getPlan(mh);
+    const mpj = mp.status === 200 ? await mp.json() : {};
+    check(
+      mpj.access === 'member' && mpj.canEdit === true,
+      `the companion can open and edit the plan (${mp.status})`,
+    );
+    const a3 = await addItem(mh, { title: 'Fabrika', category: 'food', day: 2 });
+    check(a3.status === 201, `the companion adds an item (${a3.status})`);
+    const p3 = await (await getPlan(oh)).json();
+    check(
+      p3.days[1].items[0]?.editedBy === 'Dəyişdi: Aysel',
+      `the owner sees who edited (${p3.days[1].items[0]?.editedBy})`,
+    );
+    const det = await (
+      await fetch(`${BASE}/api/v1/trips/${trip.id}?locale=az`, { headers: oh })
+    ).json();
+    check(
+      det.plan?.count === 3 && det.plan.text === '3 yer · 4 gün',
+      `trip detail carries the plan row (${JSON.stringify(det.plan)})`,
+    );
+
+    // Offline pack v3 carries the plan; v2 does not.
+    const pack3 = await (
+      await fetch(`${BASE}/api/v1/trips/${trip.id}/offline-pack?locale=az&version=3`, {
+        headers: oh,
+      })
+    ).json();
+    const pack2 = await (
+      await fetch(`${BASE}/api/v1/trips/${trip.id}/offline-pack?locale=az&version=2`, {
+        headers: oh,
+      })
+    ).json();
+    check(
+      pack3.version === 3 &&
+        pack3.plan?.days?.length === 4 &&
+        pack3.plan.days[0].items[0]?.title === 'Narikala' &&
+        !('plan' in pack2),
+      `offline pack v3 has the plan, v2 has none (${pack3.version}, ${pack3.plan?.days?.length})`,
+    );
+
+    // Shorter trip: days 3–4 go to Plansız, nothing is deleted.
+    const short = await fetch(`${BASE}/api/v1/trips/${trip.id}`, {
+      method: 'PATCH',
+      headers: oh,
+      body: JSON.stringify({
+        destinationCode: 'GE',
+        originAirport: det.originAirport ?? 'GYD',
+        startDate: day(3),
+        endDate: day(4),
+        travelers: 2,
+        style: 'budget',
+      }),
+    });
+    const p4 = await (await getPlan(oh)).json();
+    check(
+      short.status === 200 &&
+        p4.days.length === 2 &&
+        p4.unplanned.map((i) => i.title).includes('Səhər yeməyi') &&
+        p4.count === 3,
+      `a shorter trip moves lost days to Plansız (${short.status}, ${p4.days.length}, ${p4.unplanned.length})`,
+    );
+
+    // Web: the plan page at 375 / 1440 and the trip page row; add through the sheet.
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+    const wp = await ctx.newPage();
+    await wp.goto(`${BASE}/az/sign-in?next=%2Faz%2Ftrips`, { waitUntil: 'networkidle' });
+    await wp.fill('input[type=email]', oEmail);
+    if (await wp.locator('input[name=password]').count())
+      await wp.fill('input[name=password]', PASSWORD);
+    await wp.locator('form:has(input[type=email]) button[type=submit]').first().click();
+    await wp.waitForURL((u) => !u.pathname.includes('sign-in'), { timeout: 15000 }).catch(() => {});
+    await wp.goto(`${BASE}/az/trips/${trip.id}`, { waitUntil: 'networkidle' });
+    const row = await wp.locator(`a[href="/az/trips/${trip.id}/plan"]`).first().textContent();
+    check(
+      (row ?? '').includes('Gün-gün plan') && (row ?? '').includes('3 yer'),
+      `trip page has the "Gün-gün plan" row (${(row ?? '').trim()})`,
+    );
+    for (const width of [375, 1440]) {
+      await wp.setViewportSize({ width, height: width < 768 ? 812 : 900 });
+      const res = await wp.goto(`${BASE}/az/trips/${trip.id}/plan`, { waitUntil: 'networkidle' });
+      const info = await wp.evaluate(() => ({
+        days: document.querySelectorAll('[data-testid=plan-day]').length,
+        items: document.querySelectorAll('[data-testid=plan-item]').length,
+        unplanned: !!document.querySelector('[data-testid=plan-unplanned]'),
+        scroll: document.documentElement.scrollWidth,
+        small: [...document.querySelectorAll('main a, main button')]
+          .filter((e) => e.getBoundingClientRect().width > 0)
+          .filter((e) => e.getBoundingClientRect().height < 43.5).length,
+      }));
+      check(
+        res?.status() === 200 && info.days === 2 && info.items === 3 && info.unplanned,
+        `/az/trips/:id/plan @${width} shows 2 days, 3 items and Plansız (${info.days}, ${info.items})`,
+      );
+      check(
+        info.scroll <= width,
+        `/az/trips/:id/plan @${width} no sideways scroll (${info.scroll})`,
+      );
+      check(
+        info.small === 0,
+        `/az/trips/:id/plan @${width} every control is ≥ 44 px (${info.small})`,
+      );
+    }
+    await wp.setViewportSize({ width: 375, height: 812 });
+    await wp.goto(`${BASE}/az/trips/${trip.id}/plan`, { waitUntil: 'networkidle' });
+    await wp.locator('#day-1 [data-testid=plan-add]').click();
+    await wp.locator('[data-testid=plan-form] input[name=title]').fill('Rustaveli');
+    await wp.locator('[data-testid=plan-form] input[name=startTime]').fill('09:00');
+    await wp.locator('[data-testid=plan-form] button[type=submit]').click();
+    await wp
+      .waitForFunction(
+        () => document.querySelectorAll('#day-1 [data-testid=plan-item]').length === 2,
+        null,
+        { timeout: 15000 },
+      )
+      .catch(() => {});
+    const firstTitle = await wp
+      .locator('#day-1 [data-testid=plan-item] p')
+      .first()
+      .textContent()
+      .catch(() => '');
+    check(firstTitle === 'Rustaveli', `the web sheet adds an item in time order (${firstTitle})`);
+    // Move via the "…" menu → "Başqa günə köçür" → Gün 2.
+    await wp
+      .locator('#day-1 [data-testid=plan-item]')
+      .first()
+      .locator('button[aria-haspopup=menu]')
+      .click();
+    await wp.locator('[role=menuitem]', { hasText: 'Başqa günə köçür' }).first().click();
+    await wp.locator('[data-testid=plan-move-list] button', { hasText: 'Gün 2' }).click();
+    await wp
+      .waitForFunction(
+        () => document.querySelectorAll('#day-2 [data-testid=plan-item]').length === 2,
+        null,
+        { timeout: 15000 },
+      )
+      .catch(() => {});
+    check(
+      (await wp.locator('#day-2 [data-testid=plan-item]').count()) === 2,
+      'the web move sheet moves an item to another day',
+    );
+    const outsiderPage = await ctx.newPage();
+    await outsiderPage.context().clearCookies();
+    const anonPage = await outsiderPage.goto(`${BASE}/az/trips/${trip.id}/plan`);
+    check(
+      (anonPage?.url() ?? '').includes('/sign-in'),
+      `signed-out plan page goes to sign-in (${anonPage?.url()})`,
+    );
+    await ctx.close();
+
+    for (const h of [mh, oh]) {
+      const gone = await fetch(`${BASE}/api/v1/me`, {
+        method: 'DELETE',
+        headers: h,
+        body: JSON.stringify({ confirm: 'DELETE' }),
+      });
+      check(gone.status === 204, `day-plan test account is deleted (${gone.status})`);
+    }
+    if (hasDb) {
+      const left = sql(`SELECT count(*) FROM "TripPlanItem" WHERE "tripId" = :'t'`, { t: trip.id });
+      check(left === '0', `account deletion removes the trip plan (${left})`);
+    }
+  }
+
   // ---------- Admin panel on phones: every admin page fits 375 / 768 / 1440 px ----------
   if (hasDb) {
     const first = (q) => {

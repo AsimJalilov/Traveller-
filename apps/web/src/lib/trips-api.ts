@@ -123,6 +123,8 @@ export function tripDetailJson(d: TripDetail, locale: Locale, passport?: Passpor
       headline: d.flights.headline,
       attention: d.flights.attention,
     },
+    // Gün-gün plan row; the plan is GET /api/v1/trips/:id/plan.
+    plan: d.plan,
   };
 }
 

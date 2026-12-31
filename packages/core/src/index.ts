@@ -42,6 +42,7 @@ export * from './trips/reminders';
 export * from './visa-guide';
 export * from './expenses/expenses';
 export * from './trips/offline-pack';
+export * from './trips/day-plan';
 export * from './passport/validity';
 export * from './airports/guide';
 export * from './airports/seed-data';

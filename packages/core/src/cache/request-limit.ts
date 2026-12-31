@@ -39,6 +39,8 @@ export const REQUEST_LIMITS = {
   expenseJoin: { name: 'expense-join', max: 10, windowSeconds: 600 },
   /** Offline trip pack downloads (mobile), per user. */
   offlinePack: { name: 'offline-pack', max: 30, windowSeconds: 600 },
+  /** Gün-gün plan writes (add, edit, move, delete), per user (web + API). */
+  tripPlan: { name: 'trip-plan', max: 60, windowSeconds: 600 },
   /** Live Google routes on airport pages / cards, per IP and per signed-in user. */
   liveRoutes: { name: 'live-routes', max: 20, windowSeconds: 600 },
   /** Endirim kodları: new codes per user per day (web + API). */

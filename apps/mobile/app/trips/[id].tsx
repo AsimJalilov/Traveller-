@@ -25,6 +25,7 @@ import { format, isoDayFromToday, plural } from '@/i18n-core';
 import { AppIcon, type IonName, type SfName } from '@/app-icon';
 import { ExpensesRow } from '@/ledger-screen';
 import { takeFlightsChanged } from '@/flights-api';
+import { takePlanChanged } from '@/plan-api';
 import { OfflinePackCard } from '@/offline-ui';
 import { TripPassportCard } from '@/passport-ui';
 import { useSession } from '@/session';
@@ -92,6 +93,11 @@ export default function TripScreen() {
   useFocusEffect(
     useCallback(() => {
       if (takeFlightsChanged(id)) void load();
+      // Back from the plan screen after a change: the row count and the offline pack.
+      if (takePlanChanged(id)) {
+        void load();
+        if (packSaved) void refreshPack(id, 'edit');
+      }
       if (takeAirportsChanged(id)) {
         void load();
         if (packSaved) void refreshPack(id, 'edit');
@@ -470,6 +476,12 @@ export default function TripScreen() {
 
       {/* Planlama: budget, shared expenses, notes, offline pack */}
       <ListSection title={pp.planning}>
+        <ListRow
+          title={t.dayPlan.row}
+          icon={icon('calendar', 'calendar-outline')}
+          subtitle={trip.plan?.text ?? t.dayPlan.rowStart}
+          onPress={() => router.push({ pathname: '/trips/[id]/plan', params: { id: trip.id } })}
+        />
         <Disclosure
           title={tr.budget}
           icon={icon('wallet.pass', 'wallet-outline')}

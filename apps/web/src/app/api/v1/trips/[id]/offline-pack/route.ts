@@ -11,7 +11,8 @@ type Ctx = RouteContext<'/api/v1/trips/[id]/offline-pack'>;
  * 401 without a token, 404 for another user's or a missing trip, 409 `trip_ended`,
  * 413 `pack_too_large` (over 64 KB), 429 after 30 requests in 10 minutes. Free for everyone.
  * `?version=2` adds the trip's published airport cards (dropped first when over 64 KB,
- * `airportsOmitted: true`); without `version` the pack is v1, as installed apps expect.
+ * `airportsOmitted: true`); `?version=3` also adds the Gün-gün plan (notes, then items trimmed
+ * over 64 KB, flagged); without `version` the pack is v1, as installed apps expect.
  */
 export async function GET(req: Request, ctx: Ctx) {
   const user = await apiUser(req);
@@ -20,7 +21,8 @@ export async function GET(req: Request, ctx: Ctx) {
     return apiError('rate_limited', 429);
   const locale = apiLocale(req, user.locale);
   try {
-    const version = new URL(req.url).searchParams.get('version') === '2' ? 2 : 1;
+    const asked = new URL(req.url).searchParams.get('version');
+    const version = asked === '3' ? 3 : asked === '2' ? 2 : 1;
     const pack = await loadTripPack(user, (await ctx.params).id, locale, new Date(), version);
     if (!pack) return apiError('not_found', 404);
     return apiJson(pack);

@@ -17,7 +17,8 @@ import {
 } from '@/offline-pack';
 import { countdownLabel, updatedAt } from '@/offline-ui';
 import { useSession } from '@/session';
-import { colors } from '@/theme';
+import { colors, semantic, textStyle } from '@/theme';
+import { DayHeader, PlanGroup, PlanItemRow } from '@/plan-ui';
 import { countdownColors } from '@/trip-status';
 import { Button, Card, Loading, Notice, VisaBadge, styles } from '@/ui';
 
@@ -257,6 +258,57 @@ export default function OfflinePackScreen() {
       </Section>
 
       {/* 4. Country basics */}
+      {/* Gün-gün plan (v3 packs): read-only; map links open only online. */}
+      {pack.plan &&
+      (pack.plan.days.some((d) => d.items.length > 0) || pack.plan.unplanned.length > 0) ? (
+        <View style={{ gap: 12 }}>
+          <Text accessibilityRole="header" style={[textStyle.title3, { color: semantic.label }]}>
+            {t.dayPlan.title}
+          </Text>
+          {pack.plan.notesOmitted ? <Notice text={t.dayPlan.notesOmitted} /> : null}
+          {pack.plan.itemsOmitted > 0 ? (
+            <Notice text={plural(locale, t.dayPlan.itemsOmitted, pack.plan.itemsOmitted)} />
+          ) : null}
+          {pack.plan.days
+            .filter((d) => d.items.length > 0)
+            .map((d) => (
+              <View key={d.day} style={{ gap: 8 }}>
+                <DayHeader
+                  title={d.title}
+                  dateText={d.dateText}
+                  routeUrl={d.routeUrl}
+                  routeLabel={t.dayPlan.route}
+                />
+                <PlanGroup>
+                  {d.items.map((i) => (
+                    <PlanItemRow
+                      key={i.id}
+                      item={i}
+                      mapLabel={format(t.dayPlan.openMapFor, { title: i.title })}
+                    />
+                  ))}
+                </PlanGroup>
+              </View>
+            ))}
+          {pack.plan.unplanned.length ? (
+            <View style={{ gap: 8 }}>
+              <Text style={[textStyle.headline, { color: semantic.label }]}>
+                {t.dayPlan.unplanned}
+              </Text>
+              <PlanGroup>
+                {pack.plan.unplanned.map((i) => (
+                  <PlanItemRow
+                    key={i.id}
+                    item={i}
+                    mapLabel={format(t.dayPlan.openMapFor, { title: i.title })}
+                  />
+                ))}
+              </PlanGroup>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+
       {/* Airport cards (pack v2); links need the internet */}
       {(pack.airports?.length ?? 0) > 0 || pack.airportsOmitted ? (
         <Section title={t.airportGuide.sectionTitle}>

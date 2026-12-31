@@ -1,4 +1,5 @@
 import 'server-only';
+import { planRowText } from '@/lib/day-plan';
 import { loadTripFlights, type TripFlightsView } from '@/lib/flight-alerts';
 import {
   ESTIMATE_MAX_DAYS,
@@ -181,6 +182,8 @@ export interface TripDetail extends TripSummary {
   airports: TripAirportsView;
   /** Canlı uçuş bildirişləri: tracked flights + changes on the trip's bookings. */
   flights: TripFlightsView;
+  /** Gün-gün plan row: item count and "5 yer · 4 gün" / "Planı qur". */
+  plan: { count: number; text: string };
 }
 
 /** Everything the trip page and `GET /api/v1/trips/:id` show; null for another user's id. */
@@ -202,7 +205,7 @@ export async function loadTripDetail(
   const { days } = tripLength(summary.startDate, summary.endDate);
   // Prices are only meaningful before departure.
   const budgetSkipped = summary.startDate < today;
-  const [checklist, esim, estimate, reach, watch, airports, flights] = await Promise.all([
+  const [checklist, esim, estimate, reach, watch, airports, flights, plan] = await Promise.all([
     getChecklistView(passport, t.destinationCode, locale, user.id),
     getEsimOffers(t.destinationCode, days, user.currency),
     budgetSkipped
@@ -237,6 +240,7 @@ export async function loadTripDetail(
       },
       locale,
     ),
+    planRowText(t.id, days, locale),
   ]);
   // Advice only while the ticket is still to buy (the hidden watch is checked every 3–4 days).
   const buyAdvice: AdviceResult =
@@ -282,6 +286,7 @@ export async function loadTripDetail(
     transitAirports: t.transitAirports,
     airports,
     flights,
+    plan,
   };
 }
 

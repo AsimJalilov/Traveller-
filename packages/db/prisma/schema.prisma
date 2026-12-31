@@ -129,7 +129,10 @@ model User {
   travelMapSettings TravelMapSettings?
 
   /// Canlı uçuş bildirişləri: tracked flights (number + date encrypted).
-  trackedFlights TrackedFlight[]
+  trackedFlights   TrackedFlight[]
+  /// Gün-gün plan: items this user added / last edited (on own or companions' trips).
+  planItemsCreated TripPlanItem[]  @relation("PlanItemCreator")
+  planItemsEdited  TripPlanItem[]  @relation("PlanItemEditor")
 }
 
 model Passport {
@@ -544,9 +547,38 @@ model Trip {
   reminderLogs TripReminderLog[]
   ledger       ExpenseLedger?
   flights      TrackedFlight[]
+  planItems    TripPlanItem[]
 
   @@index([userId, endDate])
   @@index([startDate])
+}
+
+/// Gün-gün plan: one place / activity of a trip. Days are derived from the trip dates (day 1…N);
+/// `day` null = "Plansız" (also where items go when a shorter trip loses their day). Title, place
+/// and note are AES-GCM encrypted (FIELD_ENCRYPTION_KEY); times are local trip time, plain.
+model TripPlanItem {
+  id          String   @id @default(cuid())
+  tripId      String
+  day         Int?
+  position    Int      @default(0)
+  startTime   String?  @db.VarChar(5)
+  endTime     String?  @db.VarChar(5)
+  category    String   @default("sight") @db.VarChar(10) // sight | food | transport | stay | other
+  title       String /// encrypted, max 80 chars plain
+  place       String? /// encrypted, max 160 chars plain
+  note        String? /// encrypted, max 500 chars plain
+  createdById String?
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  trip      Trip  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdBy User? @relation("PlanItemCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy User? @relation("PlanItemEditor", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([tripId, day, position])
+  @@index([createdById])
+  @@index([updatedById])
 }
 
 /// One row per sent trip reminder step (dedupe: at most one message per trip, kind and step).

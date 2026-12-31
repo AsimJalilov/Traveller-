@@ -75,6 +75,9 @@ export type {
   TripAnswerResult,
 } from './repositories/travel-map';
 export * as flightRepo from './repositories/flights';
+export * as dayPlanRepo from './repositories/day-plan';
+export { PlanError } from './repositories/day-plan';
+export type { PlanItemRecord, PlanErrorCode } from './repositories/day-plan';
 export { FlightAlertError } from './repositories/flights';
 export type {
   BookingChangeRecord,

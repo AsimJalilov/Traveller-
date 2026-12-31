@@ -8,6 +8,7 @@ import {
   airportDropOrder,
   offlinePackSchema,
   offlinePackV1Schema,
+  offlinePackV3Schema,
   packBytes,
   packRate,
   type OfflinePackInput,
@@ -323,5 +324,72 @@ describe('offline pack v2 (airport cards)', () => {
     expect(() =>
       buildOfflinePack({ ...base, version: 2, airports: [card('GYD', 'departure')] }),
     ).toThrow(OfflinePackError);
+  });
+});
+
+describe('offline pack v3 (Gün-gün plan)', () => {
+  const planItem = (id: string, note: string | null = null) => ({
+    id,
+    startTime: '10:00',
+    endTime: null,
+    category: 'sight' as const,
+    categoryText: 'Görməli yer',
+    title: `Yer ${id}`,
+    place: 'Narikala',
+    note,
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Narikala',
+  });
+  const plan = (
+    items: ReturnType<typeof planItem>[],
+    unplanned: ReturnType<typeof planItem>[] = [],
+  ) => ({
+    days: [
+      {
+        day: 1,
+        date: '2027-01-05',
+        title: 'Gün 1',
+        dateText: 'çərşənbə, 5 yanvar',
+        routeUrl: null,
+        items,
+      },
+    ],
+    unplanned,
+  });
+
+  it('v3 adds the plan; v1 and v2 never carry it', async () => {
+    const p = plan([planItem('a', 'qeyd')], [planItem('b')]);
+    const v3 = buildOfflinePack({ ...(await input()), version: 3, plan: p });
+    expect(offlinePackV3Schema.safeParse(v3).success).toBe(true);
+    expect(v3.plan.days[0]?.items.map((i) => i.id)).toEqual(['a']);
+    expect(v3.plan.unplanned.map((i) => i.id)).toEqual(['b']);
+    expect(v3.plan).toMatchObject({ notesOmitted: false, itemsOmitted: 0 });
+    const v2 = buildOfflinePack({ ...(await input()), version: 2, plan: p });
+    expect('plan' in v2).toBe(false);
+    const v1 = buildOfflinePack({ ...(await input()), plan: p });
+    expect('plan' in v1).toBe(false);
+    const empty = buildOfflinePack({ ...(await input()), version: 3 });
+    expect(empty.plan.days).toEqual([]);
+  });
+
+  it('over 64 KB drops notes first, then items from the end', async () => {
+    const withNotes = Array.from({ length: 100 }, (_, i) => planItem(`n${i}`, 'q'.repeat(500)));
+    const v3 = buildOfflinePack({ ...(await input()), version: 3, plan: plan(withNotes) });
+    expect(packBytes(v3)).toBeLessThanOrEqual(OFFLINE_PACK_MAX_BYTES);
+    expect(v3.plan.notesOmitted).toBe(true);
+    expect(v3.plan.itemsOmitted).toBe(0);
+    const huge = Array.from({ length: 300 }, (_, i) => ({
+      ...planItem(`h${i}`),
+      title: 't'.repeat(80),
+      place: 'p'.repeat(160),
+    }));
+    const big = buildOfflinePack({
+      ...(await input()),
+      version: 3,
+      plan: plan(huge.slice(0, 200), huge.slice(200)),
+    });
+    expect(packBytes(big)).toBeLessThanOrEqual(OFFLINE_PACK_MAX_BYTES);
+    expect(big.plan.itemsOmitted).toBeGreaterThan(0);
+    // Plansız goes before the days.
+    expect(big.plan.unplanned).toHaveLength(Math.max(0, 300 - big.plan.itemsOmitted - 200));
   });
 });

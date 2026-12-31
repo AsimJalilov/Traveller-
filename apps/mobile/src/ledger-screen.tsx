@@ -30,7 +30,8 @@ import {
 import { useI18n } from './i18n';
 import { format, plural } from './i18n-core';
 import { useSession } from './session';
-import { colors, radius } from './theme';
+import { colors, radius, semantic } from './theme';
+import { AppIcon } from './app-icon';
 import {
   Button,
   Card,
@@ -43,6 +44,7 @@ import {
   Stepper,
   Toggle,
   styles,
+  ListSection,
 } from './ui';
 
 type Subject = { kind: 'trip' | 'plan'; id: string };
@@ -342,6 +344,18 @@ export function LedgerScreen({ subject }: { subject: Subject }) {
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} />}
       >
         <Text style={styles.muted}>{l.subject.dates}</Text>
+        {kind === 'trip' ? (
+          <ListSection>
+            <ListRow
+              title={t.dayPlan.row}
+              subtitle={t.dayPlan.shared}
+              icon={
+                <AppIcon sf="calendar" ion="calendar-outline" size={20} color={semantic.tint} />
+              }
+              onPress={() => router.push({ pathname: '/trips/[id]/plan', params: { id } })}
+            />
+          </ListSection>
+        ) : null}
         {l.locked ? <Notice text={e.locked} /> : l.readOnly ? <Notice text={e.readOnly} /> : null}
         {error && <Notice tone="error" text={error} />}
 

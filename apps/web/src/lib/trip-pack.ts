@@ -30,6 +30,7 @@ import { tripPartnerHref, tripSummary } from '@/lib/trips';
 import { tripSummaryJson } from '@/lib/trips-api';
 import { getVisaRule } from '@/lib/visa';
 import { tripAirportCards } from '@/lib/airports';
+import { planForPack } from '@/lib/day-plan';
 
 /** Currency name in the UI language from Node's ICU data; null where it has none. */
 function currencyName(locale: Locale, code: string): string | null {
@@ -63,18 +64,30 @@ export async function loadTripPack(
   const { days } = tripLength(summary.startDate, summary.endDate);
   const currency = displayCurrency(user.currency);
 
-  const [rule, checklist, guide, rates, ledgerCtx, airports] = await Promise.all([
+  const [rule, checklist, guide, rates, ledgerCtx, airports, plan] = await Promise.all([
     getVisaRule(passport, t.destinationCode).catch(() => null),
     getChecklistView(passport, t.destinationCode, locale, user.id).catch(() => null),
     getGuide(t.destinationCode, locale).catch(() => null),
     currentRates(),
     expenseRepo.getLedgerFor(db, { tripId: t.id }, user.id, now).catch(() => null),
-    // v2: published airport cards in the pack locale (v1 packs never carry them).
-    version === 2
+    // v2+: published airport cards in the pack locale (v1 packs never carry them).
+    version >= 2
       ? tripAirportCards(
           t,
           { locale, passportCountry: passport, userCurrency: currency },
           { maxTransport: PACK_TRANSPORT_ROWS },
+        )
+      : null,
+    // v3: Gün-gün plan (read-only).
+    version === 3
+      ? planForPack(
+          {
+            id: t.id,
+            destinationCode: t.destinationCode,
+            startDate: summary.startDate,
+            endDate: summary.endDate,
+          },
+          locale,
         )
       : null,
   ]);
@@ -108,6 +121,7 @@ export async function loadTripPack(
   return buildOfflinePack({
     version,
     airports: airports?.cards ?? [],
+    ...(plan ? { plan } : {}),
     userKey: offlineUserKey(user.id),
     locale,
     now,
