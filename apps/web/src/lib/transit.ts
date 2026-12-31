@@ -10,6 +10,7 @@ import {
   legsFromConnections,
   legsFromSlices,
   needsTransitAction,
+  resultsNeedTransitAction,
   summarizeTransit,
   transitCheckEnabled,
   type HeldVisas,
@@ -445,8 +446,8 @@ export async function offerTransitAckMissing(
 ): Promise<boolean> {
   if (acknowledged || !transitEnabled()) return false;
   try {
-    const { summary } = await checkOffer(offer, passport, null, { count: false });
-    return needsTransitAction(summary.verdict);
+    const { results } = await checkOffer(offer, passport, null, { count: false });
+    return resultsNeedTransitAction(results);
   } catch (e) {
     console.warn('[transit] offer re-check failed:', e instanceof Error ? e.message : e);
     return false;

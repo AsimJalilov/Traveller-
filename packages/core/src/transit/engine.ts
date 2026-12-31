@@ -496,6 +496,21 @@ export function summarizeTransit(results: readonly TransitConnectionResult[]): T
 /** Verdicts that need the traveller to act (badge on cards, booking acknowledgement). */
 export const needsTransitAction = (v: TransitVerdict | null) =>
   v === 'visa_required' || v === 'eta_required';
+/**
+ * Connections that need the booking acknowledgement and the reminder: a visa / ETA, or an
+ * exemption that would help while the held-visa question is still unanswered (owner, 31 Dec 2026).
+ */
+export const transitActionResult = (
+  results: readonly TransitConnectionResult[],
+): TransitConnectionResult | undefined =>
+  results.find(
+    (r) =>
+      !r.skipped &&
+      (needsTransitAction(r.verdict) ||
+        (r.verdict === 'conditional' && !!r.exemptionWouldHelp?.length)),
+  );
+export const resultsNeedTransitAction = (results: readonly TransitConnectionResult[]) =>
+  !!transitActionResult(results);
 /** Verdicts shown on compact surfaces (cards, list chips). */
 export const showsTransitChip = (v: TransitVerdict | null) =>
   v === 'visa_required' || v === 'eta_required' || v === 'conditional';

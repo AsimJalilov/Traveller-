@@ -5182,6 +5182,7 @@
       "ack": "I have, or will get, the visa / authorisation this connection needs",
       "ackError": "Please confirm to continue.",
       "ackTitle": "This connection needs a visa or authorisation",
+      "ackTitleMaybe": "You may need a visa or permit for this connection",
       "unknownNotice": "We have no data for this connection. Check the official site before you fly."
     },
     "checker": {

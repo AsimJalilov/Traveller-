@@ -5182,6 +5182,7 @@
       "ack": "Bu aktarma üçün lazımi vizam / icazəm var və ya alacağam",
       "ackError": "Davam etmək üçün təsdiqləyin.",
       "ackTitle": "Aktarma üçün viza və ya icazə lazımdır",
+      "ackTitleMaybe": "Aktarma üçün viza və ya icazə lazım ola bilər",
       "unknownNotice": "Bu aktarma üçün məlumatımız yoxdur. Uçuşdan əvvəl rəsmi saytı yoxlayın."
     },
     "checker": {

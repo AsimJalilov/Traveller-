@@ -6,6 +6,7 @@ import {
   transitConnections,
   worseVerdict,
   TRANSIT_LAYOVER_BUCKETS,
+  resultsNeedTransitAction,
 } from './engine';
 import { legsFromAirports, legsFromConnections, legsFromSlices } from './legs';
 import type { PublicTransitRule, TransitContext, TransitLeg } from './types';
@@ -157,6 +158,13 @@ describe('checkTransit', () => {
       verdict: 'conditional',
       exemptionWouldHelp: ['SCHENGEN', 'US', 'CA', 'JP'],
     });
+    // Owner, 31 Dec 2026: an unanswered question still needs the tick and the reminder.
+    expect(resultsNeedTransitAction(checkTransit({ ...base, heldVisas: null }, ctx([atv])))).toBe(
+      true,
+    );
+    expect(resultsNeedTransitAction(checkTransit({ ...base, heldVisas: ['US'] }, ctx([atv])))).toBe(
+      false,
+    );
   });
 
   it('derives ok from a visa-free visa rule only (AZ, GYD → IST → AMS)', () => {

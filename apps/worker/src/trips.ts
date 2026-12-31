@@ -11,8 +11,7 @@ import {
   dueTripReminders,
   checkTransit,
   isDisplayCurrency,
-  needsTransitAction,
-  summarizeTransit,
+  transitActionResult,
   transitCheckEnabled,
   localDay,
   localHour,
@@ -239,8 +238,7 @@ async function transitNeedingAction(
     },
     transitCheckRepo.transitContextOf(rules, stat, visas),
   );
-  if (!needsTransitAction(summarizeTransit(results).verdict)) return null;
-  return results.find((r) => needsTransitAction(r.verdict))?.airport ?? null;
+  return transitActionResult(results)?.airport ?? null;
 }
 
 async function runPriceUpdates(

@@ -5182,6 +5182,7 @@
       "ack": "Bu aktarma için gereken vize / izin bende var veya alacağım",
       "ackError": "Devam etmek için onaylayın.",
       "ackTitle": "Bu aktarma için vize veya izin gerekiyor",
+      "ackTitleMaybe": "Bu aktarma için vize veya izin gerekebilir",
       "unknownNotice": "Bu aktarma için bilgimiz yok. Uçmadan önce resmî siteyi kontrol edin."
     },
     "checker": {

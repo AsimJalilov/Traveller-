@@ -1,5 +1,5 @@
 import {
-  needsTransitAction,
+  resultsNeedTransitAction,
   pickLocalized,
   type TransitConnectionResult,
   type TransitReason,
@@ -169,7 +169,7 @@ export function transitView(
     airports: summary.airports,
     rows,
     askHeld: rows.some((r) => r.askHeld),
-    needsAck: needsTransitAction(summary.verdict),
+    needsAck: resultsNeedTransitAction(results),
     disclaimer: t.disclaimer,
   };
 }

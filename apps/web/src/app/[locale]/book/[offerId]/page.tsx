@@ -144,7 +144,10 @@ export default async function OfferPage({ params }: PageProps<'/[locale]/book/[o
               transitAck={
                 transit?.needsAck
                   ? {
-                      title: t.transit.book.ackTitle,
+                      title:
+                        transit.verdict === 'conditional'
+                          ? t.transit.book.ackTitleMaybe
+                          : t.transit.book.ackTitle,
                       label: t.transit.book.ack,
                       error: t.transit.book.ackError,
                     }
