@@ -73,6 +73,7 @@ User, Passport (country code only for MVP; no passport number), Country, VisaRul
 - Premium subscription (Stripe + local AZN provider).
 - Direct flight booking via Duffel.
 - React Native mobile app.
+- Referral programme ("Dəvət et, bonus qazan"): personal invite link, both sides get a reward after the friend signs up and creates a first trip. Postponed by the owner (Dec 2026) until there is a budget.
 
 ## Definition of done for each phase
 
