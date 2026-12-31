@@ -9,6 +9,7 @@ import {
   moderationRepo,
   passportRepo,
   airportRepo,
+  transitRepo,
   visaRefreshRepo,
 } from '@travelapp/db';
 import { format, formatNumber, getMessages, type Locale } from '@travelapp/i18n';
@@ -21,7 +22,7 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
   const locale = (await params).locale as Locale;
   const m = getMessages(locale);
   const t = m.admin;
-  const [s, cl, claims, reports, review, ins, pr, ap, hol] = await Promise.all([
+  const [s, cl, claims, reports, review, ins, pr, ap, tr, hol] = await Promise.all([
     adminRepo.adminStats(getPrisma()),
     checklistRepo.checklistStats(getPrisma()),
     claimRepo.adminClaimCounts(getPrisma()),
@@ -30,6 +31,7 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
     insuranceRepo.requirementStats(getPrisma()),
     passportRepo.ruleStats(getPrisma()),
     airportRepo.airportStats(getPrisma()),
+    transitRepo.transitRuleStats(getPrisma()),
     getPrisma()
       .holidayPeriod.groupBy({ by: ['status'], _count: { _all: true } })
       .catch(() => []),
@@ -79,6 +81,16 @@ export default async function AdminDashboard({ params }: PageProps<'/[locale]/ad
       value: pr.stale,
       href: `/${locale}/admin/passport-rules`,
       warn: pr.stale > 0,
+    },
+    {
+      label: format(t.transitRules.dashboard, {
+        drafts: tr.drafts,
+        stale: tr.stale,
+        flags: tr.sourceFlags,
+      }),
+      value: tr.stale + tr.sourceFlags,
+      href: `/${locale}/admin/transit-rules`,
+      warn: tr.stale + tr.sourceFlags > 0,
     },
     {
       label: format(t.airports.tile, {

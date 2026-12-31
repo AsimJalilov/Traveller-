@@ -8,6 +8,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { PageHeader } from '@/components/ui/page-header';
 import { requireUser } from '@/lib/auth/session';
+import { loadTripTransit } from '@/lib/transit-trip';
 import { loadPlanView, planAccess } from '@/lib/day-plan';
 import { pageMetadata } from '@/lib/seo';
 
@@ -46,6 +47,22 @@ export default async function TripPlanPage({
         limit: errorCode === 'trip_full' ? view.limits.perTrip : view.limits.perDay,
       })
     : null;
+  // Tranzit footnote on the first / last day (owner only: the check uses their passport).
+  const transit = view.access === 'owner' ? await loadTripTransit(user, id, locale) : null;
+  const travelNotes: Record<string, string[]> = {};
+  if (transit && view.days.length) {
+    const dayOf = (slice: number) =>
+      String((slice === 0 ? view.days[0] : view.days[view.days.length - 1])?.day ?? '');
+    for (const r of transit.view.rows)
+      if (!r.skipped && r.layoverText && r.layoverMinutes !== null)
+        (travelNotes[dayOf(r.slice)] ??= []).push(
+          format(all.transit.plan.line, {
+            airport: r.airport,
+            layover: r.layoverText,
+            verdict: r.verdictText,
+          }),
+        );
+  }
   const back =
     view.access === 'owner'
       ? { href: `/${locale}/trips/${id}`, label: t.backTrip }
@@ -83,7 +100,7 @@ export default async function TripPlanPage({
             {errorText}
           </p>
         ) : null}
-        <PlanBoard view={view} t={t} locale={locale} />
+        <PlanBoard view={view} t={t} locale={locale} travelNotes={travelNotes} />
         <p className="mt-8 px-1 text-footnote text-secondary-label">{t.privacy}</p>
       </main>
       <SiteFooter t={all} locale={locale} />

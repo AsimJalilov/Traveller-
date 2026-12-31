@@ -155,6 +155,8 @@ export interface ApiConfig {
   bestTimeEnabled?: boolean;
   /** Səyahət xəritəm; missing on older servers: treat as off. */
   travelMapEnabled?: boolean;
+  /** Tranzit viza yoxlaması; missing on older servers: treat as off. */
+  transitCheckEnabled?: boolean;
 }
 
 export class ApiError extends Error {
@@ -548,6 +550,18 @@ export interface TripResult {
   exceedsMaxStay: boolean;
   flightUrl: string;
   hotelUrl: string;
+  /**
+   * Tranzit (flights with transfers; null otherwise / older servers): `chip` only for visa /
+   * ETA / conditional / unknown (never green on cards), checker prefill airports.
+   */
+  transit?: {
+    verdict: 'visa_required' | 'eta_required' | 'conditional' | 'unknown' | 'ok' | null;
+    chip: string | null;
+    airports: string[];
+    /** Destination airport of the search (checker prefill). */
+    to: string;
+    checkerPath: string;
+  } | null;
 }
 
 export interface SearchResult {
@@ -998,6 +1012,14 @@ export interface TripDetail extends TripSummary, TripSwitches {
   airportsError: boolean;
   /** Canlı uçuş bildirişləri summary for the "Uçuş statusu" row (absent on older servers). */
   flightAlerts?: { enabled: boolean; count: number; headline: string; attention: boolean };
+  /** Tranzit row: only when the trip has connections (null otherwise / older servers). */
+  transit?: {
+    verdict: 'visa_required' | 'eta_required' | 'conditional' | 'unknown' | 'ok' | null;
+    verdictText: string | null;
+    chip: string | null;
+    airports: string[];
+    needsAck: boolean;
+  } | null;
   /** Gün-gün plan row (older servers send none). */
   plan?: { count: number; text: string };
 }
@@ -1014,7 +1036,8 @@ export type AirportTransit =
       kind: AirportTransitStatus;
       conditions: string | null;
       maxHours: number | null;
-      sourceUrl: string;
+      /** null when derived from a visa-free visa rule (no transit rule page). */
+      sourceUrl: string | null;
     };
 
 export interface AirportTransportRow {

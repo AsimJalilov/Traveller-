@@ -3,7 +3,6 @@ import {
   MockCurrencyRateProvider,
   addDays,
   airportCreateSchema,
-  airportTransitRuleInputSchema,
   offlinePackSchema,
 } from '@travelapp/core';
 import { airportRepo, createPrismaClient } from '@travelapp/db';
@@ -39,7 +38,7 @@ vi.mock('@/lib/auth/bearer', async () => {
   };
 });
 vi.mock('@/lib/seo', () => ({ siteUrl: () => 'https://site.test' }));
-vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined }));
+vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined, getRedis: () => null }));
 vi.mock('@/lib/currency', () => ({
   displayCurrency: (c: string | null) => c ?? 'AZN',
   currentRates: async () => new MockCurrencyRateProvider().rates('2026-12-27'),
@@ -69,6 +68,7 @@ describe.skipIf(!hasDb)('/api/v1/airports + trip airport picks', () => {
   const codes = [PUB, DRAFT];
   const cleanup = async () => {
     await db.trip.deleteMany({ where: { userId } });
+    await db.transitRule.deleteMany({ where: { airportCode: { in: codes } } });
     await db.airport.deleteMany({ where: { code: { in: codes } } });
   };
   const ctx = (params: Record<string, string>) => ({ params: Promise.resolve(params) }) as never;
@@ -124,19 +124,23 @@ describe.skipIf(!hasDb)('/api/v1/airports + trip airport picks', () => {
         }),
         'admin@example.test',
       );
-    await airportRepo.saveTransitRule(
-      db,
-      PUB,
-      airportTransitRuleInputSchema.parse({
+    // Transit lines come from published TransitRule rows (Tranzit engine), not the airport.
+    await db.transitRule.create({
+      data: {
         passportCountryCode: 'AZ',
-        status: 'airside_ok',
-        conditions: all('Stay airside'),
+        placeKind: 'airport',
+        countryCode: 'TM',
+        airportCode: PUB,
+        scenario: 'airside',
+        type: 'airside_ok',
+        conditionsText: all('Stay airside'),
         sourceUrl: SRC,
-        reviewNote: 'secret review note',
-      }),
-    );
-    const rule = await db.airportTransitRule.findFirstOrThrow({ where: { airportCode: PUB } });
-    await airportRepo.verifyTransitRule(db, rule.id, { name: 'admin@example.test', userId });
+        lastVerifiedAt: new Date(),
+        verifiedBy: 'admin@example.test',
+        verifiedByUserId: userId,
+        adminNote: 'secret review note',
+      },
+    });
     const r = await airportRepo.publishAirport(db, PUB, 'admin@example.test');
     if (!r.ok) throw new Error(JSON.stringify(r));
     tripId = (

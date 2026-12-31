@@ -223,3 +223,99 @@ describe.skipIf(!hasDb)('runTripReminders price period of 4 days (integration)',
     );
   });
 });
+
+describe.skipIf(!hasDb)('runTripReminders transit reminder (integration)', () => {
+  const db = hasDb ? createPrismaClient() : (null as never);
+  const email = `transit-worker-${Date.now()}@example.test`;
+  let userId = '';
+  let needs = '';
+  let exempt = '';
+  const notifier = new ConsoleNotifier(() => undefined);
+  const mine = () => notifier.sent.filter((x) => x.to === email).map((x) => x.message);
+  const run = (at: string) =>
+    runTripReminders({
+      db,
+      flights: new StubFlights(),
+      notifiers: [notifier],
+      siteUrl: 'https://app.test',
+      now: new Date(at),
+      log: () => undefined,
+    });
+  const cleanupRules = () => db.transitRule.deleteMany({ where: { passportCountryCode: 'ZW' } });
+
+  beforeAll(async () => {
+    await cleanupRules();
+    await db.transitRule.create({
+      data: {
+        passportCountryCode: 'ZW',
+        placeKind: 'country',
+        countryCode: 'GB',
+        scenario: 'airside',
+        type: 'airside_visa_required',
+        exemptVisas: ['US'],
+        sourceUrl: 'https://www.gov.uk/transit-visa',
+        lastVerifiedAt: new Date(),
+        verifiedBy: 'transit-worker-test',
+      },
+    });
+    const u = await db.user.create({
+      data: { email, locale: 'en', passports: { create: { countryCode: 'ZW', isPrimary: true } } },
+    });
+    userId = u.id;
+    const opts = { today: '2027-03-01', limit: 10 };
+    const mk = async (startDate: string) => {
+      const t = await tripRepo.createTrip(
+        db,
+        userId,
+        input({ destinationCode: 'US', startDate, endDate: '2027-04-10', notes: null }),
+        opts,
+      );
+      await db.trip.update({
+        where: { id: t.id },
+        data: { transitAirports: ['LHR'], arrivalAirport: 'JFK', remindChecklist: false },
+      });
+      return t.id;
+    };
+    needs = await mk('2027-04-01');
+    exempt = await mk('2027-04-02');
+    // Answered "none": the LHR visa is needed. Not answered would be "conditional" (no reminder).
+    await tripRepo.setTripHeldVisas(db, userId, needs, { visas: [], residence: [], none: true });
+    await tripRepo.setTripHeldVisas(db, userId, exempt, {
+      visas: ['US'],
+      residence: [],
+      none: false,
+    });
+  });
+  afterAll(async () => {
+    await cleanupRules();
+    await db.user.deleteMany({ where: { id: userId } });
+    await db.$disconnect();
+  });
+
+  it('14 days before: once, only when a visa is still needed after held visas', async () => {
+    await run('2027-03-17T05:00:00Z'); // 15 days before the first trip: nothing yet
+    expect(mine().filter((m) => m.subject.startsWith('Transit'))).toHaveLength(0);
+    await run('2027-03-18T06:00:00Z');
+    await run('2027-03-19T06:00:00Z');
+    const transit = mine().filter((m) => m.subject.startsWith('Transit'));
+    expect(transit).toHaveLength(1);
+    expect(transit[0]).toMatchObject({
+      subject: 'Transit: check your LHR connection',
+      url: `https://app.test/en/trips/${needs}`,
+    });
+    expect(await db.tripReminderLog.count({ where: { tripId: needs, kind: 'transit' } })).toBe(1);
+    // Held US visa exempts at LHR: no transit reminder for the second trip.
+    expect(await db.tripReminderLog.count({ where: { tripId: exempt, kind: 'transit' } })).toBe(0);
+  });
+
+  it('no reminder while the check is switched off', async () => {
+    process.env.TRANSIT_CHECK_ENABLED = 'false';
+    try {
+      await db.tripReminderLog.deleteMany({ where: { tripId: needs, kind: 'transit' } });
+      await run('2027-03-20T06:00:00Z');
+      expect(await db.tripReminderLog.count({ where: { tripId: needs, kind: 'transit' } })).toBe(0);
+    } finally {
+      delete process.env.TRANSIT_CHECK_ENABLED;
+    }
+  });
+});

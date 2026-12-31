@@ -13,6 +13,7 @@ import { insuranceRequirementDrafts } from '../src/fixtures/insurance-requiremen
 import { AIRPORT_SEED } from '@travelapp/core';
 import { seedAirports } from '../src/repositories/airports';
 import { passportRuleDrafts, seedPassportRuleDrafts } from '../src/fixtures/passport-rules';
+import { seedTransitRuleDrafts, transitRuleDrafts } from '../src/fixtures/transit-rule-drafts';
 import { seedVisaGuides } from './seed-visa-guides';
 import { seedAirportGuideDrafts } from './seed-airport-guide-drafts';
 import { seedHolidayDrafts } from '../src/repositories/holidays';
@@ -118,6 +119,12 @@ async function main() {
   // Passport-validity drafts (AZ passport): created only when missing, hidden until verified.
   const passportDrafts = await seedPassportRuleDrafts(prisma);
   console.log(`Passport rules: ${passportDrafts} of ${passportRuleDrafts.length} drafts created.`);
+
+  // Tranzit qaydaları: hidden drafts (proposals from official pages); never published by the seed.
+  const transit = await seedTransitRuleDrafts(prisma);
+  console.log(
+    `Transit rules: ${transit.created} drafts created, ${transit.updated} untouched drafts updated (${transitRuleDrafts.length} in the seed).`,
+  );
 
   const guideSeed = await seedVisaGuides(prisma);
 

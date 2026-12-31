@@ -6,10 +6,11 @@ import {
   CalendarDays,
   ExternalLink,
   Plane,
+  Route,
   Ticket,
   TrendingDown,
 } from 'lucide-react';
-import type { TripOption } from '@travelapp/core';
+import type { TransitVerdict, TripOption } from '@travelapp/core';
 import { addDays, bestTimePath, fareCalendarPath, roomsFor } from '@travelapp/core';
 import { bestTimeEnabled } from '@/lib/best-time/loader';
 import {
@@ -23,6 +24,8 @@ import {
 import { VisaBadge } from '@/components/visa-badge';
 import type { SaveTripLabels } from '@/components/trips/save-trip-button';
 import { buttonClass } from '@/components/ui/button';
+import { TransitBadge } from '@/components/transit/transit-badge';
+import { transitChipText } from '@/lib/transit-view';
 import { TripCardMenu, type TripMenuItem } from './trip-card-menu';
 import { partnerHref } from '@/lib/search/search';
 
@@ -48,6 +51,7 @@ export function TripCard({
   visaNote,
   badges,
   actions,
+  transit,
 }: {
   t: Messages;
   locale: Locale;
@@ -71,6 +75,11 @@ export function TripCard({
   badges?: React.ReactNode;
   /** Compact cards: extra links under the action row (e.g. price alert). */
   actions?: React.ReactNode;
+  /**
+   * Tranzit (flights with transfers): compact badge when the connection airports are known
+   * (never green; unknown → "Tranzit: yoxlayın"), and "Tranzit vizasını yoxla" in "…".
+   */
+  transit?: { verdict: TransitVerdict | null; checkerHref: string };
 }) {
   const Heading = headingLevel;
   const r = t.search.results;
@@ -151,7 +160,17 @@ export function TripCard({
               },
             ]
           : []),
+        ...(transit
+          ? [
+              {
+                href: transit.checkerHref,
+                label: t.transit.menu,
+                icon: <Route className="size-[1.125rem]" />,
+              },
+            ]
+          : []),
       ];
+  const transitChip = transit?.verdict ? transitChipText(locale, transit.verdict) : null;
 
   return (
     <article
@@ -255,6 +274,12 @@ export function TripCard({
           />
         </dl>
       )}
+
+      {transit?.verdict && transitChip ? (
+        <p className="-mt-1">
+          <TransitBadge verdict={transit.verdict} label={transitChip} size="sm" compact />
+        </p>
+      ) : null}
 
       {o.exceedsMaxStay && o.visa.maxStayDays !== null && (
         <ul className="space-y-1.5 text-sm">

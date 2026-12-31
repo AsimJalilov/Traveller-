@@ -1,3 +1,7 @@
+import type { TransitVerdict } from '@travelapp/core';
+import { TransitBadge } from '@/components/transit/transit-badge';
+import { tripTransitVerdicts } from '@/lib/transit-trip';
+import { transitChipText } from '@/lib/transit-view';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -57,6 +61,7 @@ function TripRow({
   trip,
   pv,
   prompt,
+  transit,
 }: {
   t: Messages;
   locale: Locale;
@@ -64,6 +69,8 @@ function TripRow({
   pv: PassportContext;
   /** Səyahət xəritəm: "add this ended trip to the map?" (once per country, never automatic). */
   prompt?: TripSuggestion;
+  /** Tranzit: worst verdict of the trip's connections (chip only for visa / ETA / conditional). */
+  transit?: TransitVerdict;
 }) {
   const tr = t.trips;
   const status = (done: boolean, text: string, Icon: typeof Plane) => (
@@ -111,6 +118,14 @@ function TripRow({
                 expiresOn={pv.expiresOn}
               />
             )}
+            {trip.countdown.kind !== 'ended' && transit && transitChipText(locale, transit) ? (
+              <TransitBadge
+                verdict={transit}
+                label={transitChipText(locale, transit) ?? ''}
+                size="sm"
+                compact
+              />
+            ) : null}
           </span>
         </span>
         <span className="shrink-0 text-right text-subhead text-secondary-label">
@@ -169,6 +184,10 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
     viewerPassportCheck(user),
     travelMapPrompts(user),
   ]);
+  const transitVerdicts = await tripTransitVerdicts(
+    user,
+    upcoming.map((x) => x.id),
+  );
   const ex = t.expenses;
   const full = usage.used >= usage.limit;
   const pastShown = past.slice(0, PAST_VISIBLE);
@@ -225,7 +244,14 @@ export default async function TripsPage({ params, searchParams }: PageProps<'/[l
                 ) : (
                   <ul className={groupCls}>
                     {upcoming.map((trip) => (
-                      <TripRow key={trip.id} t={t} locale={locale} trip={trip} pv={pv} />
+                      <TripRow
+                        key={trip.id}
+                        t={t}
+                        locale={locale}
+                        trip={trip}
+                        pv={pv}
+                        transit={transitVerdicts.get(trip.id)}
+                      />
                     ))}
                   </ul>
                 )}

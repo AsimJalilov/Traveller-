@@ -18,7 +18,7 @@ vi.mock('@travelapp/db', () => ({
   insuranceRepo: { publishedRequirement: async () => null },
 }));
 vi.mock('@/lib/visa', () => ({ getVisaProvider: () => null, getVisaRule: async () => null }));
-vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined }));
+vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined, getRedis: () => null }));
 vi.mock('@/lib/currency', () => ({
   userMoney: async (preferred: string | null | undefined) => {
     const currency = preferred ?? 'AZN';

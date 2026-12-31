@@ -41,7 +41,7 @@ vi.mock('@/lib/rate-limit', () => ({
   withinLimit: async () => true,
 }));
 vi.mock('@/lib/seo', () => ({ siteUrl: () => 'https://site.test' }));
-vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined }));
+vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined, getRedis: () => null }));
 vi.mock('@/lib/currency', () => ({
   userMoney: async () => ({
     currency: 'AZN',
@@ -63,6 +63,7 @@ vi.mock('@/lib/search/search', async () => {
 
 const list = await import('./route');
 const one = await import('./[id]/route');
+const transit = await import('./[id]/transit/route');
 
 const today = new Date().toISOString().slice(0, 10);
 const start = addDays(today, 20);
@@ -196,6 +197,61 @@ describe.skipIf(!hasDb)('/api/v1/trips', () => {
 
     expect((await one.DELETE(req(`/trips/${trip.id}`, b), ctx(trip.id))).status).toBe(404);
     expect((await one.DELETE(req(`/trips/${trip.id}`, a), ctx(trip.id))).status).toBe(204);
+  });
+
+  it('Tranzit: trip connections checked for the passport; held visas saved encrypted, validated, 404 for others', async () => {
+    const created = (await (
+      await post(a, {
+        destinationCode: 'FR',
+        startDate: addDays(start, 5),
+        endDate: addDays(start, 9),
+      })
+    ).json()) as { id: string };
+    await db.trip.update({ where: { id: created.id }, data: { transitAirports: ['IST'] } });
+    const get = async (user: string) =>
+      transit.GET(req(`/trips/${created.id}/transit`, user), ctx(created.id));
+    expect((await get(b)).status).toBe(404);
+    const r = (await (await get(a)).json()) as {
+      held: unknown;
+      hasConnections: boolean;
+      rows: { airport: string; verdict: string }[];
+      disclaimer: string;
+    };
+    expect(r.held).toBeNull();
+    expect(r.hasConnections).toBe(true);
+    expect(r.rows.map((x) => x.airport)).toContain('IST');
+    expect(r.disclaimer.length).toBeGreaterThan(10);
+    // AZ is visa-free in Türkiye (published visa rule): leaving the airport is fine, so "ok".
+    expect(r.rows.find((x) => x.airport === 'IST')?.verdict).toBe('ok');
+
+    const patch = (body: unknown) =>
+      one.PATCH(
+        req(`/trips/${created.id}`, a, { method: 'PATCH', body: JSON.stringify(body) }),
+        ctx(created.id),
+      );
+    const bad = await patch({ transitHeldVisas: { visas: ['MARS'] } });
+    expect(bad.status).toBe(400);
+    expect(await bad.json()).toMatchObject({ error: 'held_visas_invalid' });
+    const ok = await patch({
+      transitHeldVisas: { visas: ['US', 'SCHENGEN', 'US'], residence: [] },
+    });
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({
+      transitHeldVisas: { visas: ['SCHENGEN', 'US'], residence: [], none: false },
+    });
+    const raw = await db.trip.findUniqueOrThrow({ where: { id: created.id } });
+    expect(raw.transitHeldVisas).toBeTruthy();
+    expect(raw.transitHeldVisas).not.toContain('SCHENGEN');
+    expect(((await (await get(a)).json()) as { held: unknown }).held).toEqual({
+      visas: ['SCHENGEN', 'US'],
+      residence: [],
+      none: false,
+    });
+    expect((await patch({ transitHeldVisas: null })).status).toBe(200);
+    expect(
+      (await db.trip.findUniqueOrThrow({ where: { id: created.id } })).transitHeldVisas,
+    ).toBeNull();
+    await one.DELETE(req(`/trips/${created.id}`, a), ctx(created.id));
   });
 
   it('validates input and refuses the 4th upcoming trip on the free plan (403 trip_limit)', async () => {

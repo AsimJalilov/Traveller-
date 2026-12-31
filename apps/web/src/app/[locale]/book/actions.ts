@@ -13,6 +13,7 @@ import { bookingRepo, getPrisma } from '@travelapp/db';
 import { isLocale } from '@travelapp/i18n';
 import { getCurrentUser } from '@/lib/auth/session';
 import { withinLimit } from '@/lib/rate-limit';
+import { offerTransitAckMissing } from '@/lib/transit';
 
 export type BookingFormState = {
   errors?: FieldErrors;
@@ -57,6 +58,16 @@ export async function bookAction(
   });
   if (!contact.ok) Object.assign(errors, contact.errors);
   if (form.get('consent') !== 'on') errors.consent = 'consent';
+  // Tranzit: when a connection needs a visa / ETA (after exemptions), the "I have or will get
+  // it" tick is required; re-checked here so a crafted post cannot skip it.
+  if (
+    await offerTransitAckMissing(
+      offer,
+      user.passports[0]?.countryCode ?? 'AZ',
+      form.get('transitAck') === 'on',
+    )
+  )
+    errors.transitAck = 'transit_ack_required';
   if (Object.keys(errors).length > 0 || !contact.ok)
     return { errors: { ...errors, _form: 'form' } };
 

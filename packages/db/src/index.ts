@@ -84,3 +84,11 @@ export type {
   FlightAlertErrorCode,
   FlightRecord,
 } from './repositories/flights';
+export * as transitRepo from './repositories/transit';
+export { DuplicateTransitRuleError, TransitPublishError } from './repositories/transit';
+export {
+  transitRuleDrafts,
+  seedTransitRuleDrafts,
+  TRANSIT_SOURCES,
+} from './fixtures/transit-rule-drafts';
+export * as transitCheckRepo from './repositories/transit-check';

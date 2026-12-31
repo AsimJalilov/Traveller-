@@ -4689,6 +4689,258 @@ try {
     }
   }
 
+  // ---------- Tranzit viza yoxlaması: checker page + API (published test rules for passport ZW,
+  // drafts never decide), trip row, Duffel acknowledgement re-check, limit ----------
+  {
+    const cfg = await (await fetch(`${BASE}/api/v1/config`)).json();
+    check(cfg.transitCheckEnabled === true, 'config reports transitCheckEnabled');
+    for (const w of [375, 1440]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const res = await page.goto(`${BASE}/az/transit?from=GYD&to=JFK&via=LHR`, {
+        waitUntil: 'networkidle',
+      });
+      const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+      const via = await page
+        .locator('[data-testid="transit-via"] input')
+        .first()
+        .inputValue()
+        .catch(() => '');
+      check(
+        res?.status() === 200 && scroll <= w && via === 'LHR',
+        `/az/transit answers 200, prefilled LHR, no sideways scroll @${w} (${res?.status()}, ${scroll}px, ${via})`,
+      );
+    }
+    const tc = (body, locale = 'az') =>
+      fetch(`${BASE}/api/v1/transit-check?locale=${locale}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    const q = (via, extra = {}) => ({
+      passport: 'ZW',
+      from: 'GYD',
+      to: 'JFK',
+      via: [{ airport: via, layover: 'lt6', leaves: false }],
+      heldVisas: [],
+      heldResidence: [],
+      travelDate: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10),
+      ...extra,
+    });
+    // Every unknown first: with no published rule nothing is green.
+    const before = await (await tc(q('IST'))).json();
+    check(
+      before.verdict === 'unknown' && before.verdictText === 'Məlumat yoxdur, rəsmi saytı yoxlayın',
+      `no published rule → "Məlumat yoxdur, rəsmi saytı yoxlayın" (${before.verdict})`,
+    );
+    const bad = await tc({ passport: 'ZW', from: 'XXX', to: 'JFK', via: [] });
+    const badBody = await bad.json().catch(() => ({}));
+    check(
+      bad.status === 400 && badBody.errors?.from === 'from',
+      `bad checker input answers 400 with field codes (${bad.status})`,
+    );
+    let trEmail = '';
+    let trTok = '';
+    if (hasDb) {
+      const mkRule = (country, type, by) =>
+        sql(
+          `INSERT INTO "TransitRule" (id, "passportCountryCode", "placeKind", "countryCode", scenario, type, "sourceUrl", "lastVerifiedAt", "verifiedBy", "updatedAt")
+           VALUES ('smoke-transit-' || :'c', 'ZW', 'country', :'c', 'airside', :'t'::"TransitRuleType", 'https://www.gov.uk/transit-visa', now(), :'by', now())`,
+          { c: country, t: type, by },
+        );
+      sql(`DELETE FROM "TransitRule" WHERE "passportCountryCode" = 'ZW'`);
+      mkRule('GB', 'airside_visa_required', 'smoke-test');
+      mkRule('TR', 'airside_ok', 'smoke-test');
+      mkRule('QA', 'airside_ok', 'draft:smoke');
+      sql(
+        `INSERT INTO "TransitRule" (id, "passportCountryCode", "placeKind", "areaCode", scenario, type, "sourceUrl", "lastVerifiedAt", "verifiedBy", "updatedAt")
+         VALUES ('smoke-transit-schengen', 'ZW', 'area', 'SCHENGEN', 'airside', 'airside_visa_required', 'https://home-affairs.ec.europa.eu/document/download/7337515c-60a1-4510-b639-80de714f543e_en', now(), 'smoke-test', now())`,
+      );
+      try {
+        // Rules are cached for 10 minutes per passport in Redis; ZW had no cache entry beyond the
+        // "before" call above, so clear it.
+        execFileSync('redis-cli', ['DEL', 'travelapp:transit:rules:ZW'], { encoding: 'utf8' });
+      } catch {
+        console.log('note: redis-cli not available; transit rule cache not cleared');
+      }
+      const need = await (await tc(q('LHR'))).json();
+      check(
+        need.verdict === 'visa_required' &&
+          need.needsAck === true &&
+          need.rows?.[0]?.sourceUrl === 'https://www.gov.uk/transit-visa',
+        `published "airside visa required" at LHR → visa needed with its source (${need.verdict})`,
+      );
+      const ok = await (await tc(q('IST'), 'en')).json();
+      check(ok.verdict === 'ok', `published "airside ok" at IST → ok (${ok.verdict})`);
+      const draft = await (await tc(q('DOH'))).json();
+      check(draft.verdict === 'unknown', `a hidden draft at DOH stays unknown (${draft.verdict})`);
+      const leaves = await (
+        await tc(q('IST', { via: [{ airport: 'IST', layover: 'lt6', leaves: true }] }))
+      ).json();
+      check(
+        leaves.verdict === 'unknown',
+        `leaving the airport needs a landside rule: unknown (${leaves.verdict})`,
+      );
+      // Checker page renders the results (signed out, nothing stored).
+      try {
+        await page.setViewportSize({ width: 375, height: 900 });
+        await page.goto(`${BASE}/az/transit?passport=ZW&from=GYD&to=JFK&via=LHR`, {
+          waitUntil: 'networkidle',
+        });
+        await page
+          .locator('[data-testid="held-none"]')
+          .click()
+          .catch(() => undefined);
+        await page.locator('[data-testid="transit-submit"]').click();
+        await page
+          .locator('[data-testid="transit-row"]')
+          .first()
+          .waitFor({ timeout: 10_000 })
+          .catch(() => undefined);
+        const rowVerdict = await page
+          .locator('[data-testid="transit-row"]')
+          .first()
+          .getAttribute('data-verdict')
+          .catch(() => null);
+        check(
+          rowVerdict === 'visa_required',
+          `checker page shows the LHR row as visa needed (${rowVerdict})`,
+        );
+      } catch (e) {
+        check(false, `checker page flow: ${e.message.split('\n')[0]}`);
+      }
+
+      // Signed-in traveller with a ZW passport: trip row + Duffel acknowledgement.
+      trEmail = `transit-smoke-${Date.now()}@travelapp.test`;
+      trTok = (await devLogin(trEmail)).token;
+      // The account row (with an AZ passport) is made on first use; then switch it to ZW.
+      await fetch(`${BASE}/api/v1/me`, { headers: { authorization: `Bearer ${trTok}` } });
+      sql(
+        `UPDATE "Passport" SET "countryCode" = 'ZW' WHERE "userId" = (SELECT id FROM "User" WHERE email = :'e')`,
+        { e: trEmail },
+      );
+      sql(
+        `INSERT INTO "Passport" (id, "userId", "countryCode", "isPrimary") SELECT 'smoke-transit-pp', id, 'ZW', true FROM "User" u WHERE email = :'e' AND NOT EXISTS (SELECT 1 FROM "Passport" p WHERE p."userId" = u.id)`,
+        { e: trEmail },
+      );
+      const th = { authorization: `Bearer ${trTok}`, 'content-type': 'application/json' };
+      const day = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+      const tripRes = await fetch(`${BASE}/api/v1/trips`, {
+        method: 'POST',
+        headers: th,
+        body: JSON.stringify({ destinationCode: 'US', startDate: day(40), endDate: day(45) }),
+      });
+      const trTrip = tripRes.status === 201 ? await tripRes.json() : {};
+      sql(
+        `UPDATE "Trip" SET "transitAirports" = '{LHR}', "arrivalAirport" = 'JFK' WHERE id = :'id'`,
+        {
+          id: trTrip.id ?? '',
+        },
+      );
+      const tt = await (
+        await fetch(`${BASE}/api/v1/trips/${trTrip.id}/transit?locale=az`, { headers: th })
+      ).json();
+      check(
+        tt.hasConnections === true && tt.held === null && tt.rows?.[0]?.airport === 'LHR',
+        `trip transit API lists the LHR connection, held visas not asked yet (${tt.verdict})`,
+      );
+      const held = await fetch(`${BASE}/api/v1/trips/${trTrip.id}`, {
+        method: 'PATCH',
+        headers: th,
+        body: JSON.stringify({ transitHeldVisas: { visas: [], residence: [], none: true } }),
+      });
+      const stored = sql(`SELECT "transitHeldVisas" FROM "Trip" WHERE id = :'id'`, {
+        id: trTrip.id ?? '',
+      });
+      check(
+        held.status === 200 && stored.length > 20 && !stored.includes('none'),
+        `held visas saved encrypted on the trip (${held.status})`,
+      );
+      const dPage = await browser.newContext({ viewport: { width: 375, height: 900 } });
+      try {
+        await dPage.addCookies([{ name: 'dev_session', value: trTok, url: BASE }]);
+        const bp = await dPage.newPage();
+        await bp.goto(`${BASE}/az/trips/${trTrip.id}`, { waitUntil: 'networkidle' });
+        check(
+          (await bp.locator('#transit').count()) === 1,
+          'trip page has the Tranzit row in Hazırlıq',
+        );
+        await bp.goto(
+          `${BASE}/az/book?origin=GYD&destination=JFK&depart=${day(40)}&return=${day(45)}&adults=1`,
+          { waitUntil: 'networkidle' },
+        );
+        const hrefs = await bp.$$eval('a[href*="/book/"]', (as) =>
+          as.map((a) => a.getAttribute('href')),
+        );
+        let ackFound = false;
+        for (const h of hrefs.slice(0, 6)) {
+          await bp.goto(`${BASE}${h}`, { waitUntil: 'networkidle' });
+          if (await bp.locator('[data-testid="transit-ack"]').count()) {
+            ackFound = true;
+            break;
+          }
+        }
+        check(
+          ackFound,
+          'a Duffel offer via FRA (Schengen ATV rule) shows the transit acknowledgement box',
+        );
+        if (ackFound) {
+          await bp.selectOption('select[name="p0.title"]', 'mr').catch(() => undefined);
+          await bp.selectOption('select[name="p0.gender"]', { index: 1 }).catch(() => undefined);
+          await bp.fill('input[name="p0.givenName"]', 'Test');
+          await bp.fill('input[name="p0.familyName"]', 'Transit');
+          await bp.fill('input[name="p0.bornOn"]', '1990-01-01');
+          await bp.fill('input[name="email"]', trEmail);
+          await bp.fill('input[name="phone"]', '+994501234567');
+          await bp.check('input[name="consent"]');
+          // Remove the browser's required check so the server-side re-check is what answers.
+          await bp.evaluate(() =>
+            document.querySelector('input[name="transitAck"]')?.removeAttribute('required'),
+          );
+          await bp.getByRole('button', { name: /Bronu təsdiqlə/ }).click();
+          await bp
+            .locator('#transit-ack-error')
+            .waitFor({ timeout: 10_000 })
+            .catch(() => undefined);
+          check(
+            (await bp.locator('#transit-ack-error').count()) === 1,
+            'server refuses payment without the transit tick (transit_ack_required)',
+          );
+          check(
+            sql(
+              `SELECT count(*) FROM "Booking" WHERE "userId" = (SELECT id FROM "User" WHERE email = :'e')`,
+              {
+                e: trEmail,
+              },
+            ) === '0',
+            'no booking is created without the tick',
+          );
+        }
+      } catch (e) {
+        check(false, `trip / booking transit flow: ${e.message.split('\n')[0]}`);
+      }
+      await dPage.close();
+    }
+    // The app-wide API limit (120 / min per IP) is shared with everything above: start the
+    // deletion and the guest-limit check in a fresh minute so only the checker's limit answers 429.
+    await new Promise((res) => setTimeout(res, 61_000 - (Date.now() % 60_000)));
+    if (hasDb) sql(`DELETE FROM "TransitRule" WHERE "passportCountryCode" = 'ZW'`);
+    if (trTok) {
+      const gone = await fetch(`${BASE}/api/v1/me`, {
+        method: 'DELETE',
+        headers: { authorization: `Bearer ${trTok}` },
+        body: JSON.stringify({ confirm: 'DELETE' }),
+      });
+      check(gone.status === 204, `transit test account is deleted (${gone.status})`);
+    }
+    // Guest limit: 30 checks per 10 minutes per IP → 429 (last, so earlier checks are not hit).
+    let limited = 0;
+    for (let i = 0; i < 32 && !limited; i++) {
+      const r = await tc(q('IST'));
+      if (r.status === 429) limited = i;
+    }
+    check(limited > 0, `guest checker is rate limited (429 after ${limited} calls)`);
+  }
+
   // ---------- Admin panel on phones: every admin page fits 375 / 768 / 1440 px ----------
   if (hasDb) {
     const first = (q) => {
@@ -4727,6 +4979,13 @@ try {
       ...detail('/insurance', 'SELECT "destinationCode" FROM "InsuranceRequirement" LIMIT 1'),
       '/passport-rules',
       '/passport-rules/new',
+      '/transit-rules',
+      '/transit-rules?tab=gaps',
+      '/transit-rules/new',
+      ...detail(
+        '/transit-rules',
+        `SELECT id FROM "TransitRule" ORDER BY "passportCountryCode" = 'AZ' DESC LIMIT 1`,
+      ),
       ...detail('/passport-rules', 'SELECT id FROM "PassportValidityRule" LIMIT 1'),
       '/holidays',
       '/holidays/new',

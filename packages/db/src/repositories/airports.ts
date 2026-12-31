@@ -12,7 +12,7 @@ import {
   type AirportPublishProblem,
   type AirportRecord,
   type AirportSnapshot,
-  type AirportTransitRuleInput,
+  isPublishedTransitRule,
   type GuideSourceHostEntry,
 } from '@travelapp/core';
 import { Prisma, type PrismaClient } from '../generated/prisma/client';
@@ -22,7 +22,6 @@ type Db = PrismaClient;
 
 const include = {
   transport: { orderBy: { order: 'asc' } },
-  transitRules: { orderBy: { passportCountryCode: 'asc' } },
 } satisfies Prisma.AirportInclude;
 export type AirportRow = Prisma.AirportGetPayload<{ include: typeof include }>;
 
@@ -113,18 +112,29 @@ export type TransitState = 'verified' | 'draft' | 'none';
 
 /** Admin list: every airport with its status, review flag and content counts. */
 export async function listAirports(db: Db, now = new Date()) {
-  const rows = await db.airport.findMany({
-    include: {
-      transitRules: { select: { verifiedBy: true, sourceUrl: true } },
-      _count: { select: { transport: true } },
-    },
-    orderBy: { code: 'asc' },
-  });
+  const [rows, rules] = await Promise.all([
+    db.airport.findMany({
+      include: { _count: { select: { transport: true } } },
+      orderBy: { code: 'asc' },
+    }),
+    // Tranzit qaydaları of the airport itself or its country (area rules are not per airport).
+    db.transitRule.findMany({
+      where: { placeKind: { in: ['airport', 'country'] } },
+      select: {
+        airportCode: true,
+        countryCode: true,
+        verifiedBy: true,
+        sourceUrl: true,
+        type: true,
+      },
+    }),
+  ]);
   return rows.map((a) => {
-    const verified = a.transitRules.some(
-      (r) => r.verifiedBy && r.verifiedBy !== AIRPORT_SEED_VERIFIER && r.sourceUrl,
+    const mine = rules.filter(
+      (r) => r.airportCode === a.code || (!r.airportCode && r.countryCode === a.countryCode),
     );
-    const transit: TransitState = verified ? 'verified' : a.transitRules.length ? 'draft' : 'none';
+    const verified = mine.some((r) => isPublishedTransitRule(r));
+    const transit: TransitState = verified ? 'verified' : mine.length ? 'draft' : 'none';
     return {
       code: a.code,
       cityCode: a.cityCode,
@@ -233,58 +243,6 @@ export async function saveAirport(db: Db, code: string, input: AirportInput) {
   });
 }
 
-/** Saves a transit rule; it is unverified (hidden) until an admin presses "Təsdiqlə". */
-export async function saveTransitRule(
-  db: Db,
-  code: string,
-  input: AirportTransitRuleInput,
-  now = new Date(),
-) {
-  const data = {
-    status: input.status,
-    conditions: input.conditions,
-    maxHours: input.maxHours,
-    sourceUrl: input.sourceUrl,
-    reviewNote: input.reviewNote,
-    lastVerifiedAt: now,
-    verifiedBy: AIRPORT_SEED_VERIFIER,
-    verifiedByUserId: null,
-  };
-  await db.$transaction([
-    db.airportTransitRule.upsert({
-      where: {
-        passportCountryCode_airportCode: {
-          passportCountryCode: input.passportCountryCode,
-          airportCode: code,
-        },
-      },
-      create: { passportCountryCode: input.passportCountryCode, airportCode: code, ...data },
-      update: data,
-    }),
-    db.airport.update({ where: { code }, data: { status: 'draft' } }),
-  ]);
-}
-
-export async function verifyTransitRule(
-  db: Db,
-  id: string,
-  by: { name: string; userId: string },
-  now = new Date(),
-) {
-  const rule = await db.airportTransitRule.update({
-    where: { id },
-    data: { verifiedBy: by.name, verifiedByUserId: by.userId, lastVerifiedAt: now },
-  });
-  await db.airport.update({ where: { code: rule.airportCode }, data: { status: 'draft' } });
-  return rule.airportCode;
-}
-
-export async function deleteTransitRule(db: Db, id: string) {
-  const rule = await db.airportTransitRule.delete({ where: { id } });
-  await db.airport.update({ where: { code: rule.airportCode }, data: { status: 'draft' } });
-  return rule.airportCode;
-}
-
 export function recordOf(a: AirportRow): AirportRecord {
   return {
     code: a.code,
@@ -299,7 +257,6 @@ export function recordOf(a: AirportRow): AirportRecord {
     sourceUrl: a.sourceUrl,
     routeCheck: a.routeCheck,
     transport: a.transport,
-    transitRules: a.transitRules,
   };
 }
 
@@ -436,18 +393,17 @@ export async function deleteAirports(db: Db, codes: readonly string[]) {
 
 // ---------- Source watcher ----------
 
-/** Source URLs of airports, transport rows and transit rules (watched with the visa guide). */
+/** Source URLs of airports and transport rows (watched with the visa guide; transit rules: transitRepo). */
 export async function airportSourceUrls(db: Db): Promise<string[]> {
-  const [airports, transport, rules] = await Promise.all([
+  const [airports, transport] = await Promise.all([
     db.airport.findMany({ where: { sourceUrl: { not: '' } }, select: { sourceUrl: true } }),
     db.airportTransport.findMany({
       where: { sourceUrl: { not: '' } },
       select: { sourceUrl: true },
       distinct: ['sourceUrl'],
     }),
-    db.airportTransitRule.findMany({ select: { sourceUrl: true }, distinct: ['sourceUrl'] }),
   ]);
-  return [...new Set([...airports, ...transport, ...rules].map((r) => r.sourceUrl))];
+  return [...new Set([...airports, ...transport].map((r) => r.sourceUrl))];
 }
 
 /** Flags the airports using a URL (`source_changed` wins over `source_unreachable`). */
@@ -465,11 +421,7 @@ export async function flagAirports(
     where: {
       AND: [
         {
-          OR: [
-            { sourceUrl: url },
-            { transport: { some: { sourceUrl: url } } },
-            { transitRules: { some: { sourceUrl: url } } },
-          ],
+          OR: [{ sourceUrl: url }, { transport: { some: { sourceUrl: url } } }],
         },
         keep,
       ],

@@ -22,6 +22,8 @@ export interface NavFlags {
   discountCodes: boolean;
   tips: boolean;
   bestTime: boolean;
+  /** Tranzit viza yoxlaması (TRANSIT_CHECK_ENABLED). Optional: on when left out. */
+  transit?: boolean;
 }
 
 export function mainTabs(base: string, t: Messages['nav']): (NavLink & { key: TabKey })[] {
@@ -36,7 +38,7 @@ export function mainTabs(base: string, t: Messages['nav']): (NavLink & { key: Ta
 
 /** Path prefixes (after the locale) owned by each section; the rest belongs to Kəşf et. */
 const OWNED: Record<Exclude<TabKey, 'explore'>, string[]> = {
-  visa: ['/visa'],
+  visa: ['/visa', '/transit'],
   search: ['/search', '/calendar', '/book'],
   trips: ['/trips', '/expenses', '/bookings'],
   alerts: ['/alerts'],
@@ -72,6 +74,9 @@ export function guideLinks(base: string, t: Messages, flags: NavFlags): NavLink[
   return [
     ...(flags.holidays
       ? [{ key: 'holidays', href: `${base}/holidays`, label: t.nav.holidays }]
+      : []),
+    ...(flags.transit !== false
+      ? [{ key: 'transit', href: `${base}/transit`, label: t.transit.hub.row }]
       : []),
     { key: 'calendar', href: `${base}/calendar`, label: t.calendar.title },
     ...(flags.bestTime

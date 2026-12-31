@@ -24,7 +24,7 @@ vi.mock('@/lib/rate-limit', () => ({
   counterStore: () => counters.store,
 }));
 vi.mock('@/lib/auth/bearer', () => ({ userFromBearer: async () => null }));
-vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined }));
+vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined, getRedis: () => null }));
 
 delete process.env.GOOGLE_MAPS_API_KEY;
 process.env.TRANSIT_ROUTES_PROVIDER = 'mock';

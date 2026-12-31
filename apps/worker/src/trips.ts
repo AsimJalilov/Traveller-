@@ -7,8 +7,13 @@ import {
   convertCents,
   dispatchNotification,
   duePriceUpdate,
+  dueTransitReminder,
   dueTripReminders,
+  checkTransit,
   isDisplayCurrency,
+  needsTransitAction,
+  summarizeTransit,
+  transitCheckEnabled,
   localDay,
   localHour,
   priceMove,
@@ -25,6 +30,8 @@ import {
   alertRepo,
   checklistRepo,
   reminderRepo,
+  transitCheckRepo,
+  transitRepo,
   tripRepo,
   type PrismaClient,
 } from '@travelapp/db';
@@ -151,11 +158,89 @@ async function runStepReminders(
               });
         await send(deps, trip.user, message, `${trip.id} ${r.kind}:${r.step}`, summary, log);
       }
+      const transit = transitCheckEnabled()
+        ? dueTransitReminder(
+            {
+              startDate: iso(trip.startDate),
+              createdDay: localDay(trip.createdAt),
+              remindDeparture: trip.remindDeparture,
+            },
+            today,
+            new Set(trip.reminderLogs.map((l) => reminderKey(l.kind as TripReminderKind, l.step))),
+          )
+        : null;
+      if (transit) {
+        const airport = await transitNeedingAction(deps.db, trip, passport);
+        if (
+          airport &&
+          (await tripRepo.claimTripReminder(deps.db, trip.id, 'transit', transit.step, now))
+        ) {
+          summary.reminders++;
+          const message = buildTripReminderMessage(locale, {
+            kind: 'transit',
+            countryName,
+            airport,
+            passportName: regionName(locale, passport),
+            url,
+          });
+          await send(deps, trip.user, message, `${trip.id} transit:${transit.step}`, summary, log);
+        }
+      }
     } catch (e) {
       summary.failed++;
       log(`[trips] ${trip.id}: reminders failed: ${errText(e)}`);
     }
   }
+}
+
+/**
+ * Tranzit reminder: the first connection airport that needs a visa / ETA for the passport after
+ * the trip's held visas, or null (unknown / ok never send). Published rules only.
+ */
+async function transitNeedingAction(
+  db: PrismaClient,
+  trip: {
+    id: string;
+    userId: string;
+    originAirport: string;
+    arrivalAirport: string | null;
+    destinationCode: string;
+    startDate: Date;
+    endDate: Date;
+    transitAirports: string[];
+    transitHeldVisas: string | null;
+  },
+  passport: string,
+): Promise<string | null> {
+  const slices = await transitCheckRepo.tripTransitLegs(db, {
+    id: trip.id,
+    userId: trip.userId,
+    originAirport: trip.originAirport,
+    arrivalAirport: trip.arrivalAirport,
+    destinationCode: trip.destinationCode,
+    startDate: iso(trip.startDate),
+    endDate: iso(trip.endDate),
+    transitAirports: trip.transitAirports,
+  });
+  if (!slices.some((s) => s.length > 1)) return null;
+  const [rules, stat, visas] = await Promise.all([
+    transitRepo.publishedTransitRules(db, passport),
+    transitCheckRepo.loadTransitStatic(db),
+    transitCheckRepo.passportVisaTypes(db, passport),
+  ]);
+  const held = tripRepo.decryptHeldVisas(trip.transitHeldVisas);
+  const results = checkTransit(
+    {
+      passport,
+      slices,
+      travelDate: iso(trip.startDate),
+      heldVisas: held ? held.visas : null,
+      heldResidence: held ? held.residence : null,
+    },
+    transitCheckRepo.transitContextOf(rules, stat, visas),
+  );
+  if (!needsTransitAction(summarizeTransit(results).verdict)) return null;
+  return results.find((r) => needsTransitAction(r.verdict))?.airport ?? null;
 }
 
 async function runPriceUpdates(

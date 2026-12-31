@@ -87,7 +87,7 @@ const packAirportSchema = z
           kind: z.enum(AIRPORT_TRANSIT_STATUSES),
           conditions: z.string().nullable(),
           maxHours: z.number().int().nullable(),
-          sourceUrl: url,
+          sourceUrl: url.nullable(),
         })
         .strict(),
     ]),

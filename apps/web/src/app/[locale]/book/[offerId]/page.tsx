@@ -3,13 +3,23 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { createBookingProvider } from '@travelapp/core/booking';
-import { formatMoney, getMessages, isLocale, type Locale } from '@travelapp/i18n';
+import {
+  format,
+  formatMoney,
+  getMessages,
+  isLocale,
+  regionName,
+  type Locale,
+} from '@travelapp/i18n';
 import { CheckoutForm } from '@/components/booking/checkout-form';
 import { Itinerary, OfferFacts, TestModeBanner } from '@/components/booking/itinerary';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { requireUser } from '@/lib/auth/session';
 import { pageMetadata } from '@/lib/seo';
+import { TransitResult } from '@/components/transit/transit-result';
+import { checkOffer, checkerHref, transitEnabled } from '@/lib/transit';
+import { transitView, type TransitView } from '@/lib/transit-view';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +42,17 @@ export default async function OfferPage({ params }: PageProps<'/[locale]/book/[o
   const b = t.book;
   const provider = createBookingProvider();
   const offer = provider ? await provider.getOffer(offerId) : null;
+  const passport = user.passports[0]?.countryCode ?? 'AZ';
+  let transit: TransitView | null = null;
+  if (offer && transitEnabled()) {
+    try {
+      const r = await checkOffer(offer, passport, null);
+      if (r.summary.connections > 0) transit = transitView(locale, r.results, r.summary);
+    } catch (e) {
+      console.warn('[book] transit check failed:', e instanceof Error ? e.message : e);
+    }
+  }
+  const firstSlice = offer?.slices[0]?.segments ?? [];
 
   return (
     <>
@@ -71,6 +92,46 @@ export default async function OfferPage({ params }: PageProps<'/[locale]/book/[o
                 <Itinerary locale={locale} t={b} slices={offer.slices} />
               </div>
             </section>
+            {transit && (
+              <section
+                aria-labelledby="transit"
+                className="rounded-2xl bg-surface p-5 shadow-soft ring-1 ring-ink-100"
+                data-testid="book-transit"
+              >
+                <h2 id="transit" className="mb-3 font-semibold">
+                  {t.transit.book.title}
+                </h2>
+                <TransitResult
+                  view={transit}
+                  t={t.transit}
+                  footer={
+                    <>
+                      {transit.verdict === 'unknown' && (
+                        <p className="rounded-xl bg-ink-50 px-3 py-2 text-sm text-label ring-1 ring-ink-200">
+                          {t.transit.book.unknownNotice}
+                        </p>
+                      )}
+                      <p className="text-sm text-secondary-label">
+                        {format(t.transit.otherPassengers, {
+                          passport: regionName(locale, passport),
+                        })}{' '}
+                        <Link
+                          href={checkerHref(locale, {
+                            passport,
+                            from: firstSlice[0]?.from ?? '',
+                            to: firstSlice[firstSlice.length - 1]?.to ?? '',
+                            via: firstSlice.slice(1).map((s) => s.from),
+                          })}
+                          className="font-semibold text-tint hover:underline"
+                        >
+                          {t.transit.checkOther}
+                        </Link>
+                      </p>
+                    </>
+                  }
+                />
+              </section>
+            )}
             <CheckoutForm
               locale={locale}
               t={b}
@@ -80,6 +141,15 @@ export default async function OfferPage({ params }: PageProps<'/[locale]/book/[o
               currency={offer.currency}
               email={user.email ?? ''}
               today={new Date().toISOString().slice(0, 10)}
+              transitAck={
+                transit?.needsAck
+                  ? {
+                      title: t.transit.book.ackTitle,
+                      label: t.transit.book.ack,
+                      error: t.transit.book.ackError,
+                    }
+                  : null
+              }
             />
           </div>
         )}

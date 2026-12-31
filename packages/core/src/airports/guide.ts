@@ -55,7 +55,7 @@ export const PACK_TRANSPORT_ROWS = 6;
 export const MAX_TRANSIT_AIRPORTS = 2;
 /** Departure + 2 transits + 2 arrival airports (owner answer 1). */
 export const MAX_TRIP_AIRPORTS = 5;
-/** Verifier of seeded rows / unverified transit rules (never shown to users). */
+/** Verifier of seeded rows (never shown to users). */
 export const AIRPORT_SEED_VERIFIER = GUIDE_SEED_VERIFIER;
 
 const DRAFT_RE = /\bDRAFT\b/;
@@ -325,25 +325,6 @@ export type AirportInput = z.output<typeof airportInputSchema>;
 export const airportCreateSchema = airportInputSchema.extend({ code: iata('code') });
 export type AirportCreateInput = z.output<typeof airportCreateSchema>;
 
-export const airportTransitRuleInputSchema = z.object({
-  passportCountryCode: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .refine((v) => /^[A-Z]{2}$/.test(v), 'passportCountryCode'),
-  status: z.enum(AIRPORT_TRANSIT_STATUSES, { error: 'status' }),
-  conditions: localizedDraft(AIRPORT_LIMITS.conditions),
-  maxHours: optionalInt(240),
-  sourceUrl: z.string().trim().refine(isValidSourceUrl, 'sourceUrl'),
-  reviewNote: z
-    .string()
-    .trim()
-    .max(AIRPORT_LIMITS.reviewNote, 'tooLong')
-    .nullish()
-    .transform((v) => v || null),
-});
-export type AirportTransitRuleInput = z.output<typeof airportTransitRuleInputSchema>;
-
 // ---------- Publishing ----------
 
 export type AirportPublishProblem =
@@ -381,14 +362,6 @@ export interface AirportRecord {
     officialUrl: string | null;
     sourceUrl: string;
   }[];
-  transitRules: {
-    passportCountryCode: string;
-    status: AirportTransitStatus;
-    conditions: unknown;
-    maxHours: number | null;
-    sourceUrl: string;
-    verifiedBy: string;
-  }[];
 }
 
 const str = (raw: unknown, l: string) => {
@@ -396,15 +369,6 @@ const str = (raw: unknown, l: string) => {
   const v = (raw as Record<string, unknown>)[l];
   return typeof v === 'string' ? v.trim() : '';
 };
-
-/** A transit rule users may see: verified by an admin, with an https source. */
-export function isVerifiedTransitRule(r: {
-  verifiedBy?: string | null;
-  sourceUrl?: string | null;
-}) {
-  const by = (r.verifiedBy ?? '').trim();
-  return !!by && by !== AIRPORT_SEED_VERIFIER && !!r.sourceUrl && isValidSourceUrl(r.sourceUrl);
-}
 
 /** Why an airport cannot be published yet (empty list = may be published). */
 export function canPublishAirport(
@@ -455,11 +419,6 @@ export function canPublishAirport(
     if ((t.priceMin !== null || t.priceMax !== null) && !t.currency)
       problems.push({ code: 'priceCurrency', field: f });
   });
-  a.transitRules.filter(isVerifiedTransitRule).forEach((r) => {
-    const f = `transit.${r.passportCountryCode}`;
-    text(`${f}.conditions`, r.conditions, true);
-    source(`${f}.sourceUrl`, r.sourceUrl, true);
-  });
   return problems;
 }
 
@@ -495,17 +454,8 @@ export const airportSnapshotSchema = z
         })
         .strict(),
     ),
-    transitRules: z.array(
-      z
-        .object({
-          passportCountryCode: z.string().regex(/^[A-Z]{2}$/),
-          status: z.enum(AIRPORT_TRANSIT_STATUSES),
-          conditions: localized.nullable(),
-          maxHours: z.number().int().nullable(),
-          sourceUrl: httpsUrl,
-        })
-        .strict(),
-    ),
+    /** Legacy (snapshots published before the Tranzit check): always empty, never read. */
+    transitRules: z.array(z.unknown()).max(0).optional(),
   })
   .strict();
 export type AirportSnapshot = z.infer<typeof airportSnapshotSchema>;
@@ -549,13 +499,6 @@ export function buildAirportSnapshot(a: AirportRecord): AirportSnapshot {
         officialUrl: t.officialUrl,
         sourceUrl: t.sourceUrl,
       })),
-    transitRules: a.transitRules.filter(isVerifiedTransitRule).map((r) => ({
-      passportCountryCode: r.passportCountryCode,
-      status: r.status,
-      conditions: locOrNull(r.conditions),
-      maxHours: r.maxHours,
-      sourceUrl: r.sourceUrl,
-    })),
   });
 }
 
@@ -573,33 +516,44 @@ export type TransitLine =
       kind: AirportTransitStatus;
       conditions: string | null;
       maxHours: number | null;
-      sourceUrl: string;
+      /** Official source of the rule; null when derived from a visa-free visa rule. */
+      sourceUrl: string | null;
     };
 
 /**
- * The transit line for a passport. `unknown` ("check the official site") unless the rule is a
- * verified one with an https source. Never "not required" without a verified rule.
+ * The airport card's transit line from the Tranzit engine's airside result (airport → country
+ * → area, no times). `unknown` ("check the official site") unless a published rule or a
+ * visa-free visa rule decides. Never "not required" without one.
  */
-export function transitLine(
-  rule: {
-    status: string;
-    conditions: unknown;
-    maxHours?: number | null;
-    sourceUrl: string | null;
-    verifiedBy?: string | null;
+export function transitLineFrom(
+  r: {
+    verdict: 'visa_required' | 'eta_required' | 'conditional' | 'unknown' | 'ok';
+    rule?: {
+      sourceUrl: string;
+      maxHours: number | null;
+      conditionsText: unknown;
+      etaName: string | null;
+    };
+    derivedFrom?: 'visa_rule';
   } | null,
   locale: string,
+  etaText?: (name: string) => string,
 ): TransitLine {
-  if (!rule) return { kind: 'unknown' };
-  if ('verifiedBy' in rule && !isVerifiedTransitRule(rule)) return { kind: 'unknown' };
-  if (!rule.sourceUrl || !isValidSourceUrl(rule.sourceUrl)) return { kind: 'unknown' };
-  if (!(AIRPORT_TRANSIT_STATUSES as readonly string[]).includes(rule.status))
-    return { kind: 'unknown' };
+  if (!r || r.verdict === 'unknown') return { kind: 'unknown' };
+  const conditions = r.rule ? pickLocalized(r.rule.conditionsText, locale) : null;
+  const sourceUrl = r.rule?.sourceUrl ?? null;
+  if (!sourceUrl && r.derivedFrom !== 'visa_rule') return { kind: 'unknown' };
+  if (r.verdict === 'ok')
+    return { kind: 'airside_ok', conditions, maxHours: r.rule?.maxHours ?? null, sourceUrl };
+  if (r.verdict === 'visa_required')
+    return { kind: 'visa_required', conditions, maxHours: r.rule?.maxHours ?? null, sourceUrl };
+  const eta =
+    r.verdict === 'eta_required' && r.rule?.etaName && etaText ? etaText(r.rule.etaName) : null;
   return {
-    kind: rule.status as AirportTransitStatus,
-    conditions: pickLocalized(rule.conditions, locale),
-    maxHours: rule.maxHours ?? null,
-    sourceUrl: rule.sourceUrl,
+    kind: 'conditional',
+    conditions: [eta, conditions].filter(Boolean).join(' ') || null,
+    maxHours: r.rule?.maxHours ?? null,
+    sourceUrl,
   };
 }
 
@@ -665,6 +619,8 @@ export interface AirportCardOptions {
   maxTransport?: number;
   /** "50–80 TRY" in the reader's language. */
   formatRange: (min: number, max: number, currency: string) => string;
+  /** Transit line from the Tranzit engine (`transitLineFrom`); unknown when left out. */
+  transit?: TransitLine;
 }
 
 /** Localized card of a published airport (the same shape in the trip API, airport API and pack). */
@@ -684,7 +640,6 @@ export function airportCard(s: AirportSnapshot, o: AirportCardOptions): AirportC
             return px - py || x.i - y.i;
           })
           .slice(0, o.maxTransport);
-  const rule = s.transitRules.find((r) => r.passportCountryCode === o.passportCountry) ?? null;
   return {
     code: s.code,
     role: o.role ?? null,
@@ -715,7 +670,7 @@ export function airportCard(s: AirportSnapshot, o: AirportCardOptions): AirportC
       };
     }),
     transportTotal: s.transport.length,
-    transit: transitLine(rule, o.locale),
+    transit: o.transit ?? { kind: 'unknown' },
   };
 }
 

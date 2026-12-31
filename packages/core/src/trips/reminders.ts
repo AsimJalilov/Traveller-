@@ -8,14 +8,14 @@ import { TRIP_PRICE_DAYS } from './trips';
 export const TRIP_REMINDER_TIME_ZONE = 'Asia/Baku';
 export const TRIP_REMINDER_HOUR = 9;
 
-export type TripReminderKind = 'departure' | 'checklist' | 'hotel' | 'price';
+export type TripReminderKind = 'departure' | 'checklist' | 'hotel' | 'price' | 'transit';
 
 /**
  * Steps (days before departure) per kind. A step is sent on its day, or later if the worker
  * missed that day, until the next step's window starts (`latest` = fewest days left still sent).
  */
 export const TRIP_REMINDER_STEPS: Record<
-  Exclude<TripReminderKind, 'price'>,
+  Exclude<TripReminderKind, 'price' | 'transit'>,
   readonly { step: number; latest: number }[]
 > = {
   departure: [
@@ -72,7 +72,7 @@ export interface ChecklistState {
 }
 
 export interface DueTripReminder {
-  kind: Exclude<TripReminderKind, 'price'>;
+  kind: Exclude<TripReminderKind, 'price' | 'transit'>;
   step: string;
   daysLeft: number;
 }
@@ -155,4 +155,26 @@ export function priceMove(previousCents: number | null, currentCents: number) {
   const percent = diffCents === 0 ? 0 : Math.max(1, Math.round(exact));
   const direction: PriceDirection = diffCents > 0 ? 'up' : diffCents < 0 ? 'down' : 'same';
   return { direction, diffCents, percent };
+}
+
+/** Tranzit reminder: once, 14 days before departure (sent until the day before). */
+export const TRANSIT_REMINDER_STEP = { step: 14, latest: 1 } as const;
+
+/**
+ * Whether the transit reminder step is due today (pure). It follows the trip's departure
+ * reminder switch; the worker then sends it only when a connection needs a visa / ETA.
+ */
+export function dueTransitReminder(
+  trip: Pick<TripReminderState, 'startDate' | 'createdDay' | 'remindDeparture'>,
+  today: string,
+  alreadySent: ReadonlySet<string>,
+): { step: string; daysLeft: number } | null {
+  if (!trip.remindDeparture) return null;
+  const daysLeft = daysBetween(today, trip.startDate);
+  const { step, latest } = TRANSIT_REMINDER_STEP;
+  if (daysLeft > step || daysLeft < latest) return null;
+  if (trip.createdDay >= addDays(trip.startDate, -step)) return null;
+  return alreadySent.has(reminderKey('transit', String(step)))
+    ? null
+    : { step: String(step), daysLeft };
 }

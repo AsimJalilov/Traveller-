@@ -17,6 +17,7 @@ import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { DateField } from '@/date-field';
 import { Button, Card, Chip, Disclosure, MoreButton, Notice, VisaBadge, styles } from '@/ui';
+import { TransitBadge } from '@/transit-ui';
 
 const FLEX = [0, 1, 2, 3];
 const TRAVELERS = [1, 2, 3, 4];
@@ -35,6 +36,7 @@ function TripCard({
 }) {
   const { t, locale } = useI18n();
   const router = useRouter();
+  const session = useSession();
   const r = t.search.results;
   const money = (c: number) => formatMoney(locale, c, currency);
   return (
@@ -77,6 +79,9 @@ function TripCard({
           </Text>
         </View>
       </View>
+      {trip.transit?.verdict && trip.transit.chip ? (
+        <TransitBadge verdict={trip.transit.verdict} label={trip.transit.chip} compact />
+      ) : null}
       {trip.exceedsMaxStay && trip.maxStayDays ? (
         <Notice text={format(r.exceedsMaxStay, { days: trip.maxStayDays })} />
       ) : null}
@@ -105,6 +110,23 @@ function TripCard({
                   },
                 }),
             },
+            ...(trip.transit
+              ? [
+                  {
+                    label: t.transit.menu,
+                    onPress: () =>
+                      router.push({
+                        pathname: '/transit',
+                        params: {
+                          passport: session.passport,
+                          from: origin,
+                          to: trip.transit?.to ?? '',
+                          via: (trip.transit?.airports ?? []).join(','),
+                        },
+                      }),
+                  },
+                ]
+              : []),
             ...(trip.slug
               ? [
                   {

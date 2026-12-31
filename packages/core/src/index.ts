@@ -56,3 +56,4 @@ export * from './advisor';
 export * from './travel-tips';
 export * from './travel-map';
 export * from './flight-alerts';
+export * from './transit';

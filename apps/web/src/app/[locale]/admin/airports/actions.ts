@@ -4,7 +4,6 @@ import { redirect } from 'next/navigation';
 import {
   airportCreateSchema,
   airportInputSchema,
-  airportTransitRuleInputSchema,
   parseForm,
   parseJsonField,
   type AirportPublishProblem,
@@ -100,40 +99,6 @@ export async function unpublishAirportAction(form: FormData) {
   const code = String(form.get('code'));
   await airportRepo.unpublishAirport(getPrisma(), code);
   done(localeOf(form), code, 'unpublished');
-}
-
-export async function saveTransitRuleAction(
-  _prev: AirportAdminState,
-  form: FormData,
-): Promise<AirportAdminState> {
-  await staffOrThrow();
-  const code = String(form.get('code'));
-  const parsed = parseForm(airportTransitRuleInputSchema, {
-    passportCountryCode: form.get('passportCountryCode'),
-    status: form.get('status'),
-    conditions: loc(form, 'conditions'),
-    maxHours: form.get('maxHours'),
-    sourceUrl: form.get('sourceUrl'),
-    reviewNote: form.get('reviewNote'),
-  });
-  if (!parsed.ok) return { errors: parsed.errors };
-  await airportRepo.saveTransitRule(getPrisma(), code, parsed.data);
-  return done(localeOf(form), code, 'ruleSaved');
-}
-
-export async function verifyTransitRuleAction(form: FormData) {
-  const user = await staffOrThrow();
-  const code = await airportRepo.verifyTransitRule(getPrisma(), String(form.get('id')), {
-    name: adminName(user),
-    userId: user.id,
-  });
-  done(localeOf(form), code, 'ruleVerified');
-}
-
-export async function deleteTransitRuleAction(form: FormData) {
-  await staffOrThrow();
-  const code = await airportRepo.deleteTransitRule(getPrisma(), String(form.get('id')));
-  done(localeOf(form), code, 'ruleDeleted');
 }
 
 const codesOf = (form: FormData) =>

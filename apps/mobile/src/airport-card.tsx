@@ -154,7 +154,7 @@ export function TransitLineView({
       {transit.kind !== 'unknown' && transit.maxHours !== null ? (
         <Text style={styles.muted}>{format(g.transit.maxHours, { n: transit.maxHours })}</Text>
       ) : null}
-      {transit.kind !== 'unknown' ? (
+      {transit.kind !== 'unknown' && transit.sourceUrl ? (
         <ExtLink url={transit.sourceUrl} label={g.source} offline={offline} />
       ) : officialUrl ? (
         <ExtLink url={officialUrl} label={g.officialSite} offline={offline} />

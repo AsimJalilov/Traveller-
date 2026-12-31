@@ -8,6 +8,7 @@ import { travelTipsEnabled } from '@/lib/travel-tips-flag';
 import { holidaysEnabled } from '@/lib/holidays';
 import { liveRoutesEnabled } from '@/lib/live-routes';
 import { travelMapEnabled } from '@/lib/travel-map/flag';
+import { transitEnabled } from '@/lib/transit';
 import { flightAlertsOn } from '@/lib/flight-alerts';
 
 /** Public settings the app needs before sign-in. The Supabase key here is the public one. */
@@ -27,5 +28,6 @@ export async function GET() {
     bestTimeEnabled: bestTimeEnabled(),
     travelMapEnabled: travelMapEnabled(),
     flightAlertsEnabled: flightAlertsOn(),
+    transitCheckEnabled: transitEnabled(),
   });
 }

@@ -1009,6 +1009,140 @@
         "one": "{count} şikayət",
         "other": "{count} şikayət"
       }
+    },
+    "transitRules": {
+      "nav": "Tranzit qaydaları",
+      "title": "Tranzit qaydaları",
+      "intro": "Hər pasport və yer (Şengen, ölkə, hava limanı) üçün tranzit qaydası. Qaralamalar istifadəçilərə göstərilmir: rəsmi mənbəni açın, yoxlayın və «Təsdiqlə və dərc et» basın. Heç nə avtomatik dərc olunmur.",
+      "new": "Yeni qayda",
+      "newTitle": "Yeni tranzit qaydası",
+      "editTitle": "Tranzit qaydasını redaktə et",
+      "empty": "Bu filtrə uyğun qayda yoxdur.",
+      "draft": "Qaralama",
+      "published": "Dərc olunub",
+      "needsInput": "Məlumat lazımdır",
+      "stale": "Yoxlanmalı",
+      "dashboard": "Tranzit qaydaları: {drafts} qaralama, {stale} yoxlanmalı, {flags} mənbə dəyişikliyi",
+      "deleteConfirm": "Bu qayda silinsin?",
+      "unpublishConfirm": "Bu qayda dərc olunub. Qaralama kimi saxlasanız, istifadəçilər onu görməyəcək. Davam edilsin?",
+      "filters": {
+        "all": "Hamısı",
+        "draft": "Qaralama",
+        "published": "Dərc olunub",
+        "stale": "Yoxlanmalı",
+        "source_changed": "Mənbə dəyişib",
+        "source_unreachable": "Mənbə açılmır",
+        "needs_input": "Məlumat lazımdır",
+        "passport": "Pasport",
+        "allPassports": "Bütün pasportlar",
+        "apply": "Göstər"
+      },
+      "tabs": {
+        "rules": "Qaydalar",
+        "gaps": "Boşluqlar"
+      },
+      "gaps": {
+        "intro": "Ən çox yoxlanan, amma dərc olunmuş qaydası olmayan pasport və hava limanı cütləri. İstifadəçi məlumatı saxlanılmır.",
+        "days7": "7 gün",
+        "days30": "30 gün",
+        "passport": "Pasport",
+        "place": "Hava limanı",
+        "count": "Yoxlama",
+        "empty": "Bu müddətdə boşluq yoxdur.",
+        "share": "{unknown} naməlum nəticə / {checks} yoxlama"
+      },
+      "kind": {
+        "area": "Ərazi",
+        "country": "Ölkə",
+        "airport": "Hava limanı"
+      },
+      "scenario": {
+        "airside": "Tranzit zona",
+        "landside": "Hava limanından çıxış",
+        "both": "Hər ikisi"
+      },
+      "type": {
+        "airside_ok": "Tranzit zonada viza lazım deyil",
+        "airside_visa_required": "Hava limanı tranzit vizası (ATV / DATV)",
+        "landside_visa_required": "Çıxış üçün viza lazımdır",
+        "visa_free_transit_hours": "Vizasız tranzit (saat həddi)",
+        "eta_required": "ETA / elektron icazə"
+      },
+      "line": "{passport} · {place} · {scenario}",
+      "schengen": "Şengen",
+      "conditionFlags": {
+        "sameTerminalOnly": "Yalnız eyni terminal",
+        "onwardTicketRequired": "Davam bileti lazımdır",
+        "sameDayOnly": "Yalnız eyni gün",
+        "noAirportChange": "Hava limanı dəyişmədən"
+      },
+      "form": {
+        "place": "Yer",
+        "rule": "Qayda",
+        "texts": "Mətnlər",
+        "exemptions": "Azadolmalar",
+        "eta": "ETA",
+        "validity": "Etibarlılıq",
+        "source": "Mənbə",
+        "passport": "Pasport ölkəsi",
+        "placeKind": "Yer növü",
+        "areaCode": "Ərazi",
+        "countryCode": "Ölkə kodu",
+        "airportCode": "Hava limanı kodu",
+        "scenario": "Ssenari",
+        "type": "Qayda növü",
+        "typeNone": "— Məlumat lazımdır —",
+        "maxHours": "Ən çox saat",
+        "maxHoursHint": "1–720. Vizasız tranzit üçün mütləqdir.",
+        "conditionsText": "Şərtlər ({lang})",
+        "exemptionText": "Azadolma mətni ({lang})",
+        "textHint": "Hər dil 600 simvola qədər. Hər hansı mətn varsa, dərc üçün 4 dil lazımdır.",
+        "exemptVisas": "Bu vizalardan biri olanlar azaddır",
+        "exemptResidence": "Bu yaşayış icazələrindən biri olanlar azaddır",
+        "etaName": "ETA adı (məs. UK ETA)",
+        "applyUrl": "Rəsmi müraciət səhifəsi",
+        "validFrom": "Başlama tarixi",
+        "validUntil": "Bitmə tarixi",
+        "sourceUrl": "Rəsmi mənbə URL",
+        "sourceHint": "Yalnız rəsmi dövlət səhifələri (icazəli hostlar). VFS, TLS, BLS, konsulluq bron sistemləri və Vikipediya qəbul edilmir.",
+        "adminNote": "Admin qeydi",
+        "adminNoteHint": "Yalnız adminlər görür (500 simvol).",
+        "saveDraft": "Qaralama kimi saxla",
+        "publish": "Təsdiqlə və dərc et",
+        "duplicate": "Başqa pasportlara kopyala",
+        "duplicateHint": "Seçilən pasportlar üçün qaralama kimi kopyalanır.",
+        "duplicated": "{n} qaralama yaradıldı",
+        "verified": "Yoxlanma: {date} · {by}",
+        "review": "{reason} ({date})"
+      },
+      "problems": {
+        "title": "Dərc etmək olmur:",
+        "missingType": "Qayda növünü seçin.",
+        "missingSource": "Rəsmi mənbə URL-i yazın.",
+        "sourceRefused": "Mənbə qəbul edilmir: {reason}.",
+        "applyUrlRefused": "Müraciət səhifəsi icazəli rəsmi host deyil.",
+        "missingLanguage": "{field}: {lang} dilində mətn yoxdur.",
+        "maxHoursRequired": "Vizasız tranzit üçün saat həddini yazın."
+      },
+      "sourceReason": {
+        "invalid": "https ünvanı deyil",
+        "blocked": "müraciət / bron sistemi",
+        "bookingPath": "bron və ya giriş səhifəsi",
+        "notAllowed": "host icazəli siyahıda deyil (Bələdçi mənbələri)",
+        "wikipedia": "Vikipediya mənbə deyil"
+      },
+      "errors": {
+        "duplicate": "Bu pasport, yer və ssenari üçün üst-üstə düşən tarixli qayda artıq var.",
+        "place": "Yer növünə uyğun sahələri doldurun (hava limanı üçün ölkə də).",
+        "scenarioMismatch": "Bu qayda növü seçilən ssenariyə uyğun deyil.",
+        "required": "Bu sahə vacibdir.",
+        "dateOrder": "Bitmə tarixi başlamadan əvvəl ola bilməz.",
+        "wikipedia": "Vikipediya mənbə kimi qəbul edilmir.",
+        "maxHours": "1 ilə 720 arasında rəqəm yazın."
+      },
+      "airportSection": "Tranzit qaydaları",
+      "airportSectionHint": "Bu hava limanı və ölkəsi üçün qaydalar «Tranzit qaydaları» bölməsində saxlanılır.",
+      "openRules": "Qaydaları aç"
     }
   },
   "map": {
@@ -2349,7 +2483,8 @@
           "13": "\"Ən ucuz vaxt\": yazdığınız sual cavab üçün Anthropic-ə (Claude) göndərilir. Sualın mətnini saxlamırıq; yalnız sual sayını (tarix, istiqamət, nəticə) qeyd edirik. Qiymətlərin aylıq anonim xülasəsi (istifadəçisiz) 400 gün saxlanır.",
           "14": "Səyyah məsləhətləri: yazdığınız məsləhət (ölkə, şəhər, kateqoriya, başlıq, mətn, səfər ayı, dil) açıq mətn kimi hamıya görünür, altında profilinizdəki ad göstərilir. Göndərəndə mətn (başlıq, mətn, şəhər, ölkə adı, kateqoriya və dil — adınız, e-poçtunuz və telefonunuz yox) avtomatik mövzu yoxlaması üçün Anthropic-ə (Claude) göndərilir; rədd edilən mətni saxlamırıq. \"Faydalı\" səsləriniz və şikayətləriniz də saxlanılır.",
           "15": "Səyahət xəritəm: qeyd etdiyiniz ölkələr və istəyə görə hər birində təxmini gün sayı (şifrələnmiş), haradan əlavə olunduğu (əl ilə, səfər, ölkə səhifəsi), xəritənin görünməsi (defolt olaraq gizli) və kartda nəyin göstərildiyi. Xəritəni \"Açıq\" etsəniz, linki olan hər kəs yalnız seçdiyiniz sahələri görür; \"Gizli\"yə qaytaranda link dərhal işləmir. Paylaşma kartı sorğu zamanı yaradılır və saxlanılmır.",
-          "16": "Canlı uçuş bildirişləri: səfərə və ya brona əlavə etdiyiniz uçuş nömrəsi və uçuş tarixi, son status (vaxtlar, terminal, çıxış) və hansı bildirişin nə vaxt göndərildiyi (dəyər yox, yalnız növ) — hamısı şifrələnmiş. Duffel ilə alınmış bronlarda aviaşirkətin etdiyi dəyişikliklər (köhnə və yeni uçuşlar) şifrələnmiş saxlanılır. Səfəri, bronu və ya hesabı silərkən silinir."
+          "16": "Canlı uçuş bildirişləri: səfərə və ya brona əlavə etdiyiniz uçuş nömrəsi və uçuş tarixi, son status (vaxtlar, terminal, çıxış) və hansı bildirişin nə vaxt göndərildiyi (dəyər yox, yalnız növ) — hamısı şifrələnmiş. Duffel ilə alınmış bronlarda aviaşirkətin etdiyi dəyişikliklər (köhnə və yeni uçuşlar) şifrələnmiş saxlanılır. Səfəri, bronu və ya hesabı silərkən silinir.",
+          "17": "Tranzit vizası yoxlaması: yoxlayıcı pasport ölkəsini və hava limanı kodlarını nəticəni hesablamaq üçün serverimizə göndərir, sorğu yadda saxlanılmır. Səfərdə qeyd etdiyiniz viza / yaşayış icazəsi ölkələri (yalnız ölkə kodları, sənəd yox) şifrələnmiş saxlanılır və səfər və ya hesab silinəndə silinir. İstifadəçiyə bağlı olmayan yoxlama sayları 31 gün saxlanılır."
         }
       },
       "s3": {
@@ -4951,6 +5086,160 @@
       "rate_limited": "Çox tez-tez. Bir azdan yenidən cəhd edin.",
       "not_found": "Yer tapılmadı. Səhifəni yeniləyin.",
       "generic": "Alınmadı. Yenidən cəhd edin."
+    }
+  },
+  "transit": {
+    "title": "Tranzit vizası yoxlaması",
+    "metaDescription": "Aktarma etdiyiniz ölkədə tranzit vizası və ya hava limanından çıxmaq üçün viza lazım olub-olmadığını yoxlayın. Pulsuzdur, heç nə yadda saxlanılmır.",
+    "intro": "Aktarma etdiyiniz ölkədə viza lazım olub-olmadığını yoxlayın. Heç nə yadda saxlanılmır.",
+    "verdict": {
+      "visa_required": "Tranzit vizası lazımdır",
+      "eta_required": "{eta} lazımdır",
+      "etaGeneric": "Elektron icazə (ETA) lazımdır",
+      "conditional": "Şərtlidir",
+      "unknown": "Məlumat yoxdur, rəsmi saytı yoxlayın",
+      "ok": "Tranzit vizası lazım deyil"
+    },
+    "chip": {
+      "visa_required": "Tranzit vizası lazımdır",
+      "eta_required": "Tranzit: ETA lazımdır",
+      "conditional": "Tranzit: şərtlidir",
+      "unknown": "Tranzit: yoxlayın"
+    },
+    "scenario": {
+      "airside": "Tranzit zonada qalırsınız",
+      "landside": "Hava limanından çıxırsınız"
+    },
+    "layover": {
+      "hm": "{h} s {m} dəq",
+      "h": "{h} saat",
+      "m": "{m} dəq",
+      "night": "Gecə aktarması",
+      "unknown": "Müddət məlum deyil"
+    },
+    "reason": {
+      "airport_change": "Hava limanı dəyişir: {from} → {to}. Sərhəddən keçməli olacaqsınız.",
+      "separate_tickets": "Ayrı biletlər: baqajı götürüb yenidən qeydiyyatdan keçməlisiniz.",
+      "ticket_unknown": "Ayrı biletlərlə uçursunuzsa: {verdict}",
+      "long_layover": "Aktarma {hours} saatdan uzundur.",
+      "overnight": "Gecə aktarması.",
+      "leaves_airport": "Hava limanından çıxırsınız.",
+      "no_airside_transit": "Bu ölkədə tranzit zona yoxdur: hər kəs sərhəddən keçir.",
+      "schengen_entry": "Şengen ərazisinə {airport}-da daxil olursunuz. Tranzit vizası kifayət deyil — Şengen vizası lazımdır.",
+      "terminal_change": "Terminal dəyişir: şərtləri yoxlayın.",
+      "max_hours_exceeded": "Aktarma qaydada icazə verilən müddətdən uzundur.",
+      "technical_stop": "Texniki eniş: bu ölkədə tranzit zona yoxdur, şərtləri yoxlayın."
+    },
+    "derived": {
+      "visa_free": "Bu ölkəyə pasportunuzla viza lazım deyil.",
+      "visa_on_arrival": "Hava limanından çıxmaq üçün gəlişdə viza lazımdır.",
+      "evisa": "Hava limanından çıxmaq üçün e-viza lazımdır.",
+      "eta": "Hava limanından çıxmaq üçün elektron icazə (ETA) lazımdır.",
+      "visa_required": "Hava limanından çıxmaq üçün viza lazımdır."
+    },
+    "skipped": {
+      "destination_entry": "Giriş {country}-da olur — ölkənin viza qaydasına baxın.",
+      "home_country": "{country} — öz ölkəniz, yoxlama lazım deyil.",
+      "schengen_internal": "Şengen daxilində uçuş (giriş {country}-da olur)."
+    },
+    "maxHours": "Ən çox {n} saat.",
+    "exemption": {
+      "applied": "Etibarlı {visa} vizanız olduğu üçün tranzit vizası lazım deyil.",
+      "wouldHelp": "Etibarlı {visas} vizanız və ya yaşayış icazəniz varsa, tranzit vizası lazım olmaya bilər."
+    },
+    "held": {
+      "question": "Etibarlı Şengen, ABŞ, Böyük Britaniya və ya başqa vizanız, yaşayış icazəniz var?",
+      "title": "Etibarlı vizanız və ya yaşayış icazəniz",
+      "visas": "Viza",
+      "residence": "Yaşayış icazəsi",
+      "none": "Heç biri",
+      "later": "Sonra",
+      "note": "Yalnız ölkə seçimi saxlanılır, sənəd yox.",
+      "checkerNote": "Yalnız seçiminiz yoxlamada istifadə olunur.",
+      "save": "Yadda saxla",
+      "saved": "Yadda saxlanıldı",
+      "recheck": "Yenidən yoxla",
+      "error": "Saxlamaq alınmadı. Yenidən cəhd edin.",
+      "EEA": "Aİ / AİZ / İsveçrə"
+    },
+    "source": "Rəsmi mənbə",
+    "applyEta": "{eta} üçün müraciət",
+    "disclaimer": "Son qərar aviaşirkət və sərhəd orqanınındır.",
+    "otherPassengers": "Yoxlama {passport} pasportu üçündür. Digər sərnişinlərin pasportu fərqlidirsə, ayrıca yoxlayın.",
+    "checkOther": "Başqa pasportu yoxla",
+    "connections": {
+      "one": "{count} aktarma",
+      "other": "{count} aktarma"
+    },
+    "summary": "Nəticə",
+    "noConnections": "Bu marşrutda yoxlanmalı aktarma yoxdur.",
+    "airportOf": "{airport} · {country}",
+    "change": "{from} → {to}",
+    "returnSlice": "Geri uçuş",
+    "outboundSlice": "Gediş",
+    "book": {
+      "title": "Tranzit",
+      "ack": "Bu aktarma üçün lazımi vizam / icazəm var və ya alacağam",
+      "ackError": "Davam etmək üçün təsdiqləyin.",
+      "ackTitle": "Aktarma üçün viza və ya icazə lazımdır",
+      "unknownNotice": "Bu aktarma üçün məlumatımız yoxdur. Uçuşdan əvvəl rəsmi saytı yoxlayın."
+    },
+    "checker": {
+      "passport": "Pasport",
+      "from": "Haradan",
+      "to": "Haraya",
+      "codeHint": "Hava limanının 3 hərfli kodu",
+      "via": "Aktarmalar",
+      "viaAirport": "Aktarma hava limanı {n}",
+      "layover": "Aktarma müddəti",
+      "layoverFor": "Aktarma müddəti: {airport}",
+      "buckets": {
+        "lt6": "6 saatdan az",
+        "6to12": "6–12 saat",
+        "12to24": "12–24 saat",
+        "gt24": "24 saatdan çox",
+        "night": "Gecə aktarması",
+        "unknown": "Bilmirəm"
+      },
+      "leaves": "Hava limanını dəyişirəm, ayrı biletlərlə uçuram və ya şəhərə çıxacağam",
+      "add": "Aktarma əlavə et",
+      "remove": "Aktarmanı sil",
+      "date": "Səfər tarixi",
+      "submit": "Yoxla",
+      "checking": "Yoxlanılır…",
+      "empty": "Aktarma hava limanı əlavə edin",
+      "errors": {
+        "passport": "Pasport seçin.",
+        "from": "Hava limanı kodu tapılmadı.",
+        "to": "Hava limanı kodu tapılmadı.",
+        "via": "Hava limanı kodu tapılmadı.",
+        "no_connections": "Aktarma hava limanı əlavə edin.",
+        "date": "Tarixi seçin.",
+        "held": "Viza seçimini yoxlayın.",
+        "failed": "Yoxlamaq alınmadı. Yenidən cəhd edin."
+      }
+    },
+    "cardChip": "Tranzit: yoxlayın",
+    "menu": "Tranzit vizasını yoxla",
+    "trip": {
+      "row": "Tranzit",
+      "ok": "Lazım deyil",
+      "via": "Aktarma: {airports}"
+    },
+    "plan": {
+      "line": "Aktarma {airport} · {layover} · {verdict}"
+    },
+    "hub": {
+      "row": "Tranzit vizası yoxlaması",
+      "subtitle": "Aktarma ölkəsində viza lazımdırmı"
+    },
+    "airport": {
+      "check": "Marşrutu yoxla"
+    },
+    "notify": {
+      "subject": "Tranzit: {airport} aktarmasını yoxlayın",
+      "text": "{airport} aktarması üçün {passport} pasportu ilə viza / ETA lazım ola bilər. Yoxlayın.",
+      "link": "Səfərə bax"
     }
   }
 }

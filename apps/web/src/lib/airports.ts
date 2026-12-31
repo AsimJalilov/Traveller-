@@ -7,15 +7,18 @@ import {
   countryAirportsOf,
   departureAirportOf,
   pickLocalized,
+  transitLineFrom,
   tripAirports,
   validateTripAirports,
   type AirportCardView,
   type AirportRole,
   type AirportSnapshot,
+  type TransitLine,
 } from '@travelapp/core';
 import { airportRepo, getPrisma } from '@travelapp/db';
 import { format, formatNumber, getMessages, regionName, type Locale } from '@travelapp/i18n';
 import { currentRates, displayCurrency } from '@/lib/currency';
+import { airportTransit, transitEnabled } from '@/lib/transit';
 
 /** "50–80 TRY" (one value when equal), amounts in minor units. */
 export function formatPriceRange(locale: Locale, min: number, max: number, currency: string) {
@@ -56,6 +59,23 @@ export interface TripAirportsView {
   error: boolean;
 }
 
+/** The card's transit line from the Tranzit engine (published rules only; else unknown). */
+export async function transitLineOf(
+  code: string,
+  passport: string,
+  locale: Locale,
+): Promise<TransitLine> {
+  if (!transitEnabled()) return { kind: 'unknown' };
+  try {
+    const r = await airportTransit(code, passport);
+    const t = getMessages(locale).transit.verdict;
+    return transitLineFrom(r, locale, (eta) => format(t.eta_required, { eta }));
+  } catch (e) {
+    console.warn('[airports] transit line failed:', e instanceof Error ? e.message : e);
+    return { kind: 'unknown' };
+  }
+}
+
 /** Published airport cards for a trip, in journey order (drafts simply left out). */
 export async function tripAirportCards(
   trip: {
@@ -78,9 +98,26 @@ export async function tripAirportCards(
     const list = tripAirports(trip, cityAirports, countryAirports);
     const byCode = new Map(published.map((s) => [s.code, s]));
     const o = await cardOptions(c);
+    const lines = new Map<string, TransitLine>();
+    await Promise.all(
+      list
+        .filter((x) => x.role === 'transit' && byCode.has(x.code))
+        .map(async (x) =>
+          lines.set(x.code, await transitLineOf(x.code, c.passportCountry, c.locale)),
+        ),
+    );
     const cards = list.flatMap(({ code, role }) => {
       const s = byCode.get(code);
-      return s ? [airportCard(s, { ...o, role, maxTransport: opts.maxTransport })] : [];
+      return s
+        ? [
+            airportCard(s, {
+              ...o,
+              role,
+              maxTransport: opts.maxTransport,
+              transit: lines.get(code),
+            }),
+          ]
+        : [];
     });
     const used = new Set(list.map((a) => a.code));
     const transitPickable =
@@ -111,7 +148,8 @@ export async function tripAirportCards(
 export async function airportPage(code: string, c: CardContext) {
   const s = await airportRepo.publishedAirport(getPrisma(), code);
   if (!s) return null;
-  return { snapshot: s, card: airportCard(s, await cardOptions(c)) };
+  const transit = await transitLineOf(s.code, c.passportCountry, c.locale);
+  return { snapshot: s, card: airportCard(s, { ...(await cardOptions(c)), transit }) };
 }
 
 export interface PickableAirport {

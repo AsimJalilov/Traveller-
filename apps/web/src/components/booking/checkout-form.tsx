@@ -17,6 +17,7 @@ export function CheckoutForm({
   currency,
   email,
   today,
+  transitAck = null,
 }: {
   locale: Locale;
   t: B;
@@ -26,6 +27,8 @@ export function CheckoutForm({
   currency: string;
   email: string;
   today: string;
+  /** Tranzit: a connection needs a visa / ETA → required tick before "Ödə" (re-checked). */
+  transitAck?: { title: string; label: string; error: string } | null;
 }) {
   const [state, action, pending] = useActionState<BookingFormState, FormData>(bookAction, null);
   const e = state?.errors ?? {};
@@ -162,6 +165,35 @@ export function CheckoutForm({
           {e.consent && <span className="mt-1 block text-xs text-rose-600">{msg(e.consent)}</span>}
         </span>
       </label>
+
+      {transitAck && (
+        <div
+          className="rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-300"
+          data-testid="transit-ack"
+        >
+          <p className="mb-2 text-sm font-semibold text-amber-900">{transitAck.title}</p>
+          <label className="flex min-h-11 items-start gap-3 text-sm text-label">
+            <input
+              type="checkbox"
+              name="transitAck"
+              required
+              className="mt-0.5 size-5 shrink-0"
+              aria-invalid={!!e.transitAck}
+              aria-describedby={e.transitAck ? 'transit-ack-error' : undefined}
+            />
+            <span>{transitAck.label}</span>
+          </label>
+          {e.transitAck && (
+            <p
+              id="transit-ack-error"
+              role="alert"
+              className="mt-1 text-sm font-semibold text-rose-700"
+            >
+              {transitAck.error}
+            </p>
+          )}
+        </div>
+      )}
 
       <button
         disabled={pending}

@@ -68,7 +68,6 @@ const recordOf = (d: AirportGuideDraft): AirportRecord => {
     sourceUrl: d.sourceUrl,
     routeCheck: null,
     transport: d.transport.map((t, order) => ({ ...t, order })),
-    transitRules: [],
   };
 };
 
@@ -311,7 +310,6 @@ describe.skipIf(!hasDb)('airport guide drafts (seed integration)', () => {
     });
     expect(a.lastVerifiedAt.toISOString()).toBe('2026-12-27T00:00:00.000Z');
     expect(a.transport).toHaveLength(gyd.transport.length);
-    expect(a.transitRules).toEqual([]);
     // Ready to publish once an admin presses "Dərc et" (hosts are on the allowlist now).
     expect(await repo.publishProblems(db, a)).toEqual([]);
     const hosts = await db.guideSourceHost.findMany({ where: { host: 'airport.az' } });
@@ -414,7 +412,6 @@ describe.skipIf(!hasDb)('airport guide drafts (seed integration)', () => {
       adminNote: mad.adminNote,
     });
     expect(e.transport).toHaveLength(mad.transport.length);
-    expect(e.transitRules).toEqual([]);
     expect(await repo.publishProblems(db, e)).toEqual([]);
     const f = must(await db.airport.findUnique({ where: { code: F } }));
     expect(f).toMatchObject({ adminNote: gap.adminNote, routeCheck: null, sourceUrl: '' });

@@ -24,6 +24,11 @@ export interface FlightQuote {
   currency: string;
   airline: string | null;
   transfers: number;
+  /**
+   * Connection airports of the outbound flight when the provider names them (transit check).
+   * Travelpayouts does not, so it stays undefined there.
+   */
+  connectionAirports?: string[];
   /** Partner deep link without the affiliate marker. */
   bookingUrl: string;
 }
@@ -121,6 +126,15 @@ const MOCK_FLIGHT_BASE_USD: Record<string, number> = {
   LON: 390,
 };
 
+/** Mock connection airports for routes with a transfer (deterministic, by destination). */
+export const MOCK_CONNECTIONS: Record<string, string[]> = {
+  KUL: ['IST'],
+  MLE: ['DXB'],
+  DPS: ['DOH'],
+  CMB: ['FRA'],
+};
+const mockConnections = (destination: string) => MOCK_CONNECTIONS[destination] ?? ['IST'];
+
 export const MOCK_BOOKING_HOST = 'https://example.com/mock-booking';
 
 export class MockFlightProvider implements FlightProvider {
@@ -146,6 +160,7 @@ export class MockFlightProvider implements FlightProvider {
           currency: q.currency,
           airline: null,
           transfers: base > 450 ? 1 : 0,
+          ...(base > 450 ? { connectionAirports: mockConnections(q.destination) } : {}),
           bookingUrl: `${MOCK_BOOKING_HOST}/flights?from=${q.origin}&to=${q.destination}&depart=${depart}&return=${ret}`,
         };
       }

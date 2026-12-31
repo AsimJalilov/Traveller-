@@ -8,6 +8,7 @@ import {
   Map as MapIcon,
   Plane,
   ReceiptText,
+  Route,
   Sparkles,
   Ticket,
   TicketPercent,
@@ -21,6 +22,7 @@ import { InsetList, InsetRow } from './ui/inset-list';
 
 const ICONS: Record<string, LucideIcon> = {
   holidays: CalendarHeart,
+  transit: Route,
   calendar: CalendarDays,
   'best-time': Sparkles,
   tips: Lightbulb,

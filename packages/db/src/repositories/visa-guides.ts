@@ -29,6 +29,7 @@ import {
 import { Prisma, type PrismaClient } from '../generated/prisma/client';
 import { airportOpenFlags, airportSourceUrls, flagAirports } from './airports';
 import { flagPeriods, holidaySourceUrls } from './holidays';
+import { flagTransitSource, transitRuleSources } from './transit';
 
 type Db = PrismaClient;
 
@@ -548,6 +549,8 @@ export async function watchedSourceUrls(db: Db): Promise<string[]> {
   for (const u of await airportSourceUrls(db)) urls.add(u);
   // Holiday periods: a changed official page only flags the period for review (dates untouched).
   for (const u of await holidaySourceUrls(db)) urls.add(u);
+  // Published transit rules: a changed page only flags the rule (never edits or unpublishes).
+  for (const u of await transitRuleSources(db)) urls.add(u);
   return [...urls].sort();
 }
 
@@ -688,7 +691,8 @@ async function flagRecords(
   ]);
   const airports = await flagAirports(db, url, reason, now);
   const holidays = reason === 'source_changed' ? await flagPeriods(db, url, now) : 0;
-  return guides.count + forms.count + airports + holidays;
+  const transit = (await flagTransitSource(db, url, reason, now)).count;
+  return guides.count + forms.count + airports + holidays + transit;
 }
 
 export function runsToAnnounce(db: Db) {

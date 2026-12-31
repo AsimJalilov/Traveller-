@@ -22,7 +22,7 @@ vi.mock('@/lib/rate-limit', () => ({
   withinLimit: async () => true,
 }));
 vi.mock('@/lib/seo', () => ({ siteUrl: () => 'https://site.test' }));
-vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined }));
+vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined, getRedis: () => null }));
 vi.mock('@/lib/currency', () => ({
   userMoney: async () => ({
     currency: 'AZN',

@@ -4,6 +4,8 @@ import { clientIp, withinLimit } from '@/lib/rate-limit';
 import { partnerHref, parseSearch, runBudgetSearch, todayUtc } from '@/lib/search/search';
 import { siteUrl } from '@/lib/seo';
 import { getDestinations } from '@/lib/visa';
+import { checkerHref, quoteTransit, transitEnabled } from '@/lib/transit';
+import { transitChipText } from '@/lib/transit-view';
 
 /**
  * Budget search, same rules as the web page. Partner links go through `/go` so the click is
@@ -35,6 +37,7 @@ export async function GET(req: Request) {
   ]);
   const byCode = new Map((destinations ?? []).map((d) => [d.code, d]));
   const site = siteUrl();
+  const transit = await quoteTransit(result.options, passport);
   return apiJson({
     passport,
     currency: result.currency,
@@ -57,6 +60,25 @@ export async function GET(req: Request) {
         returnDate: o.returnDate,
         nights: o.nights,
         transfers: o.flight.transfers,
+        /**
+         * Tranzit: `verdict` only when the connection airports are known (null → no data);
+         * `chip` is the compact text (null for ok: no green on cards). Absent without transfers.
+         */
+        transit:
+          transitEnabled() && o.flight.transfers > 0
+            ? {
+                verdict: transit.get(o.destinationCode)?.verdict ?? null,
+                chip: transitChipText(locale, transit.get(o.destinationCode)?.verdict ?? null),
+                airports: transit.get(o.destinationCode)?.airports ?? [],
+                to: o.airport,
+                checkerPath: checkerHref(locale, {
+                  passport,
+                  from: parsed.params.origin,
+                  to: o.airport,
+                  via: transit.get(o.destinationCode)?.airports,
+                }),
+              }
+            : null,
         flightTotalCents: o.flightTotalCents,
         hotelTotalCents: o.hotelTotalCents,
         totalCents: o.totalCents,

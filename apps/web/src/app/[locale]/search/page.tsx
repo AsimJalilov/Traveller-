@@ -1,3 +1,4 @@
+import { checkerHref, quoteTransit, transitEnabled } from '@/lib/transit';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AlertTriangle, Compass, Info, SearchX } from 'lucide-react';
@@ -179,6 +180,19 @@ async function Results({
     savedId: saved.get(tripRepo.tripKey(o.destinationCode, o.departDate, o.returnDate)) ?? null,
     returnPath: '/search',
   });
+  const transit = await quoteTransit(result.options, passport);
+  const transitFor = (o: TripOption) =>
+    transitEnabled() && o.flight.transfers > 0
+      ? {
+          verdict: transit.get(o.destinationCode)?.verdict ?? null,
+          checkerHref: checkerHref(locale, {
+            passport,
+            from: params.origin,
+            to: o.airport,
+            via: transit.get(o.destinationCode)?.airports,
+          }),
+        }
+      : undefined;
   const cardProps = {
     t,
     locale,
@@ -225,6 +239,7 @@ async function Results({
               option={o}
               country={countryOf(o.destinationCode)}
               save={saveFor(o)}
+              transit={transitFor(o)}
             />
           ))}
         </div>
@@ -248,6 +263,7 @@ async function Results({
                 option={o}
                 country={countryOf(o.destinationCode)}
                 save={saveFor(o)}
+                transit={transitFor(o)}
               />
             ))}
           </div>

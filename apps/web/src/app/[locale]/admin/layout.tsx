@@ -8,6 +8,7 @@ import {
   FileText,
   Flag,
   IdCard,
+  Route,
   Lightbulb,
   LayoutDashboard,
   Plane,
@@ -68,6 +69,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<'/[l
     { href: `/${locale}/admin/guide-sources`, label: admin.visaGuide.nav.sources, icon: Radar },
     { href: `/${locale}/admin/insurance`, label: admin.insurance.nav, icon: Umbrella },
     { href: `/${locale}/admin/passport-rules`, label: admin.passportRules.nav, icon: IdCard },
+    { href: `/${locale}/admin/transit-rules`, label: admin.transitRules.nav, icon: Route },
     {
       href: `/${locale}/admin/holidays`,
       label: getMessages(locale).holidays.admin.nav,

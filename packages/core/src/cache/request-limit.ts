@@ -41,6 +41,9 @@ export const REQUEST_LIMITS = {
   offlinePack: { name: 'offline-pack', max: 30, windowSeconds: 600 },
   /** Gün-gün plan writes (add, edit, move, delete), per user (web + API). */
   tripPlan: { name: 'trip-plan', max: 60, windowSeconds: 600 },
+  /** Tranzit viza yoxlaması (public checker): per IP, and per signed-in user. */
+  transitCheck: { name: 'transit-check', max: 30, windowSeconds: 600 },
+  transitCheckUser: { name: 'transit-check-user', max: 60, windowSeconds: 600 },
   /** Live Google routes on airport pages / cards, per IP and per signed-in user. */
   liveRoutes: { name: 'live-routes', max: 20, windowSeconds: 600 },
   /** Endirim kodları: new codes per user per day (web + API). */

@@ -71,6 +71,27 @@ describe('MockBookingProvider', () => {
       }),
     ).rejects.toBeInstanceOf(OfferUnavailableError);
   });
+  it('has transit scenario offers picked by destination', async () => {
+    const p = new MockBookingProvider(() => now);
+    const via = async (destination: string) =>
+      (await p.searchOffers({ ...q, destination, returnDate: undefined }))[1]?.slices[0]
+        ?.segments ?? [];
+    expect((await via('ORD')).map((s) => s.to)).toEqual(['FRA', 'MUC', 'ORD']);
+    expect((await via('BKK')).map((s) => s.to)).toEqual(['IST', 'DOH', 'BKK']);
+    const change = await via('BOS');
+    expect([change[0]?.to, change[1]?.from]).toEqual(['LHR', 'LGW']);
+    const night = await via('KUL');
+    // Lands 00:00 and leaves 05:30 Dubai time (UTC+4).
+    expect(night[0]?.arriveAt.slice(11, 16)).toBe('20:00');
+    expect(night[1]?.departAt.slice(11, 16)).toBe('01:30');
+    expect((await via('CDG'))[1]?.operatingCarrier).toBe('TK');
+    const term = await via('SYD');
+    expect([term[0]?.toTerminal, term[1]?.fromTerminal]).toEqual(['1', '3']);
+    // The first offer stays direct.
+    expect(
+      (await p.searchOffers({ ...q, destination: 'ORD' }))[0]?.slices[0]?.segments,
+    ).toHaveLength(1);
+  });
   it('sorts cheapest first', async () => {
     const offers = sortOffers(await new MockBookingProvider(() => now).searchOffers(q));
     for (let i = 1; i < offers.length; i++)
@@ -117,6 +138,35 @@ describe('Duffel mapping and adapter', () => {
       refundable: false,
     });
     expect(o.slices[0]?.segments[0]?.flightNumber).toBe('ZZ123');
+    expect(o.slices[0]?.segments[0]).not.toHaveProperty('operatingCarrier');
+  });
+
+  it('maps terminals, the operating carrier and technical stops (transit check)', () => {
+    const seg = duffelOffer.slices[0]?.segments[0];
+    if (!seg) throw new Error('fixture');
+    const o = mapDuffelOffer({
+      ...duffelOffer,
+      slices: [
+        {
+          duration: 'PT4H',
+          segments: [
+            {
+              ...seg,
+              origin_terminal: '1',
+              destination_terminal: '3',
+              operating_carrier: { iata_code: 'TK' },
+              stops: [{ airport: { iata_code: 'ANC' } }],
+            },
+          ],
+        },
+      ],
+    });
+    expect(o.slices[0]?.segments[0]).toMatchObject({
+      fromTerminal: '1',
+      toTerminal: '3',
+      operatingCarrier: 'TK',
+      stops: ['ANC'],
+    });
   });
 
   it('refuses live tokens', () => {

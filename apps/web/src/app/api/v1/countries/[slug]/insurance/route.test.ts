@@ -20,7 +20,7 @@ vi.mock('@/lib/api', () => ({
   apiJson: (data: unknown) => new Response(JSON.stringify(data), { status: 200 }),
 }));
 vi.mock('@/lib/seo', () => ({ siteUrl: () => 'https://site.test' }));
-vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined }));
+vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined, getRedis: () => null }));
 vi.mock('@/lib/currency', () => ({
   userMoney: async () => ({
     currency: 'AZN',

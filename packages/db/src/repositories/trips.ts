@@ -5,6 +5,9 @@ import {
   type TripInput,
   type TripReminderKind,
   type TripSettings,
+  deserializeHeldVisas,
+  serializeHeldVisas,
+  type HeldVisas,
 } from '@travelapp/core';
 import { fieldCipher } from '../crypto';
 import type { Prisma, PrismaClient, Trip } from '../generated/prisma/client';
@@ -20,13 +23,21 @@ export class TripLimitError extends Error {
   }
 }
 
-/** A trip with its notes decrypted. */
-export type TripRecord = Omit<Trip, 'notes'> & { notes: string | null };
+/** A trip with its notes and held transit visas (JSON) decrypted. */
+export type TripRecord = Omit<Trip, 'notes' | 'transitHeldVisas'> & {
+  notes: string | null;
+  transitHeldVisas: string | null;
+};
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
 function decrypt(t: Trip): TripRecord {
-  return { ...t, notes: fieldCipher().decryptNullable(t.notes) };
+  const c = fieldCipher();
+  return {
+    ...t,
+    notes: c.decryptNullable(t.notes),
+    transitHeldVisas: c.decryptNullable(t.transitHeldVisas),
+  };
 }
 
 const encryptNotes = (notes: string | null) => (notes ? fieldCipher().encrypt(notes) : null);
@@ -190,6 +201,27 @@ export async function setTripNotes(db: Db, userId: string, id: string, notes: st
   const { count } = await db.trip.updateMany({
     where: { id, userId },
     data: { notes: encryptNotes(notes) },
+  });
+  return count > 0;
+}
+
+/**
+ * Tranzit: the visas / residence permits the traveller holds for this trip (country codes only,
+ * AES-GCM). null clears the answer ("not asked").
+ */
+/** Held visas of a raw trip row (encrypted JSON) for the worker's transit reminder. */
+export const decryptHeldVisas = (enc: string | null): HeldVisas | null =>
+  deserializeHeldVisas(fieldCipher().decryptNullable(enc));
+
+export async function setTripHeldVisas(
+  db: Db,
+  userId: string,
+  id: string,
+  value: HeldVisas | null,
+) {
+  const { count } = await db.trip.updateMany({
+    where: { id, userId },
+    data: { transitHeldVisas: value ? fieldCipher().encrypt(serializeHeldVisas(value)) : null },
   });
   return count > 0;
 }

@@ -92,6 +92,7 @@ model User {
   ratingsReceived       MemberRating[]         @relation("RatingRatee")
   verifiedVisaRules     VisaRule[]             @relation("VisaRuleVerifier")
   verifiedPassportRules PassportValidityRule[] @relation("PassportRuleVerifier")
+  verifiedTransitRules  TransitRule[]          @relation("TransitRuleVerifier")
   visaApplications      VisaApplication[]
   expenseLedgers        ExpenseLedger[]
   expenseParticipations ExpenseParticipant[]
@@ -510,37 +511,40 @@ model SlotReportVote {
 
 /// "Səfərlərim": one private trip page. Free plan: 3 upcoming trips (endDate >= today), Premium 30.
 model Trip {
-  id              String   @id @default(cuid())
-  userId          String
-  destinationCode String   @db.VarChar(2)
-  originAirport   String   @db.VarChar(3) // IATA
-  startDate       DateTime @db.Date
-  endDate         DateTime @db.Date
-  travelers       Int      @default(1)
-  style           String   @default("budget") @db.VarChar(10) // budget | standard | comfort
-  flightUrl       String? // partner URL (AFFILIATE_HOSTS only), opened via /go
-  hotelUrl        String?
-  savedPriceCents Int? // flight total for all travellers when saved ("price when saved")
-  savedHotelCents Int? // hotel total when saved
-  savedCurrency   String?  @db.VarChar(3)
-  flightBought    Boolean  @default(false) // yes/no only: no ticket data is stored
-  hotelBooked     Boolean  @default(false)
-  remindDeparture Boolean  @default(true) // 7 and 1 days before
-  remindPrice     Boolean  @default(true) // price update while the flight is not bought
-  priceEveryDays  Int      @default(3) // price update every 3 or 4 days
-  remindChecklist Boolean  @default(true) // 14 and 3 days before, required items unticked
-  remindHotel     Boolean  @default(false) // 14 days before while not booked
-  remindBuyAdvice Boolean  @default(false) // one "buy now" message (copied to the hidden price watch)
-  notes           String? /// AES-GCM encrypted (FIELD_ENCRYPTION_KEY), max 1000 chars plain
+  id               String   @id @default(cuid())
+  userId           String
+  destinationCode  String   @db.VarChar(2)
+  originAirport    String   @db.VarChar(3) // IATA
+  startDate        DateTime @db.Date
+  endDate          DateTime @db.Date
+  travelers        Int      @default(1)
+  style            String   @default("budget") @db.VarChar(10) // budget | standard | comfort
+  flightUrl        String? // partner URL (AFFILIATE_HOSTS only), opened via /go
+  hotelUrl         String?
+  savedPriceCents  Int? // flight total for all travellers when saved ("price when saved")
+  savedHotelCents  Int? // hotel total when saved
+  savedCurrency    String?  @db.VarChar(3)
+  flightBought     Boolean  @default(false) // yes/no only: no ticket data is stored
+  hotelBooked      Boolean  @default(false)
+  remindDeparture  Boolean  @default(true) // 7 and 1 days before
+  remindPrice      Boolean  @default(true) // price update while the flight is not bought
+  priceEveryDays   Int      @default(3) // price update every 3 or 4 days
+  remindChecklist  Boolean  @default(true) // 14 and 3 days before, required items unticked
+  remindHotel      Boolean  @default(false) // 14 days before while not booked
+  remindBuyAdvice  Boolean  @default(false) // one "buy now" message (copied to the hidden price watch)
+  notes            String? /// AES-GCM encrypted (FIELD_ENCRYPTION_KEY), max 1000 chars plain
   /// Airport guide: picked arrival airport (null = every published airport of the arrival city).
-  arrivalAirport  String?  @db.VarChar(3)
+  arrivalAirport   String?  @db.VarChar(3)
   /// Airport guide: 0–2 user-picked change airports (IATA codes only, no flight data).
-  transitAirports String[] @default([])
+  transitAirports  String[] @default([])
+  /// Tranzit: AES-GCM encrypted JSON { v: ThirdCountryVisa[], r: string[], none?: true } of the
+  /// visas / residence permits the traveller holds (country codes only). null = not asked.
+  transitHeldVisas String?
   /// Səyahət xəritəm prompt for an ended trip: null (not answered) | added | marked (country was
   /// already on the map, "+N days" still offered) | extended | dismissed.
-  travelMapPrompt String?  @db.VarChar(10)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  travelMapPrompt  String?  @db.VarChar(10)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   priceAlert   PriceAlert?
@@ -1513,12 +1517,6 @@ model ExpenseNotice {
 
 // ---------- Airport guide (Hava limanı bələdçisi) ----------
 
-enum AirportTransitStatus {
-  airside_ok
-  visa_required
-  conditional
-}
-
 enum RouteCheck {
   needed // AZAL candidate seeded from general knowledge: an admin must confirm it on azal.az
   confirmed
@@ -1553,8 +1551,7 @@ model Airport {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
-  transport    AirportTransport[]
-  transitRules AirportTransitRule[]
+  transport AirportTransport[]
 
   @@index([cityCode])
 }
@@ -1578,25 +1575,68 @@ model AirportTransport {
   @@index([airportCode, order])
 }
 
-/// Transit visa rule for a passport at an airport. Shown only when verifiedBy != "seed-draft".
-model AirportTransitRule {
-  id                  String               @id @default(cuid())
-  passportCountryCode String               @db.VarChar(2)
-  airportCode         String
-  status              AirportTransitStatus
-  conditions          Json // { az, en, ru, tr }: airside only, max hours, onward ticket
-  maxHours            Int?
-  sourceUrl           String // government / airport operator page
+// ---------- Tranzit viza yoxlaması (transit visa check) ----------
+
+enum TransitPlaceKind {
+  area
+  country
+  airport
+}
+
+enum TransitScenario {
+  airside
+  landside
+  both
+}
+
+enum TransitRuleType {
+  airside_ok // may change planes without a visa (airside)
+  airside_visa_required // ATV / DATV needed even airside
+  landside_visa_required // a visa is needed to leave the airport (or no airside transit exists, scenario both)
+  visa_free_transit_hours // may leave / stay up to maxHours without a visa
+  eta_required // ETA / eTA / ESTA-type authorisation (etaName, applyUrl)
+}
+
+/// Transit rule for a passport at a place. Users see it only when verifiedBy is not a draft marker
+/// ("seed-draft" or "draft:*"), type is set and the source is an allowed https page.
+model TransitRule {
+  id                  String           @id @default(cuid())
+  passportCountryCode String           @db.VarChar(2)
+  placeKind           TransitPlaceKind
+  areaCode            String?          @db.VarChar(20) // "SCHENGEN" (CountryGroup.code)
+  countryCode         String?          @db.VarChar(2)
+  airportCode         String?          @db.VarChar(3) // optional, for airport-specific rules
+  scenario            TransitScenario
+  type                TransitRuleType? // null only on drafts ("needs admin input")
+  maxHours            Int? // 1–720; required for visa_free_transit_hours
+  /// { sameTerminalOnly?, onwardTicketRequired?, sameDayOnly?, noAirportChange? }
+  conditions          Json             @default("{}")
+  conditionsText      Json? // { az, en, ru, tr } max 600 each
+  /// THIRD_COUNTRY_VISAS codes whose valid visa exempts, e.g. ["SCHENGEN","US","CA","JP"]
+  exemptVisas         String[]         @default([])
+  exemptResidence     String[]         @default([]) // residence-permit codes (same code list + "EEA")
+  exemptionText       Json? // { az, en, ru, tr } max 600 each
+  etaName             String?          @db.VarChar(40) // "UK ETA", "ESTA", "eTA"
+  applyUrl            String? // official application page only (allowlisted, never VFS/TLS/BLS)
+  validFrom           DateTime?        @db.Date // for announced changes (UK ETA, ETIAS)
+  validUntil          DateTime?        @db.Date
+  sourceUrl           String // official page; "" on drafts that need input
   lastVerifiedAt      DateTime
   verifiedBy          String
   verifiedByUserId    String?
-  reviewNote          String? // admin only
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
+  reviewReason        ReviewReason? // from the source watcher
+  reviewSince         DateTime?
+  adminNote           String? // admin only, max 500, never in any API
+  /// Seed fingerprint: rows whose content still matches it may be upgraded by the seed.
+  seedHash            String?          @db.VarChar(64)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
 
-  airport Airport @relation(fields: [airportCode], references: [code], onDelete: Cascade)
+  verifiedByUser User? @relation("TransitRuleVerifier", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
 
-  @@unique([passportCountryCode, airportCode])
+  @@unique([passportCountryCode, placeKind, areaCode, countryCode, airportCode, scenario, validFrom])
+  @@index([passportCountryCode])
+  @@index([lastVerifiedAt])
 }
 
 // ---------- Endirim kodları (discount codes shared by members) ----------

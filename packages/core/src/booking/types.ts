@@ -16,6 +16,13 @@ export interface Segment {
   arriveAt: string;
   carrier: string;
   flightNumber: string;
+  /** Terminals when the provider gives them (transit: same-terminal conditions). */
+  fromTerminal?: string;
+  toTerminal?: string;
+  /** Operating carrier (IATA) when it differs from the marketing one (codeshare). */
+  operatingCarrier?: string;
+  /** Technical stops (airport codes) without a change of plane. */
+  stops?: string[];
 }
 
 export interface OfferSlice {

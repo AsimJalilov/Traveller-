@@ -191,6 +191,16 @@ Official Azerbaijani rest spans (Labour Code art. 105 + Cabinet of Ministers dec
 - **API**: `GET /api/v1/holidays?year=`, `GET /api/v1/holidays/[id]` (public, published only), `GET /api/v1/holidays/[id]/trips?visa=all|free|easy|required` (bearer; 400 `visa_invalid`, 404 drafts, 409 `not_eligible`, 429), `GET` / `PATCH /api/v1/holiday-reminders` (400 `kind_invalid`), `holidaysEnabled` in `/config`. `HOLIDAYS_ENABLED=false` hides it all.
 - The reminder switch, chosen kinds and sent-message log are in the data export and removed with the account.
 
+## Tranzit viza yoxlaması (transit visa check)
+
+Whether a connection needs a transit visa / ETA for the traveller's passport, free for everyone (guests too, nothing stored). Spec: `docs/specs/2026-12-31-transit-visa.md`.
+
+- **Rules** (`TransitRule`: passport × area (SCHENGEN) / country / airport × scenario airside / landside / both, type, max hours, conditions, exempting visas / residence permits, ETA name + official apply link, valid from / until, official source URL): admin-only drafts at `/[locale]/admin/transit-rules` (filters, "Boşluqlar" tab of anonymous unknown passport × airport counts, Təsdiqlə və dərc et with an allowlisted official source). The seed adds hidden drafts from official sources only (`packages/db/src/fixtures/transit-rule-drafts.ts`; `type` null where the source did not settle it). Users see "Məlumat yoxdur, rəsmi saytı yoxlayın" until an admin publishes; "ok" needs a published transit rule or a published visa-free `VisaRule`. The old `AirportTransitRule` table was replaced (it was empty).
+- **Engine** (core `checkTransit`): airside unless separate tickets, an airport change, a layover ≥ 12 h or a night layover (then landside), Schengen-internal second legs, home / destination skipped, US / CA "no airside transit", exemptions by held visas (asked per trip, country codes only, encrypted), stale / unknown handling, worst verdict across connections.
+- **Where**: public checker `/[locale]/transit` (+ app screen from the Viza tab), search card badge + "…" item, booking offers + "Tranzit" section, Duffel checkout tick (re-checked in `bookAction`; unknown never blocks), trip "Hazırlıq → Tranzit" row with held-visa chips, Səfərlər chip, day-plan travel-day line, airport cards; worker reminder 14 days before departure once (`TripReminderLog` kind `transit`) when a visa / ETA is still needed.
+- **API**: `POST /api/v1/transit-check` (400 `{ error: 'invalid', errors }`, 429 at 30 / 10 min per IP, 60 per user), `GET /api/v1/trips/[id]/transit`, `PATCH /api/v1/trips/[id]` `transitHeldVisas`, search options carry `transit`, `transitCheckEnabled` in `/config`. `TRANSIT_CHECK_ENABLED=false` hides it all (404s, no badges, no tick, no reminders).
+- Held visas are in the data export and removed with the trip / account.
+
 ## Visa application helper
 
 - **`/[locale]/visa`** lists document checklists for the viewer's passport (signed-in users see their progress); **`/[locale]/visa/[slug]`** shows one checklist. The country page links to it when a checklist exists. Both are in the sitemap.

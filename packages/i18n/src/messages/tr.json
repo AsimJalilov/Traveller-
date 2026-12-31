@@ -1009,6 +1009,140 @@
         "one": "{count} şikâyet",
         "other": "{count} şikâyet"
       }
+    },
+    "transitRules": {
+      "nav": "Transit kuralları",
+      "title": "Transit kuralları",
+      "intro": "Her pasaport ve yer (Schengen, ülke, havalimanı) için transit kuralı. Taslaklar kullanıcılara gösterilmez: resmî kaynağı açın, kontrol edin ve «Doğrula ve yayımla»ya basın. Hiçbir şey otomatik yayımlanmaz.",
+      "new": "Yeni kural",
+      "newTitle": "Yeni transit kuralı",
+      "editTitle": "Transit kuralını düzenle",
+      "empty": "Bu filtreye uyan kural yok.",
+      "draft": "Taslak",
+      "published": "Yayımlandı",
+      "needsInput": "Bilgi gerekli",
+      "stale": "Kontrol edilmeli",
+      "dashboard": "Transit kuralları: {drafts} taslak, {stale} kontrol edilmeli, {flags} kaynak değişikliği",
+      "deleteConfirm": "Bu kural silinsin mi?",
+      "unpublishConfirm": "Bu kural yayımlandı. Taslak olarak kaydederseniz kullanıcılar görmez. Devam edilsin mi?",
+      "filters": {
+        "all": "Tümü",
+        "draft": "Taslaklar",
+        "published": "Yayımlananlar",
+        "stale": "Kontrol edilmeli",
+        "source_changed": "Kaynak değişti",
+        "source_unreachable": "Kaynak açılmıyor",
+        "needs_input": "Bilgi gerekli",
+        "passport": "Pasaport",
+        "allPassports": "Tüm pasaportlar",
+        "apply": "Göster"
+      },
+      "tabs": {
+        "rules": "Kurallar",
+        "gaps": "Boşluklar"
+      },
+      "gaps": {
+        "intro": "En çok kontrol edilen ama yayımlanmış kuralı olmayan pasaport ve havalimanı çiftleri. Kullanıcı verisi tutulmaz.",
+        "days7": "7 gün",
+        "days30": "30 gün",
+        "passport": "Pasaport",
+        "place": "Havalimanı",
+        "count": "Kontrol",
+        "empty": "Bu dönemde boşluk yok.",
+        "share": "{unknown} bilinmeyen sonuç / {checks} kontrol"
+      },
+      "kind": {
+        "area": "Bölge",
+        "country": "Ülke",
+        "airport": "Havalimanı"
+      },
+      "scenario": {
+        "airside": "Transit alanı",
+        "landside": "Havalimanından çıkış",
+        "both": "İkisi de"
+      },
+      "type": {
+        "airside_ok": "Transit alanında vize gerekmez",
+        "airside_visa_required": "Havalimanı transit vizesi (ATV / DATV)",
+        "landside_visa_required": "Çıkış için vize gerekli",
+        "visa_free_transit_hours": "Vizesiz transit (saat sınırı)",
+        "eta_required": "ETA / elektronik izin"
+      },
+      "line": "{passport} · {place} · {scenario}",
+      "schengen": "Schengen",
+      "conditionFlags": {
+        "sameTerminalOnly": "Yalnızca aynı terminal",
+        "onwardTicketRequired": "Devam bileti gerekli",
+        "sameDayOnly": "Yalnızca aynı gün",
+        "noAirportChange": "Havalimanı değişmeden"
+      },
+      "form": {
+        "place": "Yer",
+        "rule": "Kural",
+        "texts": "Metinler",
+        "exemptions": "Muafiyetler",
+        "eta": "ETA",
+        "validity": "Geçerlilik",
+        "source": "Kaynak",
+        "passport": "Pasaport ülkesi",
+        "placeKind": "Yer türü",
+        "areaCode": "Bölge",
+        "countryCode": "Ülke kodu",
+        "airportCode": "Havalimanı kodu",
+        "scenario": "Senaryo",
+        "type": "Kural türü",
+        "typeNone": "— Bilgi gerekli —",
+        "maxHours": "En fazla saat",
+        "maxHoursHint": "1–720. Vizesiz transit için zorunlu.",
+        "conditionsText": "Koşullar ({lang})",
+        "exemptionText": "Muafiyet metni ({lang})",
+        "textHint": "Her dil 600 karaktere kadar. Herhangi bir metin varsa yayımlamak için 4 dil gerekir.",
+        "exemptVisas": "Bu vizelerden birine sahip olanlar muaf",
+        "exemptResidence": "Bu oturma izinlerinden birine sahip olanlar muaf",
+        "etaName": "ETA adı (ör. UK ETA)",
+        "applyUrl": "Resmî başvuru sayfası",
+        "validFrom": "Başlangıç tarihi",
+        "validUntil": "Bitiş tarihi",
+        "sourceUrl": "Resmî kaynak URL",
+        "sourceHint": "Yalnızca resmî devlet sayfaları (izinli hostlar). VFS, TLS, BLS, konsolosluk randevu sistemleri ve Vikipedi kabul edilmez.",
+        "adminNote": "Yönetici notu",
+        "adminNoteHint": "Yalnızca yöneticiler görür (500 karakter).",
+        "saveDraft": "Taslak olarak kaydet",
+        "publish": "Doğrula ve yayımla",
+        "duplicate": "Diğer pasaportlara kopyala",
+        "duplicateHint": "Seçilen pasaportlar için taslak olarak kopyalanır.",
+        "duplicated": "{n} taslak oluşturuldu",
+        "verified": "Doğrulandı: {date} · {by}",
+        "review": "{reason} ({date})"
+      },
+      "problems": {
+        "title": "Yayımlanamıyor:",
+        "missingType": "Kural türünü seçin.",
+        "missingSource": "Resmî kaynak URL'sini yazın.",
+        "sourceRefused": "Kaynak kabul edilmedi: {reason}.",
+        "applyUrlRefused": "Başvuru sayfası izinli resmî bir host değil.",
+        "missingLanguage": "{field}: {lang} dilinde metin yok.",
+        "maxHoursRequired": "Vizesiz transit için saat sınırını yazın."
+      },
+      "sourceReason": {
+        "invalid": "https adresi değil",
+        "blocked": "başvuru / randevu sistemi",
+        "bookingPath": "randevu veya giriş sayfası",
+        "notAllowed": "host izinli listede değil (Rehber kaynakları)",
+        "wikipedia": "Vikipedi kaynak değildir"
+      },
+      "errors": {
+        "duplicate": "Bu pasaport, yer ve senaryo için tarihleri çakışan bir kural zaten var.",
+        "place": "Bu yer türünün alanlarını doldurun (havalimanı için ülke de gerekir).",
+        "scenarioMismatch": "Bu kural türü seçilen senaryoya uymuyor.",
+        "required": "Bu alan zorunludur.",
+        "dateOrder": "Bitiş tarihi başlangıçtan önce olamaz.",
+        "wikipedia": "Vikipedi kaynak olarak kabul edilmez.",
+        "maxHours": "1 ile 720 arasında bir sayı yazın."
+      },
+      "airportSection": "Transit kuralları",
+      "airportSectionHint": "Bu havalimanı ve ülkesi için kurallar «Transit kuralları» bölümünde tutulur.",
+      "openRules": "Kuralları aç"
     }
   },
   "map": {
@@ -2349,7 +2483,8 @@
           "13": "\"En ucuz zaman\": yazdığınız soru cevap için Anthropic'e (Claude) gönderilir. Metni saklamayız; yalnızca soru sayısını (tarih, yön, sonuç) kaydederiz. Fiyatların anonim aylık özeti (kullanıcısız) 400 gün saklanır.",
           "14": "Gezgin ipuçları: yazdığınız ipucu (ülke, şehir, kategori, başlık, metin, seyahat ayı, dil) herkese açık metindir ve profilinizdeki adla gösterilir. Gönderdiğinizde metin (başlık, metin, şehir, ülke adı, kategori ve dil — adınız, e-postanız ve telefonunuz değil) otomatik konu kontrolü için Anthropic’e (Claude) gönderilir; reddedilen metin saklanmaz. \"Faydalı\" oylarınız ve şikâyetleriniz de saklanır.",
           "15": "Seyahat haritam: işaretlediğiniz ülkeler ve isterseniz her birinde yaklaşık gün sayısı (şifreli), nasıl eklendiği (elle, seyahatten, ülke sayfasından), haritanın görünürlüğü (varsayılan olarak gizli) ve kartta neyin gösterildiği. Haritayı açık yaparsanız bağlantısı olan herkes yalnızca seçtiğiniz alanları görür; gizliye döndüğünüzde bağlantı hemen çalışmaz. Paylaşım kartları istek üzerine oluşturulur ve saklanmaz.",
-          "16": "Canlı uçuş bildirimleri: seyahate veya rezervasyona eklediğiniz uçuş numarası ve tarihi, son durum (saatler, terminal, kapı) ve hangi bildirimin ne zaman gönderildiği (değer değil, yalnızca tür) — hepsi şifreli. Duffel üzerinden yapılan rezervasyonlarda havayolunun yaptığı değişiklikler (eski ve yeni uçuşlar) şifreli saklanır. Seyahat, rezervasyon veya hesap silinince silinir."
+          "16": "Canlı uçuş bildirimleri: seyahate veya rezervasyona eklediğiniz uçuş numarası ve tarihi, son durum (saatler, terminal, kapı) ve hangi bildirimin ne zaman gönderildiği (değer değil, yalnızca tür) — hepsi şifreli. Duffel üzerinden yapılan rezervasyonlarda havayolunun yaptığı değişiklikler (eski ve yeni uçuşlar) şifreli saklanır. Seyahat, rezervasyon veya hesap silinince silinir.",
+          "17": "Transit vizesi kontrolü: kontrol aracı sonucu hesaplamak için pasaport ülkesini ve havalimanı kodlarını sunucumuza gönderir; istek kaydedilmez. Seyahatte işaretlediğiniz vize / oturma izni ülkeleri (yalnızca ülke kodları, belge yok) şifreli saklanır ve seyahat veya hesap silindiğinde silinir. Kullanıcıya bağlı olmayan kontrol sayıları 31 gün tutulur."
         }
       },
       "s3": {
@@ -4951,6 +5086,160 @@
       "rate_limited": "Çok sık. Biraz sonra yeniden dene.",
       "not_found": "Yer bulunamadı. Sayfayı yenile.",
       "generic": "Olmadı. Yeniden dene."
+    }
+  },
+  "transit": {
+    "title": "Transit vizesi kontrolü",
+    "metaDescription": "Aktarma yaptığınız ülkede havalimanı transit vizesi ya da havalimanından çıkmak için vize gerekip gerekmediğini kontrol edin. Ücretsiz, hiçbir şey kaydedilmez.",
+    "intro": "Aktarma yaptığınız ülkede vize gerekip gerekmediğini kontrol edin. Hiçbir şey kaydedilmez.",
+    "verdict": {
+      "visa_required": "Transit vizesi gerekli",
+      "eta_required": "{eta} gerekli",
+      "etaGeneric": "Elektronik seyahat izni (ETA) gerekli",
+      "conditional": "Koşullara bağlı",
+      "unknown": "Bilgi yok, resmî siteyi kontrol edin",
+      "ok": "Transit vizesi gerekmez"
+    },
+    "chip": {
+      "visa_required": "Transit vizesi gerekli",
+      "eta_required": "Transit: ETA gerekli",
+      "conditional": "Transit: koşullu",
+      "unknown": "Transit: kontrol edin"
+    },
+    "scenario": {
+      "airside": "Transit alanında kalıyorsunuz",
+      "landside": "Havalimanından çıkıyorsunuz"
+    },
+    "layover": {
+      "hm": "{h} sa {m} dk",
+      "h": "{h} sa",
+      "m": "{m} dk",
+      "night": "Gece aktarması",
+      "unknown": "Süre bilinmiyor"
+    },
+    "reason": {
+      "airport_change": "Havalimanı değişiyor: {from} → {to}. Pasaport kontrolünden geçmeniz gerekecek.",
+      "separate_tickets": "Ayrı biletler: bagajınızı alıp yeniden check-in yapmalısınız.",
+      "ticket_unknown": "Ayrı biletlerle uçuyorsanız: {verdict}",
+      "long_layover": "Aktarma {hours} saatten uzun.",
+      "overnight": "Gece aktarması.",
+      "leaves_airport": "Havalimanından çıkıyorsunuz.",
+      "no_airside_transit": "Bu ülkede transit alanı yok: herkes pasaport kontrolünden geçer.",
+      "schengen_entry": "Schengen bölgesine {airport} üzerinden giriyorsunuz. Transit vizesi yetmez — Schengen vizesi gerekir.",
+      "terminal_change": "Terminal değişiyor: koşulları kontrol edin.",
+      "max_hours_exceeded": "Aktarma, kuralın izin verdiği süreden uzun.",
+      "technical_stop": "Teknik iniş: bu ülkede transit alanı yok, koşulları kontrol edin."
+    },
+    "derived": {
+      "visa_free": "Pasaportunuzla bu ülkeye vize gerekmez.",
+      "visa_on_arrival": "Havalimanından çıkmak için kapıda vize gerekir.",
+      "evisa": "Havalimanından çıkmak için e-vize gerekir.",
+      "eta": "Havalimanından çıkmak için elektronik seyahat izni (ETA) gerekir.",
+      "visa_required": "Havalimanından çıkmak için vize gerekir."
+    },
+    "skipped": {
+      "destination_entry": "Giriş {country} üzerinden — o ülkenin vize kuralına bakın.",
+      "home_country": "{country} — kendi ülkeniz, kontrol gerekmez.",
+      "schengen_internal": "Schengen içi uçuş (giriş {country} üzerinden)."
+    },
+    "maxHours": "En fazla {n} saat.",
+    "exemption": {
+      "applied": "Geçerli {visa} vizeniz olduğu için transit vizesi gerekmez.",
+      "wouldHelp": "Geçerli {visas} vizeniz veya oturma izniniz varsa transit vizesi gerekmeyebilir."
+    },
+    "held": {
+      "question": "Geçerli Schengen, ABD, Birleşik Krallık veya başka bir vizeniz ya da oturma izniniz var mı?",
+      "title": "Geçerli vizeleriniz veya oturma izinleriniz",
+      "visas": "Vize",
+      "residence": "Oturma izni",
+      "none": "Hiçbiri",
+      "later": "Sonra",
+      "note": "Yalnızca ülke seçimi kaydedilir, belge kaydedilmez.",
+      "checkerNote": "Seçiminiz yalnızca bu kontrolde kullanılır.",
+      "save": "Kaydet",
+      "saved": "Kaydedildi",
+      "recheck": "Yeniden kontrol et",
+      "error": "Kaydedilemedi. Tekrar deneyin.",
+      "EEA": "AB / AEA / İsviçre"
+    },
+    "source": "Resmî kaynak",
+    "applyEta": "{eta} başvurusu",
+    "disclaimer": "Son karar havayolu ve sınır makamlarına aittir.",
+    "otherPassengers": "Bu kontrol {passport} pasaportu içindir. Diğer yolcuların pasaportu farklıysa ayrıca kontrol edin.",
+    "checkOther": "Başka pasaportu kontrol et",
+    "connections": {
+      "one": "{count} aktarma",
+      "other": "{count} aktarma"
+    },
+    "summary": "Sonuç",
+    "noConnections": "Bu rotada kontrol edilecek aktarma yok.",
+    "airportOf": "{airport} · {country}",
+    "change": "{from} → {to}",
+    "returnSlice": "Dönüş",
+    "outboundSlice": "Gidiş",
+    "book": {
+      "title": "Transit",
+      "ack": "Bu aktarma için gereken vize / izin bende var veya alacağım",
+      "ackError": "Devam etmek için onaylayın.",
+      "ackTitle": "Bu aktarma için vize veya izin gerekiyor",
+      "unknownNotice": "Bu aktarma için bilgimiz yok. Uçmadan önce resmî siteyi kontrol edin."
+    },
+    "checker": {
+      "passport": "Pasaport",
+      "from": "Nereden",
+      "to": "Nereye",
+      "codeHint": "3 harfli havalimanı kodu",
+      "via": "Aktarmalar",
+      "viaAirport": "Aktarma havalimanı {n}",
+      "layover": "Aktarma süresi",
+      "layoverFor": "Aktarma süresi: {airport}",
+      "buckets": {
+        "lt6": "6 saatten az",
+        "6to12": "6–12 saat",
+        "12to24": "12–24 saat",
+        "gt24": "24 saatten fazla",
+        "night": "Gece aktarması",
+        "unknown": "Bilmiyorum"
+      },
+      "leaves": "Havalimanı değiştiriyorum, ayrı biletlerle uçuyorum veya şehre çıkacağım",
+      "add": "Aktarma ekle",
+      "remove": "Aktarmayı sil",
+      "date": "Seyahat tarihi",
+      "submit": "Kontrol et",
+      "checking": "Kontrol ediliyor…",
+      "empty": "Aktarma havalimanı ekleyin",
+      "errors": {
+        "passport": "Pasaport seçin.",
+        "from": "Havalimanı kodu bulunamadı.",
+        "to": "Havalimanı kodu bulunamadı.",
+        "via": "Havalimanı kodu bulunamadı.",
+        "no_connections": "Aktarma havalimanı ekleyin.",
+        "date": "Tarih seçin.",
+        "held": "Vize seçiminizi kontrol edin.",
+        "failed": "Kontrol edilemedi. Tekrar deneyin."
+      }
+    },
+    "cardChip": "Transit: kontrol edin",
+    "menu": "Transit vizesini kontrol et",
+    "trip": {
+      "row": "Transit",
+      "ok": "Gerekmez",
+      "via": "Aktarma: {airports}"
+    },
+    "plan": {
+      "line": "Aktarma {airport} · {layover} · {verdict}"
+    },
+    "hub": {
+      "row": "Transit vizesi kontrolü",
+      "subtitle": "Aktarma ülkesinde vize gerekir mi"
+    },
+    "airport": {
+      "check": "Rotayı kontrol et"
+    },
+    "notify": {
+      "subject": "Transit: {airport} aktarmanızı kontrol edin",
+      "text": "{airport} aktarması için {passport} pasaportuyla vize / ETA gerekebilir. Kontrol edin.",
+      "link": "Seyahati aç"
     }
   }
 }

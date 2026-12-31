@@ -1,3 +1,4 @@
+import { deserializeHeldVisas } from '@travelapp/core';
 import type { PrismaClient } from '../generated/prisma/client';
 import { decryptChatId, fieldCipher } from '../crypto';
 import { exportDiscountCodes } from './discount-codes';
@@ -164,26 +165,30 @@ export async function exportUserData(db: PrismaClient, userId: string, now = new
     // Ən ucuz vaxt: date, destination, kind and outcome of each AI call; never the question text.
     bestTimeQuestions,
     // Səfərlərim: notes decrypted; the hidden price watch with its checks; reminders sent.
-    trips: strip(user.trips).map(({ priceAlert, reminderLogs, notes, ...trip }) => ({
-      ...trip,
-      notes: cipher.decryptNullable(notes),
-      reminderLog: reminderLogs,
-      priceWatch: priceAlert
-        ? {
-            active: priceAlert.active,
-            origin: priceAlert.origin,
-            destination: priceAlert.destination,
-            currency: priceAlert.currency,
-            lastPriceCents: priceAlert.lastPriceCents,
-            lastNotifiedPriceCents: priceAlert.lastNotifiedPriceCents,
-            lastNotifiedAt: priceAlert.lastNotifiedAt,
-            notifyBuyAdvice: priceAlert.notifyBuyAdvice,
-            buyAdviceState: priceAlert.buyAdviceState,
-            buyAdviceNotifiedAt: priceAlert.buyAdviceNotifiedAt,
-            snapshots: priceAlert.snapshots.map(({ alertId: _a, ...s }) => s),
-          }
-        : null,
-    })),
+    // Tranzit: the visa / residence country codes marked for the trip (decrypted), or null.
+    trips: strip(user.trips).map(
+      ({ priceAlert, reminderLogs, notes, transitHeldVisas, ...trip }) => ({
+        ...trip,
+        notes: cipher.decryptNullable(notes),
+        transitHeldVisas: deserializeHeldVisas(cipher.decryptNullable(transitHeldVisas)),
+        reminderLog: reminderLogs,
+        priceWatch: priceAlert
+          ? {
+              active: priceAlert.active,
+              origin: priceAlert.origin,
+              destination: priceAlert.destination,
+              currency: priceAlert.currency,
+              lastPriceCents: priceAlert.lastPriceCents,
+              lastNotifiedPriceCents: priceAlert.lastNotifiedPriceCents,
+              lastNotifiedAt: priceAlert.lastNotifiedAt,
+              notifyBuyAdvice: priceAlert.notifyBuyAdvice,
+              buyAdviceState: priceAlert.buyAdviceState,
+              buyAdviceNotifiedAt: priceAlert.buyAdviceNotifiedAt,
+              snapshots: priceAlert.snapshots.map(({ alertId: _a, ...s }) => s),
+            }
+          : null,
+      }),
+    ),
     affiliateClicks: user.affiliateClicks,
     claims: strip(user.claims).map(({ events, ...c }) => ({
       ...c,

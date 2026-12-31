@@ -1,3 +1,7 @@
+import type { TransitVerdict } from '@travelapp/core';
+import { TransitBadge } from '@/components/transit/transit-badge';
+import { checkOffer, transitEnabled } from '@/lib/transit';
+import { transitChipText } from '@/lib/transit-view';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -66,6 +70,18 @@ export default async function BookPage({ params, searchParams }: PageProps<'/[lo
     }
   }
   const adults = Number(values.adults) || 1;
+
+  // Tranzit badge per offer (compact: never green; full result on the offer page).
+  const verdicts = new Map<string, TransitVerdict>();
+  if (offers?.length && transitEnabled()) {
+    const passport = user?.passports[0]?.countryCode ?? 'AZ';
+    await Promise.all(
+      offers.map(async (o) => {
+        const r = await checkOffer(o, passport, null, { count: false }).catch(() => null);
+        if (r?.summary.verdict) verdicts.set(o.id, r.summary.verdict);
+      }),
+    );
+  }
 
   return (
     <>
@@ -168,6 +184,13 @@ export default async function BookPage({ params, searchParams }: PageProps<'/[lo
                       <div className="min-w-0 flex-1 space-y-3">
                         <OfferFacts t={b} offer={o} />
                         <Itinerary locale={locale} t={b} slices={o.slices} />
+                        {(() => {
+                          const v = verdicts.get(o.id) ?? null;
+                          const chip = transitChipText(locale, v);
+                          return v && chip ? (
+                            <TransitBadge verdict={v} label={chip} size="sm" compact />
+                          ) : null;
+                        })()}
                       </div>
                       <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
                         <p className="text-right">

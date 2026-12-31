@@ -1009,6 +1009,140 @@
         "one": "{count} report",
         "other": "{count} reports"
       }
+    },
+    "transitRules": {
+      "nav": "Transit rules",
+      "title": "Transit rules",
+      "intro": "Transit rules per passport and place (Schengen, country, airport). Drafts are never shown to users: open the official source, check it and press \"Verify and publish\". Nothing is published automatically.",
+      "new": "New rule",
+      "newTitle": "New transit rule",
+      "editTitle": "Edit transit rule",
+      "empty": "No rules match this filter.",
+      "draft": "Draft",
+      "published": "Published",
+      "needsInput": "Needs input",
+      "stale": "Needs review",
+      "dashboard": "Transit rules: {drafts} drafts, {stale} need review, {flags} source changes",
+      "deleteConfirm": "Delete this rule?",
+      "unpublishConfirm": "This rule is published. Saving it as a draft hides it from users. Continue?",
+      "filters": {
+        "all": "All",
+        "draft": "Drafts",
+        "published": "Published",
+        "stale": "Needs review",
+        "source_changed": "Source changed",
+        "source_unreachable": "Source unreachable",
+        "needs_input": "Needs input",
+        "passport": "Passport",
+        "allPassports": "All passports",
+        "apply": "Show"
+      },
+      "tabs": {
+        "rules": "Rules",
+        "gaps": "Gaps"
+      },
+      "gaps": {
+        "intro": "Most-checked passport and airport pairs with no published rule. No user data is kept.",
+        "days7": "7 days",
+        "days30": "30 days",
+        "passport": "Passport",
+        "place": "Airport",
+        "count": "Checks",
+        "empty": "No gaps in this period.",
+        "share": "{unknown} unknown results / {checks} checks"
+      },
+      "kind": {
+        "area": "Area",
+        "country": "Country",
+        "airport": "Airport"
+      },
+      "scenario": {
+        "airside": "Transit area",
+        "landside": "Leaving the airport",
+        "both": "Both"
+      },
+      "type": {
+        "airside_ok": "No visa in the transit area",
+        "airside_visa_required": "Airport transit visa (ATV / DATV)",
+        "landside_visa_required": "Visa needed to leave",
+        "visa_free_transit_hours": "Visa-free transit (hour limit)",
+        "eta_required": "ETA / electronic authorisation"
+      },
+      "line": "{passport} · {place} · {scenario}",
+      "schengen": "Schengen",
+      "conditionFlags": {
+        "sameTerminalOnly": "Same terminal only",
+        "onwardTicketRequired": "Onward ticket required",
+        "sameDayOnly": "Same day only",
+        "noAirportChange": "No airport change"
+      },
+      "form": {
+        "place": "Place",
+        "rule": "Rule",
+        "texts": "Texts",
+        "exemptions": "Exemptions",
+        "eta": "ETA",
+        "validity": "Validity",
+        "source": "Source",
+        "passport": "Passport country",
+        "placeKind": "Place type",
+        "areaCode": "Area",
+        "countryCode": "Country code",
+        "airportCode": "Airport code",
+        "scenario": "Scenario",
+        "type": "Rule type",
+        "typeNone": "— Needs input —",
+        "maxHours": "Max hours",
+        "maxHoursHint": "1–720. Required for visa-free transit.",
+        "conditionsText": "Conditions ({lang})",
+        "exemptionText": "Exemption text ({lang})",
+        "textHint": "Up to 600 characters each. If any text is set, all 4 languages are needed to publish.",
+        "exemptVisas": "Holders of one of these visas are exempt",
+        "exemptResidence": "Holders of one of these residence permits are exempt",
+        "etaName": "ETA name (e.g. UK ETA)",
+        "applyUrl": "Official application page",
+        "validFrom": "Valid from",
+        "validUntil": "Valid until",
+        "sourceUrl": "Official source URL",
+        "sourceHint": "Official government pages only (allowed hosts). VFS, TLS, BLS, consulate booking systems and Wikipedia are refused.",
+        "adminNote": "Admin note",
+        "adminNoteHint": "Admins only (500 characters).",
+        "saveDraft": "Save as draft",
+        "publish": "Verify and publish",
+        "duplicate": "Copy to other passports",
+        "duplicateHint": "Copied as drafts for the chosen passports.",
+        "duplicated": "{n} drafts created",
+        "verified": "Verified: {date} · {by}",
+        "review": "{reason} ({date})"
+      },
+      "problems": {
+        "title": "Cannot publish:",
+        "missingType": "Choose the rule type.",
+        "missingSource": "Enter the official source URL.",
+        "sourceRefused": "Source refused: {reason}.",
+        "applyUrlRefused": "The application page is not an allowed official host.",
+        "missingLanguage": "{field}: no text in {lang}.",
+        "maxHoursRequired": "Enter the hour limit for visa-free transit."
+      },
+      "sourceReason": {
+        "invalid": "not an https address",
+        "blocked": "application / booking system",
+        "bookingPath": "booking or sign-in page",
+        "notAllowed": "host not on the allowlist (Guide sources)",
+        "wikipedia": "Wikipedia is not a source"
+      },
+      "errors": {
+        "duplicate": "A rule for this passport, place and scenario with overlapping dates already exists.",
+        "place": "Fill in the fields for this place type (an airport needs its country too).",
+        "scenarioMismatch": "This rule type does not fit the chosen scenario.",
+        "required": "This field is required.",
+        "dateOrder": "The end date cannot be before the start.",
+        "wikipedia": "Wikipedia is not accepted as a source.",
+        "maxHours": "Enter a number from 1 to 720."
+      },
+      "airportSection": "Transit rules",
+      "airportSectionHint": "Rules for this airport and its country live in \"Transit rules\".",
+      "openRules": "Open rules"
     }
   },
   "map": {
@@ -2349,7 +2483,8 @@
           "13": "\"Cheapest time\": the question you type is sent to Anthropic (Claude) to answer it. We do not store the text; we only record the question count (date, destination, outcome). An anonymous monthly price summary (no user data) is kept for 400 days.",
           "14": "Traveller tips: the tip you write (country, city, category, title, text, trip month, language) is public text, shown with the name from your profile. When you send it, the text (title, text, city, country name, category and language — not your name, e-mail or phone) goes to Anthropic (Claude) for an automatic topic check; refused text is not stored. Your \"Helpful\" votes and reports are stored too.",
           "15": "My travel map: the countries you mark and, if you add it, an approximate number of days in each (encrypted), how each was added (by hand, from a trip, from a country page), the map's visibility (private by default) and what the card shows. If you make the map public, anyone with the link sees only the fields you chose; switching back to private stops the link at once. Share cards are generated on request and never stored.",
-          "16": "Live flight alerts: the flight number and date you add to a trip or booking, the last status (times, terminal, gate) and which notice was sent when (the kind only, not the value) — all encrypted. For bookings made through Duffel, changes the airline makes (old and new flights) are stored encrypted. Deleted when you delete the trip, the booking or your account."
+          "16": "Live flight alerts: the flight number and date you add to a trip or booking, the last status (times, terminal, gate) and which notice was sent when (the kind only, not the value) — all encrypted. For bookings made through Duffel, changes the airline makes (old and new flights) are stored encrypted. Deleted when you delete the trip, the booking or your account.",
+          "17": "Transit visa check: the checker sends the passport country and airport codes to our server to compute the result; the request is not saved. On a trip, the visa / residence-permit countries you mark (country codes only, no documents) are saved encrypted and removed with the trip or account. Check counts without any user link are kept for 31 days."
         }
       },
       "s3": {
@@ -4951,6 +5086,160 @@
       "rate_limited": "Too many changes. Try again in a moment.",
       "not_found": "Place not found. Refresh the page.",
       "generic": "Something went wrong. Try again."
+    }
+  },
+  "transit": {
+    "title": "Transit visa check",
+    "metaDescription": "Check whether you need an airport transit visa, or a visa to leave the airport, in the country where you change planes. Free, nothing is saved.",
+    "intro": "Check whether you need a visa in the country where you change planes. Nothing is saved.",
+    "verdict": {
+      "visa_required": "Transit visa needed",
+      "eta_required": "{eta} needed",
+      "etaGeneric": "Electronic travel authorisation (ETA) needed",
+      "conditional": "Depends on conditions",
+      "unknown": "No data, check the official site",
+      "ok": "No transit visa needed"
+    },
+    "chip": {
+      "visa_required": "Transit visa needed",
+      "eta_required": "Transit: ETA needed",
+      "conditional": "Transit: conditions",
+      "unknown": "Transit: check"
+    },
+    "scenario": {
+      "airside": "You stay in the transit area",
+      "landside": "You leave the airport"
+    },
+    "layover": {
+      "hm": "{h} h {m} min",
+      "h": "{h} h",
+      "m": "{m} min",
+      "night": "Overnight connection",
+      "unknown": "Length unknown"
+    },
+    "reason": {
+      "airport_change": "Airport changes: {from} → {to}. You will have to pass border control.",
+      "separate_tickets": "Separate tickets: you must collect your bags and check in again.",
+      "ticket_unknown": "If you fly on separate tickets: {verdict}",
+      "long_layover": "The connection is longer than {hours} hours.",
+      "overnight": "Overnight connection.",
+      "leaves_airport": "You leave the airport.",
+      "no_airside_transit": "This country has no transit area: everyone passes border control.",
+      "schengen_entry": "You enter the Schengen area at {airport}. A transit visa is not enough — you need a Schengen visa.",
+      "terminal_change": "Terminal changes: check the conditions.",
+      "max_hours_exceeded": "The connection is longer than the rule allows.",
+      "technical_stop": "Technical stop: this country has no transit area, check the conditions."
+    },
+    "derived": {
+      "visa_free": "Your passport needs no visa for this country.",
+      "visa_on_arrival": "You need a visa on arrival to leave the airport.",
+      "evisa": "You need an e-visa to leave the airport.",
+      "eta": "You need an electronic travel authorisation (ETA) to leave the airport.",
+      "visa_required": "You need a visa to leave the airport."
+    },
+    "skipped": {
+      "destination_entry": "You enter {country} here — see that country's visa rule.",
+      "home_country": "{country} — your own country, nothing to check.",
+      "schengen_internal": "Flight inside the Schengen area (entry in {country})."
+    },
+    "maxHours": "At most {n} hours.",
+    "exemption": {
+      "applied": "You hold a valid {visa} visa, so no transit visa is needed.",
+      "wouldHelp": "With a valid {visas} visa or residence permit you may not need a transit visa."
+    },
+    "held": {
+      "question": "Do you hold a valid Schengen, US, UK or other visa, or a residence permit?",
+      "title": "Your valid visas or residence permits",
+      "visas": "Visa",
+      "residence": "Residence permit",
+      "none": "None",
+      "later": "Later",
+      "note": "Only the countries you pick are saved, no documents.",
+      "checkerNote": "Your choice is only used for this check.",
+      "save": "Save",
+      "saved": "Saved",
+      "recheck": "Check again",
+      "error": "Could not save. Please try again.",
+      "EEA": "EU / EEA / Switzerland"
+    },
+    "source": "Official source",
+    "applyEta": "Apply for the {eta}",
+    "disclaimer": "The final decision is the airline's and the border authority's.",
+    "otherPassengers": "This check is for the {passport} passport. If other passengers hold a different passport, check them separately.",
+    "checkOther": "Check another passport",
+    "connections": {
+      "one": "{count} connection",
+      "other": "{count} connections"
+    },
+    "summary": "Result",
+    "noConnections": "This route has no connection to check.",
+    "airportOf": "{airport} · {country}",
+    "change": "{from} → {to}",
+    "returnSlice": "Return",
+    "outboundSlice": "Outbound",
+    "book": {
+      "title": "Transit",
+      "ack": "I have, or will get, the visa / authorisation this connection needs",
+      "ackError": "Please confirm to continue.",
+      "ackTitle": "This connection needs a visa or authorisation",
+      "unknownNotice": "We have no data for this connection. Check the official site before you fly."
+    },
+    "checker": {
+      "passport": "Passport",
+      "from": "From",
+      "to": "To",
+      "codeHint": "3-letter airport code",
+      "via": "Connections",
+      "viaAirport": "Connection airport {n}",
+      "layover": "Connection time",
+      "layoverFor": "Connection time: {airport}",
+      "buckets": {
+        "lt6": "Under 6 hours",
+        "6to12": "6–12 hours",
+        "12to24": "12–24 hours",
+        "gt24": "Over 24 hours",
+        "night": "Overnight",
+        "unknown": "I don't know"
+      },
+      "leaves": "I change airports, fly on separate tickets or go into the city",
+      "add": "Add a connection",
+      "remove": "Remove connection",
+      "date": "Travel date",
+      "submit": "Check",
+      "checking": "Checking…",
+      "empty": "Add a connection airport",
+      "errors": {
+        "passport": "Choose a passport.",
+        "from": "Airport code not found.",
+        "to": "Airport code not found.",
+        "via": "Airport code not found.",
+        "no_connections": "Add a connection airport.",
+        "date": "Choose a date.",
+        "held": "Check your visa choice.",
+        "failed": "Could not check. Please try again."
+      }
+    },
+    "cardChip": "Transit: check",
+    "menu": "Check transit visa",
+    "trip": {
+      "row": "Transit",
+      "ok": "Not needed",
+      "via": "Connection: {airports}"
+    },
+    "plan": {
+      "line": "Connection {airport} · {layover} · {verdict}"
+    },
+    "hub": {
+      "row": "Transit visa check",
+      "subtitle": "Do you need a visa where you change planes"
+    },
+    "airport": {
+      "check": "Check a route"
+    },
+    "notify": {
+      "subject": "Transit: check your {airport} connection",
+      "text": "Your {airport} connection may need a visa / ETA for the {passport} passport. Please check.",
+      "link": "Open trip"
     }
   }
 }

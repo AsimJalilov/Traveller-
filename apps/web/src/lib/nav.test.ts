@@ -53,6 +53,7 @@ describe('activeTab', () => {
   });
   it('does not confuse prefixes', () => {
     expect(activeTab('/az/visa-guide', '/az')).toBe('explore');
+    expect(activeTab('/az/transit', '/az')).toBe('visa');
     expect(activeTab('/az/tripsx', '/az')).toBe('explore');
   });
 });
@@ -62,6 +63,7 @@ describe('hub links', () => {
     const all = guideLinks('/az', t, on).map((l) => l.key);
     expect(all).toEqual([
       'holidays',
+      'transit',
       'calendar',
       'best-time',
       'tips',
@@ -74,6 +76,7 @@ describe('hub links', () => {
       discountCodes: false,
       tips: false,
       bestTime: false,
+      transit: false,
     }).map((l) => l.key);
     expect(off).toEqual(['calendar', 'buddy', 'compensation']);
   });

@@ -7,6 +7,7 @@ import { airportRepo, getPrisma, holidayRepo, travelTipRepo } from '@travelapp/d
 import { holidaysEnabled } from '@/lib/holidays';
 import { TIPS_INDEX_MIN } from '@/lib/travel-tips';
 import { travelTipsEnabled } from '@/lib/travel-tips-flag';
+import { transitEnabled } from '@/lib/transit';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/search',
     '/compensation',
     '/visa',
+    ...(transitEnabled() ? ['/transit'] : []),
     '/privacy',
     // Bayram təqvimi: the list and published periods only (drafts never).
     ...(holidaysEnabled()

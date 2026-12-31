@@ -25,6 +25,7 @@ import { format, isoDayFromToday, plural } from '@/i18n-core';
 import { AppIcon, type IonName, type SfName } from '@/app-icon';
 import { ExpensesRow } from '@/ledger-screen';
 import { takeFlightsChanged } from '@/flights-api';
+import { takeTransitChanged } from '@/transit-api';
 import { takePlanChanged } from '@/plan-api';
 import { OfflinePackCard } from '@/offline-ui';
 import { TripPassportCard } from '@/passport-ui';
@@ -93,6 +94,7 @@ export default function TripScreen() {
   useFocusEffect(
     useCallback(() => {
       if (takeFlightsChanged(id)) void load();
+      if (takeTransitChanged(id)) void load();
       // Back from the plan screen after a change: the row count and the offline pack.
       if (takePlanChanged(id)) {
         void load();
@@ -393,6 +395,19 @@ export default function TripScreen() {
             {`${t.search.results.sponsored} · ${t.mobile.search.openPartner}`}
           </Text>
         </Disclosure>
+        {trip.transit ? (
+          <ListRow
+            title={t.transit.trip.row}
+            icon={icon('arrow.triangle.swap', 'swap-horizontal-outline')}
+            subtitle={format(t.transit.trip.via, { airports: trip.transit.airports.join(', ') })}
+            value={
+              trip.transit.verdict === 'ok' ? t.transit.trip.ok : (trip.transit.chip ?? undefined)
+            }
+            onPress={() =>
+              router.push({ pathname: '/trips/[id]/transit', params: { id: trip.id } })
+            }
+          />
+        ) : null}
         {trip.flightAlerts?.enabled ? (
           <ListRow
             title={t.flightAlerts.rowTitle}

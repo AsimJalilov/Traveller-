@@ -13,6 +13,7 @@ import {
   Plane,
   PlaneTakeoff,
   ReceiptText,
+  Route,
   Sparkles,
   TrendingDown,
   Wallet,
@@ -73,6 +74,12 @@ import { TripAirportsSection } from '@/components/airports/trip-airports';
 import { liveRoutesEnabled } from '@/lib/live-routes';
 import { mapsEmbedKey } from '@/lib/maps-embed';
 import { TripFlightsPanel } from '@/components/flights/flights-panel';
+import { TransitBadge } from '@/components/transit/transit-badge';
+import { TransitResult } from '@/components/transit/transit-result';
+import { TripHeldVisas } from '@/components/transit/trip-held-visas';
+import { heldLabelsOf } from '@/components/transit/held-labels';
+import { loadTripTransit } from '@/lib/transit-trip';
+import { transitChipText } from '@/lib/transit-view';
 
 export const dynamic = 'force-dynamic';
 
@@ -194,6 +201,7 @@ export default async function TripPage({
   const passportProblem =
     !!passportCheck && ['fails', 'ends_during_trip', 'expired'].includes(passportCheck.status);
   const visaFreeOk = trip.visaType === 'visa_free';
+  const transit = ended ? null : await loadTripTransit(user, trip.id, locale);
 
   return (
     <>
@@ -338,6 +346,37 @@ export default async function TripPage({
                     }
                     hasChannel={trip.hasChannel}
                     channelsHref={`/${locale}/profile#notifications`}
+                  />
+                </DisclosureRow>
+              )}
+              {transit && (
+                <DisclosureRow
+                  id="transit"
+                  open={transit.view.needsAck}
+                  icon={<Route className="size-[1.125rem]" />}
+                  title={t.transit.trip.row}
+                  subtitle={format(t.transit.trip.via, {
+                    airports: transit.view.airports.join(', '),
+                  })}
+                  value={
+                    transit.view.verdict === 'ok' ? (
+                      <PrepStatus done text={t.transit.trip.ok} />
+                    ) : transit.view.verdict ? (
+                      <TransitBadge
+                        verdict={transit.view.verdict}
+                        label={transitChipText(locale, transit.view.verdict) ?? ''}
+                        size="sm"
+                      />
+                    ) : undefined
+                  }
+                >
+                  <TransitResult view={transit.view} t={t.transit} showSummary={false} />
+                  <TripHeldVisas
+                    tripId={trip.id}
+                    locale={locale}
+                    initial={transit.held}
+                    labels={heldLabelsOf(t.transit.held, t.visaList.visaNames)}
+                    t={t.transit.held}
                   />
                 </DisclosureRow>
               )}

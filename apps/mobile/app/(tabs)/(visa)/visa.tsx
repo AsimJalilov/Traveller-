@@ -46,6 +46,16 @@ export default function VisaTab() {
       <Text style={[textStyle.subhead, { color: semantic.secondaryLabel }]}>
         {format(t.visa.indexSubtitle, { passport: countryName(locale, session.passport) })}
       </Text>
+      {session.config?.transitCheckEnabled ? (
+        <ListSection>
+          <ListRow
+            title={t.transit.hub.row}
+            subtitle={t.transit.hub.subtitle}
+            icon={<Ionicons name="swap-horizontal-outline" size={17} color={semantic.tint} />}
+            onPress={() => router.push('/transit')}
+          />
+        </ListSection>
+      ) : null}
       {session.me ? (
         <ListSection>
           <ListRow

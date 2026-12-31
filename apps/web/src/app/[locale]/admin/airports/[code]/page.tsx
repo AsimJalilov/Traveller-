@@ -1,25 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Check, CheckCheck, Route, ShieldAlert, Trash2 } from 'lucide-react';
-import { AIRPORT_SEED_VERIFIER, isVerifiedTransitRule, needsReview } from '@travelapp/core';
-import { airportRepo, getPrisma, type AirportRow } from '@travelapp/db';
-import { format, formatDate, getMessages, type Locale } from '@travelapp/i18n';
+import { ArrowLeft, Check, Route, Trash2 } from 'lucide-react';
+import { AIRPORT_SEED_VERIFIER, isPublishedTransitRule, needsReview } from '@travelapp/core';
+import { airportRepo, getPrisma, transitRepo, type AirportRow } from '@travelapp/db';
+import { format, getMessages, type Locale } from '@travelapp/i18n';
 import { ConfirmButton } from '@/components/admin/confirm-button';
-import {
-  AirportEditor,
-  TransitRuleForm,
-  type EditorValues,
-} from '@/components/admin/airport-editor';
+import { AirportEditor, type EditorValues } from '@/components/admin/airport-editor';
 import { GuideStatusPills } from '@/components/admin/guide-pills';
 import { PageTitle, Toast } from '@/components/admin/ui';
-import {
-  deleteTransitRuleAction,
-  saveAirportAction,
-  saveTransitRuleAction,
-  singleAirportAction,
-  unpublishAirportAction,
-  verifyTransitRuleAction,
-} from '../actions';
+import { saveAirportAction, singleAirportAction, unpublishAirportAction } from '../actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,7 +69,8 @@ export default async function AdminAirportPage({
     a.reviewReason ?? (a.published != null && needsReview(a.lastVerifiedAt) ? 'stale' : null);
   const name = str(a.name, locale) || str(a.name, 'en') || a.code;
   const needsRoute = a.routeCheck === 'needed';
-  const azRule = a.transitRules.find((r) => r.passportCountryCode === 'AZ');
+  const tr = m.admin.transitRules;
+  const rules = await transitRepo.rulesForAirport(db, a.code, a.countryCode);
   const btn = 'inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold';
 
   return (
@@ -150,89 +140,44 @@ export default async function AdminAirportPage({
         className="mt-6 rounded-2xl bg-surface p-6 shadow-soft ring-1 ring-ink-100"
       >
         <h2 id="ap-transit" className="mb-1 text-lg font-bold">
-          {t.sections.transit}
+          {tr.airportSection}
         </h2>
-        <p className="mb-4 text-sm text-ink-500">{t.ruleRepublish}</p>
-        <ul className="space-y-6">
-          {a.transitRules.map((r) => {
-            const verified = isVerifiedTransitRule(r);
-            return (
-              <li
-                key={r.id}
-                className="rounded-xl p-4 ring-1 ring-ink-200"
-                data-testid="transit-rule"
-              >
-                <p className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+        <p className="mb-4 text-sm text-ink-500">{tr.airportSectionHint}</p>
+        {rules.length ? (
+          <ul className="mb-4 divide-y divide-ink-100 rounded-xl ring-1 ring-ink-200">
+            {rules.map((r) => (
+              <li key={r.id}>
+                <Link
+                  href={`/${locale}/admin/transit-rules/${r.id}`}
+                  className="flex min-h-11 flex-wrap items-center gap-2 px-4 py-2 text-sm hover:bg-canvas"
+                  data-testid="transit-rule"
+                >
                   <span className="font-bold">{r.passportCountryCode}</span>
-                  {verified ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                      <CheckCheck aria-hidden className="size-3.5" /> {t.verifiedRule} ·{' '}
-                      {formatDate(locale, r.lastVerifiedAt)} · {r.verifiedBy}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900 ring-1 ring-amber-200">
-                      <ShieldAlert aria-hidden className="size-3.5" /> {t.unverifiedRule}
-                    </span>
-                  )}
-                </p>
-                <TransitRuleForm
-                  t={t}
-                  locale={locale}
-                  code={a.code}
-                  action={saveTransitRuleAction}
-                  initial={{
-                    passportCountryCode: r.passportCountryCode,
-                    status: r.status,
-                    conditions: loc(r.conditions),
-                    maxHours: r.maxHours === null ? '' : String(r.maxHours),
-                    sourceUrl: r.sourceUrl,
-                    reviewNote: r.reviewNote ?? '',
-                  }}
-                />
-                <div className="mt-3 flex flex-wrap gap-2 border-t border-ink-100 pt-3">
-                  {!verified && (
-                    <form action={verifyTransitRuleAction}>
-                      <input type="hidden" name="locale" value={locale} />
-                      <input type="hidden" name="id" value={r.id} />
-                      <button className={`${btn} text-emerald-800 ring-1 ring-emerald-200`}>
-                        <CheckCheck aria-hidden className="size-4" /> {t.verify}
-                      </button>
-                    </form>
-                  )}
-                  <form action={deleteTransitRuleAction}>
-                    <input type="hidden" name="locale" value={locale} />
-                    <input type="hidden" name="id" value={r.id} />
-                    <ConfirmButton
-                      message={t.deleteRuleQ}
-                      className={`${btn} text-rose-700 ring-1 ring-rose-200`}
-                    >
-                      <Trash2 aria-hidden className="size-4" /> {t.deleteRule}
-                    </ConfirmButton>
-                  </form>
-                </div>
+                  <span>
+                    {r.placeKind === 'airport' ? r.airportCode : r.countryCode} ·{' '}
+                    {tr.scenario[r.scenario]}
+                  </span>
+                  <span className="text-ink-500">{r.type ? tr.type[r.type] : tr.needsInput}</span>
+                  <span
+                    className={`ml-auto rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${
+                      isPublishedTransitRule(r)
+                        ? 'bg-emerald-50 text-emerald-800 ring-emerald-200'
+                        : 'bg-amber-50 text-amber-900 ring-amber-200'
+                    }`}
+                  >
+                    {isPublishedTransitRule(r) ? tr.published : tr.draft}
+                  </span>
+                </Link>
               </li>
-            );
-          })}
-        </ul>
-        {!azRule && (
-          <div className="mt-4 rounded-xl p-4 ring-1 ring-dashed ring-ink-200">
-            <p className="mb-3 text-sm font-semibold">{t.addRule}</p>
-            <TransitRuleForm
-              t={t}
-              locale={locale}
-              code={a.code}
-              action={saveTransitRuleAction}
-              initial={{
-                passportCountryCode: 'AZ',
-                status: 'conditional',
-                conditions: { az: '', en: '', ru: '', tr: '' },
-                maxHours: '',
-                sourceUrl: '',
-                reviewNote: '',
-              }}
-            />
-          </div>
-        )}
+            ))}
+          </ul>
+        ) : null}
+        <Link
+          href={`/${locale}/admin/transit-rules?place=${a.code}`}
+          className={`${btn} text-brand-700 ring-1 ring-ink-200`}
+        >
+          <Route aria-hidden className="size-4" /> {tr.openRules}
+        </Link>
       </section>
 
       {a.published != null && (

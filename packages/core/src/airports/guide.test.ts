@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AIRPORT_SEED_VERIFIER,
   CITY_AIRPORTS,
   airportCard,
   airportInputSchema,
@@ -10,7 +9,7 @@ import {
   buildAirportSnapshot,
   canPublishAirport,
   tripAirports,
-  transitLine,
+  transitLineFrom,
   validateTripAirports,
   type AirportRecord,
 } from './guide';
@@ -75,7 +74,6 @@ function record(over: Partial<AirportRecord> = {}): AirportRecord {
         sourceUrl: 'https://www.airport.example/taxi',
       },
     ],
-    transitRules: [],
     ...over,
   };
 }
@@ -357,67 +355,49 @@ describe('canPublishAirport', () => {
 });
 
 describe('snapshot', () => {
-  it('has no verification fields and only verified transit rules', () => {
-    const snap = buildAirportSnapshot(
-      record({
-        transitRules: [
-          {
-            passportCountryCode: 'AZ',
-            status: 'airside_ok',
-            conditions: all('Stay airside up to 24 h'),
-            maxHours: 24,
-            sourceUrl: 'https://www.airport.example/transit',
-            verifiedBy: 'admin@example.com',
-          },
-          {
-            passportCountryCode: 'UZ',
-            status: 'airside_ok',
-            conditions: all('x'),
-            maxHours: null,
-            sourceUrl: 'https://www.airport.example/transit',
-            verifiedBy: AIRPORT_SEED_VERIFIER,
-          },
-        ],
-      }),
-    );
+  it('has no verification fields and no transit rules (they live in TransitRule)', () => {
+    const snap = buildAirportSnapshot(record({}));
     const json = JSON.stringify(snap);
     for (const k of ['lastVerifiedAt', 'verifiedBy', 'reviewNote', 'adminNote', 'routeCheck'])
       expect(json).not.toContain(k);
-    expect(snap.transitRules.map((r) => r.passportCountryCode)).toEqual(['AZ']);
+    expect(snap.transitRules ?? []).toEqual([]);
   });
 });
 
-describe('transitLine', () => {
-  it('is unknown for every input without a verified rule', () => {
-    const src = 'https://www.airport.example/transit';
-    for (const r of [
-      null,
-      { status: 'airside_ok', conditions: null, sourceUrl: src, verifiedBy: AIRPORT_SEED_VERIFIER },
-      { status: 'airside_ok', conditions: null, sourceUrl: src, verifiedBy: '' },
-      { status: 'airside_ok', conditions: null, sourceUrl: src, verifiedBy: null },
-      { status: 'airside_ok', conditions: null, sourceUrl: null, verifiedBy: 'admin' },
-      { status: 'airside_ok', conditions: null, sourceUrl: 'http://x.example/', verifiedBy: 'a' },
-      { status: 'not_required', conditions: null, sourceUrl: src, verifiedBy: 'admin' },
-    ])
-      expect(transitLine(r, 'az')).toEqual({ kind: 'unknown' });
+describe('transitLineFrom (Tranzit engine → airport card line)', () => {
+  const rule = {
+    sourceUrl: 'https://www.gov.uk/transit-visa',
+    maxHours: 24,
+    conditionsText: all('Airside'),
+    etaName: null,
+  };
+  it('is unknown without a published rule (no green from nothing)', () => {
+    expect(transitLineFrom(null, 'az')).toEqual({ kind: 'unknown' });
+    expect(transitLineFrom({ verdict: 'unknown' }, 'az')).toEqual({ kind: 'unknown' });
+    expect(transitLineFrom({ verdict: 'ok' }, 'az')).toEqual({ kind: 'unknown' });
   });
-  it('a verified rule shows its status, conditions and source', () => {
-    expect(
-      transitLine(
-        {
-          status: 'airside_ok',
-          conditions: all('Airside'),
-          maxHours: 24,
-          sourceUrl: 'https://www.airport.example/t',
-          verifiedBy: 'admin',
-        },
-        'en',
-      ),
-    ).toEqual({
+  it('maps engine verdicts with conditions and the source', () => {
+    expect(transitLineFrom({ verdict: 'ok', rule }, 'en')).toEqual({
       kind: 'airside_ok',
       conditions: 'Airside en',
       maxHours: 24,
-      sourceUrl: 'https://www.airport.example/t',
+      sourceUrl: rule.sourceUrl,
+    });
+    expect(transitLineFrom({ verdict: 'visa_required', rule }, 'en').kind).toBe('visa_required');
+    expect(
+      transitLineFrom(
+        { verdict: 'eta_required', rule: { ...rule, etaName: 'UK ETA' } },
+        'en',
+        (n) => `${n} needed`,
+      ),
+    ).toMatchObject({ kind: 'conditional', conditions: 'UK ETA needed Airside en' });
+  });
+  it('a visa-free entry derived from a published visa rule shows ok without a transit source', () => {
+    expect(transitLineFrom({ verdict: 'ok', derivedFrom: 'visa_rule' }, 'en')).toEqual({
+      kind: 'airside_ok',
+      conditions: null,
+      maxHours: null,
+      sourceUrl: null,
     });
   });
 });

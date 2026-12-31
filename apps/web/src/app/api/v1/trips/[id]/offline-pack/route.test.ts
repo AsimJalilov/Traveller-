@@ -46,7 +46,7 @@ vi.mock('@/lib/rate-limit', () => ({
   withinLimit: async () => limit.allow,
 }));
 vi.mock('@/lib/seo', () => ({ siteUrl: () => 'https://site.test' }));
-vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined }));
+vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined, getRedis: () => null }));
 vi.mock('@/lib/currency', () => ({
   displayCurrency: (c: string | null) => c ?? 'AZN',
   currentRates: async () => new MockCurrencyRateProvider().rates('2026-12-27'),

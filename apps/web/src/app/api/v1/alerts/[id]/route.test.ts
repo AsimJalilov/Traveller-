@@ -35,7 +35,7 @@ vi.mock('@/lib/api', async () => {
     },
   };
 });
-vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined }));
+vi.mock('@/lib/search/redis', () => ({ getSearchCache: () => undefined, getRedis: () => null }));
 vi.mock('@/lib/visa', () => ({ getDestinations: async () => [] }));
 vi.mock('@/lib/currency', () => ({
   userMoney: async () => ({

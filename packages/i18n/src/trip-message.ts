@@ -23,6 +23,8 @@ export type TripMessageInput =
       url: string;
     }
   | { kind: 'hotel'; countryName: string; daysLeft: number; url: string }
+  /** Tranzit: a connection needs a visa / ETA (airport code + passport country name only). */
+  | { kind: 'transit'; countryName: string; airport: string; passportName: string; url: string }
   | {
       kind: 'price';
       origin: string;
@@ -71,6 +73,15 @@ export function buildTripReminderMessage(locale: Locale, i: TripMessageInput) {
       );
     case 'hotel':
       return done(format(t.hotel, { country }), plural(locale, t.daysLeft, i.daysLeft));
+    case 'transit': {
+      const n = getMessages(locale).transit.notify;
+      return {
+        subject: format(n.subject, { airport: i.airport }),
+        text: format(n.text, { airport: i.airport, passport: i.passportName }),
+        url: i.url,
+        linkLabel: n.link,
+      };
+    }
     case 'price': {
       const m = priceMessage(locale, i);
       const reason = i.advice?.reasons[0];

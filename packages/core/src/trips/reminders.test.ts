@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   duePriceUpdate,
+  dueTransitReminder,
   dueTripReminders,
   localDay,
   localHour,
@@ -135,5 +136,26 @@ describe('reminder time zone (Asia/Baku, UTC+4)', () => {
     expect(localHour(new Date('2027-03-13T04:59:00Z'))).toBe(8);
     expect(localHour(new Date('2027-03-13T05:00:00Z'))).toBe(9);
     expect(localHour(new Date('2027-03-12T20:00:00Z'))).toBe(0);
+  });
+});
+
+describe('dueTransitReminder', () => {
+  const trip = { startDate: '2027-03-30', createdDay: '2027-02-01', remindDeparture: true };
+  it('is due once from 14 days before until the day before', () => {
+    expect(dueTransitReminder(trip, '2027-03-15', new Set())).toBeNull();
+    expect(dueTransitReminder(trip, '2027-03-16', new Set())).toEqual({ step: '14', daysLeft: 14 });
+    expect(dueTransitReminder(trip, '2027-03-29', new Set())).toEqual({ step: '14', daysLeft: 1 });
+    expect(dueTransitReminder(trip, '2027-03-30', new Set())).toBeNull();
+    expect(
+      dueTransitReminder(trip, '2027-03-20', new Set([reminderKey('transit', '14')])),
+    ).toBeNull();
+  });
+  it('follows the departure switch and skips trips saved after the step', () => {
+    expect(
+      dueTransitReminder({ ...trip, remindDeparture: false }, '2027-03-20', new Set()),
+    ).toBeNull();
+    expect(
+      dueTransitReminder({ ...trip, createdDay: '2027-03-18' }, '2027-03-20', new Set()),
+    ).toBeNull();
   });
 });

@@ -5,7 +5,6 @@ import {
   AZAL_ROUTE_NOTE,
   EUROPE_LIST_NOTE,
   airportCreateSchema,
-  airportTransitRuleInputSchema,
   tripInputSchema,
 } from '@travelapp/core';
 import { createPrismaClient } from '../src/client';
@@ -67,11 +66,10 @@ describe.skipIf(!hasDb)('airport repository (integration)', () => {
     await repo.seedAirports(db);
     const rows = await db.airport.findMany({
       where: { code: { in: AIRPORT_SEED.map((s) => s.code) } },
-      include: { transport: true, transitRules: true },
+      include: { transport: true },
     });
     expect(rows).toHaveLength(AIRPORT_SEED.length);
     for (const r of rows) {
-      expect(r.transitRules).toHaveLength(0);
       // Plain skeletons have no content; owner airports may hold an agent draft (part B), which
       // is still an unpublished draft (airport-guide-drafts.test.ts covers its content).
       if (r.verifiedBy === AIRPORT_SEED_VERIFIER) {
@@ -123,22 +121,10 @@ describe.skipIf(!hasDb)('airport repository (integration)', () => {
     expect((await repo.publishedAirport(db, A))?.name.az).toBe('Renamed az');
   });
 
-  it('transit rules: saved rules are hidden until verified, then shown after republish', async () => {
-    const rule = airportTransitRuleInputSchema.parse({
-      passportCountryCode: 'AZ',
-      status: 'airside_ok',
-      conditions: all('Stay airside'),
-      maxHours: '24',
-      sourceUrl: SRC,
-    });
-    await repo.saveTransitRule(db, A, rule);
-    await repo.publishAirport(db, A, 'admin@example.test');
-    expect((await repo.publishedAirport(db, A))?.transitRules ?? []).toHaveLength(0);
-    const id = (await db.airportTransitRule.findFirstOrThrow({ where: { airportCode: A } })).id;
-    await repo.verifyTransitRule(db, id, { name: 'admin@example.test', userId });
+  it('snapshots carry no transit rules (Tranzit qaydaları live in TransitRule)', async () => {
     await repo.publishAirport(db, A, 'admin@example.test');
     const snap = await repo.publishedAirport(db, A);
-    expect(snap?.transitRules).toHaveLength(1);
+    expect(snap).not.toHaveProperty('transitRules');
     expect(JSON.stringify(snap)).not.toMatch(/verifiedBy|lastVerifiedAt|reviewNote|adminNote/);
   });
 

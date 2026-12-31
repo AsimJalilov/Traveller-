@@ -54,7 +54,18 @@ const hidden = (fields: Record<string, string>) =>
  * "Əlavə et"), Plansız when it has items, a sheet for add / edit, a sheet for "move to day" and a
  * confirm dialog for delete. Everything posts server actions; the page re-renders after each.
  */
-export function PlanBoard({ view, t, locale }: { view: PlanView; t: T; locale: string }) {
+export function PlanBoard({
+  view,
+  t,
+  locale,
+  travelNotes,
+}: {
+  view: PlanView;
+  t: T;
+  locale: string;
+  /** Tranzit lines on travel days ("Aktarma IST · 3 s 20 dəq · …"), keyed by `day`. */
+  travelNotes?: Record<string, string[]>;
+}) {
   const [editing, setEditing] = useState<{ item: PlanItemView | null; day: string } | null>(null);
   const [moving, setMoving] = useState<PlanItemView | null>(null);
   const [deleting, setDeleting] = useState<PlanItemView | null>(null);
@@ -114,6 +125,16 @@ export function PlanBoard({ view, t, locale }: { view: PlanView; t: T; locale: s
               </a>
             ) : null}
           </div>
+          {travelNotes?.[String(d.day)]?.map((line) => (
+            <p
+              key={line}
+              className="mb-2 flex items-start gap-1.5 px-1 text-footnote text-secondary-label"
+              data-testid="plan-transit"
+            >
+              <Route aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+              {line}
+            </p>
+          ))}
           <div className="overflow-hidden rounded-group bg-surface ring-1 ring-separator">
             {d.items.length ? (
               <ol className="divide-y divide-separator">{d.items.map(row)}</ol>

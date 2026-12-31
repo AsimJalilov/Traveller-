@@ -63,6 +63,18 @@ describe('buildTripReminderMessage', () => {
     });
     expect(h.subject).toBe('UAE: hotel not booked yet');
     expect(h.text).toBe('14 days to go.');
+    const tr = buildTripReminderMessage('az', {
+      kind: 'transit',
+      countryName: 'Fransa',
+      airport: 'IST',
+      passportName: 'Azərbaycan',
+      url,
+    });
+    expect(tr.subject).toBe('Tranzit: IST aktarmasını yoxlayın');
+    expect(tr.text).toBe(
+      'IST aktarması üçün Azərbaycan pasportu ilə viza / ETA lazım ola bilər. Yoxlayın.',
+    );
+    expect(tr.url).toBe(url);
   });
 
   it('price rise, fall and no change with amount and percent in each currency', () => {

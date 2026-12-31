@@ -23,6 +23,7 @@ import {
 import { apiBaseUrl } from './config';
 import { useI18n } from './i18n';
 import { createFlightsApi } from './flights-api';
+import { createTransitApi } from './transit-api';
 import { createPlanApi } from './plan-api';
 import { createTravelMapApi } from './travel-map-api';
 import { createBestTimeApi } from './best-time-api';
@@ -75,6 +76,8 @@ interface Session {
   flights: ReturnType<typeof createFlightsApi>;
   /** Gün-gün plan. */
   plan: ReturnType<typeof createPlanApi>;
+  /** Tranzit viza yoxlaması. */
+  transit: ReturnType<typeof createTransitApi>;
   /** Absolute link to a page of the website, e.g. webUrl('/buddy/verify'). */
   webUrl: (path: string, locale: string) => string;
   /** This phone's push token once registered with the server. */
@@ -172,6 +175,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const travelMap = useMemo(() => createTravelMapApi(api), [api]);
   const flights = useMemo(() => createFlightsApi(api), [api]);
   const plan = useMemo(() => createPlanApi(api), [api]);
+  const transit = useMemo(() => createTransitApi(api), [api]);
 
   const reloadPacks = useCallback(async () => {
     if (packStore) setPacks(await listPacks(packStore).catch(() => []));
@@ -356,6 +360,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       travelMap,
       flights,
       plan,
+      transit,
       webUrl: (path, locale) => `${apiBaseUrl()}/${locale}${path}`,
       pushToken,
       turnOnPush: async () => {
@@ -445,6 +450,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       travelMap,
       flights,
       plan,
+      transit,
       pushToken,
       config,
       configError,

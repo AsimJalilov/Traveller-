@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import {
   REQUEST_LIMITS,
   TRIP_SETTING_KEYS,
+  deserializeHeldVisas,
+  parseHeldVisasInput,
   tripNotesSchema,
   tripSettingsSchema,
 } from '@travelapp/core';
@@ -12,6 +14,8 @@ import { todayUtc } from '@/lib/search/search';
 import { TRIP_FIELDS, loadTripDetail, parseTripInput } from '@/lib/trips';
 import { viewerPassportCheck } from '@/lib/passport';
 import { tripDetailJson } from '@/lib/trips-api';
+import { loadTripTransit } from '@/lib/transit-trip';
+import { transitChipText } from '@/lib/transit-view';
 import { airportErrorJson, parseTripAirports } from '@/lib/airports';
 
 type Ctx = RouteContext<'/api/v1/trips/[id]'>;
@@ -22,9 +26,21 @@ export async function GET(req: Request, ctx: Ctx) {
   if (user instanceof NextResponse) return user;
   const locale = apiLocale(req, user.locale);
   const d = await loadTripDetail(user, (await ctx.params).id, locale);
-  return d
-    ? apiJson(tripDetailJson(d, locale, await viewerPassportCheck(user)))
-    : apiError('not_found', 404);
+  if (!d) return apiError('not_found', 404);
+  // Tranzit row (only when the trip has connections): worst verdict; details at …/transit.
+  const tr = d.countdown.kind === 'ended' ? null : await loadTripTransit(user, d.id, locale);
+  return apiJson({
+    ...tripDetailJson(d, locale, await viewerPassportCheck(user)),
+    transit: tr
+      ? {
+          verdict: tr.view.verdict,
+          verdictText: tr.view.verdictText,
+          chip: transitChipText(locale, tr.view.verdict),
+          airports: tr.view.airports,
+          needsAck: tr.view.needsAck,
+        }
+      : null,
+  });
 }
 
 const EDIT_FIELDS = TRIP_FIELDS.filter((f) => f !== 'notes');
@@ -34,7 +50,8 @@ const EDIT_FIELDS = TRIP_FIELDS.filter((f) => f !== 'notes');
  * 3|4, `remindChecklist`, `remindHotel`, `remindBuyAdvice` — any plan), `notes` (≤ 1000, encrypted), and/or trip fields
  * (destinationCode, dates, originAirport, travelers, style), and/or airport picks
  * (`arrivalAirport` of the arrival city or null, `transitAirports` 0–2 known codes, not the
- * departure or arrival; 400 `fields: ["transitAirports"]` otherwise). Switches / notes only:
+ * departure or arrival; 400 `fields: ["transitAirports"]` otherwise), `transitHeldVisas`
+ * (`{ visas, residence, none }` or null; 400 `held_visas_invalid`). Switches / notes only:
  * returns the switches and notes; with trip fields or picks: the full trip as `GET` returns it.
  */
 export async function PATCH(req: Request, ctx: Ctx) {
@@ -56,6 +73,13 @@ export async function PATCH(req: Request, ctx: Ctx) {
   const notes = 'notes' in body ? tripNotesSchema.safeParse(body.notes) : null;
   if (notes && !notes.success)
     return apiJson({ error: 'invalid', errors: { notes: 'notes_too_long' } }, { status: 400 });
+
+  // Tranzit: the visas / residence permits the traveller holds (country codes only, encrypted).
+  const heldSent = 'transitHeldVisas' in body;
+  const held =
+    heldSent && body.transitHeldVisas !== null ? parseHeldVisasInput(body.transitHeldVisas) : null;
+  if (heldSent && body.transitHeldVisas !== null && !held)
+    return apiJson({ error: 'held_visas_invalid' }, { status: 400 });
 
   const edit = EDIT_FIELDS.some((f) => f in body);
   // Airport guide picks: 0–2 change airports and an optional arrival airport (IATA codes only).
@@ -119,6 +143,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
   }
   if (Object.keys(settingsParsed.data).length > 0)
     await tripRepo.updateTripSettings(db, user.id, id, settingsParsed.data);
+  if (heldSent) await tripRepo.setTripHeldVisas(db, user.id, id, held);
 
   if (!edit && !airports) {
     // Switches and notes: a small answer, so toggles stay fast (no prices are loaded).
@@ -135,6 +160,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
       remindHotel: t.remindHotel,
       remindBuyAdvice: t.remindBuyAdvice,
       notes: t.notes,
+      transitHeldVisas: deserializeHeldVisas(t.transitHeldVisas),
     });
   }
   const locale = apiLocale(req, user.locale);

@@ -9,6 +9,8 @@ import { PageHeader } from '@/components/ui/page-header';
 import { getCurrentUser, getViewerPassport } from '@/lib/auth/session';
 import { listChecklistSummaries } from '@/lib/checklist';
 import { listApplicationViews } from '@/lib/visa-applications';
+import { transitEnabled } from '@/lib/transit';
+import { Route } from 'lucide-react';
 import { guideDestinations, slugsFor } from '@/lib/visa-guide';
 import { pageMetadata } from '@/lib/seo';
 
@@ -59,6 +61,17 @@ export default async function VisaIndexPage({ params }: PageProps<'/[locale]/vis
             passport: `${flagEmoji(passport)} ${regionName(locale, passport)}`,
           })}
         />
+
+        {transitEnabled() && (
+          <InsetList>
+            <InsetRow
+              href={`/${locale}/transit`}
+              icon={<Route className="size-5" />}
+              title={t.transit.hub.row}
+              subtitle={t.transit.hub.subtitle}
+            />
+          </InsetList>
+        )}
 
         {user && (
           <InsetList

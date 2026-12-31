@@ -147,7 +147,11 @@ export function TransitLine({
           <div className="mt-1 pl-6">
             {line.conditions && <p className="whitespace-pre-line">{line.conditions}</p>}
             {line.maxHours !== null && <p>{format(t.transit.maxHours, { n: line.maxHours })}</p>}
-            <External href={line.sourceUrl} label={t.source} t={t} />
+            {line.sourceUrl ? (
+              <External href={line.sourceUrl} label={t.source} t={t} />
+            ) : officialUrl ? (
+              <External href={officialUrl} label={t.officialSite} t={t} />
+            ) : null}
           </div>
         ) : officialUrl ? (
           <div className="pl-6">

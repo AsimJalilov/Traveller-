@@ -4,7 +4,6 @@ import { useActionState, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import {
   AIRPORT_LIMITS,
-  AIRPORT_TRANSIT_STATUSES,
   AIRPORT_TRANSPORT_KINDS,
   type AirportPublishProblem,
 } from '@travelapp/core';
@@ -464,100 +463,6 @@ export function AirportEditor({
           )}
         </div>
       </section>
-    </form>
-  );
-}
-
-/** One transit rule form (AZ in MVP): saving makes it unverified until "Təsdiqlə". */
-export function TransitRuleForm({
-  t,
-  locale,
-  code,
-  action,
-  initial,
-}: {
-  t: T;
-  locale: string;
-  code: string;
-  action: (prev: AirportAdminState, form: FormData) => Promise<AirportAdminState>;
-  initial: {
-    passportCountryCode: string;
-    status: string;
-    conditions: Loc;
-    maxHours: string;
-    sourceUrl: string;
-    reviewNote: string;
-  };
-}) {
-  const [state, formAction, pending] = useActionState(action, null);
-  const f = t.fields;
-  const errs = state?.errors ?? {};
-  const errorText = (k: string) => {
-    const c = errs[k];
-    return c ? ((t.errors as Record<string, string>)[c] ?? t.errors.invalid) : undefined;
-  };
-  return (
-    <form action={formAction} className="space-y-3">
-      <input type="hidden" name="locale" value={locale} />
-      <input type="hidden" name="code" value={code} />
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Field label={f.passport} error={errorText('passportCountryCode')}>
-          <input
-            name="passportCountryCode"
-            defaultValue={initial.passportCountryCode}
-            maxLength={2}
-            className={`${inputCls} uppercase`}
-          />
-        </Field>
-        <Field label={f.status} error={errorText('status')}>
-          <select name="status" defaultValue={initial.status} className={inputCls}>
-            {AIRPORT_TRANSIT_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {t.status[s]}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={f.maxHours} error={errorText('maxHours')}>
-          <input
-            name="maxHours"
-            inputMode="numeric"
-            defaultValue={initial.maxHours}
-            className={inputCls}
-          />
-        </Field>
-      </div>
-      <Field label={f.sourceUrl} hint={f.sourceHint} error={errorText('sourceUrl')}>
-        <input name="sourceUrl" type="url" defaultValue={initial.sourceUrl} className={inputCls} />
-      </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {LOCALES.map((l) => (
-          <Field key={l} label={`${f.conditions} (${l})`} error={errorText('conditions')}>
-            <textarea
-              name={`conditions.${l}`}
-              defaultValue={initial.conditions[l]}
-              maxLength={AIRPORT_LIMITS.conditions}
-              rows={2}
-              className={inputCls}
-            />
-          </Field>
-        ))}
-      </div>
-      <Field label={f.reviewNote} hint={t.adminNoteHint}>
-        <textarea
-          name="reviewNote"
-          defaultValue={initial.reviewNote}
-          maxLength={AIRPORT_LIMITS.reviewNote}
-          rows={2}
-          className={inputCls}
-        />
-      </Field>
-      <button
-        disabled={pending}
-        className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50"
-      >
-        {t.saveRule}
-      </button>
     </form>
   );
 }

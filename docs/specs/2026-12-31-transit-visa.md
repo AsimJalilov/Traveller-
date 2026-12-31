@@ -671,3 +671,132 @@ BLS or Wikipedia.**
 ## Decisions (owner, 31 Dec 2026)
 
 The owner approved all recommended defaults ("Bəli, belə qur"): free for everyone; guests can use the checker (nothing saved); held visas chosen by country; leaving the airport = separate tickets, airport change, layover ≥ 12 h or night layover; Duffel payment needs the "I understand" tick when a visa or ETA is needed (warning only when data is missing); one reminder 14 days before departure; rules are drafts from official sources only, users see "Məlumat yoxdur, rəsmi saytı yoxlayın" until an admin publishes. Azerbaijani passport at the main hubs first, other passports later. Defaults for the remaining owner questions (old table replaced, Sherpa admin-hint only, menu item on cards without airports, visa-free entry counts only from a published rule) apply.
+
+## Design
+
+### Where it lives
+
+- Web checker `/[locale]/transit` (public, indexable, sitemap + hreflang). Entry points: Viza hub
+  (`/[locale]/visa`) first inset row "Tranzit vizası yoxlaması" (icon `Plane` + `ArrowLeftRight`
+  feel: lucide `Route`), Bələdçilər hub row, search card "…" → "Tranzit vizasını yoxla", airport
+  page transit line → "Marşrutu yoxla" link, Duffel other-passengers line.
+- App: Viza tab → row "Tranzit vizası yoxlaması" → `transit/index` (checker); trip screen →
+  Hazırlıq row "Tranzit" → `trips/[id]/transit`; search card "…" item opens the checker with the
+  route prefilled.
+- Admin: nav item "Tranzit qaydaları" (after "Pasport qaydaları") → `/[locale]/admin/transit-rules`
+  (list), `/new`, `/[id]` (editor), `?tab=gaps` (Boşluqlar).
+
+### Status language (shared by every surface)
+
+One component `TransitBadge` (web) / `TransitBadge` in `apps/mobile/src/transit-ui.tsx`:
+icon + word, never colour alone, text colour from the 700/800 shade on the 50 tint (≥ 4.5:1 in
+light and dark tokens).
+
+| Verdict | Icon (lucide / Ion) | Word (az) | Tint |
+|---|---|---|---|
+| visa_required | `XCircle` / `close-circle` | Tranzit vizası lazımdır | rose |
+| eta_required | `FileWarning` / `document-text` | {eta} lazımdır | amber |
+| conditional | `AlertTriangle` / `alert-circle` | Şərtlidir | amber |
+| unknown | `Info` / `information-circle` | Məlumat yoxdur, rəsmi saytı yoxlayın | ink |
+| ok | `ShieldCheck` / `shield-checkmark` | Tranzit vizası lazım deyil | emerald |
+
+Compact (cards, lists): `size="sm"` pill, unknown becomes the ink chip "Tranzit: yoxlayın", ok is
+never rendered on compact surfaces (`compact` prop drops it).
+
+### Checker (phone first; desktop the same column `max-w-2xl`)
+
+1. Header: title "Tranzit vizası yoxlaması" (large title), one-line intro "Aktarma etdiyiniz
+   ölkədə viza lazım olub-olmadığını yoxlayın. Heç nə yadda saxlanılmır."
+2. Form card (one column; two columns from `sm` for From / To):
+   - Pasport (select of supported passports; profile default, guests AZ),
+   - Haradan, Haraya (IATA inputs, uppercase, 3 letters, `autocomplete=off`, hint "Hava limanı
+     kodu, məs. GYD"),
+   - "Aktarmalar" group: 1–3 rows, each: airport code input, layover select (< 6 saat / 6–12
+     saat / 12–24 saat / 24 saatdan çox / Gecə aktarması / Bilmirəm), checkbox "Hava limanını
+     dəyişirəm, ayrı biletlərlə uçuram və ya şəhərə çıxacağam" (44 px label), remove button
+     (icon `X`, `aria-label` "Aktarmanı sil"). "+ Aktarma əlavə et" plain tint button (hidden at 3).
+   - "Etibarlı vizanız və ya yaşayış icazəniz" chips (multi-select toggle buttons with
+     `aria-pressed`: Şengen, ABŞ, Böyük Britaniya, Kanada, İrlandiya, Avstraliya, Yaponiya, Yeni
+     Zelandiya, Koreya, Sinqapur) + "Heç biri"; note "Yalnız seçiminiz yoxlamada istifadə olunur."
+   - Səfər tarixi (date input, default today + 30).
+   - Primary (filled, full width on phone): "Yoxla".
+3. Result (below the form, `aria-live="polite"`, focus moves to its heading "Nəticə"):
+   - Summary line with the worst `TransitBadge` + "{n} aktarma".
+   - One card per connection (`TransitResult`): "IST · İstanbul, Türkiyə" (country via
+     `regionName`), layover "2 s 40 dəq" / "Gecə" / "Müddət məlum deyil", scenario words, the
+     badge, reasons as sentences (bulleted), rule conditions / exemption text, "{eta} üçün
+     müraciət" link, "Rəsmi mənbə" external link, alternate line "Ayrı biletlərlə uçursunuzsa: …"
+     when ticketing is unknown. Skipped connections are a single muted line ("Giriş X-də olur —
+     ölkənin viza qaydasına baxın" with a link to the country page).
+   - When held visas are not answered and an exemption would help: the held-visas question
+     inline (same chips) with "Yenidən yoxla".
+   - Footer: disclaimer "Son qərar aviaşirkət və sərhəd orqanınındır."
+- States: empty (no connection) — inline hint "Aktarma hava limanı əlavə edin" and the button
+  stays enabled (server answers `no_connections`); loading — button spinner + `aria-busy`;
+  validation error per field ("Hava limanı kodu tapılmadı"); 429 — top `role=alert` with the
+  shared rate-limit message; disabled (`TRANSIT_CHECK_ENABLED=false`) — 404 page.
+- Prefill from links: `?passport=&from=&to=&via=` only fills the form (results never in URL).
+
+### Search cards
+
+- Under the flight line: `TransitBadge size="sm" compact` only for visa / ETA / conditional, the
+  ink chip "Tranzit: yoxlayın" for unknown, nothing for ok. Chip is not a button (the card stays
+  one action).
+- "…" menu: "Tranzit vizasını yoxla" (icon `Route`) when transfers ≥ 1 → checker prefilled
+  (passport, origin, destination city airport, connection airports when known).
+
+### Duffel
+
+- Offer list `/book`: compact badge per offer under the itinerary line (no green).
+- Offer page `/book/[offerId]`: section "Tranzit" between summary and form: `TransitResult`
+  list with the full verdict incl. green, the passport line "Yoxlama {passport} pasportu
+  üçündür. Digər sərnişinlərin pasportu fərqlidirsə, ayrıca yoxlayın" + link to the checker.
+- With visa_required / eta_required: a bordered amber box above "Ödə" with a required checkbox
+  "Bu aktarma üçün lazımi vizam / icazəm var və ya alacağam"; error under it "Davam etmək üçün
+  təsdiqləyin." (`role=alert`, from client and server `transit_ack_required`). Unknown: notice
+  only (ink box), payment not blocked.
+
+### Trip page
+
+- Hazırlıq row "Tranzit" (icon `Route`), only when the trip has connections; value = compact
+  badge (or plain "Lazım deyil" text for ok, emerald word with icon); opens automatically for
+  visa / ETA. Content: `TransitResult` list, then the held-visas question card ("Etibarlı Şengen,
+  ABŞ, Böyük Britaniya və ya başqa vizanız, yaşayış icazəniz var?", chips, "Heç biri", "Sonra",
+  note "Yalnız ölkə seçimi saxlanılır, sənəd yox.") and "Saxla".
+- Səfərlər list: compact chip next to the passport chip for visa / ETA / conditional only.
+- Day plan travel day (first and last day): read-only footnote line above the items
+  "Aktarma IST · 3 s 20 dəq · {verdict}" with the icon; only when connections with times exist.
+- Airport card: transit line now from the engine; unchanged look.
+
+### Admin
+
+- List: filters as chips (Hamısı, Qaralama, Dərc olunub, Yoxlanmalı, Mənbə dəyişib, Məlumat
+  lazımdır) + passport select; cards like Pasport qaydaları (flag of the place, "UZ · Şengen ·
+  Tranzit zona", type word or "Məlumat lazımdır", draft / stale pills, admin note, verified line,
+  actions Redaktə et, Mənbə, Sil). Tab "Boşluqlar": table of the top 20 pairs (7 / 30 days).
+- Editor: sections Yer (passport, place kind, area / country / airport, scenario), Qayda (type,
+  max hours, condition switches), Mətnlər (4 language tabs-free grid: az/en/ru/tr textareas for
+  conditions and exemption), Azadolmalar (visa + residence chips), ETA (name, apply URL),
+  Etibarlılıq (from / until), Mənbə (URL with allowlist reason), Admin qeydi. Buttons: "Qaralama
+  kimi saxla" (secondary) and "Təsdiqlə və dərc et" (primary); publish problems listed in a
+  `role=alert` box; "Başqa pasportlara kopyala" (passport chips + button) below.
+
+### Mobile
+
+- Checker screen: same fields as web, `ListSection`s, chips for held visas, layover as chips.
+- Trip transit screen: result cards + held-visa chips + "Yadda saxla".
+- Statuses icon + word; 44 pt targets; texts wrap.
+
+### Accessibility
+
+- Every badge has the word; icons `aria-hidden`. Chips are `button[aria-pressed]`. Inputs have
+  visible labels; layover selects are labelled "Aktarma müddəti: IST". Result heading receives
+  focus after a check. All touch targets ≥ 44 px. No horizontal scroll at 375 px.
+
+### Design review (rendered, 31 Dec 2026)
+
+Screens checked light + dark at 375 and 1440: checker with ok / visa needed / unknown rows, search card chip, Duffel offer list + acknowledgement, admin list + editor. No sideways scroll; verdicts carry icon + word.
+
+- Must (fixed): `/transit` and the trip page answered 500 — a client-module helper (`heldLabelsOf`) was called from server pages; moved to `components/transit/held-labels.ts`.
+- Should (fixed): the "Haraya" field hint said "e.g. GYD" (same as "Haradan"); now "3-letter airport code". Admin review badge repeated "Mənbə: Mənbə dəyişib"; now the reason only.
+- Could (left): in full-page screenshots the sticky header / tab bar sit over content (screenshot artefact only); the summary counts connections across both directions ("2 aktarma" for one per direction).

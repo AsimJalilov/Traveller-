@@ -7,6 +7,7 @@ import {
   type OfferSearch,
   type OrderInput,
   type OrderResult,
+  type Segment,
 } from './types';
 
 // ---------- Mock ----------
@@ -27,6 +28,36 @@ const unb64 = <T>(s: string): T | null => {
   }
 };
 const hash = (s: string) => createHash('sha256').update(s).digest().readUInt32BE(0);
+
+/**
+ * Transit test scenarios of the mock, picked by destination (offers 2 and 3 of a search): the
+ * connection airports and what makes each one interesting for the transit check.
+ */
+export const MOCK_TRANSIT_SCENARIOS: Readonly<
+  Record<
+    string,
+    {
+      via: string[];
+      /** Departure airport of the onward flight differs (LHR → LGW). */
+      change?: string;
+      /** Arrive 00:00 and leave 05:30 local time at the first connection (UTC offset hours). */
+      nightOffsetHours?: number;
+      codeshare?: boolean;
+      terminals?: [string, string];
+    }
+  >
+> = {
+  JFK: { via: ['FRA'] }, // FRA airside (Schengen ATV list)
+  AMS: { via: ['IST'] }, // IST short connection
+  DUB: { via: ['LHR'] }, // LHR (needs a UK rule)
+  MEX: { via: ['JFK'] }, // no airside transit in the US
+  BOS: { via: ['LHR'], change: 'LGW' }, // airport change
+  KUL: { via: ['DXB'], nightOffsetHours: 4 }, // night layover in Dubai
+  ORD: { via: ['FRA', 'MUC'] }, // Schengen internal leg
+  BKK: { via: ['IST', 'DOH'] }, // two connections
+  CDG: { via: ['IST'], codeshare: true }, // marketing ≠ operating carrier
+  SYD: { via: ['DXB'], terminals: ['1', '3'] }, // terminal change
+};
 
 /**
  * Deterministic test offers. The offer id carries the search, so an offer can be re-read
@@ -50,6 +81,46 @@ export class MockBookingProvider implements BookingProvider {
       );
       const minutes = 150 + (h % 120) + stops * 110;
       const arr = new Date(dep.getTime() + minutes * 60_000);
+      const scenario = MOCK_TRANSIT_SCENARIOS[to] ?? MOCK_TRANSIT_SCENARIOS[from];
+      if (scenario && i >= 1 && i <= 2) {
+        const outbound = MOCK_TRANSIT_SCENARIOS[to] === scenario;
+        const vias = outbound ? scenario.via : [...scenario.via].reverse();
+        const points = [from, ...vias, to];
+        const segs: Segment[] = [];
+        const night = scenario.nightOffsetHours;
+        // Night: the first leg lands at 00:00 local time at the connection, the next leaves 05:30.
+        const firstArrive =
+          night === undefined
+            ? dep.getTime() + 100 * 60_000
+            : Date.UTC(dep.getUTCFullYear(), dep.getUTCMonth(), dep.getUTCDate() + 1) -
+              night * 3_600_000;
+        let t = night === undefined ? dep.getTime() : firstArrive - 300 * 60_000;
+        for (let n = 0; n + 1 < points.length; n++) {
+          const a = points[n] ?? from;
+          const b = points[n + 1] ?? to;
+          const departFrom = n === 1 && scenario.change && outbound ? scenario.change : a;
+          const arrive = n === 0 ? firstArrive : t + 100 * 60_000;
+          segs.push({
+            from: departFrom,
+            to: b,
+            departAt: new Date(t).toISOString(),
+            arriveAt: new Date(arrive).toISOString(),
+            carrier: code,
+            flightNumber: `${code}${100 + ((h + n * 37) % 800)}`,
+            ...(scenario.codeshare && n === 1 ? { operatingCarrier: 'TK' } : {}),
+            ...(scenario.terminals && n === 0 ? { toTerminal: scenario.terminals[0] } : {}),
+            ...(scenario.terminals && n === 1 ? { fromTerminal: scenario.terminals[1] } : {}),
+          });
+          t = arrive + (n === 0 && night !== undefined ? 330 : 150) * 60_000;
+        }
+        const last = segs[segs.length - 1];
+        const first = segs[0];
+        const total =
+          last && first
+            ? Math.round((Date.parse(last.arriveAt) - Date.parse(first.departAt)) / 60_000)
+            : minutes;
+        return { segments: segs, durationMinutes: total };
+      }
       const via = 'IST';
       const segments =
         stops === 0
@@ -141,6 +212,10 @@ interface DuffelSegment {
   arriving_at: string;
   marketing_carrier: { iata_code: string };
   marketing_carrier_flight_number: string;
+  operating_carrier?: { iata_code?: string | null } | null;
+  origin_terminal?: string | null;
+  destination_terminal?: string | null;
+  stops?: { airport?: { iata_code?: string | null } | null }[] | null;
 }
 interface DuffelOffer {
   id: string;
@@ -184,6 +259,17 @@ export function mapDuffelOffer(o: DuffelOffer): Offer {
         arriveAt: g.arriving_at,
         carrier: g.marketing_carrier.iata_code,
         flightNumber: `${g.marketing_carrier.iata_code}${g.marketing_carrier_flight_number}`,
+        ...(g.origin_terminal ? { fromTerminal: g.origin_terminal } : {}),
+        ...(g.destination_terminal ? { toTerminal: g.destination_terminal } : {}),
+        ...(g.operating_carrier?.iata_code &&
+        g.operating_carrier.iata_code !== g.marketing_carrier.iata_code
+          ? { operatingCarrier: g.operating_carrier.iata_code }
+          : {}),
+        ...(g.stops?.length
+          ? {
+              stops: g.stops.flatMap((x) => (x.airport?.iata_code ? [x.airport.iata_code] : [])),
+            }
+          : {}),
       })),
     })),
     passengerIds: o.passengers.map((p) => p.id),
