@@ -37,7 +37,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-secure-store',
     'expo-localization',
-    ['expo-notifications', { color: '#0866d4' }],
+    ['expo-notifications', { color: '#0032FE' }],
   ],
   experiments: { typedRoutes: false },
   ios: {
@@ -50,7 +50,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: appId,
-    adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#0866d4' },
+    adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#0032FE' },
     // Only what the app uses: internet (default) and notifications (added by expo-notifications).
     blockedPermissions: [
       'android.permission.RECORD_AUDIO',

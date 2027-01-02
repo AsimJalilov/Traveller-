@@ -59,7 +59,7 @@ describe('@travelapp/brand', () => {
 
   it('no other file embeds the logo artwork; the card renderer reads @travelapp/brand', () => {
     // The mark's path data: allowed only in the brand file and the separate favicon / app icon.
-    const mark = 'M14 38l36-14-10 26-6-10-10 4z';
+    const mark = 'M73.7051 0.0166016C75.7089';
     const allowed = new Set([
       path.join(pkgDir, 'logo.svg'),
       path.join(repo, 'apps/web/public/icon.svg'),

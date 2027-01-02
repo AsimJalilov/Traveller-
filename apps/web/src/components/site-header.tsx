@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BrandLogo } from '@/components/brand-logo';
 import { Crown, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
 import type { Locale, Messages } from '@travelapp/i18n';
 import { isStaff, type AppUser } from '@/lib/auth/session';
@@ -33,9 +34,7 @@ export function SiteHeader({
             href={base}
             className="flex min-h-11 shrink-0 items-center gap-2.5 font-display font-bold tracking-tight"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="" width={32} height={32} className="size-8" />
-            <span className="text-lg">TravelApp</span>
+            <BrandLogo height={28} />
           </Link>
 
           <nav

@@ -16,7 +16,7 @@ export function BrandLogo({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src="/brand/logo.svg"
-      alt="TravelApp"
+      alt="freevisly"
       width={width}
       height={height}
       className={className}
