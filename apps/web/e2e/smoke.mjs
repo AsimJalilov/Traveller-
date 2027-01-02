@@ -3227,7 +3227,7 @@ try {
           `discount codes list @${width}: no sideways scroll, cards, no outbound links (${info.scroll}px, ${info.cards}, ${info.outbound})`,
         );
         check(info.robots.includes('noindex'), `discount codes list is noindex @${width}`);
-        check(info.text.includes('TravelApp kodlarda'), `the disclaimer is shown @${width}`);
+        check(info.text.includes('freevisly kodlarda'), `the disclaimer is shown @${width}`);
       }
       const card = wp.locator(`[data-code-id="${made[1]?.id}"]`);
       await card.locator('button', { hasText: 'Kodu göstər' }).click();

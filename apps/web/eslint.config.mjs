@@ -14,7 +14,7 @@ const config = [
         {
           noStrings: false,
           ignoreProps: true,
-          allowedStrings: ['TravelApp', '$', '·', '—', '–', ':'],
+          allowedStrings: ['freevisly', '$', '·', '—', '–', ':'],
         },
       ],
     },

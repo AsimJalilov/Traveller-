@@ -1,4 +1,4 @@
-/* TravelApp service worker: offline fallback page + push notifications.
+/* freevisly service worker: offline fallback page + push notifications.
  * Only the four static offline pages are cached; personal pages are never stored. */
 const CACHE = 'travelapp-offline-v1';
 const LOCALES = ['az', 'en', 'ru', 'tr'];
@@ -45,10 +45,10 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: 'TravelApp', body: event.data ? event.data.text() : '' };
+    data = { title: 'freevisly', body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'TravelApp', {
+    self.registration.showNotification(data.title || 'freevisly', {
       body: data.body || '',
       icon: '/icon.svg',
       badge: '/icon.svg',

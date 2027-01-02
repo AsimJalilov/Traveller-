@@ -80,7 +80,7 @@ describe('expense messages', () => {
         'Who owes whom:',
         'Aysel → Leyla: 18.40\u00a0AZN',
         '',
-        "Worked out with TravelApp. The app doesn't move money.",
+        "Worked out with freevisly. The app doesn't move money.",
       ].join('\n'),
     );
     expect(

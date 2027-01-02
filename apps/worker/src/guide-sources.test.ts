@@ -234,7 +234,7 @@ describe('HttpGuideSourceFetcher (fake HTTP)', () => {
     expect(pageCalls).toHaveLength(2); // one per check
     expect(net.calls.filter((c) => c.url.endsWith('/robots.txt'))).toHaveLength(1); // cached
     for (const c of net.calls) {
-      expect(c.headers['User-Agent']).toBe('TravelApp-guide-check/1.0');
+      expect(c.headers['User-Agent']).toBe('freevisly-guide-check/1.0');
       expect(JSON.stringify(c.headers)).not.toMatch(/@|cookie|authorization/i);
     }
   });
@@ -243,7 +243,7 @@ describe('HttpGuideSourceFetcher (fake HTTP)', () => {
     const net = fakeNet({
       'https://mfa.example.gov/robots.txt': () =>
         new Response(
-          'User-agent: TravelApp-guide-check\nDisallow: /consular/\n\nUser-agent: *\nDisallow:',
+          'User-agent: freevisly-guide-check\nDisallow: /consular/\n\nUser-agent: *\nDisallow:',
         ),
       'https://mfa.example.gov/consular/visa': () => html('secret'),
     });

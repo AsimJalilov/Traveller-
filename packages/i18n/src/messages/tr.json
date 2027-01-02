@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "TravelApp — vizesiz seyahat, en ucuz rotalar",
+    "title": "freevisly — vizesiz seyahat, en ucuz rotalar",
     "description": "Vizesiz nereye gidebilirsin, oraya en ucuz nasıl ulaşırsın ve vize başvurusunu nasıl kolaylaştırırsın."
   },
   "nav": {
@@ -64,7 +64,7 @@
   },
   "footer": {
     "disclaimer": "Bilgiler yalnızca yol göstermek içindir. Seyahatten önce resmi kaynağı kontrol edin.",
-    "rights": "© {year} TravelApp",
+    "rights": "© {year} freevisly",
     "privacy": "Gizlilik politikası",
     "contact": "İletişim"
   },
@@ -1461,17 +1461,17 @@
       "button": "Test bildirimi gönder",
       "sent": "Test bildirimi gönderildi: {channel}.",
       "failed": "Gönderilemedi. En az bir kanal bağlayın.",
-      "subject": "TravelApp: test bildirimi",
+      "subject": "freevisly: test bildirimi",
       "text": "Bildirimler çalışıyor! Fiyat düştüğünde size böyle haber vereceğiz.",
       "link": "Alarmlarımı aç"
     }
   },
   "bot": {
-    "linked": "✅ Telegram, TravelApp hesabınıza bağlandı. Fiyat alarmları buraya gelecek. Bağlantıyı kesmek için /stop yazın.",
-    "invalidLink": "Bu bağlantı geçersiz veya süresi dolmuş. TravelApp’ta Profil → Bildirimler bölümünden yenisini alın.",
+    "linked": "✅ Telegram, freevisly hesabınıza bağlandı. Fiyat alarmları buraya gelecek. Bağlantıyı kesmek için /stop yazın.",
+    "invalidLink": "Bu bağlantı geçersiz veya süresi dolmuş. freevisly’de Profil → Bildirimler bölümünden yenisini alın.",
     "unlinked": "Telegram hesabınızdan ayrıldı. Bildirimler artık buraya gelmeyecek.",
-    "notLinked": "Bu sohbet hiçbir TravelApp hesabına bağlı değil.",
-    "help": "Merhaba! Ben TravelApp botuyum. Fiyat alarmlarını burada almak için TravelApp → Profil → Bildirimler → «Telegram’ı bağla»ya dokunun. Bağlantıyı kesmek için /stop yazın."
+    "notLinked": "Bu sohbet hiçbir freevisly hesabına bağlı değil.",
+    "help": "Merhaba! Ben freevisly botuyum. Fiyat alarmlarını burada almak için freevisly → Profil → Bildirimler → «Telegram’ı bağla»ya dokunun. Bağlantıyı kesmek için /stop yazın."
   },
   "visa": {
     "metaTitle": "{country} vizesi: belge listesi",
@@ -1498,7 +1498,7 @@
     "signInToSave": "İşaretleriniz saklanmayacak. İlerlemenizi kaydetmek için giriş yapın.",
     "signIn": "Giriş yap",
     "appointmentTitle": "Resmi randevu",
-    "appointmentText": "Randevu yalnızca resmi sitede alınır. TravelApp randevu almaz ve hiçbir siteyi otomatikleştirmez.",
+    "appointmentText": "Randevu yalnızca resmi sitede alınır. freevisly randevu almaz ve hiçbir siteyi otomatikleştirmez.",
     "appointmentButton": "Resmi site: {provider}",
     "appointmentButtonGeneric": "Resmi randevu sitesi",
     "appointmentNone": "Resmi randevu bağlantısı henüz eklenmedi. Büyükelçiliğin resmi sitesine bakın.",
@@ -1536,7 +1536,7 @@
     "confirmDelete": "Hatırlatıcı silinsin mi?",
     "confirmDeleteText": "{country} için hatırlatma silinecek. Bu geri alınamaz.",
     "noChecklists": "Hatırlatıcı, belge listesi olan ülkeler için kurulabilir.",
-    "honest": "TravelApp resmi siteyi kendisi kontrol etmez — yalnızca seçtiğiniz saatte hatırlatır ve resmi bağlantıyı gönderir.",
+    "honest": "freevisly resmi siteyi kendisi kontrol etmez — yalnızca seçtiğiniz saatte hatırlatır ve resmi bağlantıyı gönderir.",
     "watchesTitle": "Takip ettiğiniz boş randevu bildirimleri",
     "watchesEmpty": "Hiçbir ülkeyi takip etmiyorsunuz. Belge listesi sayfasında \"Takip et\"e basın.",
     "open": "Aç",
@@ -1560,7 +1560,7 @@
     },
     "message": {
       "subject": "Hatırlatma: {country} vize randevusunu kontrol edin",
-      "text": "Resmi sitede yeni tarihleri kontrol etme zamanı. Bu hatırlatıcıyı siz kurdunuz; TravelApp siteyi kontrol etmez.",
+      "text": "Resmi sitede yeni tarihleri kontrol etme zamanı. Bu hatırlatıcıyı siz kurdunuz; freevisly siteyi kontrol etmez.",
       "link": "Resmi siteye git"
     },
     "dayShort": ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
@@ -1826,7 +1826,7 @@
       "letterNote": "Mektup İngilizcedir: havayollarının talep birimleri bu dilde çalışır. Yalnızca verdiğiniz bilgiler kullanılır.",
       "letterAi": "Metin yapay zekâ ile düzenlendi; bilgiler kontrol edildi.",
       "authTitle": "Yetki belgesi",
-      "authSummary": "TravelApp’e sizin adınıza tazminat talep etme, havayolu ve kurumlarla yazışma ve ödemeyi alma yetkisi veriyorsunuz. Alınan tutardan %{fee} başarı ücreti düşülür, kalanı IBAN’ınıza gönderilir. Hiçbir şey alınmazsa hiçbir şey ödemezsiniz.",
+      "authSummary": "freevisly’ye sizin adınıza tazminat talep etme, havayolu ve kurumlarla yazışma ve ödemeyi alma yetkisi veriyorsunuz. Alınan tutardan %{fee} başarı ücreti düşülür, kalanı IBAN’ınıza gönderilir. Hiçbir şey alınmazsa hiçbir şey ödemezsiniz.",
       "authEnglish": "Havayoluna gönderilecek İngilizce metin",
       "signTitle": "Elektronik imza",
       "signName": "Tam adınızı yazın",
@@ -2172,7 +2172,7 @@
     }
   },
   "premium": {
-    "title": "TravelApp Premium",
+    "title": "freevisly Premium",
     "lead": "Daha fazla fiyat uyarısı, daha sık kontrol, daha fazla hatırlatıcı ve yapay zekâ sorusu.",
     "free": "Ücretsiz",
     "premium": "Premium",
@@ -2238,7 +2238,7 @@
   },
   "book": {
     "title": "Uçak bileti rezervasyonu",
-    "lead": "Uçuşları arayın ve doğrudan TravelApp’te rezervasyon yapın.",
+    "lead": "Uçuşları arayın ve doğrudan freevisly’de rezervasyon yapın.",
     "testMode": "Test modu: rezervasyonlar sağlayıcının test ortamında yapılır. Bilet düzenlenmez ve ücret alınmaz.",
     "form": {
       "origin": "Nereden (havalimanı kodu)",
@@ -2448,7 +2448,7 @@
     "metaTitle": "Gizlilik politikası",
     "title": "Gizlilik politikası",
     "updated": "Son güncelleme: {date}",
-    "intro": "Bu politika, TravelApp web sitesini ve mobil uygulamasını kullandığınızda hangi kişisel verileri topladığımızı, bunları neden kullandığımızı, kimlerle paylaştığımızı ve hangi haklara sahip olduğunuzu açıklar. İlkemiz basittir: yalnızca hizmet için gerekeni toplarız, hassas verileri şifreleriz ve verilerinizi asla satmayız.",
+    "intro": "Bu politika, freevisly web sitesini ve mobil uygulamasını kullandığınızda hangi kişisel verileri topladığımızı, bunları neden kullandığımızı, kimlerle paylaştığımızı ve hangi haklara sahip olduğunuzu açıklar. İlkemiz basittir: yalnızca hizmet için gerekeni toplarız, hassas verileri şifreleriz ve verilerinizi asla satmayız.",
     "contents": "İçindekiler",
     "missing": {
       "company": "[şirketin yasal unvanı]",
@@ -3104,7 +3104,7 @@
       "whatToWrite": "Ne yazmalı",
       "tip": "İpucu",
       "backToTop": "Başa dön",
-      "noCopy": "Formu yalnızca resmî sitede kendiniz doldurun. TravelApp formu doldurmaz ve göndermez.",
+      "noCopy": "Formu yalnızca resmî sitede kendiniz doldurun. freevisly formu doldurmaz ve göndermez.",
       "fieldRef": "Alan {ref}"
     },
     "tracker": {
@@ -3531,7 +3531,7 @@
       "transfers": "Kim kime borçlu:",
       "line": "{from} → {to}: {amount}",
       "settled": "Herkes hesaplaştı.",
-      "footer": "TravelApp ile hesaplandı. Uygulama para transferi yapmaz."
+      "footer": "freevisly ile hesaplandı. Uygulama para transferi yapmaz."
     }
   },
   "offlinePack": {
@@ -3793,7 +3793,7 @@
     "title": "İndirim kodları",
     "nav": "İndirim kodları",
     "subtitle": "Kullanıcıların paylaştığı indirim kodları: otel, havayolları, turlar, otobüs ve tren.",
-    "disclaimer": "İndirim kodlarını kullanıcılar paylaşır. TravelApp kodlarda adı geçen şirketlerle bağlantılı değildir, kodları kontrol etmez ve çalışacaklarını garanti etmez. Koşulları şirketin kendi sitesinde kontrol edin. Bir kod için asla para ödemeyin, şifre veya kart bilgisi vermeyin.",
+    "disclaimer": "İndirim kodlarını kullanıcılar paylaşır. freevisly kodlarda adı geçen şirketlerle bağlantılı değildir, kodları kontrol etmez ve çalışacaklarını garanti etmez. Koşulları şirketin kendi sitesinde kontrol edin. Bir kod için asla para ödemeyin, şifre veya kart bilgisi vermeyin.",
     "categories": {
       "all": "Tümü",
       "hotel": "Otel",
@@ -4368,8 +4368,8 @@
   "advisor": {
     "label": "Yapay zekâ açıklaması",
     "provider": "Claude",
-    "source": "Hesaplama: TravelApp fiyat verisi. Metni Claude yazdı.",
-    "disclaimer": "Fiyatları yapay zekâ değil, TravelApp hesaplar. Tahminidir.",
+    "source": "Hesaplama: freevisly fiyat verisi. Metni Claude yazdı.",
+    "disclaimer": "Fiyatları yapay zekâ değil, freevisly hesaplar. Tahminidir.",
     "fallbackNote": "Kısa otomatik açıklama",
     "loading": "Açıklama hazırlanıyor…",
     "answering": "Cevap yazılıyor…",
@@ -4430,8 +4430,8 @@
     "countryTitle": "{country} için gezgin ipuçları",
     "countryMetaDescription": "{country} seyahatinden dönen üyelerin pratik ipuçları: ulaşım, para, güvenlik, dolandırıcılık ve yemek.",
     "signedOutHint": "İpucu yazmak için giriş yapın.",
-    "guideTipsLabel": "TravelApp'in ipuçları",
-    "disclaimer": "İpuçlarını üyeler kendi deneyimlerine göre yazar. TravelApp bunları kontrol etmez ve doğruluğunu garanti etmez.",
+    "guideTipsLabel": "freevisly'nin ipuçları",
+    "disclaimer": "İpuçlarını üyeler kendi deneyimlerine göre yazar. freevisly bunları kontrol etmez ve doğruluğunu garanti etmez.",
     "visaDisclaimer": "Bu, üyenin kişisel deneyimidir, resmî vize kuralı değildir. Giriş kurallarını resmî kaynaktan kontrol edin.",
     "visaOfficial": "Resmî bilgi ({passport} pasaportu): {visaType}",
     "visaMaxStay": "{days} güne kadar",

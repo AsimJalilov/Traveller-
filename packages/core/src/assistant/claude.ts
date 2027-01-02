@@ -22,7 +22,7 @@ const LANGUAGE: Record<AssistantContext['locale'], string> = {
 };
 
 // Stable instructions first (cacheable prefix); per-destination data follows in its own block.
-const INSTRUCTIONS = `You help travelers prepare a visa application on TravelApp.
+const INSTRUCTIONS = `You help travelers prepare a visa application on freevisly.
 
 Answer ONLY from the data in <visa_data>. It is the complete set of facts you may use.
 - If the answer is not clearly in <visa_data>, set "status" to "unknown" and leave "answer" empty. Do not guess, do not use general knowledge, and do not fill gaps with typical requirements of other countries.

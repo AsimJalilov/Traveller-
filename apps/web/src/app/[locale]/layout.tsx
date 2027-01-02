@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
   return {
     ...pageMetadata(locale, { title: t.meta.title, description: t.meta.description }),
     metadataBase: new URL(siteUrl()),
-    title: { default: t.meta.title, template: `%s · TravelApp` },
+    title: { default: t.meta.title, template: `%s · freevisly` },
     icons: { icon: '/icon.svg' },
   };
 }

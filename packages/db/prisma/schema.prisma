@@ -1,4 +1,4 @@
-// TravelApp — initial data model (Phase 1)
+// freevisly — initial data model (Phase 1)
 // Personal data policy: collect the minimum. Passport = country code only (no passport number in MVP).
 
 generator client {

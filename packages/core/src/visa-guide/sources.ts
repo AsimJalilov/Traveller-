@@ -22,7 +22,7 @@ export interface GuideSourceHostEntry {
   sourceKind: GuideSourceKind;
 }
 
-export const GUIDE_SOURCE_USER_AGENT = 'TravelApp-guide-check/1.0';
+export const GUIDE_SOURCE_USER_AGENT = 'freevisly-guide-check/1.0';
 
 /** Built-in official hosts (exact names). */
 export const BUILTIN_GUIDE_HOSTS: readonly GuideSourceHostEntry[] = [

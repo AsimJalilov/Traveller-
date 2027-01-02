@@ -69,7 +69,7 @@ export class TemplateLetterWriter implements ClaimLetterWriter {
       '',
       `I therefore request payment of ${money(f.amount, f.currency)} within 14 days. If you consider that extraordinary circumstances apply, please provide evidence of them.`,
       '',
-      'This claim is submitted on my behalf by TravelApp under the attached authorisation. Please send all correspondence and the payment to TravelApp using the contact details in this message.',
+      'This claim is submitted on my behalf by freevisly under the attached authorisation. Please send all correspondence and the payment to freevisly using the contact details in this message.',
       '',
       'Yours faithfully,',
       f.passengerName,
@@ -106,8 +106,8 @@ export function authorizationText(
   feePercent: number,
 ) {
   return [
-    `I, ${f.passengerName}, authorise TravelApp to claim, on my behalf, the compensation due to me for flight ${f.flightNumber} on ${f.flightDate}, to correspond with the airline and the competent authorities, and to receive the payment.`,
-    `TravelApp will transfer the amount received to me after deducting a success fee of ${feePercent}%. If nothing is received, I owe nothing.`,
+    `I, ${f.passengerName}, authorise freevisly to claim, on my behalf, the compensation due to me for flight ${f.flightNumber} on ${f.flightDate}, to correspond with the airline and the competent authorities, and to receive the payment.`,
+    `freevisly will transfer the amount received to me after deducting a success fee of ${feePercent}%. If nothing is received, I owe nothing.`,
     'I confirm that the information I provided is true and that I have not claimed this compensation elsewhere.',
   ].join('\n');
 }

@@ -72,7 +72,7 @@ describe('claim workflow', () => {
     expect(m.subject).toContain('TK1234');
     expect(m.subject).toContain('ABC123');
     expect(m.text).toContain('I claim EUR 400.');
-    expect(m.text).toContain('authorise TravelApp');
+    expect(m.text).toContain('authorise freevisly');
     expect(m.text).toContain('success fee of 25%');
     expect(m.text).toContain(`Document fingerprint (SHA-256): ${'a'.repeat(64)}`);
     expect(m.text).toContain('Please reply to: claims@app.test');
@@ -82,9 +82,9 @@ describe('claim workflow', () => {
       facts,
       'claims@airline.test',
       null,
-      'TravelApp LLC, IBAN AZ00 TEST',
+      'freevisly LLC, IBAN AZ00 TEST',
     );
-    expect(paid.text).toContain('Please pay the compensation to: TravelApp LLC, IBAN AZ00 TEST');
+    expect(paid.text).toContain('Please pay the compensation to: freevisly LLC, IBAN AZ00 TEST');
   });
 
   it('console mailer records without sending', async () => {

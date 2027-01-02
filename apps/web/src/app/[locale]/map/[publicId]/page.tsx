@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description: tm.public.ctaBody,
-      siteName: 'TravelApp',
+      siteName: 'freevisly',
       type: 'website',
       images: [{ url: image, width: 1080, height: 1080, alt: title }],
     },

@@ -156,7 +156,7 @@ export class EvisasVisaRuleSource implements VisaRuleSource {
             Authorization: `Bearer ${apiKey}`,
             'Content-Type': 'application/json',
             Accept: 'application/json',
-            'User-Agent': 'TravelApp-visa-refresh/1.0',
+            'User-Agent': 'freevisly-visa-refresh/1.0',
           },
           body: JSON.stringify({
             destination,

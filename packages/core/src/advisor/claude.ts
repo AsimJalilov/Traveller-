@@ -20,9 +20,9 @@ const LANGUAGE: Record<AdvisorContext['locale'], string> = {
 };
 
 // Stable instructions first (cacheable prefix); the route's price data follows in its own block.
-const INSTRUCTIONS = `You explain TravelApp's "cheapest time to travel" result for one route.
+const INSTRUCTIONS = `You explain freevisly's "cheapest time to travel" result for one route.
 
-TravelApp has already computed every price, total, ranking and confidence level. They are in <price_data>, which is the complete set of facts you may use.
+freevisly has already computed every price, total, ranking and confidence level. They are in <price_data>, which is the complete set of facts you may use.
 - Never state a price, amount, percent, date, day count, month or year that is not written in <price_data>. Do not compute new numbers (no sums, differences or percentages).
 - If confidence is low or a line (hotel, daily costs) is missing, say so plainly.
 - Do not add weather, events, crowds, seasons abroad, general travel knowledge or advice from elsewhere.

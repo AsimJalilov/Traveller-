@@ -118,7 +118,7 @@ describe('robots.txt', () => {
     expect(robotsAllows(rules, '/private/x')).toBe(false);
     expect(robotsAllows(rules, '/private/visa')).toBe(true);
     const own = parseRobots(
-      'User-agent: TravelApp-guide-check\nDisallow: /\n\nUser-agent: *\nDisallow:',
+      'User-agent: freevisly-guide-check\nDisallow: /\n\nUser-agent: *\nDisallow:',
     );
     expect(robotsAllows(own, '/anything')).toBe(false);
     expect(robotsAllows(parseRobots(''), '/x')).toBe(true);

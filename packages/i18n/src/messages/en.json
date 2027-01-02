@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "TravelApp — visa-free travel, cheapest routes",
+    "title": "freevisly — visa-free travel, cheapest routes",
     "description": "Where can you go without a visa, how to get there cheapest, and how to make a visa application easier."
   },
   "nav": {
@@ -64,7 +64,7 @@
   },
   "footer": {
     "disclaimer": "Information is for guidance only. Always check the official source before you travel.",
-    "rights": "© {year} TravelApp",
+    "rights": "© {year} freevisly",
     "privacy": "Privacy policy",
     "contact": "Contact"
   },
@@ -1461,17 +1461,17 @@
       "button": "Send a test notification",
       "sent": "Test notification sent via {channel}.",
       "failed": "Could not send. Connect at least one channel.",
-      "subject": "TravelApp: test notification",
+      "subject": "freevisly: test notification",
       "text": "Notifications work! This is how we’ll tell you when a price drops.",
       "link": "Open my alerts"
     }
   },
   "bot": {
-    "linked": "✅ Telegram is now connected to your TravelApp account. Price alerts will arrive here. Send /stop to disconnect.",
-    "invalidLink": "This link is invalid or has expired. Get a new one in TravelApp: Profile → Notifications.",
+    "linked": "✅ Telegram is now connected to your freevisly account. Price alerts will arrive here. Send /stop to disconnect.",
+    "invalidLink": "This link is invalid or has expired. Get a new one in freevisly: Profile → Notifications.",
     "unlinked": "Telegram is disconnected from your account. Notifications will no longer arrive here.",
-    "notLinked": "This chat is not connected to any TravelApp account.",
-    "help": "Hi! I’m the TravelApp bot. To get price alerts here, open TravelApp → Profile → Notifications → “Connect Telegram”. Send /stop to disconnect."
+    "notLinked": "This chat is not connected to any freevisly account.",
+    "help": "Hi! I’m the freevisly bot. To get price alerts here, open freevisly → Profile → Notifications → “Connect Telegram”. Send /stop to disconnect."
   },
   "visa": {
     "metaTitle": "{country} visa: document checklist",
@@ -1498,7 +1498,7 @@
     "signInToSave": "Your ticks won't be kept. Sign in to save your progress.",
     "signIn": "Sign in",
     "appointmentTitle": "Official appointment",
-    "appointmentText": "Appointments are booked only on the official website. TravelApp does not book appointments or automate any website.",
+    "appointmentText": "Appointments are booked only on the official website. freevisly does not book appointments or automate any website.",
     "appointmentButton": "Official site: {provider}",
     "appointmentButtonGeneric": "Official appointment site",
     "appointmentNone": "No official appointment link has been added yet. Check the embassy's official website.",
@@ -1536,7 +1536,7 @@
     "confirmDelete": "Delete this reminder?",
     "confirmDeleteText": "The reminder for {country} will be deleted. This can't be undone.",
     "noChecklists": "Reminders can be set for countries that have a document checklist.",
-    "honest": "TravelApp does not check the official site itself — it only reminds you at the time you chose and sends the official link.",
+    "honest": "freevisly does not check the official site itself — it only reminds you at the time you chose and sends the official link.",
     "watchesTitle": "Slot reports you follow",
     "watchesEmpty": "You don't follow any country. Press \"Follow\" on a checklist page.",
     "open": "Open",
@@ -1560,7 +1560,7 @@
     },
     "message": {
       "subject": "Reminder: check {country} visa appointments",
-      "text": "Time to check the official site for new dates. You set this reminder yourself; TravelApp does not check the site.",
+      "text": "Time to check the official site for new dates. You set this reminder yourself; freevisly does not check the site.",
       "link": "Open official site"
     },
     "dayShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -1826,7 +1826,7 @@
       "letterNote": "The letter is in English, the language airline claims desks work in. It uses only the facts you gave.",
       "letterAi": "Wording polished by AI; facts checked.",
       "authTitle": "Authorisation",
-      "authSummary": "You authorise TravelApp to claim compensation on your behalf, to correspond with the airline and authorities and to receive the payment. A {fee}% success fee is deducted from the amount received and the rest is sent to your IBAN. If nothing is received, you pay nothing.",
+      "authSummary": "You authorise freevisly to claim compensation on your behalf, to correspond with the airline and authorities and to receive the payment. A {fee}% success fee is deducted from the amount received and the rest is sent to your IBAN. If nothing is received, you pay nothing.",
       "authEnglish": "English text sent to the airline",
       "signTitle": "Electronic signature",
       "signName": "Type your full name",
@@ -2172,7 +2172,7 @@
     }
   },
   "premium": {
-    "title": "TravelApp Premium",
+    "title": "freevisly Premium",
     "lead": "More price alerts, faster price checks, more reminders and more AI questions.",
     "free": "Free",
     "premium": "Premium",
@@ -2238,7 +2238,7 @@
   },
   "book": {
     "title": "Book a flight",
-    "lead": "Search flights and book directly on TravelApp.",
+    "lead": "Search flights and book directly on freevisly.",
     "testMode": "Test mode: bookings are made in the provider’s sandbox. No ticket is issued and no money is charged.",
     "form": {
       "origin": "From (airport code)",
@@ -2448,7 +2448,7 @@
     "metaTitle": "Privacy policy",
     "title": "Privacy policy",
     "updated": "Last updated: {date}",
-    "intro": "This policy explains what personal data we collect when you use the TravelApp website and mobile app, why we use it, who we share it with and what rights you have. Our principle is simple: we collect only what the service needs, encrypt sensitive data and never sell your data.",
+    "intro": "This policy explains what personal data we collect when you use the freevisly website and mobile app, why we use it, who we share it with and what rights you have. Our principle is simple: we collect only what the service needs, encrypt sensitive data and never sell your data.",
     "contents": "Contents",
     "missing": {
       "company": "[company legal name]",
@@ -3104,7 +3104,7 @@
       "whatToWrite": "What to write",
       "tip": "Tip",
       "backToTop": "Back to top",
-      "noCopy": "Fill in the form yourself on the official site only. TravelApp never fills in or submits it.",
+      "noCopy": "Fill in the form yourself on the official site only. freevisly never fills in or submits it.",
       "fieldRef": "Field {ref}"
     },
     "tracker": {
@@ -3531,7 +3531,7 @@
       "transfers": "Who owes whom:",
       "line": "{from} → {to}: {amount}",
       "settled": "Everyone is settled up.",
-      "footer": "Worked out with TravelApp. The app doesn't move money."
+      "footer": "Worked out with freevisly. The app doesn't move money."
     }
   },
   "offlinePack": {
@@ -3793,7 +3793,7 @@
     "title": "Discount codes",
     "nav": "Discount codes",
     "subtitle": "Discount codes shared by members: hotels, airlines, tours, buses and trains.",
-    "disclaimer": "Discount codes are shared by members. TravelApp is not affiliated with the companies named in the codes, does not check the codes and does not guarantee that they work. Check the terms on the company’s own website. Never pay for a code, and never give a password or card details.",
+    "disclaimer": "Discount codes are shared by members. freevisly is not affiliated with the companies named in the codes, does not check the codes and does not guarantee that they work. Check the terms on the company’s own website. Never pay for a code, and never give a password or card details.",
     "categories": {
       "all": "All",
       "hotel": "Hotels",
@@ -4368,8 +4368,8 @@
   "advisor": {
     "label": "AI explanation",
     "provider": "Claude",
-    "source": "Calculation: TravelApp price data. Text written by Claude.",
-    "disclaimer": "TravelApp computes the prices, not the AI. They are estimates.",
+    "source": "Calculation: freevisly price data. Text written by Claude.",
+    "disclaimer": "freevisly computes the prices, not the AI. They are estimates.",
     "fallbackNote": "Short automatic explanation",
     "loading": "Preparing the explanation…",
     "answering": "Writing the answer…",
@@ -4430,8 +4430,8 @@
     "countryTitle": "Traveller tips for {country}",
     "countryMetaDescription": "Practical tips from members back from {country}: transport, money, safety, scams and food.",
     "signedOutHint": "Sign in to write a tip.",
-    "guideTipsLabel": "TravelApp's tips",
-    "disclaimer": "Tips are written by members from their own experience. TravelApp does not check them and does not guarantee they are correct.",
+    "guideTipsLabel": "freevisly's tips",
+    "disclaimer": "Tips are written by members from their own experience. freevisly does not check them and does not guarantee they are correct.",
     "visaDisclaimer": "This is a member's personal experience, not an official visa rule. Check entry rules with the official source.",
     "visaOfficial": "Official information ({passport} passport): {visaType}",
     "visaMaxStay": "up to {days} days",

@@ -30,7 +30,7 @@ describe('processUpdates', () => {
     expect(store.linkChat).toHaveBeenCalledWith('u1', '5');
     expect(sendMessage.mock.calls[0]).toEqual([
       '5',
-      expect.stringContaining('connected to your TravelApp'),
+      expect.stringContaining('connected to your freevisly'),
     ]);
     expect(sendMessage.mock.calls[1]).toEqual([
       '5',

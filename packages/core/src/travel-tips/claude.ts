@@ -35,7 +35,7 @@ const CATEGORY: Record<TopicCheckInput['category'], string> = {
 };
 
 // Stable instructions first (cacheable prefix); the tip follows in the user turn.
-const INSTRUCTIONS = `You check posts for TravelApp's "Traveller tips" section, where members share practical experience from a trip.
+const INSTRUCTIONS = `You check posts for freevisly's "Traveller tips" section, where members share practical experience from a trip.
 
 Decide only whether the post is about travel. You do not judge whether the advice is correct, legal or well written.
 - "travel" = practical experience of a trip to the chosen country: transport, money and payments, safety, scams, food, where to stay, sights and things to do, SIM and internet, visa and border, local customs, prices. A post may mention other countries as long as it is linked to the chosen one.

@@ -27,7 +27,7 @@ export async function enablePush(): Promise<PushResult> {
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
-        name: 'TravelApp',
+        name: 'freevisly',
         importance: Notifications.AndroidImportance.DEFAULT,
       });
     }

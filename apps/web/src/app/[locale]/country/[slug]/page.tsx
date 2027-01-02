@@ -377,7 +377,7 @@ export default async function CountryPage({ params }: PageProps<'/[locale]/count
             }}
           />
 
-          {/* Guide: compact facts, TravelApp tips as plain rows. */}
+          {/* Guide: compact facts, freevisly tips as plain rows. */}
           <section aria-labelledby="guide-title">
             <h2 id="guide-title" className="mb-2 px-1 text-title-2 text-label">
               {t.country.guideTitle}

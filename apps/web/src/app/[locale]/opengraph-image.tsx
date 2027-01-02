@@ -4,7 +4,7 @@ import { LOCALES, getMessages, isLocale } from '@travelapp/i18n';
 /** Share preview (Telegram, WhatsApp, Facebook…) for every page of a locale. */
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-const BRAND = 'TravelApp';
+const BRAND = 'freevisly';
 export const alt = BRAND;
 
 export function generateStaticParams() {

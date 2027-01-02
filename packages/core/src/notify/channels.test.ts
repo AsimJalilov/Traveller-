@@ -91,7 +91,7 @@ describe('bot commands', () => {
     ['/start abc_DEF-1', { kind: 'start', token: 'abc_DEF-1' }],
     ['/start', { kind: 'start', token: null }],
     ['/start bad$token', { kind: 'start', token: null }],
-    ['/start@TravelAppBot tok', { kind: 'start', token: 'tok' }],
+    ['/start@freevislyBot tok', { kind: 'start', token: 'tok' }],
     ['/stop', { kind: 'stop' }],
     ['/help', { kind: 'help' }],
     ['hello', { kind: 'other' }],

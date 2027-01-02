@@ -46,7 +46,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebSite',
-          name: 'TravelApp',
+          name: 'freevisly',
           url: `${siteUrl()}/${locale}`,
           inLanguage: locale,
           description: t.meta.description,

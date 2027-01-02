@@ -199,7 +199,7 @@ describe('notifiers', () => {
   });
   it('resend notifier posts JSON with bearer auth and escaped html', async () => {
     const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, text: async () => '' }));
-    await new ResendEmailNotifier('key', 'TravelApp <a@b.c>', fetchImpl).send(recipient, msg);
+    await new ResendEmailNotifier('key', 'freevisly <a@b.c>', fetchImpl).send(recipient, msg);
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [
       string,
       { headers: Record<string, string>; body: string },

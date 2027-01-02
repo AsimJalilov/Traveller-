@@ -1,4 +1,4 @@
-# TravelApp
+# freevisly (TravelApp)
 
 Visa-free travel discovery + budget search for travelers with "weak" passports (starting with 🇦🇿 Azerbaijan).
 

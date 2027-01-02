@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { safeNextPath } from '@travelapp/core';
 import { getMessages, isLocale } from '@travelapp/i18n';
+import { BrandLogo } from '@/components/brand-logo';
 import { SignInForm } from '@/components/sign-in-form';
 import { getAuthMethods } from '@/lib/auth/methods';
 import { getIdentity } from '@/lib/auth/session';
@@ -41,9 +42,7 @@ export default async function SignInPage({ params, searchParams }: PageProps<'/[
           href={`/${locale}`}
           className="mx-auto mb-8 flex w-fit items-center gap-2.5 font-bold tracking-tight"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.svg" alt="" width={36} height={36} className="size-9" />
-          <span className="text-xl">TravelApp</span>
+          <BrandLogo height={32} />
         </Link>
         <div className="rounded-group bg-surface p-6 ring-1 ring-separator sm:p-8">
           <h1 className="text-title-1 text-label">{t.auth.title}</h1>

@@ -20,7 +20,7 @@ if (variant !== 'development' && !/^https:\/\//.test(apiUrl)) {
 
 const baseId = 'com.travelapp.mobile';
 const appId = isStoreBuild ? baseId : `${baseId}.${variant}`;
-const name = isStoreBuild ? 'TravelApp' : `TravelApp (${variant})`;
+const name = isStoreBuild ? 'freevisly' : `freevisly (${variant})`;
 /** expo.dev project (not a secret); EAS_PROJECT_ID can point a fork at another project. */
 const projectId = process.env.EAS_PROJECT_ID || '75dcaf91-9212-44e8-bf37-b5e212771fa6';
 
