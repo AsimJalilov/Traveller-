@@ -17,6 +17,7 @@ import { FareList } from './fare-list';
 import { Legend } from './legend';
 import { GridSkeleton, MonthGrid } from './month-grid';
 import type { CalendarCellView, CalendarLabels } from './types';
+import { AirportField } from '@/components/airport-field';
 
 type View = 'grid' | 'list';
 const VIEW_KEY = 'travelapp:fare-calendar:view';
@@ -210,17 +211,17 @@ export function FareCalendar({
               <label htmlFor={`${ids}-origin`} className="text-sm font-medium text-ink-700">
                 {labels.origin}
               </label>
-              <input
-                id={`${ids}-origin`}
-                name="from"
-                value={origin}
-                onChange={(e) => setOrigin(e.target.value.toUpperCase())}
-                maxLength={3}
-                autoComplete="off"
-                aria-invalid={!!nav.originError}
-                aria-describedby={nav.originError ? `${ids}-origin-error` : undefined}
-                className="input w-28 font-semibold uppercase"
-              />
+              <div className="w-64 max-w-full">
+                <AirportField
+                  id={`${ids}-origin`}
+                  name="from"
+                  defaultCode={origin}
+                  onCodeChange={(c) => setOrigin(c.toUpperCase())}
+                  ariaInvalid={!!nav.originError}
+                  ariaDescribedBy={nav.originError ? `${ids}-origin-error` : undefined}
+                  inputClassName="input font-semibold"
+                />
+              </div>
             </div>
             <button type="submit" className={buttonClass({ variant: 'tinted' })}>
               {labels.originApply}

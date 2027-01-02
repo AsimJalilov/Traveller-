@@ -13,6 +13,7 @@ import { plural, type Locale, type Messages } from '@travelapp/i18n';
 import { VISA_FILTERS } from '@/lib/visa';
 import { buttonClass } from '@/components/ui/button';
 import { DisclosureSummary } from '@/components/ui/disclosure';
+import { AirportField } from '@/components/airport-field';
 
 export interface SearchFormValues {
   origin: string;
@@ -73,17 +74,14 @@ export function SearchForm({
         hint={f.originHint}
         error={err('origin')}
       >
-        <input
+        <AirportField
           id="origin"
           name="origin"
           required
-          defaultValue={values.origin}
-          maxLength={3}
-          autoComplete="off"
-          pattern="[A-Za-z]{3}"
-          aria-invalid={!!errors.origin}
-          aria-describedby="origin-hint origin-error"
-          className="input uppercase"
+          defaultCode={values.origin}
+          ariaInvalid={!!errors.origin}
+          ariaDescribedBy="origin-hint origin-error"
+          inputClassName="input"
         />
       </Field>
       <Field

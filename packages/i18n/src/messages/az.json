@@ -119,8 +119,8 @@
     "passportHint": "Yalnız ölkə saxlanılır — pasport nömrəsi heç vaxt soruşulmur.",
     "noData": "«Tezliklə» yazılan pasportlar üçün viza məlumatı hələ hazırlanır.",
     "homeAirportLabel": "Ev aeroportu",
-    "homeAirportHint": "3 hərfli IATA kodu, məs. GYD",
-    "homeAirportError": "3 hərfli kod daxil edin (məs. GYD).",
+    "homeAirportHint": "Şəhər adını yazın və hava limanını seçin, məs. Bakı",
+    "homeAirportError": "Siyahıdan hava limanı seçin (məs. Bakı).",
     "nameLabel": "Adın (istəyə bağlı)",
     "localeLabel": "İnterfeys dili",
     "save": "Yadda saxla",
@@ -1208,7 +1208,7 @@
     "passportNote": "{passport} pasportu üçün",
     "form": {
       "origin": "Haradan",
-      "originHint": "Aeroport və ya şəhər kodu, məs. GYD",
+      "originHint": "Şəhər və ya hava limanı, məs. Bakı",
       "depart": "Gediş",
       "return": "Qayıdış",
       "flex": "Tarix çevikliyi",
@@ -1234,7 +1234,7 @@
       "flexHint": "Gediş neçə gün gec ola bilər"
     },
     "errors": {
-      "origin_invalid": "3 hərfli kod yazın, məs. GYD",
+      "origin_invalid": "Siyahıdan hava limanı seçin, məs. Bakı",
       "date_invalid": "Tarixi seçin",
       "return_before_depart": "Qayıdış gedişdən sonra olmalıdır",
       "trip_too_long": "Səyahət ən çox 30 gecə ola bilər",
@@ -1351,7 +1351,7 @@
       "priceIn": "Qiymətlər {currency} ilə göstərilir. Valyutanı profildə dəyişə bilərsiniz."
     },
     "errors": {
-      "origin_invalid": "3 hərfli kod yazın, məs. GYD",
+      "origin_invalid": "Siyahıdan hava limanı seçin, məs. Bakı",
       "destination_invalid": "İstiqaməti seçin",
       "same_route": "Haradan və hara eyni ola bilməz",
       "date_invalid": "Tarixi seçin",
@@ -1692,7 +1692,7 @@
       "date": "Uçuş tarixi",
       "from": "Haradan",
       "to": "Haraya (son məntəqə)",
-      "airportHint": "Hava limanı kodu, məs. IST",
+      "airportHint": "Şəhər və ya hava limanı, məs. İstanbul",
       "type": "Nə baş verdi?",
       "types": {
         "delay": "Gecikmə",
@@ -1721,7 +1721,7 @@
     "errors": {
       "flight": "Uçuş nömrəsini düzgün yazın, məs. TK342.",
       "date": "Keçmiş tarix seçin (son 6 il).",
-      "airport": "3 hərfli hava limanı kodu yazın.",
+      "airport": "Siyahıdan hava limanı seçin.",
       "sameAirport": "Haradan və haraya fərqli olmalıdır.",
       "delay": "Gecikməni 0–2880 dəqiqə arasında yazın.",
       "notice": "Gün sayını 0–365 arasında yazın.",
@@ -2241,8 +2241,8 @@
     "lead": "Uçuşları axtarın və birbaşa freevisly-də bron edin.",
     "testMode": "Test rejimi: bronlar provayderin test mühitində edilir. Bilet verilmir və pul tutulmur.",
     "form": {
-      "origin": "Haradan (aeroport kodu)",
-      "destination": "Haraya (aeroport kodu)",
+      "origin": "Haradan",
+      "destination": "Haraya",
       "depart": "Gediş",
       "return": "Qayıdış (istəyə görə)",
       "adults": "Böyüklər",
@@ -2809,7 +2809,7 @@
       "startDate": "Başlanğıc tarixi",
       "endDate": "Bitmə tarixi",
       "origin": "Çıxış hava limanı",
-      "originHint": "IATA kodu, məs. GYD",
+      "originHint": "Şəhər adını yazın və hava limanını seçin, məs. Bakı",
       "travelers": "Nəfər",
       "style": "Səyahət tərzi",
       "create": "Səfəri yarat",
@@ -2817,7 +2817,7 @@
       "cancel": "Ləğv et",
       "errors": {
         "destination_invalid": "Ölkə seçin.",
-        "origin_invalid": "3 hərfli IATA kodu yazın (məs. GYD).",
+        "origin_invalid": "Siyahıdan hava limanı seçin (məs. Bakı).",
         "date_invalid": "Tarixi seçin.",
         "date_in_past": "Bu gündən sonrakı tarix seçin.",
         "end_before_start": "Bitmə tarixi başlanğıcdan əvvəl ola bilməz.",
@@ -2912,9 +2912,9 @@
       "one": "{count} gecə",
       "other": "{count} gecə"
     },
-    "origin": "Haradan (IATA kodu)",
+    "origin": "Haradan",
     "originApply": "Göstər",
-    "originInvalid": "3 hərfli hava limanı kodu yazın, məsələn GYD.",
+    "originInvalid": "Siyahıdan hava limanı seçin, məsələn Bakı.",
     "perPerson": "Qiymətlər {currency}, bir nəfər üçün, təxmini",
     "prevMonth": "Əvvəlki ay",
     "nextMonth": "Növbəti ay",
@@ -4257,7 +4257,7 @@
     },
     "origin": "Haradan",
     "originApply": "Tətbiq et",
-    "originInvalid": "Hava limanı kodu 3 hərf olmalıdır; ev hava limanınız göstərilir.",
+    "originInvalid": "Hava limanı tapılmadı; ev hava limanınız göstərilir.",
     "updating": "Yenilənir…",
     "headline": {
       "ok": "Ən ucuz ay: {month}",
@@ -5189,7 +5189,7 @@
       "passport": "Pasport",
       "from": "Haradan",
       "to": "Haraya",
-      "codeHint": "Hava limanının 3 hərfli kodu",
+      "codeHint": "Şəhər və ya hava limanı",
       "via": "Aktarmalar",
       "viaAirport": "Aktarma hava limanı {n}",
       "layover": "Aktarma müddəti",
@@ -5242,5 +5242,12 @@
       "text": "{airport} aktarması üçün {passport} pasportu ilə viza / ETA lazım ola bilər. Yoxlayın.",
       "link": "Səfərə bax"
     }
+  },
+  "airportField": {
+    "placeholder": "Şəhər və ya hava limanı",
+    "noResults": "Tapılmadı. Şəhər adını və ya 3 hərfli kodu yazın.",
+    "searching": "Axtarılır…",
+    "allAirports": "{count} hava limanı — birini seçin",
+    "hint": "Məs. Bakı, İstanbul, Casablanca"
   }
 }

@@ -119,8 +119,8 @@
     "passportHint": "We only store the country — never your passport number.",
     "noData": "Visa data for passports marked “Soon” is still being prepared.",
     "homeAirportLabel": "Home airport",
-    "homeAirportHint": "3-letter IATA code, e.g. GYD",
-    "homeAirportError": "Enter a 3-letter code (e.g. GYD).",
+    "homeAirportHint": "Type a city and pick the airport, e.g. Baku",
+    "homeAirportError": "Pick an airport from the list (e.g. Baku).",
     "nameLabel": "Your name (optional)",
     "localeLabel": "Interface language",
     "save": "Save",
@@ -1208,7 +1208,7 @@
     "passportNote": "For {passport} passport holders",
     "form": {
       "origin": "From",
-      "originHint": "Airport or city code, e.g. GYD",
+      "originHint": "City or airport, e.g. Baku",
       "depart": "Depart",
       "return": "Return",
       "flex": "Date flexibility",
@@ -1234,7 +1234,7 @@
       "flexHint": "How many days later you could leave"
     },
     "errors": {
-      "origin_invalid": "Enter a 3-letter code, e.g. GYD",
+      "origin_invalid": "Pick an airport from the list, e.g. Baku",
       "date_invalid": "Pick a date",
       "return_before_depart": "Return must be after departure",
       "trip_too_long": "Trips can be at most 30 nights",
@@ -1351,7 +1351,7 @@
       "priceIn": "Prices are shown in {currency}. You can change the currency in your profile."
     },
     "errors": {
-      "origin_invalid": "Enter a 3-letter code, e.g. GYD",
+      "origin_invalid": "Pick an airport from the list, e.g. Baku",
       "destination_invalid": "Choose a destination",
       "same_route": "From and To can’t be the same",
       "date_invalid": "Pick a date",
@@ -1692,7 +1692,7 @@
       "date": "Flight date",
       "from": "From",
       "to": "To (final destination)",
-      "airportHint": "Airport code, e.g. IST",
+      "airportHint": "City or airport, e.g. Istanbul",
       "type": "What happened?",
       "types": {
         "delay": "Delay",
@@ -1721,7 +1721,7 @@
     "errors": {
       "flight": "Enter a valid flight number, e.g. TK342.",
       "date": "Choose a past date (last 6 years).",
-      "airport": "Enter a 3-letter airport code.",
+      "airport": "Pick an airport from the list.",
       "sameAirport": "From and To must differ.",
       "delay": "Enter a delay between 0 and 2880 minutes.",
       "notice": "Enter 0–365 days.",
@@ -2241,8 +2241,8 @@
     "lead": "Search flights and book directly on freevisly.",
     "testMode": "Test mode: bookings are made in the provider’s sandbox. No ticket is issued and no money is charged.",
     "form": {
-      "origin": "From (airport code)",
-      "destination": "To (airport code)",
+      "origin": "From",
+      "destination": "To",
       "depart": "Departure",
       "return": "Return (optional)",
       "adults": "Adults",
@@ -2809,7 +2809,7 @@
       "startDate": "Start date",
       "endDate": "End date",
       "origin": "Departure airport",
-      "originHint": "IATA code, e.g. GYD",
+      "originHint": "Type a city and pick the airport, e.g. Baku",
       "travelers": "Travellers",
       "style": "Travel style",
       "create": "Create trip",
@@ -2817,7 +2817,7 @@
       "cancel": "Cancel",
       "errors": {
         "destination_invalid": "Choose a country.",
-        "origin_invalid": "Enter a 3-letter IATA code (e.g. GYD).",
+        "origin_invalid": "Pick an airport from the list (e.g. Baku).",
         "date_invalid": "Choose a date.",
         "date_in_past": "Choose a date from today on.",
         "end_before_start": "The end date cannot be before the start.",
@@ -2912,9 +2912,9 @@
       "one": "{count} night",
       "other": "{count} nights"
     },
-    "origin": "From (IATA code)",
+    "origin": "From",
     "originApply": "Show",
-    "originInvalid": "Enter a 3-letter airport code, e.g. GYD.",
+    "originInvalid": "Pick an airport from the list, for example Baku.",
     "perPerson": "Prices in {currency}, per person, estimated",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
@@ -4257,7 +4257,7 @@
     },
     "origin": "From",
     "originApply": "Apply",
-    "originInvalid": "The airport code must be 3 letters; your home airport is shown.",
+    "originInvalid": "Airport not found; your home airport is shown.",
     "updating": "Updating…",
     "headline": {
       "ok": "Cheapest month: {month}",
@@ -5189,7 +5189,7 @@
       "passport": "Passport",
       "from": "From",
       "to": "To",
-      "codeHint": "3-letter airport code",
+      "codeHint": "City or airport",
       "via": "Connections",
       "viaAirport": "Connection airport {n}",
       "layover": "Connection time",
@@ -5242,5 +5242,12 @@
       "text": "Your {airport} connection may need a visa / ETA for the {passport} passport. Please check.",
       "link": "Open trip"
     }
+  },
+  "airportField": {
+    "placeholder": "City or airport",
+    "noResults": "Nothing found. Type a city name or a 3-letter code.",
+    "searching": "Searching…",
+    "allAirports": "{count} airports — pick one",
+    "hint": "E.g. Baku, Istanbul, Casablanca"
   }
 }

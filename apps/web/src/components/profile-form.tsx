@@ -9,6 +9,7 @@ import { InsetRow } from '@/components/ui/inset-list';
 import { DELETE_CONFIRMATION_WORD, DISPLAY_CURRENCIES } from '@travelapp/core';
 import { LOCALES, LOCALE_LABELS, format, type Locale, type Messages } from '@travelapp/i18n';
 import { deleteAccount, saveProfile, type ProfileState } from '@/app/[locale]/profile/actions';
+import { AirportField } from '@/components/airport-field';
 
 const inputCls =
   'mt-1.5 block min-h-11 w-full rounded-control border-0 bg-ink-50 px-4 py-2.5 text-callout ring-1 ring-ink-200 transition focus:bg-surface focus:ring-2 focus:ring-brand-500 focus:outline-none aria-[invalid=true]:ring-rose-400';
@@ -84,16 +85,13 @@ export function ProfileForm({
                 className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ink-500"
                 aria-hidden
               />
-              <input
+              <AirportField
                 id="homeAirport"
                 name="homeAirport"
-                defaultValue={initial.homeAirport}
-                maxLength={3}
-                placeholder="GYD"
-                autoCapitalize="characters"
-                aria-invalid={invalid('homeAirport')}
-                aria-describedby="homeAirport-hint"
-                className={`${inputCls} pl-10 font-semibold uppercase`}
+                defaultCode={initial.homeAirport}
+                ariaInvalid={invalid('homeAirport')}
+                ariaDescribedBy="homeAirport-hint"
+                inputClassName={`${inputCls} pl-10 font-semibold`}
               />
             </div>
           </Row>

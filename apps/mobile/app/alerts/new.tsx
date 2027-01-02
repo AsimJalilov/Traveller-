@@ -15,6 +15,7 @@ import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { DateField } from '@/date-field';
 import { Button, Card, Chip, Disclosure, ErrorState, Loading, Notice, Toggle, styles } from '@/ui';
+import { AirportInput } from '@/airport-input';
 
 const NIGHTS = [3, 5, 7, 10, 14];
 export default function NewAlert() {
@@ -172,13 +173,11 @@ export default function NewAlert() {
         >
           <View>
             <Text style={styles.label}>{ta.form.origin}</Text>
-            <TextInput
+            <AirportInput
               value={origin}
-              onChangeText={(v) => setOrigin(v.toUpperCase())}
+              onChange={setOrigin}
               style={styles.input}
-              autoCapitalize="characters"
-              maxLength={3}
-              accessibilityLabel={ta.form.origin}
+              label={ta.form.origin}
             />
             {err('origin')}
           </View>

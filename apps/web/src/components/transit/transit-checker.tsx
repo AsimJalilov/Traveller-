@@ -7,6 +7,7 @@ import { buttonClass } from '@/components/ui/button';
 import type { TransitView } from '@/lib/transit-view';
 import { HeldVisaChips, type HeldLabels, type HeldValue } from './held-visas';
 import { TransitResult } from './transit-result';
+import { AirportField } from '@/components/airport-field';
 
 type T = Messages['transit'];
 
@@ -180,18 +181,14 @@ export function TransitChecker({
               <label htmlFor={`${id}-${k}`} className="block text-sm font-semibold text-label">
                 {label}
               </label>
-              <input
+              <AirportField
                 id={`${id}-${k}`}
                 name={k}
-                value={v}
-                onChange={(e) => set(code3(e.target.value))}
-                autoComplete="off"
-                autoCapitalize="characters"
-                inputMode="text"
-                placeholder="GYD"
-                aria-invalid={!!errors[k]}
-                aria-describedby={`${id}-${k}-hint`}
-                className={`${field} uppercase`}
+                defaultCode={v}
+                onCodeChange={(c) => set(code3(c))}
+                ariaInvalid={!!errors[k]}
+                ariaDescribedBy={`${id}-${k}-hint`}
+                inputClassName={field}
               />
               <p id={`${id}-${k}-hint`} className="mt-1 text-xs text-secondary-label">
                 {errText(k) ? (
@@ -223,16 +220,13 @@ export function TransitChecker({
                     >
                       {c.viaAirport.replace('{n}', String(n))}
                     </label>
-                    <input
+                    <AirportField
                       id={`${id}-via-${v.key}`}
                       name={`via-${i}`}
-                      value={v.airport}
-                      onChange={(e) => setV(v.key, { airport: code3(e.target.value) })}
-                      autoComplete="off"
-                      autoCapitalize="characters"
-                      placeholder="IST"
-                      aria-invalid={!!err}
-                      className={`${field} uppercase`}
+                      defaultCode={v.airport}
+                      onCodeChange={(c) => setV(v.key, { airport: code3(c) })}
+                      ariaInvalid={!!err}
+                      inputClassName={field}
                     />
                   </div>
                   {via.length > 1 ? (

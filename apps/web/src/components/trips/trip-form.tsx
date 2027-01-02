@@ -13,6 +13,7 @@ import {
   TripAirportFields,
   type TripAirportOptions,
 } from '@/components/airports/trip-airport-fields';
+import { AirportField } from '@/components/airport-field';
 
 export interface TripFormDestination {
   code: string;
@@ -217,18 +218,17 @@ export function TripForm({
           f.origin,
           err('originAirport'),
           <>
-            <input
-              id="trip-origin"
-              name="originAirport"
-              required
-              maxLength={3}
-              autoCapitalize="characters"
-              autoComplete="off"
-              defaultValue={values.originAirport}
-              className="input mt-1.5 uppercase"
-              aria-describedby="trip-origin-hint"
-              aria-invalid={!!err('originAirport')}
-            />
+            <div className="mt-1.5">
+              <AirportField
+                id="trip-origin"
+                name="originAirport"
+                required
+                defaultCode={values.originAirport}
+                inputClassName="input"
+                ariaDescribedBy="trip-origin-hint"
+                ariaInvalid={!!err('originAirport')}
+              />
+            </div>
             <p id="trip-origin-hint" className="mt-1.5 text-sm text-ink-500">
               {f.originHint}
             </p>

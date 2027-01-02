@@ -64,7 +64,7 @@ describe('@travelapp/brand', () => {
       path.join(pkgDir, 'logo.svg'),
       path.join(repo, 'apps/web/public/icon.svg'),
     ]);
-    const skip = new Set(['node_modules', '.next', 'generated', '.expo', 'dist', '.turbo']);
+    const skip = new Set(['node_modules', '.next', 'generated', '.expo', 'dist', '.turbo', '.netlify']);
     const hits: string[] = [];
     const walk = (dir: string) => {
       for (const name of readdirSync(dir)) {

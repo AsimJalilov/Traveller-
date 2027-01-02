@@ -30,6 +30,7 @@ import { REQUEST_LIMITS } from '@travelapp/core';
 import { SUCCESS_FEE_PERCENT } from '@travelapp/core/compensation';
 import { todayUtc } from '@/lib/search/search';
 import { pageMetadata } from '@/lib/seo';
+import { AirportField } from '@/components/airport-field';
 
 export async function generateMetadata({
   params,
@@ -154,31 +155,25 @@ function CheckForm({
         />
       </Field>
       <Field id="from" label={f.from} hint={f.airportHint} error={err('from')}>
-        <input
+        <AirportField
           id="from"
           name="from"
           required
-          maxLength={3}
-          pattern="[A-Za-z]{3}"
-          autoComplete="off"
-          defaultValue={values.from}
-          className="input uppercase"
-          aria-invalid={!!errors.from}
-          aria-describedby="from-hint from-error"
+          defaultCode={values.from}
+          ariaInvalid={!!errors.from}
+          ariaDescribedBy="from-hint from-error"
+          inputClassName="input"
         />
       </Field>
       <Field id="to" label={f.to} error={err('to')}>
-        <input
+        <AirportField
           id="to"
           name="to"
           required
-          maxLength={3}
-          pattern="[A-Za-z]{3}"
-          autoComplete="off"
-          defaultValue={values.to}
-          className="input uppercase"
-          aria-invalid={!!errors.to}
-          aria-describedby="to-error"
+          defaultCode={values.to}
+          ariaInvalid={!!errors.to}
+          ariaDescribedBy="to-error"
+          inputClassName="input"
         />
       </Field>
 

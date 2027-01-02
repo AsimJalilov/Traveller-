@@ -201,6 +201,14 @@ Whether a connection needs a transit visa / ETA for the traveller's passport, fr
 - **API**: `POST /api/v1/transit-check` (400 `{ error: 'invalid', errors }`, 429 at 30 / 10 min per IP, 60 per user), `GET /api/v1/trips/[id]/transit`, `PATCH /api/v1/trips/[id]` `transitHeldVisas`, search options carry `transit`, `transitCheckEnabled` in `/config`. `TRANSIT_CHECK_ENABLED=false` hides it all (404s, no badges, no tick, no reminders).
 - Held visas are in the data export and removed with the trip / account.
 
+## Airport search (city names)
+
+Every airport field (home page, search, price alerts, profile, trips, fare calendar, best time, booking, compensation, transit check; web and app) takes a city, airport, country or code: "Bakı", "Casablanca", "istanbul", "Москва", "Gürcüstan", "SAW". A city with several airports lists them all (İstanbul: IST + SAW), and the user picks one; the form still sends the 3-letter code.
+
+- Data: `packages/core/src/airports/search-data.ts`, ~4 000 airports with an IATA code and scheduled service from [OurAirports](https://github.com/davidmegginson/ourairports-data) (public domain). Rebuild with `pnpm tsx scripts/build-airport-search.ts <airports.csv>`.
+- City names in az / en / ru / tr come from the airport guide seed plus a short table in `packages/core/src/airports/search.ts`; other cities show the English name.
+- API: `GET /api/v1/airports/search?q=&locale=` (public, 2+ letters, nothing stored).
+
 ## Visa application helper
 
 - **`/[locale]/visa`** lists document checklists for the viewer's passport (signed-in users see their progress); **`/[locale]/visa/[slug]`** shows one checklist. The country page links to it when a checklist exists. Both are in the sitemap.

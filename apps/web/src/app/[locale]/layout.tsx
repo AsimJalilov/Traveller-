@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { LOCALES, getMessages, isLocale } from '@travelapp/i18n';
+import { AirportFieldProvider } from '@/components/airport-field-context';
 import { Analytics } from '@/components/analytics';
 import { ServiceWorker } from '@/components/service-worker';
 import { pageMetadata, siteUrl } from '@/lib/seo';
@@ -53,7 +54,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         >
           {getMessages(locale).nav.skipToContent}
         </a>
-        {children}
+        <AirportFieldProvider locale={locale} t={getMessages(locale).airportField}>
+          {children}
+        </AirportFieldProvider>
         <Analytics />
         <ServiceWorker />
       </body>

@@ -17,6 +17,7 @@ import { siteUrl } from '@/lib/seo';
 import { getDestinations } from '@/lib/visa';
 import { viewerPassportCheck } from '@/lib/passport';
 import { travelMapRowValue } from '@/lib/travel-map/nav-row';
+import { airportFieldLabel } from '@/lib/airport-search';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,6 +63,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
             name: regionName(locale, passport),
           }}
           origin={user?.homeAirport ?? 'GYD'}
+          originLabel={airportFieldLabel(user?.homeAirport ?? 'GYD', locale)}
           currencySymbol={currencySymbol(locale, displayCurrency(user?.currency))}
         />
         {/* The visa groups are the home page's thesis (owner): right under the search. */}

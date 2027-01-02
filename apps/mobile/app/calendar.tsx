@@ -8,7 +8,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { Text } from '@/themed-text';
@@ -29,6 +28,7 @@ import { SaveTripButton } from '@/save-trip';
 import { useSession } from '@/session';
 import { colors, radius, themed } from '@/theme';
 import { Button, Card, Chip, ErrorState, Loading, Notice, VisaBadge, styles } from '@/ui';
+import { AirportInput } from '@/airport-input';
 
 type BandKey = 'cheapest' | 'cheap' | 'mid' | 'high' | 'none';
 
@@ -240,16 +240,15 @@ export default function CalendarScreen() {
     <Card style={{ gap: 14 }}>
       <View>
         <Text style={styles.label}>{c.origin}</Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TextInput
-            value={originInput}
-            onChangeText={(v) => setOriginInput(v.toUpperCase())}
-            style={[styles.input, { flex: 1 }]}
-            autoCapitalize="characters"
-            maxLength={3}
-            accessibilityLabel={c.origin}
-            onSubmitEditing={() => setOrigin(originInput)}
-          />
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+          <View style={{ flex: 1 }}>
+            <AirportInput
+              value={originInput}
+              onChange={setOriginInput}
+              style={styles.input}
+              label={c.origin}
+            />
+          </View>
           <Button label={c.originApply} kind="secondary" onPress={() => setOrigin(originInput)} />
         </View>
       </View>

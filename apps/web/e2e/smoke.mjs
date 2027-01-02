@@ -468,6 +468,59 @@ async function insuranceSection(page, path, width, { labels = true } = {}) {
 }
 
 /** Click a submit button and wait for the form's POST to finish. */
+/** Type a city into an airport picker and pick the option with this code. */
+async function pickAirport(page, selector, query, code) {
+  const input = page.locator(selector);
+  await input.fill('');
+  await input.pressSequentially(query, { delay: 30 });
+  const option = page.locator('[role=option]', { hasText: code }).first();
+  await option.waitFor({ timeout: 15000 });
+  await option.click();
+}
+
+/** Airport search by city: API groups + the home page picker (Istanbul lists IST and SAW). */
+async function airportSearchChecks(page) {
+  const api = async (q, locale = 'az') => {
+    const r = await page.request.get(
+      `${BASE}/api/v1/airports/search?${new URLSearchParams({ q, locale })}`,
+    );
+    return r.status() === 200 ? (await r.json()).groups : [];
+  };
+  const codes = (groups) => groups.flatMap((g) => g.airports.map((a) => a.iata));
+  check(codes(await api('Bakı')).includes('GYD'), 'airport search: "Bakı" finds GYD');
+  check(codes(await api('Casablanca')).includes('CMN'), 'airport search: "Casablanca" finds CMN');
+  const ist = await api('istanbul');
+  check(
+    ist[0]?.airports.length >= 2 && ['IST', 'SAW'].every((c) => codes(ist).includes(c)),
+    'airport search: Istanbul offers IST and SAW to choose from',
+  );
+  check(
+    (await api('Москва', 'ru'))[0]?.city === 'Москва',
+    'airport search: city in the UI language',
+  );
+  const short = await page.request.get(`${BASE}/api/v1/airports/search?q=a`);
+  check(short.status() === 400, `airport search: one letter is refused (${short.status()})`);
+
+  await page.goto(`${BASE}/az`, { waitUntil: 'networkidle' });
+  const field = page.getByRole('combobox', { name: 'Haradan' });
+  check((await field.inputValue()) === 'Bakı (GYD)', 'home picker shows "Bakı (GYD)"');
+  await field.fill('');
+  await field.pressSequentially('istanbul', { delay: 30 });
+  await page.locator('[role=option]').first().waitFor({ timeout: 15000 });
+  const opts = await page.locator('[role=option]').allInnerTexts();
+  check(
+    opts.some((o) => o.includes('IST')) && opts.some((o) => o.includes('SAW')),
+    'home picker lists IST and SAW for "istanbul"',
+  );
+  await page.locator('[role=option]', { hasText: 'SAW' }).click();
+  check(
+    (await page.inputValue('input[type=hidden][name=origin]')) === 'SAW',
+    'picking SAW puts SAW in the form',
+  );
+  const sideways = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  check(sideways <= 0, `home picker causes no sideways scroll (${sideways})`);
+}
+
 async function submit(page, button) {
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'POST', { timeout: 15000 }),
@@ -839,9 +892,16 @@ try {
   await navChecks(page, 1440, true);
   await page.setViewportSize({ width: 375, height: 812 });
 
+  await airportSearchChecks(page);
+
   // Profile: change currency and home airport, then read it back.
   await page.goto(`${BASE}/az/profile`, { waitUntil: 'networkidle' });
-  await page.fill('input[name=homeAirport]', 'GYD');
+  // Home airport by city name: "Bakı" → pick GYD from the list.
+  await pickAirport(page, '#homeAirport', 'Bakı', 'GYD');
+  check(
+    (await page.inputValue('input[type=hidden][name=homeAirport]')) === 'GYD',
+    'typing "Bakı" and picking sets the home airport to GYD',
+  );
   await page.selectOption('select[name=currency]', 'EUR');
   await submit(page, page.locator('form:has(input[name=homeAirport]) button[type=submit]'));
   await page.reload({ waitUntil: 'networkidle' });
@@ -4701,7 +4761,7 @@ try {
       });
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
       const via = await page
-        .locator('[data-testid="transit-via"] input')
+        .locator('[data-testid="transit-via"] input[type=hidden]')
         .first()
         .inputValue()
         .catch(() => '');

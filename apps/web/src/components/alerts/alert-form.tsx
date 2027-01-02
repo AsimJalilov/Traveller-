@@ -8,6 +8,7 @@ import { createAlertAction, type AlertFormState } from '@/app/[locale]/alerts/ac
 import { submitKeepingValues } from '@/lib/use-submit-keep-values';
 import { Button } from '@/components/ui/button';
 import { DisclosureSummary } from '@/components/ui/disclosure';
+import { AirportField } from '@/components/airport-field';
 
 export interface AlertFormValues {
   origin: string;
@@ -170,15 +171,13 @@ export function AlertForm({
         <DisclosureSummary title={optionsLabel} subtitle={optionsSummary} />
         <div className="grid grid-cols-2 gap-4 px-4 pt-1 pb-4">
           <Field id="a-origin" label={f.origin} error={err('origin')}>
-            <input
+            <AirportField
               id="a-origin"
               name="origin"
-              defaultValue={values.origin}
-              maxLength={3}
-              autoComplete="off"
-              aria-invalid={!!errors.origin}
-              aria-describedby="a-origin-error"
-              className="input uppercase"
+              defaultCode={values.origin}
+              ariaInvalid={!!errors.origin}
+              ariaDescribedBy="a-origin-error"
+              inputClassName="input"
             />
           </Field>
           <Field id="a-nights" label={f.nights} error={err('nights')}>

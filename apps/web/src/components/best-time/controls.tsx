@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Check, ChevronDown, Loader2 } from 'lucide-react';
 import { buttonClass } from '@/components/ui/button';
 import { Stepper } from '@/components/stepper';
+import { AirportField } from '@/components/airport-field';
 
 export interface ControlsLabels {
   nights: string;
@@ -173,15 +174,17 @@ export function BestTimeShell({
           >
             <label className="block">
               <span className="block text-sm font-semibold text-ink-700">{l.origin}</span>
-              <input
-                value={origin}
-                onChange={(e) => setOrigin(e.target.value)}
-                maxLength={3}
-                autoCapitalize="characters"
-                aria-invalid={l.originError ? true : undefined}
-                aria-describedby={l.originError ? `${id}-oe` : undefined}
-                className="input mt-1.5 w-24 text-center uppercase"
-              />
+              <div className="mt-1.5 w-64 max-w-full">
+                <AirportField
+                  name="origin"
+                  defaultCode={origin}
+                  onCodeChange={setOrigin}
+                  ariaLabel={l.origin}
+                  ariaInvalid={!!l.originError}
+                  ariaDescribedBy={l.originError ? `${id}-oe` : undefined}
+                  inputClassName="input"
+                />
+              </div>
             </label>
             <button type="submit" disabled={pending} className={buttonClass({ variant: 'tinted' })}>
               {l.apply}

@@ -119,8 +119,8 @@
     "passportHint": "Yalnızca ülke saklanır — pasaport numarası asla istenmez.",
     "noData": "“Yakında” yazan pasaportlar için vize verileri hâlâ hazırlanıyor.",
     "homeAirportLabel": "Ana havalimanı",
-    "homeAirportHint": "3 harfli IATA kodu, örn. GYD",
-    "homeAirportError": "3 harfli kod girin (örn. GYD).",
+    "homeAirportHint": "Şehri yazın ve havalimanını seçin, örn. Bakü",
+    "homeAirportError": "Listeden bir havalimanı seçin (örn. Bakü).",
     "nameLabel": "Adın (isteğe bağlı)",
     "localeLabel": "Arayüz dili",
     "save": "Kaydet",
@@ -1208,7 +1208,7 @@
     "passportNote": "{passport} pasaportu için",
     "form": {
       "origin": "Nereden",
-      "originHint": "Havalimanı veya şehir kodu, örn. GYD",
+      "originHint": "Şehir veya havalimanı, örn. Bakü",
       "depart": "Gidiş",
       "return": "Dönüş",
       "flex": "Tarih esnekliği",
@@ -1234,7 +1234,7 @@
       "flexHint": "Kaç gün sonra yola çıkabilirsin"
     },
     "errors": {
-      "origin_invalid": "3 harfli bir kod girin, örn. GYD",
+      "origin_invalid": "Listeden bir havalimanı seçin, örn. Bakü",
       "date_invalid": "Bir tarih seçin",
       "return_before_depart": "Dönüş gidişten sonra olmalı",
       "trip_too_long": "Seyahat en fazla 30 gece olabilir",
@@ -1351,7 +1351,7 @@
       "priceIn": "Fiyatlar {currency} cinsinden gösterilir. Para birimini profilden değiştirebilirsiniz."
     },
     "errors": {
-      "origin_invalid": "3 harfli bir kod girin, örn. GYD",
+      "origin_invalid": "Listeden bir havalimanı seçin, örn. Bakü",
       "destination_invalid": "Bir varış noktası seçin",
       "same_route": "Nereden ve nereye aynı olamaz",
       "date_invalid": "Bir tarih seçin",
@@ -1692,7 +1692,7 @@
       "date": "Uçuş tarihi",
       "from": "Nereden",
       "to": "Nereye (son varış)",
-      "airportHint": "Havalimanı kodu, örn. IST",
+      "airportHint": "Şehir veya havalimanı, örn. İstanbul",
       "type": "Ne oldu?",
       "types": {
         "delay": "Rötar",
@@ -1721,7 +1721,7 @@
     "errors": {
       "flight": "Geçerli bir uçuş numarası girin, örn. TK342.",
       "date": "Geçmiş bir tarih seçin (son 6 yıl).",
-      "airport": "3 harfli havalimanı kodu girin.",
+      "airport": "Listeden bir havalimanı seçin.",
       "sameAirport": "Nereden ve nereye farklı olmalı.",
       "delay": "Gecikmeyi 0–2880 dakika arasında girin.",
       "notice": "0–365 gün arasında girin.",
@@ -2241,8 +2241,8 @@
     "lead": "Uçuşları arayın ve doğrudan freevisly’de rezervasyon yapın.",
     "testMode": "Test modu: rezervasyonlar sağlayıcının test ortamında yapılır. Bilet düzenlenmez ve ücret alınmaz.",
     "form": {
-      "origin": "Nereden (havalimanı kodu)",
-      "destination": "Nereye (havalimanı kodu)",
+      "origin": "Nereden",
+      "destination": "Nereye",
       "depart": "Gidiş",
       "return": "Dönüş (isteğe bağlı)",
       "adults": "Yetişkin",
@@ -2809,7 +2809,7 @@
       "startDate": "Başlangıç tarihi",
       "endDate": "Bitiş tarihi",
       "origin": "Kalkış havalimanı",
-      "originHint": "IATA kodu, ör. GYD",
+      "originHint": "Şehri yazın ve havalimanını seçin, örn. Bakü",
       "travelers": "Kişi",
       "style": "Seyahat tarzı",
       "create": "Seyahati oluştur",
@@ -2817,7 +2817,7 @@
       "cancel": "İptal",
       "errors": {
         "destination_invalid": "Ülke seçin.",
-        "origin_invalid": "3 harfli IATA kodu yazın (ör. GYD).",
+        "origin_invalid": "Listeden bir havalimanı seçin (örn. Bakü).",
         "date_invalid": "Tarih seçin.",
         "date_in_past": "Bugünden sonraki bir tarih seçin.",
         "end_before_start": "Bitiş tarihi başlangıçtan önce olamaz.",
@@ -2912,9 +2912,9 @@
       "one": "{count} gece",
       "other": "{count} gece"
     },
-    "origin": "Nereden (IATA kodu)",
+    "origin": "Nereden",
     "originApply": "Göster",
-    "originInvalid": "3 harfli havalimanı kodu yazın, örneğin GYD.",
+    "originInvalid": "Listeden bir havalimanı seçin, örneğin Bakü.",
     "perPerson": "Fiyatlar {currency}, kişi başı, tahmini",
     "prevMonth": "Önceki ay",
     "nextMonth": "Sonraki ay",
@@ -4257,7 +4257,7 @@
     },
     "origin": "Nereden",
     "originApply": "Uygula",
-    "originInvalid": "Havalimanı kodu 3 harf olmalı; ev havalimanınız gösteriliyor.",
+    "originInvalid": "Havalimanı bulunamadı; ev havalimanınız gösteriliyor.",
     "updating": "Güncelleniyor…",
     "headline": {
       "ok": "En ucuz ay: {month}",
@@ -5189,7 +5189,7 @@
       "passport": "Pasaport",
       "from": "Nereden",
       "to": "Nereye",
-      "codeHint": "3 harfli havalimanı kodu",
+      "codeHint": "Şehir veya havalimanı",
       "via": "Aktarmalar",
       "viaAirport": "Aktarma havalimanı {n}",
       "layover": "Aktarma süresi",
@@ -5242,5 +5242,12 @@
       "text": "{airport} aktarması için {passport} pasaportuyla vize / ETA gerekebilir. Kontrol edin.",
       "link": "Seyahati aç"
     }
+  },
+  "airportField": {
+    "placeholder": "Şehir veya havalimanı",
+    "noResults": "Bulunamadı. Şehir adını veya 3 harfli kodu yazın.",
+    "searching": "Aranıyor…",
+    "allAirports": "{count} havalimanı — birini seçin",
+    "hint": "Örn. Bakü, İstanbul, Kazablanka"
   }
 }

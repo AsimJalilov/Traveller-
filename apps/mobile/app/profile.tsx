@@ -18,6 +18,7 @@ import { HolidayReminderCard } from '@/holiday-ui';
 import { useSession } from '@/session';
 import { colors, semantic, textStyle } from '@/theme';
 import { Button, Card, Chip, Disclosure, ListRow, ListSection, Notice, Toggle, styles } from '@/ui';
+import { AirportInput } from '@/airport-input';
 
 const CURRENCIES = ['AZN', 'USD', 'EUR'] as const;
 
@@ -212,15 +213,12 @@ export default function Profile() {
           </View>
           <View>
             <Text style={styles.label}>{t.profile.homeAirportLabel}</Text>
-            <TextInput
+            <AirportInput
               value={airport}
-              onChangeText={(v) => setAirport(v.toUpperCase())}
+              onChange={setAirport}
               style={field(badFields.includes('homeAirport'))}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              maxLength={3}
-              accessibilityLabel={t.profile.homeAirportLabel}
-              accessibilityHint={t.profile.homeAirportHint}
+              label={t.profile.homeAirportLabel}
+              hint={t.profile.homeAirportHint}
             />
             <Text style={[textStyle.footnote, { color: semantic.secondaryLabel, marginTop: 4 }]}>
               {badFields.includes('homeAirport')

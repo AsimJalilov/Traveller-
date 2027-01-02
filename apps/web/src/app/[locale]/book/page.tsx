@@ -22,6 +22,7 @@ import { SiteHeader } from '@/components/site-header';
 import { getCurrentUser } from '@/lib/auth/session';
 import { clientIp, withinLimit } from '@/lib/rate-limit';
 import { pageMetadata } from '@/lib/seo';
+import { AirportField } from '@/components/airport-field';
 
 export const dynamic = 'force-dynamic';
 
@@ -102,23 +103,21 @@ export default async function BookPage({ params, searchParams }: PageProps<'/[lo
           className="mt-6 grid grid-cols-2 gap-4 rounded-group bg-surface p-5 ring-1 ring-separator sm:grid-cols-6"
         >
           <Field label={b.form.origin} className="col-span-1 sm:col-span-1">
-            <input
+            <AirportField
               name="origin"
-              defaultValue={values.origin}
+              defaultCode={values.origin}
               required
-              maxLength={3}
-              placeholder="GYD"
-              className={`${inputCls} uppercase`}
+              ariaLabel={b.form.origin}
+              inputClassName={inputCls}
             />
           </Field>
           <Field label={b.form.destination} className="col-span-1 sm:col-span-1">
-            <input
+            <AirportField
               name="destination"
-              defaultValue={values.destination}
+              defaultCode={values.destination}
               required
-              maxLength={3}
-              placeholder="IST"
-              className={`${inputCls} uppercase`}
+              ariaLabel={b.form.destination}
+              inputClassName={inputCls}
             />
           </Field>
           <Field label={b.form.depart} className="col-span-1 sm:col-span-1">

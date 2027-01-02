@@ -18,6 +18,7 @@ import { colors } from '@/theme';
 import { DateField } from '@/date-field';
 import { Button, Card, Chip, Disclosure, MoreButton, Notice, VisaBadge, styles } from '@/ui';
 import { TransitBadge } from '@/transit-ui';
+import { AirportInput } from '@/airport-input';
 
 const FLEX = [0, 1, 2, 3];
 const TRAVELERS = [1, 2, 3, 4];
@@ -291,14 +292,12 @@ export default function SearchTab() {
       <Card style={{ gap: 16 }}>
         <View>
           <Text style={styles.label}>{ts.form.origin}</Text>
-          <TextInput
+          <AirportInput
             value={q.origin}
-            onChangeText={(v) => set('origin', v.toUpperCase())}
+            onChange={(c) => set('origin', c)}
             style={styles.input}
-            autoCapitalize="characters"
-            maxLength={3}
-            accessibilityLabel={ts.form.origin}
-            accessibilityHint={ts.form.originHint}
+            label={ts.form.origin}
+            hint={ts.form.originHint}
           />
           {err('origin')}
         </View>

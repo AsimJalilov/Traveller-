@@ -2,18 +2,22 @@ import Form from 'next/form';
 import { MapPin, Plane, Search, Wallet } from 'lucide-react';
 import { flagEmoji } from '@travelapp/core';
 import type { Locale, Messages } from '@travelapp/i18n';
+import { AirportField } from '@/components/airport-field';
 
 export function Hero({
   t,
   locale,
   passport,
   origin,
+  originLabel,
   currencySymbol,
 }: {
   t: Messages;
   locale: Locale;
   passport: { code: string; name: string };
   origin: string;
+  /** "Bakı (GYD)" for the origin code. */
+  originLabel?: string;
   /** The budget is typed in the user's currency. */
   currencySymbol: string;
 }) {
@@ -47,14 +51,13 @@ export function Hero({
             </select>
           </Field>
           <Field icon={<Plane className="size-5" />} label={t.hero.fromLabel}>
-            <input
+            <AirportField
               name="origin"
-              defaultValue={origin}
+              defaultCode={origin}
+              defaultLabel={originLabel}
               required
-              maxLength={3}
-              pattern="[A-Za-z]{3}"
-              autoComplete="off"
-              className="w-full bg-transparent text-base font-semibold uppercase outline-none"
+              ariaLabel={t.hero.fromLabel}
+              inputClassName="w-full bg-transparent text-base font-semibold outline-none placeholder:font-normal placeholder:text-ink-500"
             />
           </Field>
           <Field icon={<Wallet className="size-5" />} label={t.hero.budgetLabel}>

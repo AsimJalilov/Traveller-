@@ -1,13 +1,13 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Switch, TextInput, View } from 'react-native';
+import { ScrollView, Switch, View } from 'react-native';
 import { Text } from '@/themed-text';
 import { ApiError, errorMessageKey } from '@/api-core';
 import { DateField } from '@/date-field';
 import { useI18n } from '@/i18n';
 import { countryName, format } from '@/i18n-core';
 import { useSession } from '@/session';
-import { colors, radii, semantic, textStyle } from '@/theme';
+import { radii, semantic, textStyle } from '@/theme';
 import {
   LAYOVER_BUCKETS,
   type HeldVisas,
@@ -16,6 +16,7 @@ import {
 } from '@/transit-api';
 import { HeldVisaChips, TransitResultList } from '@/transit-ui';
 import { Button, Chip, ListSection, Notice, styles } from '@/ui';
+import { AirportInput } from '@/airport-input';
 
 const code3 = (v: string) =>
   v
@@ -114,18 +115,14 @@ export default function TransitChecker() {
     onChange: (v: string) => void,
     label: string,
     err: string | null,
-    ph: string,
+    _ph: string,
   ) => (
     <View style={{ gap: 4 }}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
+      <AirportInput
         value={value}
-        onChangeText={(v) => onChange(code3(v))}
-        placeholder={ph}
-        placeholderTextColor={colors.muted}
-        autoCapitalize="characters"
-        autoCorrect={false}
-        accessibilityLabel={label}
+        onChange={(v) => onChange(code3(v))}
+        label={label}
         style={[
           styles.input,
           err ? { borderColor: semantic.destructive } : null,
