@@ -1,0 +1,7 @@
+# Netlify (test site, docs/deploy-netlify.md). Monorepo: base = repo root, package = apps/web.
+[build]
+  command = "pnpm --filter @travelapp/db db:deploy && pnpm exec next build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

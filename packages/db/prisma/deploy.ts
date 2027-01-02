@@ -70,6 +70,9 @@ async function syncSchema(dbDir: string, env: NodeJS.ProcessEnv) {
 }
 
 async function main() {
+  // Netlify DB sets NETLIFY_DATABASE_URL(_UNPOOLED); use them when DATABASE_URL is not set.
+  process.env.DATABASE_URL ||= process.env.NETLIFY_DATABASE_URL;
+  process.env.DATABASE_URL_UNPOOLED ||= process.env.NETLIFY_DATABASE_URL_UNPOOLED;
   if (!process.env.DATABASE_URL) {
     throw new Error(
       'DATABASE_URL is not set. Connect a Postgres database (Vercel → Storage → Neon) or add the connection string in the hosting settings (see docs/deploy-vercel.md).',
