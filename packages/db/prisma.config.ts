@@ -13,5 +13,5 @@ export default defineConfig({
   },
   // `prisma generate` (postinstall) needs no database, so a missing URL must not stop an
   // install (e.g. on Vercel). Commands that connect fail with a clear message instead.
-  datasource: { url: process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL || '' },
+  datasource: { url: process.env.DATABASE_URL || process.env.NETLIFY_DB_URL || process.env.NETLIFY_DATABASE_URL || '' },
 });

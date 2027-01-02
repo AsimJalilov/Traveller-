@@ -1,7 +1,8 @@
-# Netlify (test site, docs/deploy-netlify.md). Monorepo: base = repo root, package = apps/web.
+# Netlify (test site, docs/deploy-netlify.md). Monorepo: base = repo root, package directory = apps/web;
+# paths below are relative to the repo root.
 [build]
-  command = "pnpm --filter @travelapp/db db:deploy && pnpm exec next build"
-  publish = ".next"
+  command = "pnpm --filter @travelapp/db db:deploy && pnpm --filter @travelapp/web exec next build"
+  publish = "apps/web/.next"
 
 [build.environment]
   NODE_VERSION = "22"

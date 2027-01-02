@@ -2,11 +2,11 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from './generated/prisma/client';
 
 /**
- * Connection string: `DATABASE_URL`, or the one Netlify DB sets (`NETLIFY_DATABASE_URL`) when
+ * Connection string: `DATABASE_URL`, or the one Netlify Database sets (`NETLIFY_DB_URL`, older `NETLIFY_DATABASE_URL`) when
  * the site runs on Netlify.
  */
 export const databaseUrl = (env: NodeJS.ProcessEnv = process.env) =>
-  env.DATABASE_URL || env.NETLIFY_DATABASE_URL || undefined;
+  env.DATABASE_URL || env.NETLIFY_DB_URL || env.NETLIFY_DATABASE_URL || undefined;
 
 export function createPrismaClient(connectionString = databaseUrl()) {
   if (!connectionString) throw new Error('DATABASE_URL is not set');

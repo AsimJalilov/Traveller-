@@ -71,8 +71,17 @@ async function syncSchema(dbDir: string, env: NodeJS.ProcessEnv) {
 
 async function main() {
   // Netlify DB sets NETLIFY_DATABASE_URL(_UNPOOLED); use them when DATABASE_URL is not set.
-  process.env.DATABASE_URL ||= process.env.NETLIFY_DATABASE_URL;
-  process.env.DATABASE_URL_UNPOOLED ||= process.env.NETLIFY_DATABASE_URL_UNPOOLED;
+  // (process.env turns `undefined` into the string "undefined", so only assign real values.)
+  const url = process.env.DATABASE_URL || process.env.NETLIFY_DB_URL || process.env.NETLIFY_DATABASE_URL;
+  if (url) process.env.DATABASE_URL = url;
+  const unpooled = process.env.DATABASE_URL_UNPOOLED || process.env.NETLIFY_DATABASE_URL_UNPOOLED;
+  if (unpooled) process.env.DATABASE_URL_UNPOOLED = unpooled;
+  if (process.env.DB_DEPLOY_SKIP === '1') {
+    // Netlify builds run outside Netlify's network can't reach Netlify Database; its schema and
+    // seed come from apps/web/netlify/database/migrations instead (docs/deploy-netlify.md).
+    console.warn('[deploy] schema sync skipped (DB_DEPLOY_SKIP=1)');
+    return;
+  }
   if (!process.env.DATABASE_URL) {
     throw new Error(
       'DATABASE_URL is not set. Connect a Postgres database (Vercel → Storage → Neon) or add the connection string in the hosting settings (see docs/deploy-vercel.md).',
